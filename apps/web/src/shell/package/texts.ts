@@ -144,11 +144,11 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.attention.none':
     'Nothing. Every file is used or kept on purpose, and everything an item shows is in the package.',
   'packageList.attention.todoNote':
-    '{{count}} things are still to do in new files. Do them before you export; the first save turns them into errors.',
+    '{{count}} things are still to do. Finish them before you export.',
   'packageList.attention.todoNote_one':
-    '{{count}} thing is still to do in a new file. Do it before you export; the first save turns it into an error.',
+    '{{count}} thing is still to do. Finish it before you export.',
   'packageList.attention.todoNote_other':
-    '{{count}} things are still to do in new files. Do them before you export; the first save turns them into errors.',
+    '{{count}} things are still to do. Finish them before you export.',
   'packageList.attention.blocksExport':
     'Errors stop Export for delivery until they are solved. Saving is never stopped.',
   'packageList.attention.error': 'Error',
@@ -162,10 +162,14 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.attention.kind.section': 'Section',
   'packageList.attention.kind.stimulus': 'Shared text',
   'packageList.attention.kind.file': 'File',
+  'packageList.attention.unusedItem': 'No test uses this item.',
   'packageList.attention.foreign':
     'The file “{{file}}” has a note from another program ({{element}}) in the list of the package. It is kept, but it cannot be checked and makes the package invalid: Export is blocked until you delete it.',
 
   // ---- the fixes ----
+  'packageList.fix.addToTest': 'Add to the test…',
+  'packageList.fix.addToSomeTest': 'Add to a test…',
+  'packageList.fix.deleteItem': 'Delete from the package',
   'packageList.fix.removeStray': 'Delete it',
   'packageList.fix.keepStray': 'Keep it in the package',
   'packageList.fix.keepStray.note': 'Keep it if you still want to put it in an item.',

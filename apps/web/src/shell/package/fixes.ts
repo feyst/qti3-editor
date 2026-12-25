@@ -81,6 +81,11 @@ export function applyFix(
 ): FixOutcome {
   const nothing: FixOutcome = { changed: false, say: { key: 'fix.nothing', params: {} } };
   switch (fix.id) {
+    case 'deleteItem': {
+      const title = index.byPath.get(fix.path)?.title ?? baseName(fix.path);
+      removeWithReferences(pkg, index, fix.path);
+      return { changed: true, say: { key: 'fix.removed', params: { file: title } } };
+    }
     case 'removeStray': {
       cp.removeFile(pkg, fix.path);
       return { changed: true, say: { key: 'fix.removed', params: { file: baseName(fix.path) } } };
@@ -200,6 +205,8 @@ export function applyFix(
       }
       return { changed: true, say: { key: 'fix.rule', params: { label: fix.label } } };
     }
+    // The dialog that asks for the section does it (`AddToTestDialog`).
+    case 'addToTest':
     case 'openDoc':
       return nothing;
   }

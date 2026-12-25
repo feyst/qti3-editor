@@ -165,6 +165,9 @@ test('every main view of a package is axe-clean in light and dark', async ({ pag
 
 // ---- the dialogs that the menus open ---------------------------------------------------------------------------------
 
+/** The longest timer a command may use before its dialog is there. */
+const OPEN_TIMER = 100;
+
 const MENUS = ['File', 'Edit', 'Insert', 'Format', 'Item', 'Help'] as const;
 // Not a dialog, or leaves the app, or needs a file picker.
 const SKIP = /^(Exit|New window|Open|Open folder|Open recent|Download|Close)\b/;
@@ -257,7 +260,8 @@ async function sweep(
         await item.click();
         const dialog = page.locator('[data-dialog-id]').first();
         // Not every command opens a dialog: once the app is at rest it is there or it is not (no fixed wait).
-        await waitForIdle(page);
+        // A dialog opens at once; the longer timers (the recovery copy, an announcement) are not waited for.
+        await waitForIdle(page, OPEN_TIMER);
         const opened = await dialog.isVisible();
         if (!opened) {
           await page.keyboard.press('Escape');

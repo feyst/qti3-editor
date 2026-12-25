@@ -378,7 +378,7 @@ describe('class C: not converted, reported', () => {
     const r = convertQti2(
       item('<p>x</p>').replace(
         '</itemBody>',
-        '</itemBody><apip:apipAccessibility xmlns:apip="http://www.imsglobal.org/xsd/apip/apipv1p0/imsapip_qtiv1p0"/>',
+        '</itemBody><apip:apipAccessibility xmlns:apip="http://www.imsglobal.org/xsd/apip/apipv1p0/imsapip_qtiv1p0"><apip:externalSupplementalAccessibility/></apip:apipAccessibility>',
       ),
     );
     expect(codes(r.report)).toContain('import.apip-dropped');

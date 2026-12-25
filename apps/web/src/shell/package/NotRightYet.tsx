@@ -8,6 +8,8 @@ import { usePackageStore } from './state';
 import { pk, type PackageTextKey } from './texts';
 
 const LABEL: Readonly<Record<Fix['id'], PackageTextKey>> = {
+  addToTest: 'fix.addToTest',
+  deleteItem: 'fix.deleteItem',
   removeStray: 'fix.removeStray',
   keepStray: 'fix.keepStray',
   addFile: 'fix.addFile',
@@ -237,11 +239,15 @@ function Entry({
                         : 'kind.item',
                   ),
                 })
-              : f.id === 'openDoc'
-                ? pk('fix.openDoc', {
-                    kind: pk(index.byPath.get(f.path)?.kind === 'test' ? 'kind.test' : 'kind.item'),
-                  })
-                : pk(LABEL[f.id]);
+              : f.id === 'addToTest' && index.lines.filter((l) => l.kind === 'test').length > 1
+                ? pk('fix.addToSomeTest')
+                : f.id === 'openDoc'
+                  ? pk('fix.openDoc', {
+                      kind: pk(
+                        index.byPath.get(f.path)?.kind === 'test' ? 'kind.test' : 'kind.item',
+                      ),
+                    })
+                  : pk(LABEL[f.id]);
           if (f.id === 'rule')
             return (
               <span className="qe-note-fix" key={`${f.fixId}-${String(i)}`}>
@@ -297,6 +303,10 @@ function Entry({
 /** The control id of a fix button that sets a QTI element or attribute (the coverage matrix names them). */
 export function controlOf(f: Fix): string | undefined {
   switch (f.id) {
+    case 'addToTest':
+      return 'package.tree.addToTest.menu';
+    case 'deleteItem':
+      return 'package.fix.remove';
     case 'keepStray':
       return 'package.fix.keep';
     case 'removeStray':
@@ -414,7 +424,8 @@ export function NotRightYet({
   onSetLanguages: (fix: SetLanguagesFix, language: string) => void;
   onOpen: (path: string) => void;
 }) {
-  const n = list.errors + list.warnings;
+  // Every line of the list below counts, a note and a to-do too.
+  const n = list.flat.length;
   return (
     <section data-attention aria-labelledby="qe-attention-h">
       <h3 className="qe-to-h" id="qe-attention-h" tabIndex={-1}>

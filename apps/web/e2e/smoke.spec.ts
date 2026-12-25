@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-test('web app starts and shows the shell', { tag: '@webkit' }, async ({ page }) => {
+test('web app starts and shows the shell', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('tablist', { name: 'Open documents' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeVisible();

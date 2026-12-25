@@ -96,47 +96,45 @@ const exportViaMenu = async (page: Page, to: string): Promise<void> => {
   await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
 };
 
-test(
-  '[impl§6.1 | info§2.11] Export for delivery stops at ALT-01 and writes a clean package as a new zip, valid and openable',
-  { tag: '@webkit' },
-  async ({ page }) => {
-    await openPackage(page, packageBytes(true));
+test('[impl§6.1 | info§2.11] Export for delivery stops at ALT-01 and writes a clean package as a new zip, valid and openable', async ({
+  page,
+}) => {
+  await openPackage(page, packageBytes(true));
+  await putSentinel(page);
+  await test.step('the error stops it, without a file', async () => {
+    await exportViaMenu(page, OUT);
+    const dialog = page.getByRole('dialog', { name: 'Fix these before exporting' });
+    await expect(dialog.locator('[data-export-errors] li').first()).toBeVisible();
+    await expectNoAxeViolations(page, 'export blocked in a package');
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toBeHidden();
+    expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
+  });
+  await test.step('the clean package goes to a new file', async () => {
+    await openPackage(page, packageBytes(false));
     await putSentinel(page);
-    await test.step('the error stops it, without a file', async () => {
-      await exportViaMenu(page, OUT);
-      const dialog = page.getByRole('dialog', { name: 'Fix these before exporting' });
-      await expect(dialog.locator('[data-export-errors] li').first()).toBeVisible();
-      await expectNoAxeViolations(page, 'export blocked in a package');
-      await dialog.getByRole('button', { name: 'Close' }).click();
-      await expect(dialog).toBeHidden();
-      expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
+    await page.evaluate((path) => {
+      window.__qti3?.controller.nextPick(path);
+    }, OUT);
+    await runCommand(page, 'Packing list');
+    await page.getByRole('button', { name: 'Check and save as zip…' }).click();
+    const bar = page.locator('[data-export-bar]');
+    await expect(bar).toContainText('Delivery-delivery.zip is ready for delivery');
+    await expect(bar).toContainText(OUT);
+    await bar.getByRole('button', { name: 'OK' }).click();
+    await expect(bar).toHaveCount(0);
+    // The working package is never written.
+    expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
+    const files = await diskFiles(page, OUT);
+    expectXsdValid(new TextDecoder().decode(files.get('imsmanifest.xml')), 'imsmanifest.xml');
+    const again = cp.openPackageData({
+      files: [...files].map(([path, bytes]) => ({ path, bytes })),
     });
-    await test.step('the clean package goes to a new file', async () => {
-      await openPackage(page, packageBytes(false));
-      await putSentinel(page);
-      await page.evaluate((path) => {
-        window.__qti3?.controller.nextPick(path);
-      }, OUT);
-      await runCommand(page, 'Packing list');
-      await page.getByRole('button', { name: 'Check and save as zip…' }).click();
-      const bar = page.locator('[data-export-bar]');
-      await expect(bar).toContainText('Delivery-delivery.zip is ready for delivery');
-      await expect(bar).toContainText(OUT);
-      await bar.getByRole('button', { name: 'OK' }).click();
-      await expect(bar).toHaveCount(0);
-      // The working package is never written.
-      expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
-      const files = await diskFiles(page, OUT);
-      expectXsdValid(new TextDecoder().decode(files.get('imsmanifest.xml')), 'imsmanifest.xml');
-      const again = cp.openPackageData({
-        files: [...files].map(([path, bytes]) => ({ path, bytes })),
-      });
-      expect(again.opened?.kind).toBe('package');
-      for (const path of ['items/q1.xml', 'items/q2.xml'])
-        expectXsdValid(new TextDecoder().decode(files.get(path)), path.replace('/', '-'));
-    });
-  },
-);
+    expect(again.opened?.kind).toBe('package');
+    for (const path of ['items/q1.xml', 'items/q2.xml'])
+      expectXsdValid(new TextDecoder().decode(files.get(path)), path.replace('/', '-'));
+  });
+});
 
 test('Export of one item: an error says what to fix and goes there; the clean item is downloaded as XML', async ({
   page,

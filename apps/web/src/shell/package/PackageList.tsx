@@ -1,5 +1,5 @@
 import { cp } from '@qti3-editor/qti-model';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useShell, useShellState } from '../context';
 import { focusSoon } from '../focus';
 import { ArrivalReport } from './ArrivalReport';
@@ -10,6 +10,7 @@ import { NotRightYet } from './NotRightYet';
 import { usePackageActions } from './actions';
 import { setWalkList } from './stepProblem';
 import { usePackageStore } from './state';
+import { AddToTestDialog, usePackageTreeActions } from './TreeActions';
 import { pk } from './texts';
 import { useLivePackage, usePackageEdit } from './usePackageEdit';
 import { UnsavedPackage } from '../shared/UnsavedPackage';
@@ -34,6 +35,9 @@ export function PackageList() {
   const language = usePackageStore((s) => s.list.labelLanguage['manifest'] ?? null);
   const patch = usePackageStore((s) => s.patch);
   const actions = usePackageActions(loaded?.index ?? null, loaded?.pkg ?? null);
+  const tree = usePackageTreeActions();
+  /** The item whose section is being asked ("Add to the test…"). */
+  const [adding, setAdding] = useState<string | null>(null);
 
   const showQtiNames = useShellState((s) => s.showQtiNames);
   const attention = useMemo(
@@ -86,6 +90,11 @@ export function PackageList() {
   const gotoAttention = () => {
     focusSoon(() => document.getElementById('qe-attention-h'));
   };
+  const summaryOf = (path: string) => {
+    const line = index.byPath.get(path);
+    return line && { id: path, title: line.title, folder: line.folder, draft: line.draft };
+  };
+  const addingItem = adding === null ? undefined : summaryOf(adding);
   const tickedResources = Object.keys(ticks).flatMap((p) => {
     const r = index.byPath.get(p)?.resource;
     return r ? [r] : [];
@@ -101,10 +110,7 @@ export function PackageList() {
         {groupCounts.length > 0 ? `${groupCounts.join(' · ')}. ` : ''}
         {pk('intro')}
       </p>
-      <ArrivalReport
-        attention={attention.errors + attention.warnings}
-        onGotoAttention={gotoAttention}
-      />
+      <ArrivalReport attention={attention.flat.length} onGotoAttention={gotoAttention} />
       <section data-package-label aria-labelledby="qe-label-h">
         <h3 className="qe-to-h" id="qe-label-h">
           {pk('label.title')}
@@ -151,7 +157,8 @@ export function PackageList() {
         pkg={pkg}
         index={index}
         onFix={(f) => {
-          void actions.fix(f);
+          if (f.id === 'addToTest') setAdding(f.path);
+          else void actions.fix(f);
         }}
         onUseFile={(f, target) => {
           actions.useFile(f, target);
@@ -182,6 +189,20 @@ export function PackageList() {
       <p className="qe-to-keys" id="qe-pkg-keys">
         {pk('keys')}
       </p>
+      {addingItem ? (
+        <AddToTestDialog
+          item={addingItem}
+          tests={index.lines.flatMap((t) => (t.kind === 'test' ? (summaryOf(t.path) ?? []) : []))}
+          sectionsOf={tree.sectionsOf}
+          onAdd={(test, at) => {
+            tree.addToTest(addingItem.id, addingItem.title, test.id, test.title, at);
+          }}
+          onClose={() => {
+            setAdding(null);
+            gotoAttention();
+          }}
+        />
+      ) : null}
       {bulk && tickedResources.length > 0 ? (
         <LabelForMany
           pkg={pkg}

@@ -13,91 +13,89 @@ import {
 // texts and the dialogs' wording are tested in src/shell (shellFlows.test.tsx, menuKeys.test.ts).
 
 test.describe('shell, keyboard only', () => {
-  test(
-    'from Start: new item, multiple choice, problems, preview, save, search',
-    { tag: '@webkit' },
-    async ({ page }) => {
-      await openApp(page);
-      expect((await active(page)).tag).toBe('BUTTON');
+  test('from Start: new item, multiple choice, problems, preview, save, search', async ({
+    page,
+  }) => {
+    await openApp(page);
+    expect((await active(page)).tag).toBe('BUTTON');
 
-      await test.step('write the question, try it and save', async () => {
-        // F6 moves between regions; from the document it goes to Properties.
-        await press(page, 'F6');
-        expect(await regionName(page)).toBe('properties');
-        await newItem(page);
-        await page.keyboard.type('Which pigment makes leaves green?');
-        await expectFocusNotBody(page, 'typing');
+    await test.step('write the question, try it and save', async () => {
+      // F6 moves between regions; from the document it goes to Properties.
+      await press(page, 'F6');
+      expect(await regionName(page)).toBe('properties');
+      await newItem(page);
+      await page.keyboard.type('Which pigment makes leaves green?');
+      await expectFocusNotBody(page, 'typing');
 
-        // Insert › Question › Multiple choice (found with Alt+Q): the object frame appears and is selected.
-        await insertChoice(page);
-        await expect(page.locator('.qe-sheet')).toHaveAttribute('role', 'document');
-        const frame = page.locator('.qe-sheet [data-qe-object="interaction"]');
-        await expect(frame).toHaveAttribute('role', 'group');
-        await expect(frame).toHaveAttribute('aria-label', /Multiple choice, 3 answers/);
-        await expectFocusNotBody(page, 'insert question');
-        // A new item is a draft (ADR 0013): what is not done yet is "To do", not an error.
-        await expect(page.getByRole('button', { name: /to do/i })).toBeVisible();
-        await expect(page.getByRole('button', { name: '1 error' })).toHaveCount(0);
+      // Insert › Question › Multiple choice (found with Alt+Q): the object frame appears and is selected.
+      await insertChoice(page);
+      await expect(page.locator('.qe-sheet')).toHaveAttribute('role', 'document');
+      const frame = page.locator('.qe-sheet [data-qe-object="interaction"]');
+      await expect(frame).toHaveAttribute('role', 'group');
+      await expect(frame).toHaveAttribute('aria-label', /Multiple choice, 3 answers/);
+      await expectFocusNotBody(page, 'insert question');
+      // A new item is a draft (ADR 0013): what is not done yet is "To do", not an error.
+      await expect(page.getByRole('button', { name: /to do/i })).toBeVisible();
+      await expect(page.getByRole('button', { name: '1 error' })).toHaveCount(0);
 
-        // Preview: focus on the first choice in the player, the choices come from the item.
-        await press(page, 'Control+F2');
-        await expect.poll(async () => (await active(page)).tag).toBe('QTI-SIMPLE-CHOICE');
-        await press(page, 'Space');
-        await page.getByRole('button', { name: 'Submit' }).focus();
-        await press(page, 'Enter');
-        await expect(
-          page.getByRole('complementary', { name: 'What happened' }).locator('[data-attempt="1"]'),
-        ).toContainText('Score:');
+      // Preview: focus on the first choice in the player, the choices come from the item.
+      await press(page, 'Control+F2');
+      await expect.poll(async () => (await active(page)).tag).toBe('QTI-SIMPLE-CHOICE');
+      await press(page, 'Space');
+      await page.getByRole('button', { name: 'Submit' }).focus();
+      await press(page, 'Enter');
+      await expect(
+        page.getByRole('complementary', { name: 'What happened' }).locator('[data-attempt="1"]'),
+      ).toContainText('Score:');
 
-        // Esc returns to the page; the question is still there.
-        await press(page, 'Escape');
-        await expect(
-          page.getByRole('main', { name: 'Document' }).locator('[data-qe-object="interaction"]'),
-        ).toBeVisible();
-        await expect.poll(async () => (await active(page)).tag).not.toBe('BODY');
+      // Esc returns to the page; the question is still there.
+      await press(page, 'Escape');
+      await expect(
+        page.getByRole('main', { name: 'Document' }).locator('[data-qe-object="interaction"]'),
+      ).toBeVisible();
+      await expect.poll(async () => (await active(page)).tag).not.toBe('BODY');
 
-        // Ctrl+S: dialog with name field focused; Enter saves.
-        await press(page, 'Control+s');
-        await expect(page.getByRole('dialog')).toBeVisible();
-        expect((await active(page)).tag).toBe('INPUT');
-        // The memory platform answers the save picker with this path.
-        await page.evaluate(() => {
-          window.__qti3?.controller.nextPick('/Documents/pigment.zip');
-        });
-        await press(page, 'Enter');
-        await expect(page.getByRole('dialog')).toBeHidden();
-        await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
-        await expectFocusNotBody(page, 'after save');
-
-        // Saving does not turn work not done yet into errors: the same words as before (L3).
-        await expect(page.getByRole('button', { name: /to do/i })).toBeVisible();
-        await expect(page.getByRole('button', { name: '1 error' })).toHaveCount(0);
-        // F8 goes to the note of the first problem in the margin (ADR 0052).
-        await press(page, 'F8');
-        await expect.poll(async () => (await active(page)).label).toMatch(/^To do: /);
+      // Ctrl+S: dialog with name field focused; Enter saves.
+      await press(page, 'Control+s');
+      await expect(page.getByRole('dialog')).toBeVisible();
+      expect((await active(page)).tag).toBe('INPUT');
+      // The memory platform answers the save picker with this path.
+      await page.evaluate(() => {
+        window.__qti3?.controller.nextPick('/Documents/pigment.zip');
       });
-      await test.step('Alt+Q finds a setting by QTI name and a place in the structure', async () => {
-        await press(page, 'Alt+q');
-        expect((await active(page)).role).toBe('combobox');
-        await page.keyboard.type('qti-assessment-item/@title');
-        await expect(page.getByRole('option').first()).toContainText('Title');
-        await press(page, 'Enter');
-        await expect.poll(async () => (await active(page)).controlId).toBe('item.title');
+      await press(page, 'Enter');
+      await expect(page.getByRole('dialog')).toBeHidden();
+      await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+      await expectFocusNotBody(page, 'after save');
 
-        await press(page, 'Alt+q');
-        await page.keyboard.type('rules before the question');
-        await press(page, 'Enter');
-        await expect(page.getByRole('tree', { name: 'Item structure' })).toBeVisible();
-        await expect.poll(async () => (await active(page)).role).toBe('treeitem');
+      // Saving does not turn work not done yet into errors: the same words as before (L3).
+      await expect(page.getByRole('button', { name: /to do/i })).toBeVisible();
+      await expect(page.getByRole('button', { name: '1 error' })).toHaveCount(0);
+      // F8 goes to the note of the first problem in the margin (ADR 0052).
+      await press(page, 'F8');
+      await expect.poll(async () => (await active(page)).label).toMatch(/^To do: /);
+    });
+    await test.step('Alt+Q finds a setting by QTI name and a place in the structure', async () => {
+      await press(page, 'Alt+q');
+      expect((await active(page)).role).toBe('combobox');
+      await page.keyboard.type('qti-assessment-item/@title');
+      await expect(page.getByRole('option').first()).toContainText('Title');
+      await press(page, 'Enter');
+      await expect.poll(async () => (await active(page)).controlId).toBe('item.title');
 
-        // Esc goes back to where you were.
-        await press(page, 'Alt+q');
-        await page.keyboard.type('save');
-        await press(page, 'Escape');
-        await expect.poll(async () => (await active(page)).role).toBe('treeitem');
-      });
-    },
-  );
+      await press(page, 'Alt+q');
+      await page.keyboard.type('rules before the question');
+      await press(page, 'Enter');
+      await expect(page.getByRole('tree', { name: 'Item structure' })).toBeVisible();
+      await expect.poll(async () => (await active(page)).role).toBe('treeitem');
+
+      // Esc goes back to where you were.
+      await press(page, 'Alt+q');
+      await page.keyboard.type('save');
+      await press(page, 'Escape');
+      await expect.poll(async () => (await active(page)).role).toBe('treeitem');
+    });
+  });
 
   test('F6 walks the regions, F10 the menu bar, Ctrl+Shift+1-3 the views', async ({ page }) => {
     await openApp(page);

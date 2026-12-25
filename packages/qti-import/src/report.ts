@@ -39,6 +39,7 @@ export type ImportCode =
   | 'import.value-not-valid'
   | 'import.id-duplicate'
   | 'import.template-unknown'
+  | 'import.apip-converted'
   | 'import.apip-dropped'
   | 'import.foreign-kept'
   | 'import.foreign-dropped'
@@ -53,6 +54,31 @@ export type ImportCode =
   | 'import.dependency-dropped'
   | 'import.usagedata'
   | 'import.cat-file-kept';
+
+/** The part of the APIP accessibility information a message is about. */
+export type ApipPart =
+  | 'spoken'
+  | 'braille'
+  | 'tactile'
+  | 'signing'
+  | 'translation'
+  | 'guidance'
+  | 'emphasis'
+  | 'materials'
+  | 'order'
+  | 'voice-speed'
+  | 'signing-animation'
+  | 'cognitive-guidance'
+  | 'duplicate'
+  | 'link'
+  | 'reading-passage'
+  | 'lexicon'
+  | 'reveal'
+  | 'masking'
+  | 'scaffold'
+  | 'chunk'
+  | 'answer-reduction'
+  | 'other';
 
 export interface ImportMessage {
   readonly level: ImportLevel;
@@ -86,6 +112,8 @@ export interface ImportMessage {
    * `picture-object` without a description (`no-description`) or left as it was (`kept`).
    */
   readonly variant?: ImportVariant;
+  /** For `import.apip-converted` and `import.apip-dropped`: which part of the information. */
+  readonly part?: ApipPart;
   /** For `import.wrong-root`: what the packing list said the file is; for `import.unsupported-root`: what it is. */
   readonly kind?: 'item' | 'test' | 'section' | 'shared text';
 }

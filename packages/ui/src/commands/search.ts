@@ -1,6 +1,6 @@
 /**
- * Search for commands and settings (Alt+Q). Commands are registered here from the start;
- * properties and QTI names come through `register`, which later design steps call.
+ * Search for commands and settings (Alt+Q). The shell registers its sources through `register`:
+ * commands, settings (found by their names and their QTI names) and the nodes of the structure.
  */
 
 export type SearchHitKind = 'command' | 'property' | 'structure';

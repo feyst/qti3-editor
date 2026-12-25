@@ -54,8 +54,8 @@ Both leave out rows exempt from tests, as the other test columns.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 18020; linked to at least one matrix row: 17307.
-- References to a section without a matrix row, in tests that link to no row at all: 193.
+- Tests that name a spec reference: 18037; linked to at least one matrix row: 17312.
+- References to a section without a matrix row, in tests that link to no row at all: 201.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 106.
 - References to the QTI 2.x import matrix or a standard template (checked against spec/mapping and spec/rptemplates, no row here): 13.
 - References with a placeholder the scan cannot expand (write the values in the loop as a literal list): 1.
@@ -81,7 +81,7 @@ Rows with a deliberate exception (`exception` in the matrix) are left out of the
 exception covers, and listed here. Tests stay required unless the scope says otherwise.
 
 - ADR 0011, scope ui: 11 row(s). aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3.
-- ADR 0014, scope ui: 5 row(s). target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI.
+- ADR 0014, scope ui: 5 row(s). target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI. Bevestigd in ADR 0065: geen nieuwe tabellen, geen gerichte XSD-uitzondering; een 2.x-matchTable met defaultValue wordt bij import een qti-interpolation-table.
 - ADR 0015, scope ui: 24 row(s). AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI.
 - ADR 0016, scope ui: 117 row(s). xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1).
 - ADR 0043, scope ui: 7 row(s). Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12).

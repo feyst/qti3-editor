@@ -45,6 +45,7 @@ import {
   WRAP_IN_CONTENT_BODY,
   WRITE_DEFAULTS,
 } from './generated/mapping';
+import { applyApip, type ApipNote } from './apip';
 import { plainText } from './plain';
 import {
   makeReport,
@@ -57,6 +58,7 @@ import {
 const NS_ASI_21 = 'http://www.imsglobal.org/xsd/imsqti_v2p1';
 const NS_ASI_22 = 'http://www.imsglobal.org/xsd/imsqti_v2p2';
 const NS_HTML5_22 = 'http://www.imsglobal.org/xsd/imsqtiv2p2_html5_v1p0';
+const APIP_ROOTS: ReadonlySet<string> = new Set(['assessmentItem', 'assessmentStimulus']);
 const NS_APIP = 'http://www.imsglobal.org/xsd/apip/apipv1p0/imsapip_qtiv1p0';
 /** QTI namespaces of 2.x whose elements become elements of the 3.0 ASI namespace. */
 const QTI2_NAMESPACES: ReadonlySet<string> = new Set([NS_ASI_21, NS_ASI_22, NS_HTML5_22]);
@@ -123,6 +125,8 @@ interface Ctx {
   /** Identifier of the outcomeDeclaration being converted (for the match table report). */
   outcomeId?: string;
   /** Nodes of the source tree by converted element, for the line numbers. */
+  /** APIP blocks that `applyApip` converts, so the walk over the tree leaves them out quietly. */
+  apip?: ReadonlySet<XmlElement>;
 }
 
 /**
@@ -180,12 +184,24 @@ export function convertQti2(
     version,
     scoreFloat: usesStandardTemplate(root),
   };
+  // APIP information of an item or stimulus is converted after the tree, when its targets exist.
+  const apip = APIP_ROOTS.has(root.name)
+    ? root.children.filter((c): c is XmlElement => c.kind === 'element' && c.ns === NS_APIP)
+    : [];
+  ctx.apip = new Set(apip);
   const out = convertElement(root, ctx, [], '', 1, true);
   const converted = Array.isArray(out) ? out[0] : out;
   if (!converted || converted.kind !== 'element')
     return fail('import.unsupported-root', 'The item could not be converted.', version, {
       variant: 'failed',
     });
+
+  if (apip.length > 0)
+    applyApip(
+      apip.map((el) => ({ el, path: `/${root.name}/${el.name}` })),
+      converted,
+      apipNote(ctx),
+    );
 
   if (
     options.tool &&
@@ -661,15 +677,29 @@ function replacement(
   return mk ? [mk] : [];
 }
 
-function convertForeign(el: XmlElement, ctx: Ctx, path: string): XmlNode {
-  if (el.ns === NS_APIP) {
-    say(
+/** One message per part of the APIP information, at the first place it was seen. */
+function apipNote(ctx: Ctx): ApipNote {
+  const seen = new Set<string>();
+  return (converted, part, el, path) => {
+    const code = converted ? 'import.apip-converted' : 'import.apip-dropped';
+    if (seen.has(`${code} ${part}`)) return;
+    seen.add(`${code} ${part}`);
+    const m = say(
       ctx,
-      'warning',
-      'import.apip-dropped',
-      `<${el.name}> (APIP accessibility information) is not converted; QTI 3.0 carries it in catalogs and the candidate profile.`,
+      converted ? 'info' : 'warning',
+      code,
+      converted
+        ? `APIP <${el.name}>: the ${part} information is now in QTI 3.0 form (catalog, class or companion materials).`
+        : `APIP <${el.name}>: the ${part} information is not (fully) converted to QTI 3.0.`,
       { el, path },
     );
+    ctx.messages[ctx.messages.indexOf(m)] = { ...m, part };
+  };
+}
+
+function convertForeign(el: XmlElement, ctx: Ctx, path: string): XmlNode {
+  if (el.ns === NS_APIP) {
+    if (!ctx.apip?.has(el)) apipNote(ctx)(false, 'other', el, path);
     return text('');
   }
   const ns = el.ns === null ? null : (NAMESPACE_MOVED[el.ns] ?? el.ns);

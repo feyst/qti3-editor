@@ -769,3 +769,73 @@ describe('control ids and texts', () => {
     expect(catalogWordTarget).toBeDefined();
   });
 });
+
+const select = (t: ReturnType<typeof setup>, name: string, nth = 0): string =>
+  (t.control(name, nth) as unknown as HTMLSelectElement).value;
+
+const editAlternative = (t: ReturnType<typeof setup>, kind: string) => {
+  t.select(3);
+  t.menu('a11y.alternatives');
+  fireEvent.click(
+    must(
+      [...document.querySelectorAll('button')].find((b) =>
+        b.textContent.startsWith(`Edit ${kind}`),
+      ),
+    ),
+  );
+};
+
+describe(`the language of the text in every catalog dialog (${CAT})`, () => {
+  it('[asi-3.0.1:qti-html-content/@xml:lang] info§5.63.1: the glossary definition takes xml:lang on qti-html-content; Not set takes it away (ADR 0057 §5)', async () => {
+    const t = setup();
+    t.view(<Dialogs />);
+    t.select(5, 18);
+    t.menu('a11y.glossary');
+    change(t, 'catalog.glossary.definition', 'La distancia.');
+    change(t, 'catalog.glossary.contentLang', 'es');
+    t.press('ok');
+    expect(t.xml()).toMatch(/<qti-html-content xml:lang="es">La distancia\./);
+    expect(await xsdErrors(t.xml())).toEqual([]);
+    t.select(7);
+    t.menu('a11y.glossary');
+    expect(select(t, 'catalog.glossary.contentLang')).toBe('es');
+    change(t, 'catalog.glossary.contentLang', '');
+    t.press('ok');
+    expect(t.xml()).toMatch(/<qti-html-content>La distancia\./);
+  });
+
+  it('[asi-3.0.1:qti-html-content/@xml:lang] info§5.63.1: the text of an alternative takes xml:lang, also when it is read by one reader (ADR 0057 §5)', async () => {
+    const t = setup();
+    t.view(<Dialogs />);
+    t.select(3);
+    t.menu('a11y.alternatives');
+    change(t, 'catalog.alt.support', 'spoken');
+    change(t, 'catalog.alt.text', 'kilómetros por hora');
+    change(t, 'catalog.alt.contentLang', 'es');
+    t.press('ok');
+    expect(t.xml()).toMatch(/<qti-html-content xml:lang="es">kilómetros por hora/);
+    // For one reader the text moves to an entry; its language goes with it.
+    editAlternative(t, 'Text to read aloud instead');
+    expect(select(t, 'catalog.alt.contentLang')).toBe('es');
+    change(t, 'catalog.alt.readBy', 'screen-reader');
+    t.press('ok');
+    expect(t.xml()).toMatch(
+      /<qti-card-entry data-reading-type="screen-reader">\s*<qti-html-content xml:lang="es">/,
+    );
+    expect(await xsdErrors(t.xml())).toEqual([]);
+    editAlternative(t, 'Text to read aloud instead');
+    expect(select(t, 'catalog.alt.contentLang')).toBe('es');
+    change(t, 'catalog.alt.contentLang', '');
+    t.press('ok');
+    expect(t.xml()).toMatch(/<qti-html-content>kilómetros por hora/);
+  });
+
+  it('[asi-3.0.1:qti-html-content/@xml:lang] a file alternative without a text has no text language to set', () => {
+    const t = setup();
+    t.view(<Dialogs />);
+    t.select(3);
+    t.menu('a11y.alternatives');
+    change(t, 'catalog.alt.support', 'sign-language');
+    expect(document.querySelector('[data-control-id="catalog.alt.contentLang"]')).toBeNull();
+  });
+});

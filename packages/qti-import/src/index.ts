@@ -15,6 +15,7 @@ export { plainText } from './plain';
 export {
   makeReport,
   type ConvertResult,
+  type ApipPart,
   type ImportCode,
   type ImportLevel,
   type ImportMessage,

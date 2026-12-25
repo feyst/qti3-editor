@@ -24,6 +24,10 @@ import { pk as pt } from './texts';
  */
 
 export type Fix =
+  /** An item that no test uses: choose the section of a test it goes in (ADR 0069). */
+  | { readonly id: 'addToTest'; readonly path: string }
+  /** The same: take the item out of the package. */
+  | { readonly id: 'deleteItem'; readonly path: string }
   /** A file that nothing uses and no resource lists: take it out of the package. */
   | { readonly id: 'removeStray'; readonly path: string }
   /** The same file: keep it, on the list of the package. */
@@ -71,7 +75,7 @@ export interface Attention {
   /** Stable for the same report after a fix elsewhere (`problemKey`), made unique among equals. */
   readonly key: string;
   readonly severity: AttentionSeverity;
-  /** The rule (`PKG-01`) or `FILE-METADATA`. */
+  /** The rule (`PKG-01`), `FILE-METADATA` or `UNUSED-ITEM`. */
   readonly rule: string;
   /** In words. */
   readonly text: string;
@@ -227,6 +231,23 @@ function suggestedLanguage(pkg: cp.QtiPackage): string {
 const lacksLanguage = (e: CheckupProblem): boolean =>
   e.problem.messageKey === 'validation.AUTH-16.no-language';
 
+/**
+ * The items on the list of a package that no test of it uses, directly or through a section file.
+ * Without a test there is nothing to say (an item bank). A version of another item (CP 3.0.0
+ * variant) goes with that item.
+ */
+function unusedItems(index: PackageIndex): string[] {
+  const reached = new Set(index.lines.filter((l) => l.kind === 'test').map((l) => l.path));
+  if (reached.size === 0) return [];
+  // A `Set` also visits what is added to it while it is walked.
+  for (const path of reached)
+    for (const used of index.byPath.get(path)?.uses ?? []) reached.add(used);
+  return index.lines
+    .filter((l) => l.kind === 'item' && l.resource !== undefined && !l.variantOf)
+    .filter((l) => !reached.has(l.path))
+    .map((l) => l.path);
+}
+
 /** One validator for the packing list: a recheck after an edit only validates the documents that changed. */
 const checkupValidator = createCheckupValidator();
 
@@ -243,8 +264,9 @@ export const lastRecheck = (): { rules: readonly string[]; xsd: readonly string[
 
 /**
  * Everything that is not right yet in the package, in plain words with its solutions. The
- * validation layer finds the problems; nothing here decides what is a problem, except the one
- * thing the layer cannot see: a foreign element in `file/metadata` that stays but cannot be checked.
+ * validation layer finds the problems; nothing here decides what is a problem, except what that
+ * layer does not report: a foreign element in `file/metadata` that stays but cannot be checked, a
+ * part the import could not convert, and an item that no test uses (valid, so only a note).
  */
 export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false): AttentionList {
   const checkup = checkupValidator.update(index.info);
@@ -433,6 +455,34 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
       });
   }
 
+  const unused = unusedItems(index).map((path): Attention => ({
+    key: `UNUSED-ITEM\u0000${path}`,
+    severity: 'note',
+    rule: 'UNUSED-ITEM',
+    text: editorT('packageList.attention.unusedItem'),
+    place: '',
+    qn: 'qti-assessment-item-ref',
+    fixes: [
+      { id: 'addToTest', path },
+      { id: 'deleteItem', path },
+    ],
+    path,
+  }));
+  for (const entry of unused) {
+    const path = entry.path as string;
+    const hit = groups.find((g) => g.path === path && g.scope !== 'package');
+    if (hit) (hit.entries as Attention[]).push(entry);
+    else
+      groups.push({
+        key: `question:${path}`,
+        scope: 'question',
+        kind: 'attention.kind.question',
+        name: titleOf(path),
+        path,
+        entries: [entry],
+      });
+  }
+
   const ordered = orderCheckup(checkup).flatMap((e) => {
     const a = made.get(e);
     return a ? [a] : [];
@@ -443,6 +493,7 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
     ...groups.flatMap((g) => g.entries).filter((a) => a.fixes.some((f) => f.id === 'setLanguages')),
     ...groups.flatMap((g) => g.entries).filter((a) => a.rule === 'FILE-METADATA'),
     ...markers,
+    ...unused,
   ].sort((a, b) => rank[a.severity] - rank[b.severity]);
   // `sort` is stable: the order of the Checkup stays within a severity.
   const count = (s: AttentionSeverity): number => flat.filter((a) => a.severity === s).length;

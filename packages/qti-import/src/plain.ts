@@ -11,7 +11,7 @@
  * needed: "Set it up again", "Check ...". Sentences of class B (the form changed, the meaning is the
  * same) say so.
  */
-import type { ImportCode, ImportMessage } from './report';
+import type { ApipPart, ImportCode, ImportMessage } from './report';
 
 /** What a teacher calls a 2.x element, with its article ("the multiple choice question"). */
 const NOUN: Readonly<Record<string, string>> = {
@@ -111,8 +111,6 @@ const SIMPLE: Partial<Record<ImportCode, string>> = {
     'This item uses a scoring template that is not one of the standard templates of QTI 3.0. Not every player can score it. Set up the scoring again, or check that your player knows this template.',
   'import.match-table-converted':
     'A table of values is written in the form QTI 3.0 allows. The result is the same.',
-  'import.apip-dropped':
-    'Accessibility information in an older format, such as spoken text or braille, is left out. Add it again under Alternatives.',
   'import.adaptive-selection':
     'The adaptive selection of items is written in the form QTI 3.0 uses. It still needs the external program that picks the items; Preview does not pick them. Nothing to do.',
   'import.cat-file-kept':
@@ -125,6 +123,53 @@ const SIMPLE: Partial<Record<ImportCode, string>> = {
   'import.foreign-kept': 'Content from another system is kept as it was.',
 };
 
+const moved = (what: string): string =>
+  `${what} from the older format is now under Alternatives. Check it in Preview.`;
+const lost = (what: string): string =>
+  `${what} from the older format cannot be converted and is left out.`;
+
+const APIP_CONVERTED: Readonly<Partial<Record<ApipPart, string>>> = {
+  spoken: moved('Spoken text'),
+  braille: moved('Braille text'),
+  tactile: moved('The text for touch graphics'),
+  signing: moved('Sign language video'),
+  translation: moved('Word translations'),
+  guidance: moved('Help for language learners'),
+  emphasis: 'Words to emphasise are marked, for students who have that support.',
+  materials: 'Calculator, ruler and other materials are kept with the item.',
+  order:
+    'The reading order of the older format is not needed: the item is read from top to bottom.',
+};
+
+const APIP_DROPPED: Readonly<Record<ApipPart, string>> = {
+  spoken: lost('Some spoken text'),
+  braille: lost('Some braille text'),
+  tactile: lost('Some text for touch graphics'),
+  signing: lost('Some sign language video'),
+  translation: lost('Some word translations'),
+  guidance: lost('Some help for language learners'),
+  emphasis: lost('Some emphasis on words'),
+  materials: lost('Some materials'),
+  order: lost('The reading order'),
+  'voice-speed': lost('The speed of a recording'),
+  'signing-animation': lost('Sign language animation'),
+  'cognitive-guidance':
+    'Thinking hints from the older format are kept in the file, but players do not show them.',
+  duplicate:
+    'The same text had two versions of one kind of support; only the first is kept. Check it under Alternatives.',
+  link: 'Accessibility information that belongs to a part of the content that cannot be found exactly is left out. Add it again under Alternatives.',
+  'reading-passage':
+    'A text for students to read, from the older format, is left out. Add it as a shared text if students need it.',
+  lexicon:
+    'A pronunciation list from the older format is left out. Add the pronunciation under Alternatives.',
+  reveal: lost('Another way to show part of the content'),
+  masking: lost('Hiding parts of the screen'),
+  scaffold: lost('Step by step help'),
+  chunk: lost('Showing content in pieces'),
+  'answer-reduction': lost('Showing fewer choices'),
+  other: lost('Some accessibility information'),
+};
+
 /** Sentences that differ per situation of a code (`variant`, `kind`); `undefined` when there is none. */
 function situationText(m: ImportMessage): string | undefined {
   switch (m.code) {
@@ -134,6 +179,13 @@ function situationText(m: ImportMessage): string | undefined {
       if (m.variant === 'usage-data')
         return 'The item statistics in this package are damaged and are left out. The items and tests are not affected. Export the statistics again if you need them.';
       return undefined;
+    case 'import.apip-converted':
+      return (
+        (m.part && APIP_CONVERTED[m.part]) ??
+        'Accessibility information from the older format is now under Alternatives. Check it in Preview.'
+      );
+    case 'import.apip-dropped':
+      return APIP_DROPPED[m.part ?? 'other'];
     case 'import.unsupported-root':
       if (m.variant === 'failed')
         return 'This file could not be converted. The file itself is not changed.';

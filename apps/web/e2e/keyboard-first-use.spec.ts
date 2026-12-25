@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { waitForIdle } from './idle';
 import { openApp } from './helpers';
 
 /** First use with the keyboard only (walkthrough-toetsenbord-2026-12-23): no mouse anywhere. */
@@ -35,6 +36,8 @@ test.describe('First use with the keyboard only', () => {
 
       await page.keyboard.press('Control+Shift+4');
       await expect(announcer).toContainText('Scoring view');
+      // The view puts the focus a few frames later: a Tab before that is lost on a busy machine.
+      await waitForIdle(page);
       await page.keyboard.press('Tab');
       await page.keyboard.press('Tab');
       await expect(focused).toHaveAccessibleName('Points for Question 1');

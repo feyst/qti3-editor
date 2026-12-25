@@ -30,7 +30,8 @@ async function openMany(page: Page): Promise<void> {
   for (let n = 1; n <= COUNT; n += 1) {
     await tablist(page).getByRole('tab', { name: 'Start' }).click();
     await newItem(page);
-    await page.keyboard.type(titleOf(n));
+    // One input event: typing is not what this test is about, and eight titles of 50 keys are slow.
+    await page.keyboard.insertText(titleOf(n));
     if (n === 2) await expect(more(page)).toHaveCount(0);
   }
   await expect(tablist(page).getByRole('tab')).toHaveCount(COUNT + 1);

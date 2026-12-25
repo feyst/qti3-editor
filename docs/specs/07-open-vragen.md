@@ -44,6 +44,17 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     onze gegenereerde dekkingsmatrix (namen, typen, anchors, geen spec-tekst) een "derivative"
     is, en of niet-leden de voorbeelden in CI mogen gebruiken. Bevestigen, eventueel bij
     1EdTech, voordat de repo publiek wordt. Zie `docs/spec-inventaris.md`, twijfelpunten 1–2.
+    - Niet alleen de dekkingsmatrix is van de XSD afgeleid, ook
+      `packages/qti-model/src/generated/schema.ts`. Dat is circa 220 kB aan elementnamen,
+      attribuutnamen, typen, enumeraties, verplichte velden en contentmodellen, zonder spec-tekst.
+      Dit bestand zit in de repo én in de verspreide app (web en desktop). Het weegt daarom
+      zwaarder dan de matrix, die alleen in de repo staat.
+    - Uitweg als dat niet mag: geen gegenereerde tabel meeleveren. Bij de eerste start haalt de
+      app de XSD's op bij 1EdTech, net als `spec/fetch.sh`, met een controle op de hash uit
+      `spec/sources.lock.json`. Daarna maakt de app de tabel lokaal. Gevolgen:
+      - de eerste start vraagt netwerk;
+      - er is een foutpad nodig voor offline gebruik;
+      - de generator moet in de app draaien in plaats van alleen bij de build.
 16. **Melden bij 1EdTech** (externe communicatie, alleen met akkoord): fouten in de XSD en
     ingebedde Schematron (`aria-keyshorts`, niet-negatieve slider-grenzen, typfouten in
     regels, `fallback-configuration`), `target-value` van match tables (ADR 0014), en uit

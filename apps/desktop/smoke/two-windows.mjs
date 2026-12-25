@@ -1,6 +1,7 @@
 // Two real windows of the desktop app (File > New window): Exit (ADR 0013) and the recovery of unsaved
 // work after a crash (schil.md §7, ADR 0013, ADR 0059).
 import { spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assert, files, poll, sleep, step } from './harness.mjs';
 import { bodyText, documentText, newItem, pollPage, runCommand, savedStatus } from './app.mjs';
@@ -9,6 +10,24 @@ const CTRL_Q = [['Ctrl'], 'q'];
 const CLOSE = '[data-dialog-id="close-window"]';
 /** A heartbeat is stale after 20 s: before that the work of a killed app still counts as in use. */
 const STALE_MS = 25_000;
+
+/** A small saved package folder with two questions. */
+function writePackage(pack) {
+  const ns = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+  const head = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  mkdirSync(join(pack, 'items'), { recursive: true });
+  const resources = ['a', 'b'].map((id) => {
+    writeFileSync(
+      join(pack, `items/${id}.xml`),
+      `${head}<qti-assessment-item xmlns="${ns}" identifier="${id}" title="Question ${id}" adaptive="false" time-dependent="false" xml:lang="en"><qti-item-body><p>Body of ${id}</p></qti-item-body></qti-assessment-item>`,
+    );
+    return `<resource identifier="R-${id}" type="imsqti_item_xmlv3p0" href="items/${id}.xml"><file href="items/${id}.xml"/></resource>`;
+  });
+  writeFileSync(
+    join(pack, 'imsmanifest.xml'),
+    `${head}<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1" identifier="M"><metadata><schema>QTI Package</schema><schemaversion>3.0.0</schemaversion></metadata><organizations/><resources>${resources.join('')}</resources></manifest>`,
+  );
+}
 
 /** File > New window; returns both handles and leaves the driver in the new window. */
 async function secondWindow(session) {
@@ -31,15 +50,23 @@ async function work(session, handle, text) {
   );
 }
 
-/** The text of every recovery copy on disk, one entry per copy. */
+/**
+ * The text of every recovery folder on disk, one entry per folder; '' while a copy is not complete. The app
+ * writes meta.json last and it names the zip that counts (recovery-fs.ts): a kill before that write leaves
+ * nothing to recover, so a zip alone is no copy.
+ */
 function copies(h) {
   const dir = join(h.appData, 'recovery');
-  return files(dir).map((id) =>
-    files(join(dir, id))
-      .filter((name) => name.startsWith('package.') && name.endsWith('.zip'))
-      .map((name) => spawnSync('unzip', ['-p', join(dir, id, name)], { encoding: 'utf8' }).stdout)
-      .join(''),
-  );
+  return files(dir).map((id) => {
+    let generation;
+    try {
+      ({ generation } = JSON.parse(readFileSync(join(dir, id, 'meta.json'), 'utf8')));
+    } catch {
+      return '';
+    }
+    const zip = join(dir, id, `package.${generation}.zip`);
+    return spawnSync('unzip', ['-p', zip], { encoding: 'utf8' }).stdout ?? '';
+  });
 }
 
 const copied = (h, text) =>
@@ -316,6 +343,55 @@ export const twoWindowScenarios = {
     await runCommand(session, 'New window');
     await session.chord(...CTRL_Q).catch(() => {});
     await gone(h, 'Exit while the second window is still loading', 15_000);
+  },
+
+  // A recovered package is not in its file: Exit must ask, also when nothing is typed after the recovery.
+  async 'recovery-then-exit'(h) {
+    const pack = join(h.docs, 'Pack');
+    writePackage(pack);
+    const onDisk = () => readFileSync(join(pack, 'items/a.xml'), 'utf8');
+    let session = await h.session();
+    await h.chooseFile(() => runCommand(session, 'Open package folder'), pack, { folder: true });
+    const entry = await poll('the package tree', 30_000, () =>
+      session.findByText('[role="treeitem"]', 'Question a'),
+    );
+    await session.click(entry);
+    await session.click(await session.waitForText('[role="document"] p', 'Body of a'));
+    await session.keys('\uE010'); // End
+    await session.keys(' Golf text');
+    await copied(h, 'Golf text');
+    assert(!onDisk().includes('Golf text'), 'the file was written without Save');
+    await h.crash();
+    await sleep(STALE_MS);
+    step('a saved package was changed, not saved, and the app was killed');
+
+    session = await h.session();
+    await waitOffered(session, 1);
+    await session.click(await session.waitFor('[data-open-recovered]'));
+    await poll('the recovered change', 30_000, async () => {
+      const item = await session.findByText('[role="treeitem"]', 'Question a');
+      if (item && !(await documentText(session)).includes('Golf text')) await session.click(item);
+      return (await documentText(session)).includes('Golf text');
+    });
+    await poll('"•" in the window title', 10_000, () =>
+      [...h.windows().values()].some((name) => name.startsWith('• ')),
+    );
+    step('recovered: the change is back and the title says it is not saved');
+
+    await session.chord(...CTRL_Q);
+    await asked(session, h);
+    assert(h.appPids().length > 0, 'the app ended without an answer');
+    await answer(session, 'Cancel');
+    await sleep(3000);
+    assert(h.appPids().length > 0, 'the app ended after Cancel');
+    step('Ctrl+Q right after the recovery asks to save; Cancel keeps the app');
+
+    await session.chord(...CTRL_Q);
+    await asked(session, h);
+    await answer(session, 'Save');
+    await gone(h, 'Exit, Save after a recovery');
+    assert(onDisk().includes('Golf text'), 'Save on Exit did not write the recovered change');
+    step('Save writes the recovered change to the folder it came from');
   },
 
   // ---- the close button of a window ----

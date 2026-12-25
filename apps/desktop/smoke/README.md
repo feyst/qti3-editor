@@ -29,7 +29,9 @@ asks in turn and has the focus; no recovery copy and nothing "Recovered" afterwa
 `exit-cancel-first`, `exit-save-as` (Cancel in the native Save as stops Exit, choosing a file saves and ends),
 `exit-while-loading`. Recovery after the app is killed (ADR 0013, ADR 0059): `recovery-both-once`,
 `recovery-old-list`, `recovery-discard-old-list`, `recovery-hidden-window`, `recovery-drafts-same-file`,
-`recovery-draft-twice`. These wait for the 20 s heartbeat to go stale, so they take minutes.
+`recovery-draft-twice`. `recovery-then-exit`: a recovered package is not in its file, so Ctrl+Q asks before anything is typed, and
+Save writes the recovered change.
+These wait for the 20 s heartbeat to go stale, so they take minutes.
 
 The close button of a window: `close-button-clean`, `close-button-cancel-dont-save`, `close-button-save`,
 `close-button-two-windows`. There is no window manager on the virtual display, so `wmclose.py` sends the

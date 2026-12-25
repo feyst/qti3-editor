@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { attentionOf } from './attention';
-import { useLivePackage } from './usePackageEdit';
+import { useCountedPackage } from './usePackageEdit';
 import type { Doc } from '../store';
 
 /** How many reports of the packing list ("Not right yet") there are, by kind. */
@@ -31,7 +31,7 @@ export function packagePageScope(
 }
 
 export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts | null {
-  const loaded = useLivePackage();
+  const loaded = useCountedPackage();
   const scope = packagePageScope(doc?.view);
   const [counts, setCounts] = useState<PackageProblemCounts | null>(null);
   // The check of a whole package is not small: it runs when the page is quiet, not in the key

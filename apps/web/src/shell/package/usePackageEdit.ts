@@ -83,3 +83,23 @@ export function useLivePackage(): { pkg: cp.QtiPackage; index: PackageIndex } | 
     return pkg ? { pkg, index: indexPackage(pkg) } : loaded;
   }, [loaded, live, controller]);
 }
+
+/**
+ * The package the "not right yet" counts of a page are about: {@link useLivePackage}, and before
+ * anything was saved the package the first save would make, so a test counts the to-dos of its new
+ * questions (desktop walkthrough 25 Dec, M4).
+ */
+export function useCountedPackage(): { pkg: cp.QtiPackage; index: PackageIndex } | null {
+  const { controller } = useShell();
+  const live = useLivePackage();
+  const docs = useShellState((s) => s.docs);
+  const tests = useTestStore((s) => s.docs);
+  const unsaved = useMemo(() => {
+    if (live) return null;
+    const data = controller.unsavedData();
+    const pkg = data ? withLiveTests(data, new Map()) : null;
+    return pkg ? { pkg, index: indexPackage(pkg) } : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live, docs, tests, controller]);
+  return live ?? unsaved;
+}

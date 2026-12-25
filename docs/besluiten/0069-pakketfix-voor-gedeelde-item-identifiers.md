@@ -48,4 +48,18 @@ vraag niet nemen zonder dubbele identifiers in de toets (TEST-04). Het herstel z
 - Na de fix is er in beide CAT-pakketten geen PKG-08 en geen TEST-10 meer (test in `apps/web/src/shell/package/pkg08Fix.test.ts`
   en `packages/conformance/src/validation/qti2-corpus.test.ts`).
 - Een open tab van een gewijzigde vraag volgt via dezelfde pakketstap als andere pakketacties.
-- Niet gedaan: dezelfde fix vanuit TEST-10 in de toets, en een fix bij vragen zonder verwijzing (de docent kiest dan zelf).
+- Vragen zonder verwijzing houden hun identifier (besluit 3); wat de docent ermee kan staat in de aanvulling hieronder.
+
+## Aanvulling 2026-12-25: een vraag die geen toets gebruikt, en TEST-10
+
+- Heeft het pakket een toets, dan meldt de paklijst bij elke vraag van het manifest die geen toets gebruikt, ook niet via een
+  sectiebestand, "No test uses this item." Twee knoppen: "Add to the test…" ("Add to a test…" bij meer toetsen; opent de
+  sectiekeuze van het menu in de boom) en "Delete from the package" (het bestand en de resource, één Ctrl+Z-stap).
+- Het is een opmerking (note), geen fout of waarschuwing: het pakket is geldig (een itembank met een toets mag vragen over
+  hebben), de export gaat door en de paklijst opent er niet vanzelf om. Zonder toets is er geen melding.
+- Geen regel in de validatielaag en geen code in de catalogus: de spec eist dit niet. De paklijst stelt het zelf vast, zoals
+  bij een vreemd element in `file/metadata`. Een variant van een andere vraag (CP 3.0.0) en een bestand buiten het manifest
+  (PKG-01) krijgen de melding niet.
+- TEST-10 in de toets krijgt deze fix niet: een vraag zonder verwijzing kan TEST-10 niet geven. TEST-10 houdt zijn eigen fix
+  ("Use the identifier of the question", de verwijzing wijzigt); is die identifier in de toets al bezet, zoals in de
+  CAT-pakketten, dan blijft besluit 3 (PKG-08, "Not right yet") de weg.

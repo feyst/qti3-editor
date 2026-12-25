@@ -38,9 +38,12 @@ op het vel en status `draft` in plaats van alleen een melding), gaan de punten v
   `xsi:schemaLocation` (`http://www.imsglobal.org/xsd/imsqti_v2p1`, `…/imsqti_v2p2`; de exacte
   waarden uit de XSD's). Eén omzetter met een profiel per versie, omdat 2.2 grotendeels 2.1 plus
   uitbreidingen is; de verschillen komen uit de gegenereerde inventaris, niet uit deze tekst.
-- **Niet**: QTI 2.0 en 1.x (zeldzaam; wel een duidelijke melding "versie niet ondersteund") en
-  APIP-inhoud als aparte stroom. Voor APIP bestaat de officiële migratiegids
-  (`spec/docs/migr.html`); die bepaalt een latere uitbreiding, geen onderdeel van deze eerste ronde.
+- **Niet**: QTI 2.0 en 1.x (zeldzaam; wel een duidelijke melding "versie niet ondersteund").
+- **APIP** (aangevuld 2026-12-25): de `apipAccessibility` van een item of stimulus wordt omgezet
+  volgens de officiële migratiegids (`spec/docs/migr.html` §2 tot en met §6) naar `qti-catalog-info`
+  met `data-catalog-idref`, de klasse `qti-keyword-emphasis` en `qti-companion-materials-info`. Wat
+  QTI 3.0 niet kent, wordt per onderdeel gemeld; APIP-tekst zonder eigen support blijft in een
+  `ext:apip-…`-kaart. Tekenpositie-koppelingen (`characterStringLink`) worden niet geraden.
 - De uitvoer is altijd **ASI 3.0.1 en CP 3.0.1** (ADR 0006).
 
 ### 2. Waar de omzetting woont

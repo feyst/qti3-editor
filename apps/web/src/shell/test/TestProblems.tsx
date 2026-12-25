@@ -6,7 +6,7 @@ import { editorT } from '../editorTexts';
 import { attentionOf } from '../package/attention';
 import { usePackageProblemCounts } from '../package/problemCounts';
 import { pk } from '../package/texts';
-import { useLivePackage } from '../package/usePackageEdit';
+import { useCountedPackage } from '../package/usePackageEdit';
 import type { Doc } from '../store';
 import { problemsElsewhere, problemsOfTest, rowKeyOfPlace } from './testProblems';
 import { focusRow } from './TestView';
@@ -21,7 +21,7 @@ export function TestProblems({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const { controller } = useShell();
   const test = useTest(doc);
-  const loaded = useLivePackage();
+  const loaded = useCountedPackage();
   const path = controller.pathOfDoc(doc.id);
   const entries = useMemo(
     () => (loaded ? problemsOfTest(attentionOf(loaded.pkg, loaded.index), path) : []),

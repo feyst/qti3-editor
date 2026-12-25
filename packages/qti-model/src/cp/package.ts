@@ -579,7 +579,7 @@ export function addStimulus(
   return getResources(pkg.manifest.root).find((r) => r.identifier === identifier) as ResourceInfo;
 }
 
-/** Adds a test (any `qti-assessment-test` document; the test model is generic for now). */
+/** Adds a test (any `qti-assessment-test`); the package keeps its XML and the test-document module edits it. */
 export function addTest(
   pkg: QtiPackage,
   xml: string,

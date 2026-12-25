@@ -78,6 +78,39 @@ function useFinish(doc: Doc, host: CatalogHost) {
   };
 }
 
+/** The language of the text itself, folded away as in Translate (info§5.63.1; ADR 0057 §5). */
+function TextLanguages({
+  controlId,
+  values,
+  onChange,
+}: {
+  controlId: 'catalog.alt.contentLang' | 'catalog.glossary.contentLang';
+  values: string[];
+  onChange: (values: string[]) => void;
+}) {
+  return (
+    <details open={values.some((v) => v !== '') || undefined}>
+      <summary>{editorT('a11y.catalog.otherSettings')}</summary>
+      {values.map((value, i) => (
+        <LangPicker
+          key={i}
+          controlId={controlId}
+          label={
+            values.length > 1
+              ? editorT('a11y.catalog.textLangOf', { n: i + 1 })
+              : editorT('a11y.catalog.textLang')
+          }
+          value={value}
+          allowNone
+          onChange={(code) => {
+            onChange(values.map((v, k) => (k === i ? code : v)));
+          }}
+        />
+      ))}
+    </details>
+  );
+}
+
 // ---- alternative -----------------------------------------------------------------------------
 
 type FieldKind = 'file' | 'text';
@@ -111,14 +144,24 @@ function AlternativeDialog({
     card?.entries.length === 1 ? (card.entries[0]?.readingType ?? '') : '',
   );
   const readByOffered = card === null || card.entries.length <= 1;
+  // `xml:lang` of the text (`qti-html-content`), one per version when the card has several.
+  const [contentLangs, setContentLangs] = useState(
+    card && card.entries.length > 0
+      ? card.entries.map((e) => e.contentLang)
+      : [card?.contentLang ?? ''],
+  );
   const [error, setError] = useState<string | null>(null);
 
   const own = support === 'ext:';
   const resolved = own ? extSupportName(ownName) : support;
   const kind: FieldKind = supportInfo(own ? 'ext:x' : support).kind;
+  // A file card writes a text only when it came with one.
+  const writesText = (card?.entries.length ?? 0) > 0 || kind === 'text' || Boolean(card?.text);
   const name = targetName(target);
   const quoted =
     target.kind === 'word' ? target.text : target.kind === 'row' ? target.text : target.excerpt;
+
+  const textLang = contentLangs[0] ?? '';
 
   const buildInput = (): CardInput | null => {
     if (resolved === '') {
@@ -135,25 +178,34 @@ function AlternativeDialog({
         lang: e.lang,
         isDefault: e.isDefault,
         readingType: single ? readBy : e.readingType,
+        contentLang: contentLangs[i] ?? '',
       }));
       const only = card.entries[0];
       // Both readers and no language: the entry has nothing left to say, the card is plain again.
       input =
         single && readBy === '' && only?.lang === '' && !only.rich
-          ? { ...base, text: only.text }
+          ? { ...base, text: only.text, contentLang: textLang }
           : { ...base, entries };
     } else if (resolved === 'spoken' && readBy !== '') {
       // One entry for one reader; the language, when given, goes on the entry.
       input = {
         support: resolved,
-        entries: [{ lang: lang.trim(), isDefault: false, text, readingType: readBy }],
+        entries: [
+          {
+            lang: lang.trim(),
+            isDefault: false,
+            text,
+            readingType: readBy,
+            contentLang: textLang,
+          },
+        ],
       };
     } else if (kind === 'file') {
       const type = mime.trim() || mimeTypeOfPath(href);
       input = { ...base, files: href.trim() === '' ? [] : [{ href: href.trim(), mimeType: type }] };
-      if (text.trim() !== '' || card?.text) input = { ...input, text };
+      if (text.trim() !== '' || card?.text) input = { ...input, text, contentLang: textLang };
     } else {
-      input = { ...base, text };
+      input = { ...base, text, contentLang: textLang };
     }
     const problem = cardProblem(input);
     if (problem) {
@@ -415,6 +467,13 @@ function AlternativeDialog({
           onChange={setLang}
           allowNone
         />
+        {writesText ? (
+          <TextLanguages
+            controlId="catalog.alt.contentLang"
+            values={contentLangs}
+            onChange={setContentLangs}
+          />
+        ) : null}
         {error ? (
           <p role="alert" className="qe-error">
             {error}
@@ -443,10 +502,11 @@ function GlossaryDialog({
   const others = unlinkedPlaces(host, target);
   const [definition, setDefinition] = useState(card?.text ?? '');
   const [also, setAlso] = useState(true);
+  const [contentLang, setContentLang] = useState(card?.contentLang ?? '');
   const [error, setError] = useState<string | null>(null);
 
   const apply = () => {
-    const input: CardInput = { support: 'glossary-on-screen', text: definition };
+    const input: CardInput = { support: 'glossary-on-screen', text: definition, contentLang };
     const problem = cardProblem(input);
     if (problem) {
       setError(
@@ -521,6 +581,13 @@ function GlossaryDialog({
             }}
           />
         </label>
+        <TextLanguages
+          controlId="catalog.glossary.contentLang"
+          values={[contentLang]}
+          onChange={([code]) => {
+            setContentLang(code ?? '');
+          }}
+        />
         {others > 0 ? (
           <label className="qe-a11y-check">
             <input

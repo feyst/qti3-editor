@@ -1594,7 +1594,7 @@
       "exception": {
         "adr": "0014",
         "scope": "ui",
-        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI. Bevestigd in ADR 0065: geen nieuwe tabellen, geen gerichte XSD-uitzondering; een 2.x-matchTable met defaultValue wordt bij import een qti-interpolation-table."
       }
     },
     {
@@ -1622,7 +1622,7 @@
       "exception": {
         "adr": "0014",
         "scope": "ui",
-        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI. Bevestigd in ADR 0065: geen nieuwe tabellen, geen gerichte XSD-uitzondering; een 2.x-matchTable met defaultValue wordt bij import een qti-interpolation-table."
       }
     },
     {
@@ -1660,7 +1660,7 @@
       "exception": {
         "adr": "0014",
         "scope": "ui",
-        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI. Bevestigd in ADR 0065: geen nieuwe tabellen, geen gerichte XSD-uitzondering; een 2.x-matchTable met defaultValue wordt bij import een qti-interpolation-table."
       }
     },
     {
@@ -1696,7 +1696,7 @@
       "exception": {
         "adr": "0014",
         "scope": "ui",
-        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI. Bevestigd in ADR 0065: geen nieuwe tabellen, geen gerichte XSD-uitzondering; een 2.x-matchTable met defaultValue wordt bij import een qti-interpolation-table."
       }
     },
     {
@@ -1745,7 +1745,7 @@
       "exception": {
         "adr": "0014",
         "scope": "ui",
-        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI. Bevestigd in ADR 0065: geen nieuwe tabellen, geen gerichte XSD-uitzondering; een 2.x-matchTable met defaultValue wordt bij import een qti-interpolation-table."
       }
     },
     {

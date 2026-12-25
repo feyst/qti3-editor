@@ -41,6 +41,7 @@ const CODES: Record<ImportCode, true> = {
   'import.value-not-valid': true,
   'import.id-duplicate': true,
   'import.template-unknown': true,
+  'import.apip-converted': true,
   'import.apip-dropped': true,
   'import.foreign-kept': true,
   'import.foreign-dropped': true,

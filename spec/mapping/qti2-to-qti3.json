@@ -60855,7 +60855,7 @@
    "rule": "no-counterpart",
    "message": "import.apip-dropped",
    "review": true,
-   "reason": "APIP accessibility elements in a 2.x item: 3.0 carries accessibility through catalogs and the candidate profile (spec/docs/migr.html is the 1EdTech APIP to QTI 3 migration guide). Out of the first round (ADR 0063).",
+   "reason": "APIP accessibility elements in a 2.x item or stimulus: converted to 3.0 catalogs (qti-catalog-info), emphasis classes and companion materials (spec/docs/migr.html, the 1EdTech APIP to QTI 3 migration guide); what has no place in 3.0 is reported per part.",
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > drops APIP accessibility elements with a warning"

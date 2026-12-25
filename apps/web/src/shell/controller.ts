@@ -2298,6 +2298,18 @@ export function createController(deps: ControllerDeps) {
     if (!isLooseItem(docId) && !(isLooseTest(docId) && items.length > 0)) return null;
     return [...items, ...tests];
   }
+  /**
+   * The unsaved package as the first save would write it, its new tests included: what "to do" is
+   * counted on before anything was saved. Null with a package, or without a new document.
+   */
+  const unsavedData = (): PackageData | null => {
+    if (pkgData) return null;
+    const tests = state()
+      .docs.map((d) => d.id)
+      .filter(isLooseTest);
+    const ids = [...looseItemIds(), ...tests];
+    return ids.length > 0 ? newPackageData(ids) : null;
+  };
   /** The files of the new package: the items with their chosen media, and a manifest. */
   function newPackageData(ids: readonly string[], name?: string): PackageData {
     // Listed one by one: files without a packing list are no package, and only a single one can
@@ -2958,6 +2970,8 @@ export function createController(deps: ControllerDeps) {
     state().set({ problemDescription: problem.message });
     // After focus moved: the target is described by the problem it resolves.
     window.setTimeout(() => {
+      // The page may be gone by now (a closed window, or a test that ended).
+      if (typeof document === 'undefined') return;
       const target = document.activeElement;
       if (target instanceof HTMLElement && target !== document.body) {
         target.setAttribute('aria-describedby', 'qe-problem-description');
@@ -3305,6 +3319,7 @@ export function createController(deps: ControllerDeps) {
     tabPackageName,
     looseItems,
     looseData, // ---- 8 test ----
+    unsavedData,
     itemNameOf, // ---- 10 package ----
     nameRecovered,
     isTestTab, // ---- 8 test ----

@@ -71,8 +71,10 @@ de editor biedt *Language (xml:lang)* aan. De uitzondering in ADR 0043 (aanvulli
 De plek is het vertaalvenster (Shift+F10 › *Translate…*), onder *Other settings of language n*, met
 het label *Language of the text of translation n (xml:lang)*. *Not set* haalt de taal weg. Zolang de
 auteur hier niets kiest, blijft een ingelezen waarde staan (`EntryInput.contentLang`: `undefined`
-laat hem zoals hij is). Het model kan het ook voor de eigen tekst van een kaart (`CardInput.contentLang`);
-de andere catalogusvensters bieden dat nog niet aan.
+laat hem zoals hij is). De andere catalogusvensters (*Alternatives…* en *Add to the glossary…*) bieden
+het op dezelfde manier aan (aanvulling 2026-12-25): onder *Other settings*, met het label *Language of
+the text (xml:lang)*, voor de eigen tekst van een kaart (`CardInput.contentLang`) en voor de tekst van
+elke versie. Een bestandskaart zonder tekst heeft geen `qti-html-content` en dus geen keuze.
 
 ## Gevolgen
 - Control-ids `shared.title`, `shared.identifier`, `shared.label`, `shared.language`,
