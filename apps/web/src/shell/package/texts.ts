@@ -238,7 +238,7 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.bulk.ticked': '{{count}} items ticked',
   'packageList.bulk.ticked_one': '1 item ticked',
   'packageList.bulk.label': 'Label for these {{count}}…',
-  'packageList.bulk.labelOne': 'Label for it…',
+  'packageList.bulk.label_one': 'Label for it…',
   'packageList.bulk.untick': 'Untick',
   'packageList.use.inTests': 'in {{names}}',
   'packageList.use.inNoTest': 'in no test',

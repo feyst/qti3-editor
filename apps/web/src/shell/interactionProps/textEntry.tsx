@@ -102,6 +102,7 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
         <TextRow
           id="textEntry.length"
           label={editorT('page.props.inline.boxLength')}
+          hint={editorT('page.props.inline.boxLengthHint')}
           value={attr('expected-length')}
           onChange={(v) => {
             set('expected-length', v.replaceAll(/\D/g, ''));

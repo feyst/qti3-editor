@@ -317,10 +317,8 @@ function load(area: Area): AttributeRoundTripCase[] {
       });
       continue;
     }
-    if (row.schema !== 'asi-3.0.1') {
-      out.push(skip(`${row.schema} is not generated yet`));
-      continue;
-    }
+    // Only the ASI and CP schemas have attribute rows; another one needs its own generator.
+    if (row.schema !== 'asi-3.0.1') throw new Error(`${row.id}: no generator for ${row.schema}`);
     if (attribute === '{##other}*') {
       const strict = STRICT_WILDCARD[row.declaredIn ?? base.type ?? ''];
       if (strict) {

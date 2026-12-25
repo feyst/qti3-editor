@@ -31,7 +31,10 @@ export const POINT_TEXTS = {
   'editor.graphic.pprops.moveInside': 'Move the point inside',
   'editor.graphic.pprops.outside': 'The correct point lies outside its area.',
   'editor.graphic.pprops.noPoint': 'This area has no correct point yet.',
-  'editor.graphic.pprops.noRow': 'Choose an area on the picture or in the list.',
+  'editor.graphic.pprops.noRow':
+    'Choose an area on the picture or in the list. The size of the area around a correct point sets how close is close enough.',
+  'editor.graphic.pprops.closeEnough':
+    'For each object you can set where it belongs and how close is close enough.',
   'editor.graphic.pprops.pointMoved': 'The correct point is inside its area now.',
   'editor.graphic.pprops.howPlace': 'How students place it',
   'editor.graphic.pprops.thisObject': 'This object',

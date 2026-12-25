@@ -114,7 +114,7 @@ describe('Match Properties set the XML (info§5.89)', () => {
     const heads = [...document.querySelectorAll('.qe-props-items thead th[scope="col"]')].map(
       (th) => th.textContent,
     );
-    expect(heads).toEqual(['At most', 'At least', 'Group', 'Fixed']);
+    expect(heads).toEqual(['Used at most', 'Used at least', 'Group', 'Fixed']);
   });
 
   it('Attributes of the lists: id goes to the left or the right qti-simple-match-set', () => {

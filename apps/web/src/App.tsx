@@ -1,3 +1,4 @@
+import { languageInfo } from '@qti3-editor/ui';
 import { ShellServicesProvider } from '@qti3-editor/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
@@ -24,6 +25,7 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = i18n.language;
+    document.documentElement.dir = languageInfo(i18n.language)?.rtl ? 'rtl' : 'ltr';
   }, []);
 
   return (

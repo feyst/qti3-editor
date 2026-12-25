@@ -54,6 +54,11 @@ const ACRONYMS = { durationGTE: 'qti-duration-gte', durationLT: 'qti-duration-lt
 /** The 3.0 element for a 2.x element name, and the rule that found it. */
 function elementTarget(n) {
   if (ACRONYMS[n] && e3[ACRONYMS[n]]) return { to: ACRONYMS[n], rule: 'kebab-acronym' };
+  // An element of the 2.2 HTML5 vocabulary that 3.0 also has keeps its name: 2.2 qh5:label (the
+  // form caption, imsqtiv2p2_html5_v1p0.xsd) is 3.0 label (BaseHTML5FlowDType), not qti-label. The
+  // QTI label of an inline choice interaction (imsqti_v2p2.xsd, Label.Type) shares the local name;
+  // the converter tells them apart by namespace (convert.ts).
+  if (VERSIONS.some((v) => inv[v][n]?.ns?.includes('html5')) && e3[n]) return { to: n, rule: 'same-name' };
   const q = `qti-${kebab(n)}`;
   if (e3[q]) return { to: q, rule: 'prefix-kebab' };
   if (e3[n]) return { to: n, rule: 'same-name' };
@@ -264,7 +269,8 @@ for (const v of VERSIONS) {
         pairs.get(key).versions.push(v);
         continue;
       }
-      const tc = targets.get(c);
+      // The label of an inline choice interaction is the QTI label (see elementTarget).
+      const tc = p === 'inlineChoiceInteraction' && c === 'label' ? 'qti-label' : targets.get(c);
       const row = { id: id('st', p, c), versions: [v], from: { parent: p, child: c }, to: tp && tc ? { parent: tp, child: tc } : null };
       pairs.set(key, row);
       if (!tc) {
@@ -358,6 +364,43 @@ for (const r of [...rows.elements, ...rows.attributes]) {
   if (typeof r.to === 'string') r.to = r.from === 'matchTable' ? 'qti-interpolation-table' : 'qti-interpolation-table-entry';
   else if (r.to) r.to = { ...r.to, element: r.to.element.replace('match', 'interpolation') };
 }
+
+// ---- second reading (spec-analist, 2026-12-25) ------------------------------------------------------
+// The judgements of rows with review:true, checked against the specification text and the schemas.
+// A row named here gets review:false and the judgement appended to its reason (or note).
+const SPEC_READING = {
+  'at:choiceInteraction:@orientation':
+    'Second reading: the 2.2 schema already has default vertical (imsqti_v2p2.xsd orientation.ChoiceInteraction.Attr), as 3.0 (info§5.30.4); 2.1 has no default in schema or text (info 2.1 choiceInteraction: [0..1], no default). orientation is only a rendering hint and deprecated in 3.0, so an absent attribute stays absent.',
+  'at:itemSessionControl:@allowComment':
+    'Second reading: 2.2 already has default false (imsqti_v2p2.xsd allowComment.ItemSessionControl.Attr), as 3.0 (info§7.19.5); 2.1 gives none in schema or text. An absent attribute stays absent and reads as false.',
+  'at:itemSessionControl:@validateResponses':
+    'Second reading: 2.2 already has default false (imsqti_v2p2.xsd validateResponses.ItemSessionControl.Attr), as 3.0 (info§7.19.7); 2.1 gives none in schema or text. An absent attribute stays absent and reads as false.',
+  'at:mapEntry:@caseSensitive':
+    'Second reading: 2.2 already has default false (imsqti_v2p2.xsd caseSensitive.MapEntry.Attr), as 3.0 (info§7.21.3 "The default value is false"). In 2.1 the text makes it required ([1]) while the 2.1 schema makes it optional; a 2.1 entry without it is read as false and reported (warning).',
+  'at:outcomeDeclaration:@normalMinimum':
+    'Second reading: no default in 2.1 or 2.2 (schema and 2.1 text: [0..1], none); 3.0 default 0.0 (info§4.5.8), which "has no effect on responseProcessing", only on a normalised score. An absent attribute stays absent.',
+  'at:positionObjectInteraction:@centrePoint':
+    'Second reading: the 2.1 schema spells centrePoint (imsqti_v2p1.xsd centrePoint.PositionObjectInteraction.Attr), the 2.2 schema centerPoint, 3.0 center-point (info§5.107.1).',
+  'ns:mathml2':
+    'Second reading: 2.1 and 2.2 import mathml2.xsd under http://www.w3.org/1998/Math/MathML; 3.0 imports mathml3.xsd under the same namespace (imsqti_asiv3p0p1_v1p0.xsd). The 2.2 MathML 3 namespace http://www.w3.org/2010/Math/MathML is the row ns:mathml3.',
+  'ns:ssml':
+    'Second reading: 2.2 imports ssmlv1p1-core.xsd under http://www.w3.org/2010/10/synthesis, 3.0 the same core under http://www.w3.org/2001/10/synthesis, the namespace of W3C SSML 1.1; only the namespace changes.',
+  'rp-template-score-type':
+    'Second reading: "SCORE MUST be a float" (info§2.2.2.3, again in info§4.5). The rule converts only with a standard template, where the template sets a float; with rules of its own the integer operators on SCORE could change, so there it is reported, not converted.',
+  'rq:rubricBlock:@use':
+    'Second reading: use is required on RubricBlockDType (every qti-rubric-block in item content, also nested), values instructions, scoring, navigation; optional on TestRubricBlockDType (section, test part). How a value is derived is not in the specification: it is a rule of the converter.',
+};
+const STRUCTURE_READING = (r) =>
+  r.to.parent === 'qti-stimulus-body'
+    ? 'Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).'
+    : 'Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).';
+for (const list of Object.values(rows))
+  for (const r of list) {
+    const reading = SPEC_READING[r.id] ?? (r.id.startsWith('st:') && r.rule === 'not-allowed' && r.review ? STRUCTURE_READING(r) : undefined);
+    if (!reading || !r.review) continue;
+    r.reason = r.reason ? `${r.reason} ${reading}` : reading;
+    r.review = false;
+  }
 
 // ---- unique ids and the hand-kept fields ----------------------------------------------------------
 // status, tests and note are kept by hand; they survive a new generation per id (as in

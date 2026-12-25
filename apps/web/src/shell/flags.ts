@@ -14,6 +14,20 @@ export const flags = {
       /* storage unavailable: the flag is simply not remembered */
     }
   },
+  getText(name: string): string | null {
+    try {
+      return window.localStorage.getItem(`qti3-editor.text.${name}`);
+    } catch {
+      return null;
+    }
+  },
+  setText(name: string, value: string): void {
+    try {
+      window.localStorage.setItem(`qti3-editor.text.${name}`, value);
+    } catch {
+      /* not remembered */
+    }
+  },
   getNumber(name: string, fallback: number): number {
     try {
       const raw = window.localStorage.getItem(`qti3-editor.num.${name}`);

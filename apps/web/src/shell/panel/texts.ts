@@ -7,7 +7,7 @@ export const PANEL_TEXTS = {
   'props.sec.tools': 'Accessibility and tools',
   'props.sec.look': 'Look',
   'props.sec.more': 'More',
-  'props.sec.changed': 'changed',
+  'props.sec.changed': 'in use',
   'props.part.area': 'Area {{n}}',
   'props.part.object': 'Object {{n}}',
   // Stylesheets of an item and of a shared text (qti-stylesheet, info§7.36)
@@ -16,11 +16,12 @@ export const PANEL_TEXTS = {
   'props.styles.item.title': 'Stylesheets of this item',
   'props.styles.item.intro':
     'Stylesheets set how this item looks in the player. The path is relative to the item file.',
-  'props.styles.item.none': 'This item has no stylesheets.',
+  'props.styles.item.none':
+    'This item has no stylesheets, so the player decides how it looks. A stylesheet is a file that sets fonts and colours.',
   'props.styles.stimulus.title': 'Stylesheets of this text',
   'props.styles.stimulus.intro':
     'These stylesheets style this text only, not the questions of the items that use it. The path is relative to the text file.',
-  'props.styles.stimulus.none': 'This text has no stylesheets.',
+  'props.styles.stimulus.none': 'This text has no stylesheets, so the player decides how it looks.',
   'props.pathLabel': 'Where this is',
   'props.kind.paragraph': 'Paragraph',
   'props.kind.heading': 'Heading',

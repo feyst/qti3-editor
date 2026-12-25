@@ -379,6 +379,9 @@ export function PositionProperties({ ctx }: { ctx: InteractionPropsContext }) {
       </Slot>
       <Slot id="correct">
         {row && object ? <ScoringChoice ctx={objectContext(ctx, object, row.id)} /> : null}
+        {row && object ? null : (
+          <p className="qe-hint">{editorT('editor.graphic.pprops.closeEnough')}</p>
+        )}
         <p className="qe-hint" data-hint="position.total">
           {editorT('editor.graphic.position.total', {
             points: graphic.stagePoints(xml, ctx.state),

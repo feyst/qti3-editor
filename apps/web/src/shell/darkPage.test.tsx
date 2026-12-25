@@ -82,3 +82,29 @@ describe('View > Dark page', () => {
     expect(document.documentElement.getAttribute('data-page')).toBe('dark');
   });
 });
+
+describe('View > Theme is kept (ADR 0005)', () => {
+  it('a chosen theme is there at the next start; "Same as system" too', () => {
+    osDark(false);
+    const { runtime } = started();
+    expect(runtime.store.getState().theme).toBe('system');
+    act(() => {
+      runtime.services.commands.execute('view.theme.dark');
+    });
+    expect(createTestRuntime().runtime.store.getState().theme).toBe('dark');
+    // The Settings dialog sets the same state, without the command.
+    act(() => {
+      runtime.store.getState().set({ theme: 'light' });
+    });
+    expect(createTestRuntime().runtime.store.getState().theme).toBe('light');
+    act(() => {
+      runtime.store.getState().set({ theme: 'system' });
+    });
+    expect(createTestRuntime().runtime.store.getState().theme).toBe('system');
+  });
+
+  it('anything else that is stored reads as "Same as system"', () => {
+    localStorage.setItem('qti3-editor.text.theme', 'purple');
+    expect(createTestRuntime().runtime.store.getState().theme).toBe('system');
+  });
+});

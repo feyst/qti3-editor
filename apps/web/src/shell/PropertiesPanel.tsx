@@ -239,17 +239,22 @@ export function ItemProperties({ doc }: { doc: Doc }) {
   );
   const more = (
     <>
-      {row('item.label', t('props.item.label'), (f) => (
-        <input
-          {...f}
-          type="text"
-          className="qe-input"
-          value={doc.attrs.label}
-          onChange={(e) => {
-            set('label', e.target.value);
-          }}
-        />
-      ))}
+      {row(
+        'item.label',
+        t('props.item.label'),
+        (f) => (
+          <input
+            {...f}
+            type="text"
+            className="qe-input"
+            value={doc.attrs.label}
+            onChange={(e) => {
+              set('label', e.target.value);
+            }}
+          />
+        ),
+        { hint: t('props.item.labelHint') },
+      )}
       {row(
         'item.topHeading',
         editorT('page.props.topHeading'),
@@ -276,24 +281,29 @@ export function ItemProperties({ doc }: { doc: Doc }) {
         ),
         { hint: editorT('page.props.topHeading.hint') },
       )}
-      {row('item.adaptive', t('props.item.adaptive'), (f) => (
-        <input
-          {...f}
-          type="checkbox"
-          className="qe-checkbox"
-          checked={doc.attrs.adaptive}
-          onChange={(e) => {
-            // ---- 3c endattempt ---- hint buttons decide it; they say it for the whole item
-            const view = controller.page.editor(doc.id)?.view;
-            // Try again needs an adaptive item: turning adaptive off turns it off (section 2c).
-            if (!e.target.checked && item && retrySetting(item.root))
-              controller.page.replaceItem(doc.id, (it) => setRetry(it, null), 'try-again');
-            else if (view && hasHintButton(view.state.doc))
-              setAdaptiveOnButtons(view, e.target.checked);
-            else set('adaptive', e.target.checked);
-          }}
-        />
-      ))}
+      {row(
+        'item.adaptive',
+        t('props.item.adaptive'),
+        (f) => (
+          <input
+            {...f}
+            type="checkbox"
+            className="qe-checkbox"
+            checked={doc.attrs.adaptive}
+            onChange={(e) => {
+              // ---- 3c endattempt ---- hint buttons decide it; they say it for the whole item
+              const view = controller.page.editor(doc.id)?.view;
+              // Try again needs an adaptive item: turning adaptive off turns it off (section 2c).
+              if (!e.target.checked && item && retrySetting(item.root))
+                controller.page.replaceItem(doc.id, (it) => setRetry(it, null), 'try-again');
+              else if (view && hasHintButton(view.state.doc))
+                setAdaptiveOnButtons(view, e.target.checked);
+              else set('adaptive', e.target.checked);
+            }}
+          />
+        ),
+        { hint: t('props.item.adaptiveHint') },
+      )}
       {row('item.timeDependent', t('props.item.timeDependent'), (f) => (
         <input
           {...f}

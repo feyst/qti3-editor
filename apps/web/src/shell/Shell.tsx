@@ -319,6 +319,8 @@ export function Shell() {
     const root = document.documentElement;
     if (state.theme === 'system') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', state.theme);
+    // Kept here, so the View menu and the Settings dialog both count.
+    flags.setText('theme', state.theme);
   }, [state.theme]);
   // The page tokens decide what the attribute does: nothing outside the dark theme (tokens.css).
   useEffect(() => {

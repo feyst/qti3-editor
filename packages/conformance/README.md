@@ -252,7 +252,7 @@ Wire it in `src/rp/rp.test.ts` (ADR 0017: conformance depends on `qti-model`, ne
 round, so the adapter lives here):
 
 ```ts
-runRpCases(adapterAroundTheEngine); // runRpCases(null) registers one skipped test with the reason
+runRpCases(adapterAroundTheEngine);
 ```
 
 `runRpCases` registers one `specTest` per case (names `[specRef] id: title`). The coverage test

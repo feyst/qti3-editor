@@ -365,11 +365,11 @@ test.describe('Test outline', () => {
     // Calm Properties: Time starts closed in a new test and says "changed" only after a change.
     const time = props(page).locator('section[data-section-id="test-time"] > h3');
     await expect(time.locator('button')).toHaveAttribute('aria-expanded', 'false');
-    await expect(time).not.toContainText('changed');
+    await expect(time).not.toContainText('in use');
     await openPropsSection(page, 'Time');
     await props(page).getByLabel('At most (minutes)', { exact: true }).fill('30');
     await press(page, 'Tab');
-    await expect(time).toContainText('changed');
+    await expect(time).toContainText('in use');
 
     await focusRowOf(page, 'section', 'Section A');
     await page.getByRole('button', { name: 'Add items…' }).click();

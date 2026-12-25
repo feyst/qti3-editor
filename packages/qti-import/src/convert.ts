@@ -436,7 +436,10 @@ function convertElement(
 
   if (el.name === 'infoControl') return convertInfoControl(el, ctx, trail, path);
   if (el.name === 'matchTable') return matchTableToInterpolation(el, ctx, trail, path);
-  const target = ELEMENT_MAP[el.name];
+  // 2.2 has two label elements: the label of an inline choice interaction (QTI namespace,
+  // imsqti_v2p2.xsd Label.Type) is qti-label in 3.0; the HTML5 form caption (qh5:label) is the
+  // plain label of 3.0 (BaseHTML5FlowDType), which the mapping row el:label gives.
+  const target = el.name === 'label' && el.ns !== NS_HTML5_22 ? 'qti-label' : ELEMENT_MAP[el.name];
   if (target === undefined) {
     const reason = NO_ELEMENT[el.name] ?? 'This element has no QTI 3.0.1 counterpart.';
     const m = say(

@@ -1685,3 +1685,15 @@ footer:focus-visible {
   opacity: 0;
   pointer-events: none;
 }
+
+/* Chinese, Japanese and Korean share code points but not letter forms: the fonts of the language of
+   the app go first. */
+:root:lang(ja) {
+  --qe-font-scripts: 'Noto Sans CJK JP', 'Hiragino Sans', 'Yu Gothic UI', Meiryo;
+}
+:root:lang(ko) {
+  --qe-font-scripts: 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic';
+}
+:root:lang(zh-Hant) {
+  --qe-font-scripts: 'Noto Sans CJK TC', 'PingFang TC', 'Microsoft JhengHei';
+}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect } from 'vitest';
 import { formatRpValue, rpValueEquals } from './compare';
 import { specTest } from '../spec-test';
 import {
@@ -43,18 +43,12 @@ function testSessionTest(engine: TestSessionEngine, c: TestSessionCase): () => P
 }
 
 /**
- * One spec-bound test per test-session case. `null` registers one skipped test with the reason.
+ * One spec-bound test per test-session case.
  * Cases with an open question (an `ambiguity` without `decision`) or `skip` are skipped with the
  * reason in their name; they are never silently dropped.
  */
-export function runTestSessionCases(engine: TestSessionEngine | null): void {
-  describe(`test session cases (${engine?.name ?? 'no engine'})`, () => {
-    if (!engine) {
-      it.skip('no test-session engine wired yet: call runTestSessionCases(engine)', () => {
-        /* waiting for the engine */
-      });
-      return;
-    }
+export function runTestSessionCases(engine: TestSessionEngine): void {
+  describe(`test session cases (${engine.name})`, () => {
     for (const file of loadTestSessionCaseFiles()) {
       describe(file.subject, () => {
         for (const c of file.cases) {

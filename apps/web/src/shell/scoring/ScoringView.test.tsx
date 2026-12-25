@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { resolvePath, serializeItem } from '@qti3-editor/qti-model';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CONTROLS } from '../controls';
 import { activeDoc } from '../store';
@@ -333,7 +333,7 @@ describe('UI to XML: rules, variables and Try scoring (ADR 0034)', () => {
     expect(written()).toMatch(/identifier="MAXSCORE"[\s\S]*?<qti-value>3<\/qti-value>/);
   });
 
-  it('Evaluate formula says the value; example students become columns; the sentences can be Dutch', () => {
+  it('Evaluate formula says the value; example students become columns; the sentences can be Dutch', async () => {
     const { runtime } = rulesEditable();
     const announce = vi.spyOn(runtime.controller, 'announce');
     tryButton('Use correct answers');
@@ -345,7 +345,10 @@ describe('UI to XML: rules, variables and Try scoring (ADR 0034)', () => {
     fireEvent.change(screen.getByLabelText('Language of the sentences'), {
       target: { value: 'nl' },
     });
-    expect(rows()[0]?.textContent).toContain('Als');
+    // The Dutch sentences are fetched when they are asked for.
+    await waitFor(() => {
+      expect(rows()[0]?.textContent).toContain('Als');
+    });
   });
 });
 

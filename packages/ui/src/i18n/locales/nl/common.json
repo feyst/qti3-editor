@@ -468,9 +468,11 @@
     },
     "item": {
       "title": "Titel",
-      "label": "Label",
+      "label": "Label voor eigen gebruik",
+      "labelHint": "Sommige systemen tonen het in lijsten. Leerlingen zien het niet.",
       "language": "Taal",
-      "adaptive": "Adaptief",
+      "adaptive": "De leerling kan vaker dan één keer inleveren (adaptief)",
+      "adaptiveHint": "De scoring bepaalt wanneer de vraag klaar is. Hintknoppen en opnieuw proberen hebben dit nodig.",
       "tryAgain": "Na een fout antwoord kan de leerling het opnieuw proberen",
       "tryAgainOff": "Uit: het eerste antwoord dat de leerling inlevert, sluit de vraag af.",
       "tryAgainOn": "Feedback over het antwoord verschijnt alleen bij de laatste poging; een hint blijft staan. Het item is adaptief.",
@@ -489,7 +491,7 @@
       "toolName": "Naam van het programma",
       "toolVersion": "Versie van het programma",
       "titleRequired": "Geef het item een titel, zodat je het in het pakket terugvindt.",
-      "titleHint": "Zichtbaar in het pakketvenster en in toetsoverzichten."
+      "titleHint": "Zichtbaar in het pakketvenster en in toetsoverzichten. Leeg gelaten tonen het tabblad en het pakketvenster de eerste regel van de vraag."
     },
     "choice": {
       "maxChoices": "Hoogste aantal antwoorden",
@@ -744,6 +746,8 @@
     "close": "Sluiten",
     "language": "Taal van de app",
     "languageSystem": "Zoals het systeem",
+    "languageSearch": "Talen zoeken",
+    "languageNone": "Geen taal gevonden.",
     "languageNote": "Geldt vanaf de volgende keer dat je de editor start of de pagina opnieuw laadt. De taal van je vragen verandert niet."
   }
 }

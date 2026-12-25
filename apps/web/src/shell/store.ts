@@ -239,6 +239,12 @@ function blankDoc(id: string, title = ''): Doc {
   };
 }
 
+/** View > Theme as chosen last time on this computer. */
+function keptTheme(): ShellState['theme'] {
+  const kept = flags.getText('theme');
+  return kept === 'light' || kept === 'dark' ? kept : 'system';
+}
+
 export function createShellStore(): ShellStore {
   return createStore<ShellState & ShellActions>()((set, get) => ({
     docs: [],
@@ -251,7 +257,7 @@ export function createShellStore(): ShellStore {
     showQtiNames: false,
     find: NO_FIND,
     whoSees: false,
-    theme: 'system',
+    theme: keptTheme(),
     darkPage: flags.get('darkPage'),
     infobarDismissed: false,
     propsTab: 'properties',

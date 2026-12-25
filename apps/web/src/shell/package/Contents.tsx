@@ -670,7 +670,7 @@ export function Contents({
               patch({ bulk: true });
             }}
           >
-            {tickedCount === 1 ? pk('bulk.labelOne') : pk('bulk.label', { count: tickedCount })}
+            {pk('bulk.label', { count: tickedCount })}
           </button>
           <button
             type="button"

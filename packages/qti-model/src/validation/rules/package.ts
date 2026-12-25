@@ -338,6 +338,23 @@ function lomText(el: XmlElement | undefined, inner: string): string | undefined 
   return (node ? textOf(node) : textOf(el)).trim();
 }
 
+/** The title string of the label in the language of the file, else one without language, else the first. */
+function lomTitle(title: XmlElement | undefined, lang: string | undefined): string | undefined {
+  if (!title) return undefined;
+  const strings = kids(title, 'string');
+  const of = (s: XmlElement): string => (attr(s, 'language') ?? '').toLowerCase();
+  const wanted = (lang ?? '').toLowerCase();
+  const primary = (l: string): string => l.split('-')[0] ?? '';
+  const string =
+    (wanted
+      ? (strings.find((s) => of(s) === wanted) ??
+        strings.find((s) => primary(of(s)) === primary(wanted)))
+      : undefined) ??
+    strings.find((s) => of(s) === '') ??
+    strings[0];
+  return (string ? textOf(string) : textOf(title)).trim();
+}
+
 export const PKG_04 = defineRule({
   id: 'PKG-04',
   scopes: ['item', 'stimulus', 'test', 'section'],
@@ -355,7 +372,7 @@ export const PKG_04 = defineRule({
         .flatMap((l) => kids(l, 'general'))[0];
       if (!lom) continue;
       const identifier = lomText(kids(lom, 'identifier')[0], 'entry');
-      const title = lomText(kids(lom, 'title')[0], 'string');
+      const title = lomTitle(kids(lom, 'title')[0], attr(doc.root, 'xml:lang'));
       const hasIdentifier = isQ(doc.root, 'qti-assessment-item', 'qti-assessment-test');
       const docId = attr(doc.root, 'identifier');
       const docTitle = attr(doc.root, 'title');

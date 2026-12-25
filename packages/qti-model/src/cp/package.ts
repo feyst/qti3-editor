@@ -1014,12 +1014,50 @@ export function followItemTitle(
   itemPath: string,
   oldTitle: string,
   newTitle: string,
+  /** The `xml:lang` of the item before and after, when it changed: the label moves with it. */
+  language?: { readonly from?: string; readonly to?: string },
 ): void {
   const root = pkg.manifest.root;
   for (const r of getResources(root)) {
     if (canonicalResourceType(r.type) !== 'imsqti_item_xmlv3p0' || r.href === undefined) continue;
     if (resolvePackagePath(`${baseOf(root, r.element)}x`, r.href) !== itemPath) continue;
     fillEmptyLomTitle(r.element, newTitle, undefined, oldTitle);
+    if (language) retagLomTitle(r.element, newTitle, language.from, language.to);
+  }
+}
+
+/**
+ * The LOM title in the old language of the item, when it says the item's title, takes the new
+ * language (no `language` when the item names none). A label with its own text or one that already
+ * has the new language stays.
+ */
+function retagLomTitle(
+  resource: XmlElement,
+  title: string,
+  from: string | undefined,
+  to: string | undefined,
+): void {
+  if (!from || from === to) return;
+  const elements = (el: XmlElement, name: string): XmlElement[] =>
+    el.children.filter((c): c is XmlElement => c.kind === 'element' && c.name === name);
+  const titles = elements(resource, 'metadata')
+    .flatMap((m) => elements(m, 'lom'))
+    .flatMap((l) => elements(l, 'general'))
+    .flatMap((g) => elements(g, 'title'));
+  for (const t of titles) {
+    const strings = elements(t, 'string');
+    if (to && strings.some((s) => s.attributes['language'] === to)) continue;
+    const own = strings.find(
+      (s) =>
+        s.attributes['language'] === from &&
+        s.children
+          .map((c) => (c.kind === 'text' ? c.value : ''))
+          .join('')
+          .trim() === title.trim(),
+    );
+    if (!own) continue;
+    if (to) own.attributes['language'] = to;
+    else delete own.attributes['language'];
   }
 }
 

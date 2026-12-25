@@ -19,7 +19,7 @@ it on every element (ADR 0008); the second asks each row for its own. Read both.
 | Category | Elements UI | Elements tests | Attributes UI (shared incl.) | Attributes tests (shared incl.) | Attributes UI per row | Attributes tests per row | of which round trip only | Round trip: model | Round trip: via the editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) | 100.0% (56/56) | 100.0% (59/59) | 0 | 100.0% (59/59) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.2% (185/2012) | 100.0% (2050/2050) | 1685 | 100.0% (2050/2050) | 100.0% (2050/2050) |
+| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.2% (185/2012) | 100.0% (2050/2050) | 1681 | 100.0% (2050/2050) | 100.0% (2050/2050) |
 | Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 0 | 100.0% (72/72) | 100.0% (72/72) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (80/80) | 100.0% (80/80) | 100.0% (4174/4174) | 100.0% (4363/4363) | 2.4% (102/4174) | 100.0% (4363/4363) | 3599 | 100.0% (4363/4363) | 100.0% (4363/4363) |
 | Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) | 10.5% (20/191) | 100.0% (194/194) | 144 | 100.0% (194/194) | 100.0% (194/194) |
@@ -54,7 +54,7 @@ Both leave out rows exempt from tests, as the other test columns.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 18068; linked to at least one matrix row: 17316.
+- Tests that name a spec reference: 18069; linked to at least one matrix row: 17317.
 - References to a section without a matrix row, in tests that link to no row at all: 202.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 108.
 - References to the QTI 2.x import matrix or a standard template (checked against spec/mapping and spec/rptemplates, no row here): 39.

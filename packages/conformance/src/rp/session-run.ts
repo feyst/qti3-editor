@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect } from 'vitest';
 import { SPEC_DIR } from '../paths';
 import { specTest } from '../spec-test';
 import { RPTEMPLATE_BASE } from './build';
@@ -60,18 +60,12 @@ function sessionTest(engine: SessionEngine, c: SessionCase): () => Promise<void>
 }
 
 /**
- * One spec-bound test per item-session case. `null` registers one skipped test with the reason.
+ * One spec-bound test per item-session case.
  * Cases with an open question (an `ambiguity` without `decision`) or `skip` are skipped with the
  * reason in their name; they are never silently dropped.
  */
-export function runSessionCases(engine: SessionEngine | null): void {
-  describe(`item session cases (${engine?.name ?? 'no engine'})`, () => {
-    if (!engine) {
-      it.skip('no item-session engine wired yet: call runSessionCases(engine)', () => {
-        /* waiting for the engine */
-      });
-      return;
-    }
+export function runSessionCases(engine: SessionEngine): void {
+  describe(`item session cases (${engine.name})`, () => {
     for (const file of loadSessionCaseFiles()) {
       describe(file.subject, () => {
         for (const c of file.cases) {

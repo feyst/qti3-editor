@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect } from 'vitest';
 import { specTest } from '../spec-test';
 import { formatRpValue, rpValueEquals } from './compare';
 import { loadOutcomeCaseFiles, loadTemplateCaseFiles } from './extra-load';
@@ -103,17 +103,11 @@ function templateTest(engine: TemplateEngine, c: TemplateCase): () => Promise<vo
 }
 
 /**
- * One spec-bound test per template-processing case. `null` registers one skipped test with the
- * reason. Cases with an open question or `skip` are skipped with the reason in their name.
+ * One spec-bound test per template-processing case.
+ * Cases with an open question or `skip` are skipped with the reason in their name.
  */
-export function runTemplateCases(engine: TemplateEngine | null): void {
-  describe(`template processing cases (${engine?.name ?? 'no engine'})`, () => {
-    if (!engine) {
-      it.skip('no template-processing engine wired yet: call runTemplateCases(engine)', () => {
-        /* waiting for the engine */
-      });
-      return;
-    }
+export function runTemplateCases(engine: TemplateEngine): void {
+  describe(`template processing cases (${engine.name})`, () => {
     for (const file of loadTemplateCaseFiles()) {
       describe(file.subject, () => {
         for (const c of file.cases) {
@@ -144,15 +138,9 @@ function outcomeTest(engine: OutcomeEngine, c: OutcomeCase): () => Promise<void>
   };
 }
 
-/** One spec-bound test per outcome-processing case; `null` registers one skipped test. */
-export function runOutcomeCases(engine: OutcomeEngine | null): void {
-  describe(`outcome processing cases (${engine?.name ?? 'no engine'})`, () => {
-    if (!engine) {
-      it.skip('no outcome-processing engine wired yet: call runOutcomeCases(engine)', () => {
-        /* waiting for the engine */
-      });
-      return;
-    }
+/** One spec-bound test per outcome-processing case. */
+export function runOutcomeCases(engine: OutcomeEngine): void {
+  describe(`outcome processing cases (${engine.name})`, () => {
     for (const file of loadOutcomeCaseFiles()) {
       describe(file.subject, () => {
         for (const c of file.cases) {

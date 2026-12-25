@@ -408,6 +408,22 @@ describe('what stays', () => {
     expect(r.output).not.toContain('2010/10/synthesis');
   });
 
+  it('[import:el:label | info§5.82] the HTML5 label of 2.2 stays a label; the label of an inline choice becomes qti-label', async () => {
+    const decl = `<responseDeclaration identifier="R" cardinality="single" baseType="identifier"/>
+`;
+    const r = convertQti2(
+      item(
+        `<p>Name <label xmlns="http://www.imsglobal.org/xsd/imsqtiv2p2_html5_v1p0">your town</label>, then pick <inlineChoiceInteraction responseIdentifier="R" shuffle="false"><label>Choose</label><inlineChoice identifier="A">a</inlineChoice><inlineChoice identifier="B">b</inlineChoice></inlineChoiceInteraction>.</p>`,
+        decl,
+      ),
+    );
+    expect(codes(r.report)).not.toContain('import.child-not-allowed');
+    expect(r.output).toContain('<p>Name <label>your town</label>');
+    expect(r.output).toContain('<qti-label>Choose</qti-label>');
+    const v = await validateXsd({ 'i.xml': r.output ?? '' }, 'asi-3.0.1');
+    expect(v['i.xml']?.errors).toEqual([]);
+  });
+
   it('keeps text, comments and whitespace of the content', () => {
     const r = convertQti2(item(`<!-- note --><p>  keep   this </p>`));
     expect(r.output).toContain('<!-- note -->');

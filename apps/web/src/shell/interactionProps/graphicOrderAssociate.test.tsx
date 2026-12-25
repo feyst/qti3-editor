@@ -132,6 +132,34 @@ function setup(kind: 'graphic-order' | 'graphic-associate') {
   };
 }
 
+describe('Messages the specification does not define for graphic associate', () => {
+  it('[asi-3.0.1:qti-graphic-associate-interaction/@data-*] are not offered, and a message that was read is kept', () => {
+    const t = setup('graphic-associate');
+    let pos = -1;
+    t.editor.view.state.doc.descendants((n, p) => {
+      if (n.type.name === 'interaction') pos = p;
+      return true;
+    });
+    const node = t.editor.view.state.doc.nodeAt(pos);
+    if (!node) throw new Error('no object');
+    const xml = node.attrs['xml'] as XmlElement;
+    t.editor.view.dispatch(
+      t.editor.view.state.tr.setNodeMarkup(pos, undefined, {
+        ...node.attrs,
+        xml: {
+          ...xml,
+          attributes: { ...xml.attributes, 'data-min-selections-message': 'Connect more' },
+        },
+      }),
+    );
+    t.view.rerender(t.ui());
+    expect(document.querySelector('[data-control-id="graphic.messageFew"]')).toBeNull();
+    expect(document.querySelector('[data-control-id="graphic.messageMany"]')).toBeNull();
+    t.change('graphic.authorLabel', 'Plants');
+    expect(t.xml()).toContain('data-min-selections-message="Connect more"');
+  });
+});
+
 describe('Graphic order Properties set the XML', () => {
   it('[vocab§1.2.5] [vocab§1.2.10] the selection classes are not offered: the specification describes them for hotspot and graphic gap match only', () => {
     setup('graphic-order');

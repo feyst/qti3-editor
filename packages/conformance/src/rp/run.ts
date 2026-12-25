@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect } from 'vitest';
 import { SPEC_DIR } from '../paths';
 import { specTest } from '../spec-test';
 import { RPTEMPLATE_BASE, buildItemXml } from './build';
@@ -17,19 +17,12 @@ function resolveTemplate(uri: string): string {
 /**
  * Registers one spec-bound test per RP case and runs it against `engine`.
  *
- * Pass `null` while there is no engine: one skipped test names the reason. Cases with an open
- * `ambiguity` (no `decision`) and cases with `skip` are skipped with their reason in the test
- * name; they are never silently dropped.
+ * Cases with an open `ambiguity` (no `decision`) and cases with `skip` are skipped with their
+ * reason in the test name; they are never silently dropped.
  */
-export function runRpCases(engine: RpEngine | null): void {
+export function runRpCases(engine: RpEngine): void {
   const files = loadRpCaseFiles();
-  describe(`response processing cases (${engine?.name ?? 'no engine'})`, () => {
-    if (!engine) {
-      it.skip('no RP engine wired yet: call runRpCases(engine), see packages/conformance/README.md', () => {
-        /* waiting for the engine */
-      });
-      return;
-    }
+  describe(`response processing cases (${engine.name})`, () => {
     for (const file of files) {
       describe(file.subject, () => {
         for (const c of file.cases) {

@@ -1,3 +1,4 @@
+import { APP_LANGUAGES, loadLanguage } from '../../i18n';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { PointsTab } from './PointsTab';
 import { RulesTab, type Columns } from './RulesTab';
@@ -14,10 +15,6 @@ import { hasDraws } from '../template/drawsStore';
 import { TemplateRulesTab } from '../template/TemplateRulesTab';
 import './scoring.css';
 
-const LANGS = [
-  ['en', 'English'],
-  ['nl', 'Nederlands'],
-] as const;
 const BASE_TABS: ScoringTab[] = ['points', 'variables', 'rules'];
 
 const templateName = (uri: string): string => /([^/]+?)(?:\.xml)?$/.exec(uri.trim())?.[1] ?? uri;
@@ -163,11 +160,15 @@ export function ScoringView({ doc }: { doc: Doc }) {
                 className="qe-input"
                 value={ui.lang}
                 onChange={(e) => {
-                  sc.patch({ lang: e.target.value === 'nl' ? 'nl' : 'en' });
+                  const lang = e.target.value;
+                  // The sentences of another language than the app's are fetched first.
+                  void loadLanguage(lang).then(() => {
+                    sc.patch({ lang });
+                  });
                 }}
               >
-                {LANGS.map(([code, name]) => (
-                  <option key={code} value={code}>
+                {APP_LANGUAGES.map(({ code, name }) => (
+                  <option key={code} value={code} lang={code}>
                     {name}
                   </option>
                 ))}

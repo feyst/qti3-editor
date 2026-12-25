@@ -56,7 +56,8 @@ export function questionOfControl(id: string): string | null {
 export function questionsOfControl(id: string, xsdPaths: readonly string[]): string[] | null {
   const own = questionOfControl(id);
   if (own) return [own];
-  if (!id.startsWith('ixclass.') && !id.startsWith('ix.')) return null;
+  // The messages: the pictures for which the specification defines them, not every one (info§5.30.6).
+  if (!['ixclass.', 'ix.', 'graphic.message'].some((prefix) => id.startsWith(prefix))) return null;
   const elements = xsdPaths.map((path) => path.split('/')[0] ?? '').filter((e) => KNOWN.has(e));
   return elements.length > 0 ? [...new Set(elements)] : null;
 }
@@ -146,6 +147,8 @@ export function hiddenOf(id: string): HiddenSetting | undefined {
 }
 
 export const HIDDEN: Readonly<Record<string, HiddenSetting>> = {
+  'graphic.associate.matchMax': { reveal: null, reason: 'search.hidden.area' },
+  'pci.settingValue': { reveal: null, reason: 'search.hidden.noSettings' },
   'graphic.order.min': { reveal: 'graphic.order.which', reason: 'search.hidden.orderUpTo' },
   'graphic.order.keep': { reveal: null, reason: 'search.hidden.keepOrder' },
   'graphic.order.warnAgain': { reveal: null, reason: 'search.hidden.keepOrder' },

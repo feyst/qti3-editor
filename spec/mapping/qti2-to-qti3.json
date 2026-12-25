@@ -16,13 +16,13 @@
    "A": 1966,
    "B": 166,
    "C": 22,
-   "review": 6
+   "review": 0
   },
   "structure": {
-   "total": 428,
-   "C": 133,
-   "B": 295,
-   "review": 133
+   "total": 345,
+   "C": 45,
+   "B": 300,
+   "review": 0
   },
   "resourceTypes": {
    "total": 12,
@@ -40,12 +40,12 @@
    "A": 12,
    "B": 3,
    "C": 1,
-   "review": 4
+   "review": 1
   },
   "required": {
    "total": 1,
    "B": 1,
-   "review": 1
+   "review": 0
   }
  },
  "elements": [
@@ -1719,11 +1719,11 @@
     "2.2"
    ],
    "from": "label",
-   "to": "qti-label",
+   "to": "label",
    "class": "A",
-   "rule": "prefix-kebab",
+   "rule": "same-name",
    "fromNamespace": "qti-html5-2.2",
-   "specRef": "info§5.82#Data_Label",
+   "specRef": "info§5.13#Data_BaseHTML5Flow",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every element row > converts, or is reported where QTI 3.0 does not allow it"
@@ -11092,8 +11092,8 @@
     "from": null,
     "to": "vertical"
    },
-   "review": true,
-   "reason": "3.0 gives this attribute the default vertical; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out.",
+   "review": false,
+   "reason": "3.0 gives this attribute the default vertical; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: the 2.2 schema already has default vertical (imsqti_v2p2.xsd orientation.ChoiceInteraction.Attr), as 3.0 (info§5.30.4); 2.1 has no default in schema or text (info 2.1 choiceInteraction: [0..1], no default). orientation is only a rendering hint and deprecated in 3.0, so an absent attribute stays absent.",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -28561,8 +28561,8 @@
     "from": null,
     "to": "false"
    },
-   "review": true,
-   "reason": "3.0 gives this attribute the default false; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out.",
+   "review": false,
+   "reason": "3.0 gives this attribute the default false; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: 2.2 already has default false (imsqti_v2p2.xsd allowComment.ItemSessionControl.Attr), as 3.0 (info§7.19.5); 2.1 gives none in schema or text. An absent attribute stays absent and reads as false.",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -28699,8 +28699,8 @@
     "from": null,
     "to": "false"
    },
-   "review": true,
-   "reason": "3.0 gives this attribute the default false; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out.",
+   "review": false,
+   "reason": "3.0 gives this attribute the default false; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: 2.2 already has default false (imsqti_v2p2.xsd validateResponses.ItemSessionControl.Attr), as 3.0 (info§7.19.7); 2.1 gives none in schema or text. An absent attribute stays absent and reads as false.",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -29062,7 +29062,7 @@
     "attribute": "aria-controls"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "aria-controls"
    },
    "class": "A",
@@ -29083,7 +29083,7 @@
     "attribute": "aria-describedby"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "aria-describedby"
    },
    "class": "A",
@@ -29104,7 +29104,7 @@
     "attribute": "aria-flowto"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "aria-flowto"
    },
    "class": "A",
@@ -29125,7 +29125,7 @@
     "attribute": "aria-hidden"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "aria-hidden"
    },
    "class": "A",
@@ -29146,7 +29146,7 @@
     "attribute": "aria-label"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "aria-label"
    },
    "class": "A",
@@ -29167,7 +29167,7 @@
     "attribute": "aria-labelledby"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "aria-labelledby"
    },
    "class": "A",
@@ -29188,7 +29188,7 @@
     "attribute": "aria-level"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "aria-level"
    },
    "class": "A",
@@ -29209,7 +29209,7 @@
     "attribute": "aria-live"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "aria-live"
    },
    "class": "A",
@@ -29230,7 +29230,7 @@
     "attribute": "aria-orientation"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "aria-orientation"
    },
    "class": "A",
@@ -29251,7 +29251,7 @@
     "attribute": "aria-owns"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "aria-owns"
    },
    "class": "A",
@@ -29272,12 +29272,12 @@
     "attribute": "class"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "class"
    },
    "class": "A",
    "rule": "same-name",
-   "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
+   "specRef": "info§5.16.2#DataCharacteristic_BaseSequence.Attr_class",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -29293,12 +29293,12 @@
     "attribute": "dir"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "dir"
    },
    "class": "A",
    "rule": "same-name",
-   "specRef": "info§5.20.7#DataCharacteristic_BaseSequenceXBase.Attr_dir",
+   "specRef": "info§5.16.6#DataCharacteristic_BaseSequence.Attr_dir",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -29314,12 +29314,12 @@
     "attribute": "id"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "id"
    },
    "class": "A",
    "rule": "same-name",
-   "specRef": "info§5.20.1#DataCharacteristic_BaseSequenceXBase.Attr_id",
+   "specRef": "info§5.16.1#DataCharacteristic_BaseSequence.Attr_id",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -29335,12 +29335,12 @@
     "attribute": "label"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "label"
    },
    "class": "A",
    "rule": "same-name",
-   "specRef": "info§5.20.5#DataCharacteristic_BaseSequenceXBase.Attr_label",
+   "specRef": "info§5.16.5#DataCharacteristic_BaseSequence.Attr_label",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -29356,7 +29356,7 @@
     "attribute": "role"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "role"
    },
    "class": "B",
@@ -29403,12 +29403,12 @@
     "attribute": "xml:lang"
    },
    "to": {
-    "element": "qti-label",
+    "element": "label",
     "attribute": "xml:lang"
    },
    "class": "A",
    "rule": "same-name",
-   "specRef": "info§5.20.4#DataCharacteristic_BaseSequenceXBase.Attr_language",
+   "specRef": "info§5.16.4#DataCharacteristic_BaseSequence.Attr_language",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -29781,8 +29781,8 @@
     "from": null,
     "to": "false"
    },
-   "review": true,
-   "reason": "3.0 gives this attribute the default false; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out.",
+   "review": false,
+   "reason": "3.0 gives this attribute the default false; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: 2.2 already has default false (imsqti_v2p2.xsd caseSensitive.MapEntry.Attr), as 3.0 (info§7.21.3 \"The default value is false\"). In 2.1 the text makes it required ([1]) while the 2.1 schema makes it optional; a 2.1 entry without it is read as false and reported (warning).",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported",
@@ -33252,8 +33252,8 @@
     "from": null,
     "to": "0.0"
    },
-   "review": true,
-   "reason": "3.0 gives this attribute the default 0.0; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out.",
+   "review": false,
+   "reason": "3.0 gives this attribute the default 0.0; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: no default in 2.1 or 2.2 (schema and 2.1 text: [0..1], none); 3.0 default 0.0 (info§4.5.8), which \"has no effect on responseProcessing\", only on a normalised score. An absent attribute stays absent.",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -34015,8 +34015,8 @@
    "class": "B",
    "rule": "renamed",
    "specRef": "info§5.107.1#DataCharacteristic_PositionObjectInteraction.Attr_center-point",
-   "reason": "the 2.1 schema spells it centrePoint; 2.2 and 3.0 centerPoint/center-point",
-   "review": true,
+   "reason": "the 2.1 schema spells it centrePoint; 2.2 and 3.0 centerPoint/center-point Second reading: the 2.1 schema spells centrePoint (imsqti_v2p1.xsd centrePoint.PositionObjectInteraction.Attr), the 2.2 schema centerPoint, 3.0 center-point (info§5.107.1).",
+   "review": false,
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -50799,236 +50799,6 @@
  ],
  "structure": [
   {
-   "id": "st:a:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "a",
-    "child": "label"
-   },
-   "to": {
-    "parent": "a",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside a.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:abbr:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "abbr",
-    "child": "label"
-   },
-   "to": {
-    "parent": "abbr",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside abbr.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:acronym:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "acronym",
-    "child": "label"
-   },
-   "to": {
-    "parent": "acronym",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside acronym.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:address:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "address",
-    "child": "label"
-   },
-   "to": {
-    "parent": "address",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside address.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:article:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "article",
-    "child": "label"
-   },
-   "to": {
-    "parent": "article",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside article.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:aside:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "aside",
-    "child": "label"
-   },
-   "to": {
-    "parent": "aside",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside aside.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:b:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "b",
-    "child": "label"
-   },
-   "to": {
-    "parent": "b",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside b.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:bdi:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "bdi",
-    "child": "label"
-   },
-   "to": {
-    "parent": "bdi",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside bdi.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:bdo:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "bdo",
-    "child": "label"
-   },
-   "to": {
-    "parent": "bdo",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside bdo.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:big:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "big",
-    "child": "label"
-   },
-   "to": {
-    "parent": "big",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside big.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
    "id": "st:blockquote:associateInteraction",
    "versions": [
     "2.1",
@@ -51045,8 +50815,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-associate-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-associate-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51069,8 +50839,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-choice-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-choice-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51093,8 +50863,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-custom-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-custom-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51117,8 +50887,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-drawing-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-drawing-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51141,8 +50911,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-extended-text-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-extended-text-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51165,8 +50935,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-feedback-block inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-feedback-block inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51189,8 +50959,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-gap-match-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-gap-match-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51213,8 +50983,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-graphic-associate-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-graphic-associate-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51237,8 +51007,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-graphic-gap-match-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-graphic-gap-match-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51261,8 +51031,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-graphic-order-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-graphic-order-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51285,8 +51055,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-hotspot-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-hotspot-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51309,8 +51079,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-hottext-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-hottext-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51352,8 +51122,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-match-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-match-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51376,8 +51146,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-media-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-media-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51400,8 +51170,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-order-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-order-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51424,8 +51194,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-position-object-stage inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-position-object-stage inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51448,8 +51218,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-select-point-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-select-point-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51472,8 +51242,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-slider-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-slider-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51496,8 +51266,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-template-block inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-template-block inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51520,8 +51290,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-upload-interaction inside blockquote.",
-   "review": true,
+   "reason": "3.0 does not allow qti-upload-interaction inside blockquote. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -51544,192 +51314,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-gap inside caption.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:caption:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "caption",
-    "child": "label"
-   },
-   "to": {
-    "parent": "caption",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside caption.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:cite:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "cite",
-    "child": "label"
-   },
-   "to": {
-    "parent": "cite",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside cite.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:code:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "code",
-    "child": "label"
-   },
-   "to": {
-    "parent": "code",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside code.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:dd:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "dd",
-    "child": "label"
-   },
-   "to": {
-    "parent": "dd",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside dd.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:dfn:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "dfn",
-    "child": "label"
-   },
-   "to": {
-    "parent": "dfn",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside dfn.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:div:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "div",
-    "child": "label"
-   },
-   "to": {
-    "parent": "div",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside div.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:dt:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "dt",
-    "child": "label"
-   },
-   "to": {
-    "parent": "dt",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside dt.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:em:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "em",
-    "child": "label"
-   },
-   "to": {
-    "parent": "em",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside em.",
-   "review": true,
+   "reason": "3.0 does not allow qti-gap inside caption. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -52747,16 +52333,14 @@
    },
    "to": {
     "parent": "qti-feedback-block",
-    "child": "qti-label"
+    "child": "label"
    },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-feedback-block.",
-   "review": true,
-   "status": "niet-omzetbaar",
+   "class": "B",
+   "rule": "wrap-in-content-body",
+   "reason": "In 3.0 qti-feedback-block holds its content in a qti-content-body.",
+   "status": "getest",
    "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
+    "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [info§5.120] wraps the content of feedback and rubric blocks in a qti-content-body"
    ]
   },
   {
@@ -53394,282 +52978,6 @@
    ]
   },
   {
-   "id": "st:feedbackInline:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "feedbackInline",
-    "child": "label"
-   },
-   "to": {
-    "parent": "qti-feedback-inline",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-feedback-inline.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:figcaption:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "figcaption",
-    "child": "label"
-   },
-   "to": {
-    "parent": "figcaption",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside figcaption.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:figure:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "figure",
-    "child": "label"
-   },
-   "to": {
-    "parent": "figure",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside figure.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:footer:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "footer",
-    "child": "label"
-   },
-   "to": {
-    "parent": "footer",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside footer.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:gapText:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "gapText",
-    "child": "label"
-   },
-   "to": {
-    "parent": "qti-gap-text",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-gap-text.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:h1:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "h1",
-    "child": "label"
-   },
-   "to": {
-    "parent": "h1",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside h1.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:h2:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "h2",
-    "child": "label"
-   },
-   "to": {
-    "parent": "h2",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside h2.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:h3:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "h3",
-    "child": "label"
-   },
-   "to": {
-    "parent": "h3",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside h3.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:h4:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "h4",
-    "child": "label"
-   },
-   "to": {
-    "parent": "h4",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside h4.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:h5:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "h5",
-    "child": "label"
-   },
-   "to": {
-    "parent": "h5",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside h5.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:h6:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "h6",
-    "child": "label"
-   },
-   "to": {
-    "parent": "h6",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside h6.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:header:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "header",
-    "child": "label"
-   },
-   "to": {
-    "parent": "header",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside header.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
    "id": "st:hottext:gap",
    "versions": [
     "2.1"
@@ -53685,8 +52993,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-gap inside qti-hottext.",
-   "review": true,
+   "reason": "3.0 does not allow qti-gap inside qti-hottext. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -53708,77 +53016,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-hottext inside qti-hottext.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:hottext:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "hottext",
-    "child": "label"
-   },
-   "to": {
-    "parent": "qti-hottext",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-hottext.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:i:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "i",
-    "child": "label"
-   },
-   "to": {
-    "parent": "i",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside i.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:inlineChoice:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "inlineChoice",
-    "child": "label"
-   },
-   "to": {
-    "parent": "qti-inline-choice",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-inline-choice.",
-   "review": true,
+   "reason": "3.0 does not allow qti-hottext inside qti-hottext. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -53801,581 +53040,6 @@
    "status": "getest",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > [import:el:infoControl | info§5.42] an information control becomes a details element with its title as the summary, reported as a warning"
-   ]
-  },
-  {
-   "id": "st:kbd:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "kbd",
-    "child": "label"
-   },
-   "to": {
-    "parent": "kbd",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside kbd.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:address",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "address"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "address"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow address inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:article",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "article"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "article"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow article inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:aside",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "aside"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "aside"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow aside inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:audio",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "audio"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "audio"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow audio inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:dl",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "dl"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "dl"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow dl inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:figure",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "figure"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "figure"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow figure inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:footer",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "footer"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "footer"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow footer inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:h1",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "h1"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "h1"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow h1 inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:h2",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "h2"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "h2"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow h2 inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:h3",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "h3"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "h3"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow h3 inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:h4",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "h4"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "h4"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow h4 inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:h5",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "h5"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "h5"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow h5 inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:h6",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "h6"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "h6"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow h6 inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:header",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "header"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "header"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow header inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:hr",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "hr"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "hr"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow hr inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "label"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:nav",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "nav"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "nav"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow nav inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:ol",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "ol"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "ol"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow ol inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:p",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "p"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "p"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow p inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:pre",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "pre"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "pre"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow pre inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:section",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "section"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "section"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow section inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:ul",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "ul"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "ul"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow ul inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:label:video",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "label",
-    "child": "video"
-   },
-   "to": {
-    "parent": "qti-label",
-    "child": "video"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow video inside qti-label.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:li:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "li",
-    "child": "label"
-   },
-   "to": {
-    "parent": "li",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside li.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
    ]
   },
   {
@@ -55003,8 +53667,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-hottext inside qti-modal-feedback.",
-   "review": true,
+   "reason": "3.0 does not allow qti-hottext inside qti-modal-feedback. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -55109,16 +53773,14 @@
    },
    "to": {
     "parent": "qti-modal-feedback",
-    "child": "qti-label"
+    "child": "label"
    },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-modal-feedback.",
-   "review": true,
-   "status": "niet-omzetbaar",
+   "class": "B",
+   "rule": "wrap-in-content-body",
+   "reason": "In 3.0 qti-modal-feedback holds its content in a qti-content-body.",
+   "status": "getest",
    "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
+    "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [info§5.120] wraps the content of feedback and rubric blocks in a qti-content-body"
    ]
   },
   {
@@ -55599,236 +54261,6 @@
    "status": "getest",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [info§5.120] wraps the content of feedback and rubric blocks in a qti-content-body"
-   ]
-  },
-  {
-   "id": "st:nav:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "nav",
-    "child": "label"
-   },
-   "to": {
-    "parent": "nav",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside nav.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:object:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "object",
-    "child": "label"
-   },
-   "to": {
-    "parent": "object",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside object.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:p:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "p",
-    "child": "label"
-   },
-   "to": {
-    "parent": "p",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside p.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:pre:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "pre",
-    "child": "label"
-   },
-   "to": {
-    "parent": "pre",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside pre.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:prompt:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "prompt",
-    "child": "label"
-   },
-   "to": {
-    "parent": "qti-prompt",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-prompt.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:q:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "q",
-    "child": "label"
-   },
-   "to": {
-    "parent": "q",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside q.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:rb:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "rb",
-    "child": "label"
-   },
-   "to": {
-    "parent": "rb",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside rb.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:rp:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "rp",
-    "child": "label"
-   },
-   "to": {
-    "parent": "rp",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside rp.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:rt:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "rt",
-    "child": "label"
-   },
-   "to": {
-    "parent": "rt",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside rt.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:rtc:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "rtc",
-    "child": "label"
-   },
-   "to": {
-    "parent": "rtc",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside rtc.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
    ]
   },
   {
@@ -56538,16 +54970,14 @@
    },
    "to": {
     "parent": "qti-rubric-block",
-    "child": "qti-label"
+    "child": "label"
    },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-rubric-block.",
-   "review": true,
-   "status": "niet-omzetbaar",
+   "class": "B",
+   "rule": "wrap-in-content-body",
+   "reason": "In 3.0 qti-rubric-block holds its content in a qti-content-body.",
+   "status": "getest",
    "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
+    "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [info§5.120] wraps the content of feedback and rubric blocks in a qti-content-body"
    ]
   },
   {
@@ -57009,167 +55439,6 @@
    ]
   },
   {
-   "id": "st:ruby:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "ruby",
-    "child": "label"
-   },
-   "to": {
-    "parent": "ruby",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside ruby.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:samp:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "samp",
-    "child": "label"
-   },
-   "to": {
-    "parent": "samp",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside samp.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:section:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "section",
-    "child": "label"
-   },
-   "to": {
-    "parent": "section",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside section.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:simpleAssociableChoice:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "simpleAssociableChoice",
-    "child": "label"
-   },
-   "to": {
-    "parent": "qti-simple-associable-choice",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-simple-associable-choice.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:simpleChoice:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "simpleChoice",
-    "child": "label"
-   },
-   "to": {
-    "parent": "qti-simple-choice",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-simple-choice.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:small:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "small",
-    "child": "label"
-   },
-   "to": {
-    "parent": "small",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside small.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:span:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "span",
-    "child": "label"
-   },
-   "to": {
-    "parent": "span",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside span.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
    "id": "st:stimulusBody:associateInteraction",
    "versions": [
     "2.2"
@@ -57185,8 +55454,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-associate-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-associate-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57208,8 +55477,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-choice-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-choice-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57231,8 +55500,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-custom-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-custom-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57254,8 +55523,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-drawing-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-drawing-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57277,8 +55546,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-extended-text-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-extended-text-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57300,8 +55569,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-feedback-block inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-feedback-block inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57323,8 +55592,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-gap-match-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-gap-match-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57346,8 +55615,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-graphic-associate-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-graphic-associate-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57369,8 +55638,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-graphic-gap-match-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-graphic-gap-match-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57392,8 +55661,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-graphic-order-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-graphic-order-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57415,8 +55684,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-hotspot-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-hotspot-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57438,8 +55707,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-hottext-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-hottext-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57479,8 +55748,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-match-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-match-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57502,8 +55771,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-media-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-media-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57525,8 +55794,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-order-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-order-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57548,8 +55817,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-position-object-stage inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-position-object-stage inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57571,8 +55840,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-select-point-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-select-point-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57594,8 +55863,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-slider-interaction inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-slider-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57617,8 +55886,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-template-block inside qti-stimulus-body.",
-   "review": true,
+   "reason": "3.0 does not allow qti-template-block inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -57640,100 +55909,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-upload-interaction inside qti-stimulus-body.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:strong:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "strong",
-    "child": "label"
-   },
-   "to": {
-    "parent": "strong",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside strong.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:sub:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "sub",
-    "child": "label"
-   },
-   "to": {
-    "parent": "sub",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside sub.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:sup:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "sup",
-    "child": "label"
-   },
-   "to": {
-    "parent": "sup",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside sup.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:td:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "td",
-    "child": "label"
-   },
-   "to": {
-    "parent": "td",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside td.",
-   "review": true,
+   "reason": "3.0 does not allow qti-upload-interaction inside qti-stimulus-body. Second reading: checked against the 3.0 schema (no type of the parent allows the child). The Information Model allows interactions in a stimulus body, the schema does not (ADR 0015, open question 16).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -58490,16 +56667,14 @@
    },
    "to": {
     "parent": "qti-template-block",
-    "child": "qti-label"
+    "child": "label"
    },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-template-block.",
-   "review": true,
-   "status": "niet-omzetbaar",
+   "class": "B",
+   "rule": "wrap-in-content-body",
+   "reason": "In 3.0 qti-template-block holds its content in a qti-content-body.",
+   "status": "getest",
    "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
+    "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [info§5.120] wraps the content of feedback and rubric blocks in a qti-content-body"
    ]
   },
   {
@@ -58980,29 +57155,6 @@
    "status": "getest",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [info§5.120] wraps the content of feedback and rubric blocks in a qti-content-body"
-   ]
-  },
-  {
-   "id": "st:templateInline:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "templateInline",
-    "child": "label"
-   },
-   "to": {
-    "parent": "qti-template-inline",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-template-inline.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
    ]
   },
   {
@@ -59630,8 +57782,8 @@
    "class": "C",
    "message": "import.child-not-allowed",
    "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-hottext inside qti-test-feedback.",
-   "review": true,
+   "reason": "3.0 does not allow qti-hottext inside qti-test-feedback. Second reading: checked against the 3.0 schema (no type of the parent allows the child; for blockquote also with libxml2).",
+   "review": false,
    "status": "niet-omzetbaar",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
@@ -59736,16 +57888,14 @@
    },
    "to": {
     "parent": "qti-test-feedback",
-    "child": "qti-label"
+    "child": "label"
    },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside qti-test-feedback.",
-   "review": true,
-   "status": "niet-omzetbaar",
+   "class": "B",
+   "rule": "wrap-in-content-body",
+   "reason": "In 3.0 qti-test-feedback holds its content in a qti-content-body.",
+   "status": "getest",
    "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
+    "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [info§5.120] wraps the content of feedback and rubric blocks in a qti-content-body"
    ]
   },
   {
@@ -60226,75 +58376,6 @@
    "status": "getest",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [info§5.120] wraps the content of feedback and rubric blocks in a qti-content-body"
-   ]
-  },
-  {
-   "id": "st:th:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "th",
-    "child": "label"
-   },
-   "to": {
-    "parent": "th",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside th.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:tt:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "tt",
-    "child": "label"
-   },
-   "to": {
-    "parent": "tt",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside tt.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
-   ]
-  },
-  {
-   "id": "st:var:label",
-   "versions": [
-    "2.2"
-   ],
-   "from": {
-    "parent": "var",
-    "child": "label"
-   },
-   "to": {
-    "parent": "var",
-    "child": "qti-label"
-   },
-   "class": "C",
-   "message": "import.child-not-allowed",
-   "rule": "not-allowed",
-   "reason": "3.0 does not allow qti-label inside var.",
-   "review": true,
-   "status": "niet-omzetbaar",
-   "tests": [
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > a place QTI 3.0 does not allow (an interaction in a blockquote) becomes a marker"
    ]
   }
  ],
@@ -60820,8 +58901,8 @@
    "to": "http://www.w3.org/1998/Math/MathML",
    "class": "B",
    "rule": "schema-version",
-   "reason": "2.x validates MathML 2, 3.0 validates MathML 3 under the same namespace; content that is valid MathML 2 but not MathML 3 is reported.",
-   "review": true,
+   "reason": "2.x validates MathML 2, 3.0 validates MathML 3 under the same namespace; content that is valid MathML 2 but not MathML 3 is reported. Second reading: 2.1 and 2.2 import mathml2.xsd under http://www.w3.org/1998/Math/MathML; 3.0 imports mathml3.xsd under the same namespace (imsqti_asiv3p0p1_v1p0.xsd). The 2.2 MathML 3 namespace http://www.w3.org/2010/Math/MathML is the row ns:mathml3.",
+   "review": false,
    "status": "getest",
    "tests": [
     "packages/qti-import/test/convert.test.ts::what stays > keeps MathML and moves the 2010 SSML namespace to the one of QTI 3.0"
@@ -60851,8 +58932,9 @@
    "to": "http://www.w3.org/2001/10/synthesis",
    "class": "A",
    "rule": "namespace",
-   "review": true,
+   "review": false,
    "note": "The two namespaces are the ones in the two schemas; the element names of SSML 1.1 are the same.",
+   "reason": "Second reading: 2.2 imports ssmlv1p1-core.xsd under http://www.w3.org/2010/10/synthesis, 3.0 the same core under http://www.w3.org/2001/10/synthesis, the namespace of W3C SSML 1.1; only the namespace changes.",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/convert.test.ts::what stays > keeps MathML and moves the 2010 SSML namespace to the one of QTI 3.0"
@@ -60978,7 +59060,8 @@
    "class": "B",
    "rule": "score-float",
    "note": "The 3.0 standard templates set SCORE as a float (info§2.5.1, spec/rptemplates); an integer SCORE would reject the value and stay 0.",
-   "review": true,
+   "review": false,
+   "reason": "Second reading: \"SCORE MUST be a float\" (info§2.2.2.3, again in info§4.5). The rule converts only with a standard template, where the template sets a float; with rules of its own the integer operators on SCORE could change, so there it is reported, not converted.",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [import:rp-template-score-type | info§2.5.1] declares an integer SCORE as a float when a standard template sets it"
@@ -61040,8 +59123,8 @@
    "requiredIn": [
     "qti-item-body"
    ],
-   "reason": "QTI 3.0 requires use on qti-rubric-block in qti-item-body; in QTI 2.x it is optional or absent. An item without it gets a value derived from the rest of the element, or is reported.",
-   "review": true,
+   "reason": "QTI 3.0 requires use on qti-rubric-block in qti-item-body; in QTI 2.x it is optional or absent. An item without it gets a value derived from the rest of the element, or is reported. Second reading: use is required on RubricBlockDType (every qti-rubric-block in item content, also nested), values instructions, scoring, navigation; optional on TestRubricBlockDType (section, test part). How a value is derived is not in the specification: it is a rule of the converter.",
+   "review": false,
    "status": "getest",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [import:rq:rubricBlock:@use | info§5.120] gives a rubric block without use the use QTI 3.0 requires, and says so"

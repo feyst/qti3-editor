@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect } from 'vitest';
 import { buildItemXml } from '../rp/build';
 import { specTest } from '../spec-test';
 import { loadValidationCaseFiles } from './load';
@@ -8,16 +8,9 @@ export * from './load';
 
 /**
  * One test per validation case against `engine` (the validation layer, model-validatie).
- * `null` registers one skipped test with the reason.
  */
-export function runValidationCases(engine: ValidationEngine | null): void {
-  describe(`validation cases (${engine?.name ?? 'no validation layer'})`, () => {
-    if (!engine) {
-      it.skip('no validation layer wired yet: call runValidationCases(engine)', () => {
-        /* waiting for model-validatie */
-      });
-      return;
-    }
+export function runValidationCases(engine: ValidationEngine): void {
+  describe(`validation cases (${engine.name})`, () => {
     for (const file of loadValidationCaseFiles()) {
       for (const c of file.cases) {
         specTest(file.specRef, `${file.rule} ${c.id}: ${c.title}`, async () => {

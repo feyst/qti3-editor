@@ -4,7 +4,7 @@ import { cp, parseItem } from '@qti3-editor/qti-model';
 /**
  * The manifest of `data` with the LOM title of the item at `path` renamed to `title` when the title in
  * `before` (the package as it was) was another one; a label that differs from the old title stays
- * (ADR 0013).
+ * (ADR 0013). A changed `xml:lang` of the item moves the language of its label along.
  */
 export function followTitle(
   before: PackageData | null,
@@ -14,16 +14,23 @@ export function followTitle(
 ): PackageData {
   const file = before?.files.find((f) => f.path === path);
   if (!file || title === undefined) return data;
+  const rootOf = (bytes: Uint8Array) => parseItem(cp.bytesToText(bytes)).root.attributes;
+  const now = data.files.find((f) => f.path === path);
   let old: string | undefined;
+  let language: { from?: string; to?: string } | undefined;
   try {
-    old = parseItem(cp.bytesToText(file.bytes)).root.attributes.title;
+    const was = rootOf(file.bytes);
+    old = was.title;
+    const from = was['xml:lang'];
+    const to = now ? rootOf(now.bytes)['xml:lang'] : from;
+    if (from !== to) language = { ...(from ? { from } : {}), ...(to ? { to } : {}) };
   } catch {
     return data;
   }
-  if (old === undefined || old === title) return data;
+  if (old === undefined || (old === title && !language)) return data;
   const opened = cp.openPackageData(data).opened?.package;
   if (!opened) return data;
-  cp.followItemTitle(opened, path, old, title);
+  cp.followItemTitle(opened, path, old, title, language);
   return createPackageData(cp.toPackageData(opened, { finalize: false }).data.files);
 }
 

@@ -33,7 +33,7 @@ met tokens als bruikbaar bestand. Lint of geen lint wordt beslist in stap 1.
 View › Dark page maakt ook de pagina donker. De keuze is alleen te bedienen in het donkere thema
 (gekozen, of gevolgd van het systeem); in het lichte thema is het menu-item uitgeschakeld met de
 reden "Only in the dark theme.". De keuze wordt per computer bewaard (`flags`, localStorage) en
-standaard staat hij uit.
+standaard staat hij uit. Ook de themakeuze zelf (View › Theme) wordt zo bewaard.
 
 - De kleuren staan in `tokens.json` onder `darkPage`; `tokens.css` past ze toe bij
   `data-page="dark"` op `<html>`, alleen in het donkere thema en niet bij forced colors. Tekst haalt

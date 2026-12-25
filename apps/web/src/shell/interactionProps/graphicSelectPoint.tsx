@@ -183,7 +183,7 @@ export function SelectPointProperties({ ctx }: { ctx: InteractionPropsContext })
       </Slot>
       <AreaSection g={g} />
       <PictureSection g={g} />
-      <MoreSection g={g} />
+      <MoreSection g={g} messages={false} />
     </>
   );
 }

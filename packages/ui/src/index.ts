@@ -1,13 +1,13 @@
 import type {} from './i18n/i18next';
 export {
   createI18n,
-  LANGUAGES,
+  LANGUAGE_CATALOG,
+  languageInfo,
+  offeredLanguages,
   resolveLanguage,
   resources,
-  SCORING_NL,
   SOURCE_LANGUAGE,
-  type Language,
-  type LanguageChoice,
+  type LanguageInfo,
 } from './i18n';
 export { WelcomeScreen } from './WelcomeScreen';
 

@@ -468,9 +468,11 @@
     },
     "item": {
       "title": "Title",
-      "label": "Label",
+      "label": "Label for your own use",
+      "labelHint": "Some systems show it in lists. Students do not see it.",
       "language": "Language",
-      "adaptive": "Adaptive",
+      "adaptive": "Student can hand in more than once (adaptive)",
+      "adaptiveHint": "The scoring decides when the question is finished. Hint buttons and trying again need this.",
       "tryAgain": "After a wrong answer, the student can try again",
       "tryAgainOff": "Off: the first answer the student hands in finishes the question.",
       "tryAgainOn": "Feedback about the answer shows for the last attempt only; a hint stays. The item is adaptive.",
@@ -489,7 +491,7 @@
       "toolName": "Tool name",
       "toolVersion": "Tool version",
       "titleRequired": "Give the item a title so it can be found in the package.",
-      "titleHint": "Shown in the package panel and in test outlines."
+      "titleHint": "Shown in the package panel and in test outlines. Left empty, the tab and the package panel use the first line of the question."
     },
     "choice": {
       "maxChoices": "Maximum answers",
@@ -744,6 +746,8 @@
     "close": "Close",
     "language": "Language of the app",
     "languageSystem": "Same as system",
+    "languageSearch": "Search languages",
+    "languageNone": "No language found.",
     "languageNote": "Applies the next time you start the editor or reload the page. The language of your questions does not change."
   }
 }

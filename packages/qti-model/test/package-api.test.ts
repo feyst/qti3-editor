@@ -1118,4 +1118,25 @@ describe('followItemTitle: the LOM title follows a rename when it was the old ti
     cp.followItemTitle(pkg, 'items/q1.xml', 'Tides', 'Waves');
     expect(titleOf(pkg)).toBe('Own title');
   });
+
+  const titles = (pkg: cp.QtiPackage): Readonly<Record<string, string>> =>
+    cp.readLomRecords(pkg, { resource: 'I1' })[0]?.fields.title ?? {};
+
+  it('moves the label along when the language of the item changes', () => {
+    const pkg = build1('Tides');
+    cp.followItemTitle(pkg, 'items/q1.xml', 'Tides', 'Tides', { from: 'en-GB', to: 'nl' });
+    expect(titles(pkg)).toEqual({ nl: 'Tides' });
+  });
+
+  it('writes the label without language when the item no longer names one', () => {
+    const pkg = build1('Tides');
+    cp.followItemTitle(pkg, 'items/q1.xml', 'Tides', 'Tides', { from: 'en-GB' });
+    expect(titles(pkg)).toEqual({ '': 'Tides' });
+  });
+
+  it('keeps the language of a label with its own title', () => {
+    const pkg = build1('Own title');
+    cp.followItemTitle(pkg, 'items/q1.xml', 'Tides', 'Tides', { from: 'en-GB', to: 'nl' });
+    expect(titles(pkg)).toEqual({ 'en-GB': 'Own title' });
+  });
 });

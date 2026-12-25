@@ -67,7 +67,7 @@ function extraOf(row: RuleRow): string | null {
   };
   walk(holder.x);
   if (n === 0) return null;
-  return n === 1 ? s('custom.extraOne') : s('custom.extraMany', { n });
+  return s('custom.extra', { count: n });
 }
 
 export interface Columns {

@@ -228,7 +228,7 @@ describe('validation-cases files', () => {
   );
 });
 
-// Template processing and outcome processing: the same wiring pattern, engines not built yet.
+// Template processing and outcome processing: the engines of qti-model.
 runTemplateCases(rp.templateEngine as unknown as TemplateEngine);
 runOutcomeCases(rp.outcomeEngine as unknown as OutcomeEngine);
 

@@ -1,10 +1,8 @@
 import {
   answerOptionsOf,
   RULE_OPS_TEXTS,
-  RULE_OPS_TEXTS_NL,
   SCORING_PROBLEM_TEXTS,
   SCORING_TEXTS,
-  SCORING_TEXTS_NL,
   envOf,
   formOf,
   readDeclarations,
@@ -20,7 +18,6 @@ import {
 } from '@qti3-editor/editor';
 import type { ItemDocument, XmlElement, XmlNode } from '@qti3-editor/qti-model';
 import { parseXsBoolean } from '@qti3-editor/qti-model';
-import { SCORING_NL } from '@qti3-editor/ui';
 import { i18n } from '../../i18n';
 
 /** One question of the item (an interaction with a response declaration), in document order. */
@@ -174,7 +171,8 @@ export function withRoot(item: ItemDocument, change: (root: XmlElement) => void)
 /** Signature of an RP element, to see whether the item changed behind the view's back. */
 export const rpSignature = (rp: XmlElement | undefined): string => (rp ? JSON.stringify(rp) : '');
 
-export type SayLang = 'en' | 'nl';
+/** The language of the sentences about scoring rules: a language code. */
+export type SayLang = string;
 
 const fill = (s: string, p?: Record<string, string | number>): string =>
   s.replace(/\{(\w+)\}/g, (_m, k: string) => String(p?.[k] ?? ''));
@@ -184,20 +182,19 @@ export const EN: Record<string, string> = {
   ...RULE_OPS_TEXTS,
   ...SCORING_PROBLEM_TEXTS,
 };
-export const NL: Readonly<Record<string, string>> = {
-  ...SCORING_NL,
-  ...SCORING_TEXTS_NL,
-  ...RULE_OPS_TEXTS_NL,
-};
+
+/** The sentences of a language: the `scoring` namespace, loaded with the app's language. */
+const sentences = (lang: SayLang) =>
+  i18n.getResourceBundle(lang, 'scoring') as Readonly<Record<string, string>> | undefined;
 
 /** The translator of the scoring language (sentences, function names, problems of rules). */
 export const scoringTr =
   (lang: SayLang): Tr =>
   (key, params) =>
-    fill((lang === 'nl' ? NL[key] : undefined) ?? EN[key] ?? key, params);
+    fill(sentences(lang)?.[key] ?? EN[key] ?? key, params);
 
 /** The language the app shows, for the sentences of scoring rules. */
-export const appSayLang = (): SayLang => (i18n.language === 'nl' ? 'nl' : 'en');
+export const appSayLang = (): SayLang => i18n.language;
 
 /** The scoring translator of the app's language, for messages that have no language choice. */
 export const appTr: Tr = (key, params) => scoringTr(appSayLang())(key, params);

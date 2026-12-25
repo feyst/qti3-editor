@@ -42,8 +42,12 @@ describe('Alt+Q: settings by kind of question (walkthrough Properties H1, H2)', 
     expect(
       questionsOfControl('ixclass.placement', xsdPathsOf('ixclass.placement'))?.toSorted(),
     ).toEqual(['qti-gap-match-interaction', 'qti-match-interaction', 'qti-order-interaction']);
-    // A shared setting of the picture panels is not tied to a kind: every one of them shows it.
-    expect(questionsOfControl('graphic.messageFew', xsdPathsOf('graphic.messageFew'))).toBeNull();
+    // A setting every question has is not tied to a kind.
     expect(questionsOfControl('item.title', xsdPathsOf('item.title'))).toBeNull();
+    // The messages are not offered for select point and graphic associate: the spec has none there.
+    expect(questionsOfControl('graphic.messageFew', xsdPathsOf('graphic.messageFew'))).toEqual([
+      'qti-hotspot-interaction',
+      'qti-graphic-gap-match-interaction',
+    ]);
   });
 });

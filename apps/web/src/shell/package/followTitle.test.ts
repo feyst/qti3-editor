@@ -44,3 +44,30 @@ describe('[ADR 0013] followAllTitles keeps the label of every item in step with 
     expect(followAllTitles(null, before)).toBe(before);
   });
 });
+
+describe('[ADR 0013] a change of the language of an item moves its label along', () => {
+  it('tags the label title with the new language', () => {
+    const tagged = build();
+    const before = createPackageData(
+      tagged.files.map((f) =>
+        f.path === 'imsmanifest.xml'
+          ? textFile(
+              f.path,
+              cp.bytesToText(f.bytes).replaceAll('<lom:string>', '<lom:string language="en">'),
+            )
+          : f,
+      ),
+    );
+    const after = createPackageData(
+      before.files.map((f) =>
+        f.path === 'items/q1.xml'
+          ? textFile(f.path, xml('q1', 'Tides').replace('xml:lang="en"', 'xml:lang="nl"'))
+          : f,
+      ),
+    );
+    const manifest = followAllTitles(before, after).files.find((f) => f.path === 'imsmanifest.xml');
+    const text = manifest ? cp.bytesToText(manifest.bytes) : '';
+    expect(text).toContain('<lom:string language="nl">Tides</lom:string>');
+    expect(text).toContain('<lom:string language="en">Waves</lom:string>');
+  });
+});

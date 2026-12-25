@@ -107,7 +107,7 @@ export const ELEMENT_MAP: Readonly<Record<string, string>> = {
   "itemBody": "qti-item-body",
   "itemSessionControl": "qti-item-session-control",
   "kbd": "kbd",
-  "label": "qti-label",
+  "label": "label",
   "lcm": "qti-lcm",
   "li": "li",
   "lookupOutcomeValue": "qti-lookup-outcome-value",

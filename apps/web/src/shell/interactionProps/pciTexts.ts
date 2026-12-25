@@ -113,7 +113,7 @@ export const PCI_PROPS_TEXTS = {
   'page.props.pci.change.attr': '{{name}}: “{{from}}” → “{{to}}”',
   'page.props.pci.change.attrAdded': '{{name}}="{{to}}" added',
   'page.props.pci.change.attrRemoved': '{{name}} deleted (was “{{from}}”)',
-  'page.props.pci.change.prompt': 'the text in qti-prompt',
+  'page.props.pci.change.prompt': 'the question text above it',
   'page.props.pci.change.modules': 'the list of modules',
   'page.props.pci.change.markup': 'the markup',
   'page.props.pci.change.variables': 'the variables passed to the module',

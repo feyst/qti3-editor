@@ -59,9 +59,10 @@
   --qe-menu-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14);
   --qe-page-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14);
   --qe-dialog-shadow: 0 0 8px rgba(0, 0, 0, 0.12), 0 32px 64px rgba(0, 0, 0, 0.14);
-  --qe-font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", Cantarell, Ubuntu, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
-  --qe-font-page: "Source Serif 4", Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
-  --qe-font-mono: "Cascadia Mono", "SF Mono", ui-monospace, Menlo, "DejaVu Sans Mono", Consolas, monospace;
+  --qe-font-scripts: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", "Noto Sans Devanagari", "Nirmala UI", "Noto Sans Thai", "Leelawadee UI", Thonburi, "Noto Sans Arabic", "Geeza Pro", "Noto Sans Hebrew", "Arial Hebrew";
+  --qe-font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", Cantarell, Ubuntu, "Noto Sans", "Helvetica Neue", Arial, var(--qe-font-scripts), sans-serif;
+  --qe-font-page: "Source Serif 4", Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, var(--qe-font-scripts), serif;
+  --qe-font-mono: "Cascadia Mono", "SF Mono", ui-monospace, Menlo, "DejaVu Sans Mono", Consolas, var(--qe-font-scripts), monospace;
   --qe-fs-xs: 0.8462rem;
   --qe-fs-s: 0.9231rem;
   --qe-fs-m: 0.9231rem;

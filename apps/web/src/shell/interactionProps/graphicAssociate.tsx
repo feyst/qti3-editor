@@ -223,7 +223,7 @@ export function GraphicAssociateProperties({ ctx }: { ctx: InteractionPropsConte
         )}
       </Slot>
       <PictureSection g={g} />
-      <MoreSection g={g} />
+      <MoreSection g={g} messages={false} />
     </>
   );
 }

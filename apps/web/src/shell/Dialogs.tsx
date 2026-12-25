@@ -1,12 +1,7 @@
 import { EditXmlDialog } from './xml/EditXmlDialog';
 import { ImportOriginalDialog } from './import/OriginalDialog';
 import { SaveNotUndoneDialog } from './import/SaveNotUndoneDialog';
-import {
-  ShellDialog,
-  useShellServices,
-  type DialogButton,
-  type LanguageChoice,
-} from '@qti3-editor/ui';
+import { ShellDialog, useShellServices, type DialogButton } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
@@ -19,7 +14,7 @@ import { PciSaveDialog } from './PciSaveDialog';
 import { ItemStylesheetsDialog } from './stylesheets/ItemStylesheetsDialog';
 import { ExportBlockedDialog } from './a11y/ExportBlockedDialog';
 import { activeDoc } from './store';
-import { languageChoice, setLanguageChoice } from '../i18n';
+import { APP_LANGUAGES, languageChoice, setLanguageChoice } from '../i18n';
 
 /** All dialogs of the shell. Each one is mounted while open, so its fields start fresh. */
 export function Dialogs() {
@@ -595,18 +590,61 @@ function AboutDialog() {
 
 const SIZES = [1, 1.25, 1.5, 1.75, 2] as const;
 
-/** A language is named in itself, so that it can be found from any other. */
-const APP_LANGUAGES = [
-  ['en', 'English'],
-  ['nl', 'Nederlands'],
-] as const;
+/** Lower case and without accents, so that "francais" finds "Français". */
+const plain = (text: string): string =>
+  text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
+
+/** The language of the app: a list to search by the own or the English name. */
+function LanguageField() {
+  const { t } = useTranslation();
+  const [choice, setChoice] = useState(languageChoice);
+  const [query, setQuery] = useState('');
+  const found = APP_LANGUAGES.filter((l) => plain(`${l.name} ${l.english}`).includes(plain(query)));
+  return (
+    <div className="qe-field">
+      <label className="qe-field-label" htmlFor="qe-language">
+        {t('settings.language')}
+      </label>
+      <input
+        type="search"
+        className="qe-input"
+        aria-label={t('settings.languageSearch')}
+        placeholder={t('settings.languageSearch')}
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+        }}
+      />
+      <select
+        id="qe-language"
+        className="qe-input"
+        size={6}
+        data-control-id="settings.language"
+        value={choice}
+        onChange={(e) => {
+          setLanguageChoice(e.target.value);
+          setChoice(e.target.value);
+        }}
+      >
+        {query === '' ? <option value="system">{t('settings.languageSystem')}</option> : null}
+        {found.map((l) => (
+          <option key={l.code} value={l.code} lang={l.code}>
+            {l.name === l.english ? l.name : `${l.name} — ${l.english}`}
+          </option>
+        ))}
+      </select>
+      <small className="qe-dialog-note" role="status">
+        {found.length === 0 ? t('settings.languageNone') : t('settings.languageNote')}
+      </small>
+    </div>
+  );
+}
 
 function SettingsDialog() {
   const { t } = useTranslation();
   const { env, controller, store } = useShell();
   const scale = useShellState((s) => s.interfaceScale);
   const theme = useShellState((s) => s.theme);
-  const [language, setLanguage] = useState(languageChoice);
   const close = useClose();
   const buttons: DialogButton[] = [{ id: 'close', label: t('settings.close'), role: 'default' }];
   return (
@@ -650,27 +688,7 @@ function SettingsDialog() {
           <option value="dark">{t('menu.view.themeMenu.dark')}</option>
         </select>
       </label>
-      <label className="qe-field">
-        <span className="qe-field-label">{t('settings.language')}</span>
-        <select
-          className="qe-input"
-          data-control-id="settings.language"
-          value={language}
-          onChange={(e) => {
-            const choice = e.target.value as LanguageChoice;
-            setLanguageChoice(choice);
-            setLanguage(choice);
-          }}
-        >
-          <option value="system">{t('settings.languageSystem')}</option>
-          {APP_LANGUAGES.map(([code, name]) => (
-            <option key={code} value={code} lang={code}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <small className="qe-dialog-note">{t('settings.languageNote')}</small>
-      </label>
+      <LanguageField />
     </ShellDialog>
   );
 }

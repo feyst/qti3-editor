@@ -128,7 +128,11 @@ export interface RpEngineInput {
   readonly templateValues: Readonly<Record<string, RpValue>>;
   /** Resolves a template URI (`.../rptemplates/<name>`) to its XML. */
   readonly resolveTemplate: (uri: string) => string;
-  /** Seed for random expressions in response processing (qti-random); always 1 for now. */
+  /**
+   * Seed for random expressions (qti-random, qti-random-integer, qti-random-float). The runner
+   * always passes 1, and a second seed would add nothing: no case in `rp-cases` has a random
+   * expression. Those are run over many seeds in `template-cases`, through the same operator code.
+   */
   readonly seed: number;
 }
 

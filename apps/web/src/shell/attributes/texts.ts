@@ -5,7 +5,7 @@
 export const SHARED_ATTRIBUTE_TEXTS = {
   'page.attr.section': 'Attributes',
   'page.attr.item': 'Attributes of the item',
-  'page.attr.body': 'Attributes of the item body',
+  'page.attr.body': 'Attributes of the item text',
   'page.attr.group.identity': 'Name and style',
   'page.attr.group.language': 'Language and direction',
   'page.attr.group.aria': 'Accessibility (ARIA)',

@@ -28,7 +28,7 @@ export const GRAPHIC_ORDER_TEXTS = {
     'The first {{count}} row of the list is the correct order.',
   'editor.graphic.order.props.help': 'The first {{count}} rows of the list are the correct order.',
   'editor.graphic.order.props.mix': 'Mix the order',
-  'editor.graphic.order.props.keep': 'Keep it',
+  'editor.graphic.order.props.keep': 'Keep this order, stop the warning',
   'editor.graphic.order.props.warnAgain': 'Warn me again',
   'editor.graphic.order.props.giveawayHelp':
     'Students who use the keyboard or a screen reader meet the areas in the correct order.',
@@ -57,8 +57,8 @@ export const GRAPHIC_ORDER_TEXTS = {
   'editor.graphic.try.pair': '{{a}} and {{b}}',
   // ---- Properties of graphic associate
   'editor.graphic.associate.props.howPair': 'How students connect',
-  'editor.graphic.associate.props.atMost': 'At most (0 is no limit)',
-  'editor.graphic.associate.props.atLeast': 'At least',
+  'editor.graphic.associate.props.atMost': 'Pairs students may make: at most (0 = no limit)',
+  'editor.graphic.associate.props.atLeast': 'Pairs students may make: at least',
   'editor.graphic.associate.props.followHelp_one':
     'Students make up to {{count}} pair. Follows the areas until you change it.',
   'editor.graphic.associate.props.followHelp':
@@ -66,7 +66,7 @@ export const GRAPHIC_ORDER_TEXTS = {
   'editor.graphic.associate.props.setHelp': 'You set this number; it no longer follows the areas.',
   'editor.graphic.associate.props.follow': 'Follow the areas again',
   'editor.graphic.associate.props.thisArea': 'This area in pairs',
-  'editor.graphic.associate.props.useAtMost': 'Can be used: at most (0 is no limit)',
+  'editor.graphic.associate.props.useAtMost': 'Can be used: at most (0 = no limit)',
   'editor.graphic.associate.props.useAtLeast': 'Must be used: at least',
   'editor.graphic.associate.props.onlyWith': 'Only pairs with',
   'editor.graphic.associate.props.onlyWithHelp': 'Nothing ticked: every pair is allowed.',
