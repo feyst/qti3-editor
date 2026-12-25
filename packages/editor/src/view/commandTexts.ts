@@ -33,6 +33,8 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.formulaInserted': 'Equation inserted.',
   'editor.page.cmd.printedInserted': 'Value shown in the text inserted.',
   'editor.page.cmd.formulaChanged': 'Equation changed.',
+  'editor.page.cmd.formulaCleaned':
+    'Formatting that QTI does not allow is left out of the equation.',
   'editor.page.cmd.imageInserted': 'Picture inserted.',
   'editor.page.cmd.objectInserted':
     'Embedded object inserted. Properties has its file, size and settings.',

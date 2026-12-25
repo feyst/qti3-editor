@@ -136,6 +136,8 @@ export function FormulaForm({
   const warnings =
     sourceEdited && !source.trim().startsWith('<') ? unsupportedLatexCommands(source) : [];
   const preview = linear.trim() !== '' ? linearToMathML(linear) : '';
+  const pasted = source.trim().startsWith('<') ? parseMathML(source) : null;
+  const cleaned = pasted?.ok === true && pasted.removed.length > 0;
 
   /** MathML to insert: the source when the author edited it, else the linear field. */
   const currentMathml = (): string => {
@@ -286,6 +288,9 @@ export function FormulaForm({
         {warnings.length > 0 ? (
           <p className="qe-hint">{warnings.map((w) => `\\${w}`).join(', ')}</p>
         ) : null}
+        <p role="status" className="qe-hint" data-formula-cleaned>
+          {cleaned ? editorT('page.formulaCleaned') : ''}
+        </p>
       </details>
       {error ? (
         <p role="alert" className="qe-error" data-formula-error>

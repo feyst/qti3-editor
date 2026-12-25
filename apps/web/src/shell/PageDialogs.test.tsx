@@ -70,6 +70,19 @@ describe('formula dialog', () => {
     expect(activeDoc(runtime.store.getState())?.page.dialog).toBeNull();
   });
 
+  it('[info§2.3.3#MathML] says before inserting that attributes of pasted MathML are left out', () => {
+    setup(formula);
+    const source = document.querySelector<HTMLTextAreaElement>(
+      '[data-control-id="page.formula.source"]',
+    );
+    if (!source) throw new Error('no source');
+    const note = () => document.querySelector('[data-formula-cleaned]')?.textContent ?? '';
+    fireEvent.change(source, { target: { value: '<math><mi>x</mi></math>' } });
+    expect(note()).toBe('');
+    fireEvent.change(source, { target: { value: '<math><mi data-mjx="1">x</mi></math>' } });
+    expect(note()).toBe('Formatting that QTI does not allow is left out of the equation.');
+  });
+
   it('keeps the dialog open and says so when the MathML source is not valid', () => {
     const { run, runtime } = setup(formula);
     const source = document.querySelector<HTMLTextAreaElement>(

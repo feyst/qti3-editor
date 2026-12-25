@@ -562,7 +562,10 @@ function ShortcutsDialog() {
             {rows.map((row) => (
               <tr key={row.id}>
                 <th scope="row">{row.label}</th>
-                <td>{row.shortcut}</td>
+                <td>
+                  {/* Keys are written from left to right in every language. */}
+                  <bdi dir="ltr">{row.shortcut}</bdi>
+                </td>
               </tr>
             ))}
           </tbody>

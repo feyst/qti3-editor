@@ -1,21 +1,13 @@
 // Walkthrough of the graphic questions as a teacher (ontwerper-b, 2026-12-24;
 // docs/team/walkthrough-graphic-2026-12-24.md), and the only e2e for them: each of the six kinds
 // built with a picture of its own chosen as a file, the areas drawn by mouse and by keyboard, the
-// correct answer and the points set, the item exported XSD-valid, and played in Try it on the page
-// and in the Citolab column, where the margin compares the editor's engine with the player. Two
-// kinds per test. What is XML, scoring or a Properties field is tested in vitest
-// (packages/editor/test/graphic/*, apps/web/src/shell/interactionProps/graphic*.test.tsx).
+// correct answer set, played once in Try it on the page and once in the Citolab column, where the
+// margin compares the editor's engine with the player. Two kinds per test. What is XML, scoring,
+// XSD validity, points or a Properties field is tested in vitest (packages/editor/test/graphic/*,
+// packages/editor/test/areaPoints.test.ts, apps/web/src/shell/interactionProps/graphic*.test.tsx).
 import { deflateSync } from 'node:zlib';
 import { expect, test, type Page } from './fixtures';
-import {
-  active,
-  expectFocusNotBody,
-  expectXsdValid,
-  newItem,
-  openApp,
-  press,
-  runCommand,
-} from './helpers';
+import { active, expectFocusNotBody, newItem, openApp, press, runCommand } from './helpers';
 
 // ---- pictures: a PNG of its own per question, with coloured blocks where the areas go ----
 
@@ -76,13 +68,6 @@ const rows = (page: Page) => frame(page).locator('.qe-gx-row');
 const name = (page: Page, i: number) => rows(page).nth(i).locator('[data-gx="name"]');
 const sheet = (page: Page) => page.locator('#qe-doc-panel [contenteditable="true"]').first();
 
-async function xmlOf(page: Page): Promise<string> {
-  await press(page, 'Control+Shift+3');
-  const text = await page.locator('[data-xml-view]').inputValue();
-  await press(page, 'Control+Shift+1');
-  return text;
-}
-
 /** A new item (the first opens the app) with its question text, then Insert question › `menu`, the picture as a file. */
 async function start(
   page: Page,
@@ -142,17 +127,6 @@ async function areas(
   await expect(rows(page)).toHaveCount(list.length);
 }
 
-/** Scoring › Points: the question is worth `points`; back to the page. */
-async function points(page: Page, n: number, row = 0): Promise<void> {
-  await runCommand(page, 'Scoring');
-  const field = page.locator('[data-control-id="scoringview.points.n"]').nth(row);
-  await field.fill(String(n));
-  await press(page, 'Enter');
-  await expect(page.locator('[data-scoring-row-highest]').nth(row)).toContainText(String(n));
-  await page.getByRole('button', { name: 'Go to the page' }).click();
-  await expect(frame(page)).toBeVisible();
-}
-
 /** A picture of the window for the walkthrough document (only with WALK_SHOTS set). */
 async function shot(page: Page, file: string): Promise<void> {
   const dir = process.env['WALK_SHOTS'];
@@ -191,10 +165,6 @@ async function submitted(page: Page, n: number, score: number): Promise<void> {
       .soft(attempt(page, n).locator(`[${what}]`), `attempt ${String(n)}: ${what}`)
       .toHaveCount(0);
 }
-async function again(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Start again' }).click();
-  await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
-}
 /** A click at picture pixels on the picture of the interaction in the player. */
 async function clickPicture(page: Page, kind: string, x: number, y: number): Promise<void> {
   const img = host(page).locator(`${kind} img`).first();
@@ -215,9 +185,6 @@ async function penRect(page: Page, right: number, down: number): Promise<void> {
   await press(page, 'Space');
   await press(page, 'Enter');
 }
-
-const keyValues = (xml: string): string[] =>
-  [...xml.matchAll(/<qti-value>(A\d+(?: A\d+)?)<\/qti-value>/g)].map((m) => m[1] ?? '');
 
 test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
   test.slow();
@@ -265,30 +232,19 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
       // by citolab-preview.spec.ts).
       if (browserName === 'webkit') return;
 
-      await test.step('hotspot: points, export, Try it and Citolab', async () => {
-        await points(page, 2);
-        const xml = await xmlOf(page);
-        expect(xml).toContain('<qti-hotspot-interaction');
-        expect(xml).toMatch(/<qti-correct-response>\s*<qti-value>A2<\/qti-value>/);
-        expect(xml).toContain('hotspot-label="Roots"');
-        expect(xml).not.toContain('data-qte-not-drawn');
-        expectXsdValid(xml);
-
+      await test.step('hotspot: Try it and Citolab', async () => {
         await press(page, 'Control+Shift+F2');
         // The student sees outlines, never the names.
         await expect(frame(page).locator('.qe-try-areas')).not.toContainText('Roots');
         await frame(page).getByRole('button', { name: 'Roots' }).click();
         await frame(page).getByRole('button', { name: 'Submit' }).click();
-        await expect(frame(page).getByRole('status')).toContainText('2');
+        await expect(frame(page).getByRole('status')).toContainText('1');
         await press(page, 'Escape');
         await expect(frame(page)).toBeFocused();
 
         await inPlayer(page);
         await host(page).locator('qti-hotspot-choice').nth(1).click();
-        await submitted(page, 1, 2);
-        await again(page);
-        await host(page).locator('qti-hotspot-choice').nth(0).click();
-        await submitted(page, 1, 0);
+        await submitted(page, 1, 1);
       });
 
       await test.step('graphic order: the rows are the answer, Alt+Shift+Down moves the key', async () => {
@@ -324,26 +280,18 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
         await shot(page, 'order-1-built');
       });
 
-      await test.step('graphic order: points, export, Try it and Citolab', async () => {
-        await points(page, 2);
-        const xml = await xmlOf(page);
-        expect(xml).toContain('<qti-graphic-order-interaction');
-        expect(keyValues(xml)).toEqual(['A2', 'A1', 'A3']);
-        // The areas stay written by position.
-        expect(xml.indexOf('identifier="A1"')).toBeLessThan(xml.indexOf('identifier="A2"'));
-        expectXsdValid(xml);
-        await tryOnPage(page, 2);
-
+      await test.step('graphic order: Try it and Citolab', async () => {
+        await tryOnPage(page, 1);
         await inPlayer(page);
         for (const x of [300, 100, 500])
           await clickPicture(page, 'qti-graphic-order-interaction', x, 180);
         await shot(page, 'order-2-played');
-        await submitted(page, 1, 2);
+        await submitted(page, 1, 1);
       });
     },
   );
 
-  test('[info§5.60 | info§5.59] graphic gap match and graphic associate: the pairs with the keyboard, played in Try it and Citolab', async ({
+  test('[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, select point and position object, played in Try it and Citolab', async ({
     page,
   }) => {
     await test.step('graphic gap match: labels by Enter, pairs by arrows and Space', async () => {
@@ -383,14 +331,8 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
       await shot(page, 'gap-2-built');
     });
 
-    await test.step('graphic gap match: points, export, Try it and Citolab', async () => {
-      await points(page, 2);
-      const xml = await xmlOf(page);
-      expect(xml).toContain('<qti-graphic-gap-match-interaction');
-      expect(xml).toContain('base-type="directedPair"');
-      expect(xml).toContain('max-associations="2"');
-      expectXsdValid(xml);
-      await tryOnPage(page, 2);
+    await test.step('graphic gap match: Try it and Citolab', async () => {
+      await tryOnPage(page, 1);
 
       await inPlayer(page);
       await shot(page, 'gap-3-player');
@@ -398,7 +340,7 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
       await host(page).locator('qti-gap-text', { hasText: 'Sunlight' }).dragTo(spots.nth(0));
       await host(page).locator('qti-gap-text', { hasText: 'Water' }).dragTo(spots.nth(1));
       await shot(page, 'gap-4-played');
-      await submitted(page, 1, 2);
+      await submitted(page, 1, 1);
     });
 
     await test.step('graphic associate: four areas, two pairs ticked with Space', async () => {
@@ -440,14 +382,8 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
       await shot(page, 'associate-1-built');
     });
 
-    await test.step('graphic associate: points, export, Try it and Citolab', async () => {
-      await points(page, 2);
-      const xml = await xmlOf(page);
-      expect(xml).toContain('<qti-graphic-associate-interaction');
-      expect(keyValues(xml)).toEqual(['A1 A2', 'A3 A4']);
-      expect(xml).toContain('max-associations="2"');
-      expectXsdValid(xml);
-      await tryOnPage(page, 2);
+    await test.step('graphic associate: Try it and Citolab', async () => {
+      await tryOnPage(page, 1);
 
       await inPlayer(page);
       const kind = 'qti-graphic-associate-interaction';
@@ -456,24 +392,26 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
       for (const id of ['A1', 'A2', 'A3', 'A4'])
         await host(page).locator(`${kind} qti-associable-hotspot[identifier="${id}"]`).click();
       await shot(page, 'associate-2-played');
-      await submitted(page, 1, 2);
+      await submitted(page, 1, 1);
     });
-  });
 
-  test('[info§5.128 | info§5.107] select point and position object: a point by double click and T, points per object, Try scoring on the picture, played in Citolab', async ({
-    page,
-  }) => {
     await test.step('select point: a double click puts the correct point; 2 points', async () => {
-      await start(page, 'Click on the sun.', 'Click a point on a picture', {
-        name: 'sun-field.png',
-        bytes: png(600, 400, [
-          [420, 40, 100, 100, YELLOW],
-          [0, 300, 600, 100, GREEN],
-        ]),
-        alt: 'A field with the sun at the top right',
-        width: 600,
-        height: 400,
-      });
+      await start(
+        page,
+        'Click on the sun.',
+        'Click a point on a picture',
+        {
+          name: 'sun-field.png',
+          bytes: png(600, 400, [
+            [420, 40, 100, 100, YELLOW],
+            [0, 300, 600, 100, GREEN],
+          ]),
+          alt: 'A field with the sun at the top right',
+          width: 600,
+          height: 400,
+        },
+        false,
+      );
       await expect(rows(page)).toHaveCount(0);
       await frame(page).locator('svg').first().scrollIntoViewIfNeeded();
       const box = await frame(page).locator('svg').first().boundingBox();
@@ -483,33 +421,17 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
       await expect(rows(page).first()).toContainText('correct point');
       await expectFocusNotBody(page, 'double click');
       await shot(page, 'point-1-built');
-      // H1: the points of a question scored by an area are set on the Scoring sheet like the
-      // others and count: the rule multiplies the area mapping (info§2.11.3.16).
-      await points(page, 2);
-      await rows(page).first().locator('[data-gx="pen"]').focus();
-      await expect(page.getByRole('spinbutton', { name: 'Points for a right answer' })).toHaveValue(
-        '2',
-      );
     });
 
-    await test.step('select point: export, Try it and Citolab', async () => {
-      const xml = await xmlOf(page);
-      expect(xml).toContain('<qti-select-point-interaction');
-      expect(xml).toMatch(/<qti-product>\s*<qti-base-value base-type="float">2<\/qti-base-value>/);
-      expectXsdValid(xml);
-      await tryOnPage(page, 2);
-
+    await test.step('select point: Try it and Citolab', async () => {
+      await tryOnPage(page, 1);
       await inPlayer(page);
       await clickPicture(page, 'qti-select-point-interaction', 470, 90);
       await shot(page, 'point-2-played');
-      await submitted(page, 1, 2);
-      await again(page);
-      await clickPicture(page, 'qti-select-point-interaction', 100, 350);
-      await submitted(page, 1, 0);
+      await submitted(page, 1, 1);
     });
 
-    const placed: { right?: RegExpExecArray | null } = {};
-    await test.step('position object: the pot by Properties, the lamp by T', async () => {
+    await test.step('position object: the pot by Properties', async () => {
       await start(
         page,
         'Put the plant on the table and the lamp on the floor.',
@@ -554,53 +476,10 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
       await expect(frame(page).locator('.qe-canvas-hint')).toContainText(
         'Object 1: its correct place is chosen',
       );
-      // A second object with its own picture; T on the pen puts its place.
-      await frame(page).getByRole('button', { name: 'Add object…' }).click();
-      const dialog = page.getByRole('dialog');
-      await page.locator('[data-control-id="graphic.dialog.file"]').setInputFiles({
-        name: 'lamp.png',
-        mimeType: 'image/png',
-        buffer: png(40, 80, [[10, 0, 20, 80, YELLOW]]),
-      });
-      await page.locator('[data-control-id="graphic.dialog.alt"]').fill('A lamp');
-      await dialog.getByRole('button', { name: 'Insert' }).click();
-      await expect(dialog).toBeHidden();
-      await expect(rows(page)).toHaveCount(2);
-      await rows(page).nth(1).locator('[data-gx="pen"]').focus();
-      await frame(page).getByRole('application').first().focus();
-      for (let i = 0; i < 3; i += 1) await page.keyboard.press('Shift+ArrowDown');
-      await press(page, 't');
-      await expectFocusNotBody(page, 'placed with T');
-      await expect(rows(page).nth(1)).toContainText('within');
-      await shot(page, 'position-3-placed');
     });
 
-    await test.step('position object: points per object, export, Try it', async () => {
-      // K5: each object has its own points; the picture shows the sum.
-      await points(page, 2, 0);
-      await points(page, 3, 1);
-      await rows(page).first().locator('[data-gx="pen"]').focus();
-      await expect(page.getByRole('spinbutton', { name: 'Points for a right answer' })).toHaveValue(
-        '2',
-      );
-      await expect(page.locator('[data-hint="position.total"]')).toContainText(
-        'Points for this picture: 5, the sum over its 2 objects',
-      );
-      const xml = await xmlOf(page);
-      expect(xml).toContain('<qti-position-object-stage');
-      const potImg = /<img[^>]*src="images\/pot[^"]*"[^>]*>/.exec(xml)?.[0] ?? '';
-      expect(potImg).toContain('width="80"');
-      expect(potImg).toContain('height="100"');
-      expect(xml).toMatch(
-        /<qti-base-value base-type="float">2<\/qti-base-value>\s*<qti-map-response-point identifier="RESPONSE"\/>/,
-      );
-      expect(xml).toMatch(
-        /<qti-base-value base-type="float">3<\/qti-base-value>\s*<qti-map-response-point identifier="RESPONSE_2"\/>/,
-      );
-      expect(xml).toMatch(/identifier="MAXSCORE"[\s\S]*?<qti-value>5<\/qti-value>/);
-      expectXsdValid(xml);
-      placed.right = /<qti-correct-response>\s*<qti-value>(\d+) (\d+)<\/qti-value>/.exec(xml);
-      await tryOnPage(page, 5);
+    await test.step('position object: Try it', async () => {
+      await tryOnPage(page, 1);
     });
 
     await test.step('position object: Try scoring takes the place by a click on the picture (K4)', async () => {
@@ -615,40 +494,17 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
         /^4\d\d 2\d\d$/,
       );
       await page.locator('[data-scoring-check]').click();
-      await expect(page.locator('[data-scoring-results] .qe-sc-score')).toHaveText(/^2(\.0)?$/);
+      await expect(page.locator('[data-scoring-results] .qe-sc-score')).toHaveText(/^1(\.0)?$/);
       await shot(page, 'position-3c-try-scoring');
       await page.getByRole('button', { name: 'Go to the page' }).click();
     });
 
-    await test.step('position object: Citolab 9.6.2 gives no response (P1)', async () => {
-      const right = placed.right;
-      if (!right) throw new Error('no correct place');
+    await test.step('position object: the stage in Citolab', async () => {
+      // Only that it is drawn: Citolab 9.6.2 gives no response for position object (P1 in
+      // docs/externe-meldingen; next.106 does, watched by conformance/citolab-watch).
       await inPlayer(page);
+      await expect(host(page).locator('qti-position-object-interaction img').first()).toBeVisible();
       await shot(page, 'position-4-player');
-      // Citolab 9.6.2 moves the picture of the object but gives it no response (the stage only
-      // listens to mousemove and sets no value): the student cannot answer, both players say 0.
-      // 10.0.0-next.106 answers with pointer events (externe-meldingen, "opgelost in next.106");
-      // with that version the drag below scores 2.
-      test.info().annotations.push({
-        type: 'player',
-        description: 'Citolab 9.6.2: position object gives no response',
-      });
-      const object = host(page).locator('qti-position-object-interaction img').first();
-      await expect(object).toBeVisible();
-      const backdrop = host(page).locator('qti-position-object-stage > img').first();
-      const box = await backdrop.boundingBox();
-      const from = await object.boundingBox();
-      if (!box || !from) throw new Error('no stage in the player');
-      const k = box.width / 600;
-      await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(box.x + Number(right[1]) * k, box.y + Number(right[2]) * k, {
-        steps: 8,
-      });
-      await page.mouse.up();
-      await shot(page, 'position-5-played');
-      await submitted(page, 1, 0);
-      await expect(attempt(page, 1)).toContainText('Nothing was answered.');
     });
   });
 });

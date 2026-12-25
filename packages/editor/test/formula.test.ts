@@ -1,4 +1,4 @@
-import { MATHML_NAMESPACE, serializeXml, type XmlElement } from '@qti3-editor/qti-model';
+import { MATHML_NAMESPACE, parseXml, serializeXml, type XmlElement } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import {
   createMathNode,
@@ -135,6 +135,35 @@ describe('parseMathML', () => {
         { declaration: false },
       ),
     ).toContain(MATHML_NAMESPACE);
+  });
+  it('[info§2.3.3#MathML] leaves out the attributes of pasted MathJax output that the MathML 3 XSD does not allow', () => {
+    const pasted =
+      '<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" data-mjx="1">' +
+      '<mrow data-mjx-texclass="INNER" class="MJX-TeXAtom"><mo data-mjx-texclass="OPEN" stretchy="true">(</mo>' +
+      '<msup><mi mathvariant="normal">x</mi><mn>2</mn></msup></mrow>' +
+      '<semantics><mi mathvariant="heavy" xmlns:o="urn:o" o:keep="1">y</mi>' +
+      '<annotation-xml encoding="MathML-Content"><ci data-x="1">y</ci></annotation-xml></semantics></math>';
+    const r = parseMathML(pasted);
+    if (!r.ok) throw new Error('not math');
+    const out = serializeXml({ ...parseXml('<math/>'), root: r.element }, { declaration: false });
+    expect(out).not.toMatch(/data-|heavy/);
+    for (const kept of [
+      'display="block"',
+      'class="MJX-TeXAtom"',
+      'stretchy="true"',
+      'mathvariant="normal"',
+      'o:keep="1"',
+    ])
+      expect(out).toContain(kept);
+    expect(r.removed).toEqual([
+      'data-mjx',
+      'data-mjx-texclass',
+      'data-mjx-texclass',
+      'mathvariant',
+      'data-x',
+    ]);
+    const clean = parseMathML(out);
+    expect(clean.ok && clean.removed).toEqual([]);
   });
   it('accepts a prefixed root', () => {
     const r = parseMathML(`<m:math xmlns:m="${MATHML_NAMESPACE}"><m:mi>x</m:mi></m:math>`);

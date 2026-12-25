@@ -16,6 +16,7 @@ export type {
   Severity,
   ValidateOptions,
 } from './types';
+export { stripMathAttributes } from './mathml';
 export { checkSerializable, isSerializable, XSD_MESSAGE_VARIANTS } from './serializable';
 export { formatMessage, validationMessagesEn } from './messages.en';
 export {

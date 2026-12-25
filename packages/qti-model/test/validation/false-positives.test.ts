@@ -74,11 +74,11 @@ describe('[info§5.35#Data_CorrectResponse | info§4.6#Root_ResponseProcessing] 
 });
 
 describe('[info§2.7#Main2p7 | info§5.35#Data_CorrectResponse] AUTH-17: a fixed key that names a computed choice', () => {
-  const calc = (keyed: string, other: string) =>
+  const calc = (keyed: string, other: string, filledIn = true) =>
     item(
       `<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>K</qti-value></qti-correct-response></qti-response-declaration>
       <qti-template-declaration identifier="A" cardinality="single" base-type="integer" math-variable="true"/>
-      <qti-template-declaration identifier="SUM" cardinality="single" base-type="integer" math-variable="true"/>
+      <qti-template-declaration identifier="SUM" cardinality="single" base-type="integer" math-variable="${String(filledIn)}"/>
       <qti-template-processing>
         <qti-set-template-value identifier="A"><qti-random-integer min="1" max="9"/></qti-set-template-value>
         <qti-set-template-value identifier="SUM"><qti-sum><qti-variable identifier="A"/><qti-base-value base-type="integer">1</qti-base-value></qti-sum></qti-set-template-value>
@@ -92,6 +92,12 @@ describe('[info§2.7#Main2p7 | info§5.35#Data_CorrectResponse] AUTH-17: a fixed
   it('the keyed choice shows a value computed from the drawn ones: no report', () => {
     expect(keys('AUTH-17', calc(math('SUM'), math('A')))).toEqual([]);
     expect(keys('AUTH-17', calc(printed('SUM'), '0'))).toEqual([]);
+  });
+
+  it('[info§2.3.3] math naming a variable that is no math variable stays as written: still reported', () => {
+    expect(keys('AUTH-17', calc(math('SUM'), math('A'), false))).toEqual([
+      'validation.AUTH-17.fixed-key',
+    ]);
   });
 
   it('the keyed choice shows only a drawn value or nothing that varies: still reported', () => {

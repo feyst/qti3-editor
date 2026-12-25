@@ -703,6 +703,7 @@ function keyNamesComputed(
   processing: XmlElement,
   decl: { el: XmlElement; baseType: string | undefined },
   templates: ReadonlySet<string>,
+  mathVariables: ReadonlySet<string>,
 ): boolean {
   if (!['identifier', 'pair', 'directedPair'].includes(decl.baseType ?? '')) return false;
   const computed = new Set(
@@ -721,7 +722,9 @@ function keyNamesComputed(
     (isQ(el, 'qti-printed-variable') && computed.has(attr(el, 'identifier') ?? '')) ||
     (el.ns === MATHML_NAMESPACE &&
       (el.name === 'mi' || el.name === 'ci') &&
-      computed.has(textOf(el).trim())) ||
+      // info§2.3.3: only a math variable is filled in; other names stay as written.
+      computed.has(textOf(el).trim()) &&
+      mathVariables.has(textOf(el).trim())) ||
     el.children.some((c) => c.kind === 'element' && shows(c));
   const body = kids(root, 'qti-item-body')[0];
   return (
@@ -745,6 +748,11 @@ export const AUTH_17 = defineRule({
     if (!tp || qDescendants(tp, ...RANDOM_OPERATORS).length === 0) return;
     const templates = ctx.variables.ofKind('template');
     const templateIds = new Set(templates.map((t) => t.identifier));
+    const mathVariables = new Set(
+      templates
+        .filter((t) => parseXsBoolean(attr(t.el, 'math-variable')) === true)
+        .map((t) => t.identifier),
+    );
     const shown =
       qDescendants(ctx.root, 'qti-printed-variable').some((p) =>
         templateIds.has(attr(p, 'identifier') ?? ''),
@@ -775,7 +783,7 @@ export const AUTH_17 = defineRule({
     for (const decl of ctx.variables.ofKind('response')) {
       if (kids(decl.el, 'qti-correct-response').length === 0) continue;
       if (setKeys.has(decl.identifier)) continue;
-      if (keyNamesComputed(ctx.root, tp, decl, templateIds)) continue;
+      if (keyNamesComputed(ctx.root, tp, decl, templateIds, mathVariables)) continue;
       report(decl.el, 'fixed-key', { response: decl.identifier });
     }
   },

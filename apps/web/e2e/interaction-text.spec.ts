@@ -7,9 +7,12 @@ import {
   newItem,
   openApp,
   press,
+  runCommand,
   sheet,
 } from './helpers';
 
+// What a gap or a selectable word becomes in XML is vitest (editor/test/interactions/gapMatch,
+// hottext); here the selection, the focus and the keys.
 const frame = (page: Page, type: string) =>
   page.locator(`#qe-doc-panel [data-qe-object="${type}"]`);
 
@@ -39,28 +42,22 @@ async function selectText(page: Page, text: string): Promise<void> {
   await waitForIdle(page);
 }
 
+/** A new item with `text`; the app is open. */
 async function sentence(page: Page, text: string): Promise<void> {
-  await openApp(page);
   await newItem(page);
   await page.keyboard.type(text);
 }
-
-const xmlView = async (page: Page) => {
-  await press(page, 'Control+Shift+3');
-  const text = await page.locator('[data-xml-view]').inputValue();
-  await press(page, 'Control+Shift+1');
-  return text;
-};
 
 async function insertFromMenu(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: 'Insert question' }).click();
   await page.getByRole('menuitem', { name }).click();
 }
 
-test('gap match: a gap from a selected word, the word chooser, Esc and Delete; the focus never on body', async ({
+test('gap match and hottext: from selected words, the word chooser, mark with Enter, Delete makes plain text; the focus never on body', async ({
   page,
 }) => {
   await test.step('Make gap from a selected word', async () => {
+    await openApp(page);
     await sentence(page, 'The leaves are green');
     await selectText(page, 'green');
     await page.keyboard.press('Control+g');
@@ -79,19 +76,14 @@ test('gap match: a gap from a selected word, the word chooser, Esc and Delete; t
     await page.keyboard.press('Control+g');
     await expect(page.locator('.qe-sheet .qe-gap')).toHaveCount(2);
     await expect(page.locator('[data-announcer]')).toContainText('Gap 2 made');
-    const xml = await xmlView(page);
-    expect(xml).toContain('<qti-gap-match-interaction');
-    expect(xml).toContain('max-associations="2"');
-    expect(xml).toContain('base-type="directedPair"');
-    expect(xml).toContain('cardinality="multiple"');
-    expect(xml).toContain('<qti-gap identifier="G1"/>');
-    await expectFocusNotBody(page, 'XML view');
   });
   await test.step('the word chooser; Delete puts the word back; axe', async () => {
-    await sentence(page, 'The leaves are green');
-    await selectText(page, 'green');
-    await page.keyboard.press('Control+g');
-    const gap = page.locator('.qe-sheet .qe-gap');
+    const gap = page.locator('.qe-sheet .qe-gap').first();
+    // The second gap goes first; the first one stays.
+    await page.locator('.qe-sheet .qe-gap').nth(1).focus();
+    await press(page, 'Delete');
+    await expect(page.locator('.qe-sheet .qe-gap')).toHaveCount(1);
+    await gap.focus();
     await press(page, 'Enter');
     const panel = page.getByRole('group', { name: 'Correct word for gap 1' });
     await expect(panel).toBeVisible();
@@ -111,13 +103,10 @@ test('gap match: a gap from a selected word, the word chooser, Esc and Delete; t
     await expect(frame(page, 'gap_match_interaction')).toHaveCount(1);
     await expectFocusNotBody(page, 'undo');
   });
-});
-
-test('hottext: make words selectable, mark with Enter, Delete makes plain text', async ({
-  page,
-}) => {
   await test.step('Make selectable and Mark correct', async () => {
-    await sentence(page, 'Pick this word or that word');
+    await runCommand(page, 'New item');
+    await expect.poll(async () => (await active(page)).role).toBe('document');
+    await page.keyboard.type('Pick this word or that word');
     await selectText(page, 'this');
     await insertFromMenu(page, 'Select words in a text');
     await expect(frame(page, 'hottext_interaction')).toHaveCount(1);
@@ -140,22 +129,17 @@ test('hottext: make words selectable, mark with Enter, Delete makes plain text',
     await press(page, 'Enter');
     await expect(second).toHaveAttribute('aria-pressed', 'true');
     await expect(second).toBeFocused();
-    const xml = await xmlView(page);
-    expect(xml).toContain('<qti-hottext identifier="H1">this</qti-hottext>');
-    expect(xml).toContain('max-choices="2"');
-    expect(xml).toContain('<qti-value>H1</qti-value>');
-    expect(xml).toContain('<qti-value>H2</qti-value>');
   });
   await test.step('Delete makes plain text again; axe', async () => {
-    await sentence(page, 'Pick this word');
-    await selectText(page, 'this');
-    await insertFromMenu(page, 'Select words in a text');
     await expectNoAxeViolations(page, 'hottext');
     const word = page.locator('.qe-sheet .qe-hottext-word');
+    await word.nth(1).focus();
+    await press(page, 'Delete');
+    await expect(word).toHaveCount(1);
     await word.focus();
     await press(page, 'Delete');
     await expect(frame(page, 'hottext_interaction')).toHaveCount(0);
-    await expect(sheet(page)).toContainText('Pick this word');
+    await expect(sheet(page)).toContainText('Pick this word or that word');
     await expectFocusNotBody(page, 'last word plain');
   });
 });

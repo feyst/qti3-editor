@@ -12,24 +12,15 @@ import {
 
 const frame = (page: Page) => page.locator('.qe-sheet [data-qe-object="interaction"]');
 
-async function itemWithQuestion(page: Page): Promise<void> {
-  await openApp(page);
-  await newItem(page);
-  await insertChoice(page);
-}
-
-async function xml(page: Page): Promise<string> {
-  await press(page, 'Control+Shift+3');
-  const text = await page.locator('[data-xml-view]').inputValue();
-  await press(page, 'Control+Shift+1');
-  return text;
-}
-
+// What the answers, the key and max-choices become in XML is vitest (editor/test/interactions/choice,
+// shell/interactionProps/choice); here one question is written, changed and answered in the preview.
 test('multiple choice: the prompt has the focus; Enter walks the answers; Mark correct by key and by click; rows, axe and score', async ({
   page,
 }) => {
   await test.step('write the question and mark the answers', async () => {
-    await itemWithQuestion(page);
+    await openApp(page);
+    await newItem(page);
+    await insertChoice(page);
     // The focus lands on the prompt of the new object (interacties.md 4.2).
     await expect(page.locator('.qe-ix-prompt')).toBeFocused();
     await page.keyboard.type('Which pigment makes leaves green?');
@@ -68,20 +59,12 @@ test('multiple choice: the prompt has the focus; Enter walks the answers; Mark c
       'true',
     );
 
-    // The key and the new maximum are in the XML (one declaration, multiple).
-    const text = await xml(page);
-    expect(text).toContain('max-choices="2"');
-    expect(text).toMatch(/cardinality="multiple"/);
-    expect(text).toContain('<qti-value>ChoiceB</qti-value>');
-    expect(text).toContain('<qti-value>ChoiceC</qti-value>');
-
     // Ctrl+Z takes back the choice and the declaration together.
     await sheet(page).focus();
     await press(page, 'Control+z');
     await expectFocusNotBody(page, 'undo');
   });
   await test.step('a list in Properties has the whole width of the column, its label above it', async () => {
-    await page.setViewportSize({ width: 1280, height: 800 });
     const select = page.getByRole('combobox', { name: 'Scoring' });
     const label = page.locator('.qe-prop-label').filter({ hasText: /^Scoring$/ });
     const [s, l, panel] = await Promise.all([
@@ -97,15 +80,14 @@ test('multiple choice: the prompt has the focus; Enter walks the answers; Mark c
       .toBe(false);
   });
   await test.step('Backspace removes an empty answer, Alt+Shift+arrow moves; axe and the tree', async () => {
-    await itemWithQuestion(page);
-    await page.locator('.qe-ix-row input').nth(2).focus();
-    await press(page, 'Backspace');
+    const answers = page.locator('.qe-ix-row input');
+    await answers.nth(2).fill('');
+    await answers.nth(2).press('Backspace');
     await expect(page.locator('.qe-ix-row')).toHaveCount(2);
-    await page.locator('.qe-ix-row input').nth(0).focus();
-    await page.keyboard.type('First');
+    await answers.nth(0).focus();
     await press(page, 'Alt+Shift+ArrowDown');
-    await expect(page.locator('.qe-ix-row input').nth(1)).toHaveValue('First');
-    await expect(page.locator('.qe-ix-row input').nth(1)).toBeFocused();
+    await expect(answers.nth(1)).toHaveValue('Xanthophyll');
+    await expect(answers.nth(1)).toBeFocused();
     await expectNoAxeViolations(page, 'choice object');
     const snapshot = await frame(page).ariaSnapshot();
     expect(snapshot).toContain('group "Multiple choice');
@@ -113,17 +95,8 @@ test('multiple choice: the prompt has the focus; Enter walks the answers; Mark c
     expect(snapshot).toContain('textbox "Answer A"');
   });
   await test.step('the preview scores the correct answer', async () => {
-    await itemWithQuestion(page);
-    await page.keyboard.type('Which pigment?');
-    await press(page, 'Enter');
-    await page.keyboard.type('Xanthophyll');
-    await press(page, 'Enter');
-    await page.keyboard.type('Chlorophyll');
-    await press(page, 'Control+Enter');
-    await expect(page.getByRole('button', { name: 'Mark correct, answer B' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    const correct = page.getByRole('button', { name: 'Mark correct, answer A' });
+    if ((await correct.getAttribute('aria-pressed')) !== 'true') await correct.click();
     await press(page, 'Control+F2');
     await expect.poll(async () => (await active(page)).tag).toBe('QTI-SIMPLE-CHOICE');
     await page.locator('.qe-player-host qti-simple-choice', { hasText: 'Chlorophyll' }).click();

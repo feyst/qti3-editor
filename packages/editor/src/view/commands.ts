@@ -451,15 +451,21 @@ function insertCommand(
       const spoken = (args['spoken'] as string | undefined)?.trim() || null;
       const node = createMathNode(parsed.element, spoken);
       const pos = args['pos'];
+      let done: string;
       if (typeof pos === 'number' && state.doc.nodeAt(pos)?.type.name === 'math') {
         tr.replaceWith(pos, pos + 1, node);
         tr.setSelection(TextSelection.near(tr.doc.resolve(pos + 1)));
-        said('editor.page.cmd.formulaChanged');
+        done = 'editor.page.cmd.formulaChanged';
       } else {
         const at = placeInline(tr, node, after);
         tr.setSelection(TextSelection.near(tr.doc.resolve(at + 1)));
-        said('editor.page.cmd.formulaInserted');
+        done = 'editor.page.cmd.formulaInserted';
       }
+      env.callbacks.announce(
+        parsed.removed.length === 0
+          ? env.t(done)
+          : `${env.t(done)} ${env.t('editor.page.cmd.formulaCleaned')}`,
+      );
       break;
     }
     case 'insert.image': {

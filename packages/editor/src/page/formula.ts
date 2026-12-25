@@ -2,6 +2,7 @@ import {
   MATHML_NAMESPACE,
   parseXml,
   QtiParseError,
+  validation,
   type XmlElement,
   type XmlNode,
 } from '@qti3-editor/qti-model';
@@ -317,7 +318,8 @@ export const latexToMathML = (input: string): string => linearToMathML(latexToLi
 // ---- pasted MathML --------------------------------------------------------------------------
 
 export type ParsedMathML =
-  { ok: true; element: XmlElement } | { ok: false; reasonKey: FormulaReasonKey };
+  | { ok: true; element: XmlElement; removed: readonly string[] }
+  | { ok: false; reasonKey: FormulaReasonKey };
 
 function adoptNamespace(el: XmlElement): void {
   if (el.ns === null) el.ns = MATHML_NAMESPACE;
@@ -326,8 +328,9 @@ function adoptNamespace(el: XmlElement): void {
 
 /**
  * Parses MathML source: it must be well-formed with `math` as the root. A missing namespace is
- * added. The QTI schema does not restrict the MathML content (info 2.3.3), so nothing inside is
- * checked.
+ * added. The QTI XSD imports the MathML 3 XSD, so the attributes that schema does not allow (as
+ * MathJax and word processors write them) are left out; `removed` names them. The elements and
+ * their order are left as pasted: Check reports what is wrong there.
  */
 export function parseMathML(source: string): ParsedMathML {
   if (source.trim() === '') return { ok: false, reasonKey: 'editor.page.formula.empty' };
@@ -347,7 +350,7 @@ export function parseMathML(source: string): ParsedMathML {
     adoptNamespace(root);
     if (root.prefix === null) root.namespaces[''] = MATHML_NAMESPACE;
   }
-  return { ok: true, element: root };
+  return { ok: true, element: root, removed: validation.stripMathAttributes(root) };
 }
 
 /** `inline` or `block`, from the `display` attribute (inline when absent). */

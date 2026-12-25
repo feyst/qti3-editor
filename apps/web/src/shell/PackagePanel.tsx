@@ -378,7 +378,10 @@ export function PackagePanel() {
             ) : env.canSaveInPlace ? (
               // Two packages with the same name differ by their folder: cut in the middle, name and drive stay.
               <>
-                <span aria-hidden="true">{middleEllipsis(pkg.where, PANEL_PLACE_MAX)}</span>
+                {/* A path reads from left to right in every language. */}
+                <bdi dir="ltr" aria-hidden="true">
+                  {middleEllipsis(pkg.where, PANEL_PLACE_MAX)}
+                </bdi>
                 <span className="qe-sr">{pkg.where}</span>
               </>
             ) : (

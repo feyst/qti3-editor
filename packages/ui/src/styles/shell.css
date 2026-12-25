@@ -858,6 +858,24 @@ footer:focus-visible {
   padding: var(--qe-space-2) var(--qe-space-3) 0;
 }
 
+.qe-parts,
+[data-parts-overview] > p {
+  padding-inline: var(--qe-space-3);
+}
+
+.qe-parts {
+  margin: 0;
+  list-style: none;
+}
+
+.qe-parts-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-2);
+  padding-block: var(--qe-space-1);
+}
+
 .qe-kind-title {
   font-size: var(--qe-fs-l, 1.0769rem);
   font-weight: var(--qe-weight-semibold);
@@ -1734,6 +1752,7 @@ footer:focus-visible {
 }
 .qe-xml-host,
 .qe-xmledit pre,
+.qe-menuitem-shortcut,
 code,
 kbd,
 pre {

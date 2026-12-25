@@ -110,6 +110,16 @@ describe('formula and pictures', () => {
     expect(h.announced.at(-1)).toBe('editor.page.cmd.formulaChanged');
   });
 
+  it('[info§2.3.3#MathML] says that attributes were left out of pasted MathML', () => {
+    const h = harness();
+    runCommand(h.view, 'insert.formula', h.env, {
+      mathml: '<math><mi data-mjx-texclass="ORD">x</mi></math>',
+    });
+    expect(h.announced.at(-1)).toBe(
+      'editor.page.cmd.formulaInserted editor.page.cmd.formulaCleaned',
+    );
+  });
+
   it('refuses malformed MathML with a reason and changes nothing', () => {
     const h = harness();
     runCommand(h.view, 'insert.formula', h.env, { mathml: '<math>' });

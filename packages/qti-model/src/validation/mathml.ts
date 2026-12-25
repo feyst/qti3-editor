@@ -171,3 +171,23 @@ function paired(children: readonly XmlElement[]): boolean {
   const before = pre < 0 ? 0 : children.length - pre - 1;
   return after % 2 === 0 && before % 2 === 0;
 }
+
+/**
+ * Takes away, in place, the attributes of a `math` tree that the MathML 3 XSD does not allow (an
+ * unknown name or a value of the wrong type), for MathML pasted from elsewhere. Returns their
+ * names in document order.
+ */
+export function stripMathAttributes(el: XmlElement, removed: string[] = []): string[] {
+  const rule = el.ns === MATHML_NAMESPACE ? MATHML_RULES[el.name] : undefined;
+  if (rule) {
+    const issues: MathIssue[] = [];
+    checkAttributes(el, rule, issues);
+    for (const { attribute } of issues) {
+      if (attribute === undefined) continue;
+      Reflect.deleteProperty(el.attributes, attribute);
+      removed.push(attribute);
+    }
+  }
+  for (const c of el.children) if (c.kind === 'element') stripMathAttributes(c, removed);
+  return removed;
+}

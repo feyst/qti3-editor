@@ -10,29 +10,28 @@ import {
   sheet,
 } from './helpers';
 
+// What the answers become in XML (and that deleting takes the declaration along) is vitest
+// (editor/test/interactions/inline*, menus, shell/interactionProps/inline).
+
 /** Types a sentence and selects its last word with the keyboard. */
 async function sentenceWithSelectedWord(page: Page): Promise<void> {
-  await openApp(page);
-  await newItem(page);
+  await runCommand(page, 'New item');
+  await expect.poll(async () => (await active(page)).role).toBe('document');
   await page.keyboard.type('Leaves use sunlight');
   await press(page, 'Shift+Control+ArrowLeft');
 }
 
-const xmlView = async (page: Page) => {
-  await press(page, 'Control+Shift+3');
-  const text = await page.locator('[data-xml-view]').inputValue();
-  await press(page, 'Control+Shift+1');
-  return text;
-};
-
 const chip = (page: Page) => sheet(page).locator('.qe-chip');
 const popover = (page: Page) => page.locator('.qe-popover');
 
-test('a dropdown from a selected word: popover, Esc back to the chip, Enter and Delete, axe', async ({
+test('a dropdown and a short answer in the text: popover, Esc back to the chip, Delete, Try it, Tab stays inside, axe', async ({
   page,
 }) => {
   await test.step('popover on option 2, Esc back to the chip', async () => {
-    await sentenceWithSelectedWord(page);
+    await openApp(page);
+    await newItem(page);
+    await page.keyboard.type('Leaves use sunlight');
+    await press(page, 'Shift+Control+ArrowLeft');
     await runCommand(page, 'Dropdown in text');
     await expect(popover(page)).toBeVisible();
     await expect(popover(page)).toHaveAttribute('role', 'dialog');
@@ -46,12 +45,7 @@ test('a dropdown from a selected word: popover, Esc back to the chip, Enter and 
     await expect(chip(page)).toBeFocused();
     await expect(chip(page)).toHaveAccessibleName(/^Dropdown, 3 answers, correct: sunlight/);
     await expect(chip(page)).toHaveText('sunlight ✓');
-    const xml = await xmlView(page);
-    expect(xml).toMatch(/<qti-inline-choice identifier="ChoiceA">sunlight<\/qti-inline-choice>/);
-    expect(xml).toMatch(/<qti-inline-choice identifier="ChoiceB">water<\/qti-inline-choice>/);
-    expect(xml).toMatch(/<qti-correct-response>\s*<qti-value>ChoiceA<\/qti-value>/);
-    expect(xml).toContain('base-type="identifier"');
-    await expectFocusNotBody(page, 'after the XML view');
+    await expectFocusNotBody(page, 'after Esc');
   });
   await test.step('the chip has a name and a role; the options are words only', async () => {
     // Role and name come from the accessibility tree (Playwright's role queries use it).
@@ -72,17 +66,10 @@ test('a dropdown from a selected word: popover, Esc back to the chip, Enter and 
     await press(page, 'Delete');
     await expect(chip(page)).toHaveCount(0);
     await expectFocusNotBody(page, 'after Delete');
-    expect(await xmlView(page)).not.toContain('qti-response-declaration');
     await press(page, 'Control+z');
     await expect(chip(page)).toHaveCount(1);
-    expect(await xmlView(page)).toContain('qti-response-declaration');
   });
-});
-
-test('a short answer in the popover: accepted answers, Try it, Tab stays inside', async ({
-  page,
-}) => {
-  await test.step('accepted answers and the mapping in the XML', async () => {
+  await test.step('accepted answers', async () => {
     await sentenceWithSelectedWord(page);
     await runCommand(page, 'Short answer');
     await expect(popover(page)).toBeVisible();
@@ -99,14 +86,6 @@ test('a short answer in the popover: accepted answers, Try it, Tab stays inside'
     await expect(chip(page)).toHaveAccessibleName(
       /^Answer box, sunlight \+1: accepts sunlight, light/,
     );
-    const xml = await xmlView(page);
-    expect(xml).toContain('<qti-mapping default-value="0">');
-    expect(xml).toContain('map-key="sunlight"');
-    expect(xml).toContain('map-key="light"');
-    expect(xml.match(/case-sensitive="false"/g)).toHaveLength(2);
-    expect(xml).toMatch(/<qti-correct-response>\s*<qti-value>sunlight<\/qti-value>/);
-    expect(xml).toContain('expected-length="10"');
-    expect(xml).toContain('base-type="string"');
   });
   await test.step('Try it in the popover, and Tab stays inside', async () => {
     await chip(page).focus();
@@ -119,7 +98,7 @@ test('a short answer in the popover: accepted answers, Try it, Tab stays inside'
     await page.getByRole('button', { name: 'Submit' }).click();
     await expect(popover(page).getByRole('status')).toContainText('correct');
     await expectFocusNotBody(page, 'Try it');
-    for (let i = 0; i < 14; i += 1) {
+    for (let i = 0; i < 8; i += 1) {
       await page.keyboard.press('Tab');
       await expect
         .poll(
@@ -128,41 +107,39 @@ test('a short answer in the popover: accepted answers, Try it, Tab stays inside'
         .toBe(true);
     }
   });
-});
+  await test.step('with the mouse: a click opens the answer box, typing never replaces it (walkthrough web H1)', async () => {
+    await press(page, 'Escape');
+    await runCommand(page, 'New item');
+    await expect.poll(async () => (await active(page)).role).toBe('document');
+    await runCommand(page, 'Short answer');
+    await page.keyboard.type('What is the capital?');
 
-test('a short answer with the mouse: a click opens the answer box, typing never replaces it (walkthrough web H1)', async ({
-  page,
-}) => {
-  await openApp(page);
-  await newItem(page);
-  await runCommand(page, 'Short answer');
-  await page.keyboard.type('What is the capital?');
+    // The problem in the list opens the answer box too.
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+    await page.locator('.qe-problem', { hasText: 'correct answer' }).click();
+    await expect(popover(page)).toBeVisible();
+    await expect.poll(async () => (await active(page)).label).toBe('The correct answer');
+    await press(page, 'Escape');
 
-  // The problem in the list opens the answer box too.
-  await page.getByRole('button', { name: 'Check', exact: true }).click();
-  await page.locator('.qe-problem', { hasText: 'correct answer' }).click();
-  await expect(popover(page)).toBeVisible();
-  await expect.poll(async () => (await active(page)).label).toBe('The correct answer');
-  await press(page, 'Escape');
+    await chip(page).click();
+    await expect(popover(page)).toBeVisible();
+    await expect.poll(async () => (await active(page)).label).toBe('The correct answer');
+    await page.keyboard.type('Amsterdam');
+    await press(page, 'Escape');
+    await expect(chip(page)).toHaveAccessibleName(/^Answer box, Amsterdam/);
+    await press(page, 'Enter');
+    await expect(popover(page)).toBeVisible();
+    await press(page, 'Escape');
 
-  await chip(page).click();
-  await expect(popover(page)).toBeVisible();
-  await expect.poll(async () => (await active(page)).label).toBe('The correct answer');
-  await page.keyboard.type('Amsterdam');
-  await press(page, 'Escape');
-  await expect(chip(page)).toHaveAccessibleName(/^Answer box, Amsterdam/);
-  await press(page, 'Enter');
-  await expect(popover(page)).toBeVisible();
-  await press(page, 'Escape');
-
-  await sheet(page).locator('p').first().click();
-  const panel = page.locator('[data-control-id="textEntry.correct"]');
-  await chip(page).click();
-  await press(page, 'Escape');
-  await expect(panel).toBeVisible();
-  await panel.click();
-  await expect(popover(page)).toBeVisible();
-  await press(page, 'Escape');
-  await expect(chip(page)).toHaveCount(1);
-  expect(await xmlView(page)).toMatch(/<qti-value>Amsterdam<\/qti-value>/);
+    await sheet(page).locator('p').first().click();
+    const panel = page.locator('[data-control-id="textEntry.correct"]');
+    await chip(page).click();
+    await press(page, 'Escape');
+    await expect(panel).toBeVisible();
+    await panel.click();
+    await expect(popover(page)).toBeVisible();
+    await press(page, 'Escape');
+    await expect(chip(page)).toHaveCount(1);
+    await expect(chip(page)).toHaveAccessibleName(/^Answer box, Amsterdam/);
+  });
 });

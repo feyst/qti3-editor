@@ -1331,7 +1331,7 @@
       "uiLocation": "Properties › Text entry › accepted answers (one entry per answer); Scoring › Points › Points per answer (scoringview.points.how; one row per choice, per pair for match, associate and gap match)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::a short answer in the popover: accepted answers, Try it, Tab stays inside",
+        "apps/web/e2e/interaction-inline.spec.ts::a dropdown and a short answer in the text: popover, Esc back to the chip, Delete, Try it, Tab stays inside, axe",
         "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -1421,7 +1421,7 @@
       "uiLocation": "Properties › Text entry › Ignore capitals",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::a short answer in the popover: accepted answers, Try it, Tab stays inside",
+        "apps/web/e2e/interaction-inline.spec.ts::a dropdown and a short answer in the text: popover, Esc back to the chip, Delete, Try it, Tab stays inside, axe",
         "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it"
       ],
       "status": "getest",
@@ -1454,7 +1454,7 @@
       "uiLocation": "Properties › Text entry › several answers or Ignore capitals (automatic)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::a short answer in the popover: accepted answers, Try it, Tab stays inside",
+        "apps/web/e2e/interaction-inline.spec.ts::a dropdown and a short answer in the text: popover, Esc back to the chip, Delete, Try it, Tab stays inside, axe",
         "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -2174,7 +2174,7 @@
       "uiLocation": "Insert › question (automatic)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::a dropdown from a selected word: popover, Esc back to the chip, Enter and Delete, axe",
+        "apps/web/e2e/interaction-inline.spec.ts::a dropdown and a short answer in the text: popover, Esc back to the chip, Delete, Try it, Tab stays inside, axe",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],

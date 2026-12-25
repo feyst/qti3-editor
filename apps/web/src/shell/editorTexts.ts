@@ -114,6 +114,7 @@ export const APP_TEXTS = {
   'page.formulaLinearHint': 'Type it like this: x^2, a/b, sqrt(x), H_2O. Use brackets to group.',
   'page.formulaPreview': 'Preview',
   'page.formulaSpoken': 'Read aloud as (optional)',
+  'page.formulaCleaned': 'Formatting that QTI does not allow is left out of the equation.',
   'page.formulaSource': 'Paste MathML or LaTeX, or edit the MathML source',
   'page.formulaPower': 'Power',
   'page.formulaSubscript': 'Subscript',

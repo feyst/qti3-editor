@@ -72,6 +72,8 @@ test('the popover of a chip and the menu of a row open on the right side from ri
     await expect
       .poll(async () => Math.abs((await right(menu)) - (await right(row)) + 24))
       .toBeLessThan(5);
+    // Keys keep their order: not "Up+Shift+Alt".
+    await expect(menu.locator('.qe-menuitem-shortcut').first()).toHaveCSS('direction', 'ltr');
   });
 });
 
