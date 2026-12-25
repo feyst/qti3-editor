@@ -179,6 +179,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('view.theme.light', 'menu.view.themeMenu.light', 'radio'),
       item('view.theme.dark', 'menu.view.themeMenu.dark', 'radio'),
     ]),
+    item('view.darkPage', 'menu.view.darkPage', 'checkbox'),
   ];
 
   const insert: Spec[] = [

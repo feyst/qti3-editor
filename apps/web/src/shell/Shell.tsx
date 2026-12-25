@@ -320,6 +320,12 @@ export function Shell() {
     if (state.theme === 'system') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', state.theme);
   }, [state.theme]);
+  // The page tokens decide what the attribute does: nothing outside the dark theme (tokens.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    if (state.darkPage) root.setAttribute('data-page', 'dark');
+    else root.removeAttribute('data-page');
+  }, [state.darkPage]);
 
   // ---- window title and close guard (the platform writes the recovery copy itself) ----
   // ---- 10 package ---- a CP 3.0.0 package says so in the title bar
@@ -411,7 +417,10 @@ export function Shell() {
         services,
         state,
         {
-          reasonOf: (id) => galleryReason(controller, doc, id),
+          reasonOf: (id) =>
+            id === 'view.darkPage'
+              ? t('menu.view.darkPageWhy')
+              : galleryReason(controller, doc, id),
           onDisabled: (reason) => {
             controller.announce(reason);
           },

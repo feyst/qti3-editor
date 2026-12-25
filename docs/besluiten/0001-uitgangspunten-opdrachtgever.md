@@ -15,7 +15,7 @@ Datum: 2026-11-26 · Status: besloten
 | Vraag | Besluit |
 |---|---|
 | QTI 2.1/2.2-import | Gewenst, maar pas later; niet in de eerste fases. Het model mag het niet onmogelijk maken. |
-| UI-taal | Engels, met i18n vanaf dag één (geen hardcoded UI-teksten). Nederlandse vertaling later. |
+| UI-taal | Engels is de basis en de standaard, met i18n vanaf dag één (geen hardcoded UI-teksten). Nederlands is gebouwd als tweede taal (besluit opdrachtgever, 2026-12-25): standaard de taal van de browser of de computer als die Nederlands is, met een eigen keuze in *Settings* (geldt na herstarten of herladen). Een test bewaakt dat elke Engelse sleutel ook in het Nederlands bestaat. |
 | Code-ondertekening | Nog niet; later. Ongetekende installers zijn voorlopig acceptabel. |
 | Hosting/CI | GitHub (GitHub Actions voor Windows-, macOS- en Linux-builds). |
 | Rust-toolchain | Mag geïnstalleerd worden in WSL. |

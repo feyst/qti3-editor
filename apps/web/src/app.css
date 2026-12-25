@@ -2157,7 +2157,7 @@ span.qe-flagged.qe-flag-error {
   padding-top: var(--qe-space-3);
   border-top: 1px solid var(--qe-page-rule);
 }
-/* The question stays light in the dark theme: what it offers takes the colours of the page. */
+/* What the question offers takes the colours of the page, not of the app around it. */
 .qe-sitting-supports .qe-muted,
 .qe-sitting-supports .qe-a11y-blocks,
 .qe-sitting-supports .qe-a11y-hint {

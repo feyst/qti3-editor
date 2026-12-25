@@ -9,7 +9,10 @@ import {
   sheet,
   regionName,
   axeOn,
+  expectNoAxeViolations,
+  runCommand,
 } from './helpers';
+import { waitForIdle } from './idle';
 
 // What Check, F8 and the problem names say is tested in shell.test.tsx and a11y/check.test.tsx.
 test('schil.md B1, B4, B5: tabs, splitter, moving a block, objects, skip link and AltGr by keyboard', async ({
@@ -161,4 +164,44 @@ test('schil.md B3, WCAG 1.4.10 and 2.5.8: narrow window, 200% interface size and
     const results = await axeOn(page, ['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
+});
+
+test('ADR 0005, WCAG 1.4.3: View > Dark page makes the page dark too, readable and kept', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await openApp(page);
+  await newItem(page);
+  await page.keyboard.type('Which river is the longest?');
+  await press(page, 'Enter');
+  await insertChoice(page);
+  await page.getByRole('button', { name: /^Mark correct, answer A/ }).click();
+  await sheet(page).locator('p').first().click();
+  await press(page, 'End', 'Enter');
+  await runCommand(page, 'Table', /Insert › Table/);
+  await page.getByRole('dialog', { name: 'Table' }).getByRole('button', { name: 'OK' }).click();
+  await page.keyboard.type('River');
+  const pageColour = () =>
+    page
+      .locator('.qe-page')
+      .first()
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await pageColour()).toBe('rgb(245, 245, 245)');
+
+  await runCommand(page, 'Dark page');
+  await expect.poll(pageColour).toBe('rgb(35, 38, 45)');
+  // The question selected as an object, a marked answer and the table.
+  await press(page, 'Escape');
+  await waitForIdle(page);
+  await expectNoAxeViolations(page, 'dark page');
+  await press(page, 'Control+F2');
+  await expect(page.getByRole('complementary', { name: 'What happened' })).toBeVisible();
+  await waitForIdle(page);
+  // The preview keeps the light page: the player paints white surfaces of its own.
+  expect(await pageColour()).toBe('rgb(245, 245, 245)');
+  await expectNoAxeViolations(page, 'dark page, preview');
+
+  await openApp(page);
+  await newItem(page);
+  expect(await pageColour()).toBe('rgb(35, 38, 45)');
 });

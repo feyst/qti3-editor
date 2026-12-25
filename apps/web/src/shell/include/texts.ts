@@ -1,8 +1,18 @@
+import { xincludeMessagesEn } from '@qti3-editor/qti-model';
+
 /**
  * UI texts of the include (ADR 0019, addition of 2026-12-05): the dialog *Include from file…* and the
  * Properties of an included file. Keys `include.*` in the `editor` namespace.
  */
+const followTexts = Object.fromEntries(
+  Object.entries(xincludeMessagesEn).map(([code, text]) => [
+    `include.why.${code}`,
+    text.replaceAll(/\{(\w+)\}/g, '{{$1}}'),
+  ]),
+);
+
 export const INCLUDE_VIEW_TEXTS = {
+  ...followTexts,
   'include.dialog.title': 'Insert from file',
   'include.dialog.kind': 'Kind: Fragment (include)',
   'include.dialog.intro':

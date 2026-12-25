@@ -14,6 +14,18 @@ const themeBlock = (mode, indent = '') =>
     .map(([name, v]) => `${indent}${decl(name, v[mode])}`)
     .join('\n');
 
+// View > Dark page (ADR 0005): in the dark theme only, and never over the system colours.
+const darkPageBlock = (indent = '') =>
+  Object.entries(tokens.darkPage)
+    .map(([name, value]) => `${indent}${decl(name, value)}`)
+    .join('\n');
+
+// The preview stays as it is without Dark page: the player paints white surfaces of its own.
+const previewBlock = (indent = '') =>
+  Object.entries(tokens.page)
+    .map(([name, v]) => `${indent}${decl(name, v.dark)}`)
+    .join('\n');
+
 const fc = tokens.forcedColors;
 const forced = {
   canvas: 'Canvas',
@@ -70,7 +82,8 @@ const sizes = Object.entries(tokens.size).map(([k, v]) => decl(k, rem(k, v.value
 
 const css = `/* QTI 3 Editor design tokens (visual guideline, ADR 0005).
    GENERATED from tokens.json by scripts/build-tokens.mjs. Do not edit by hand.
-   Prefix --qe- = QTI editor. The page tokens (--qe-page-*) keep the page light in the dark theme. */
+   Prefix --qe- = QTI editor. The page tokens (--qe-page-*) keep the page light in the dark theme,
+   unless View > Dark page is on (data-page). */
 
 @font-face {
   font-family: "Source Serif 4";
@@ -100,6 +113,30 @@ ${themeBlock('dark', '  ')}
 :root[data-theme="dark"] {
   color-scheme: dark;
 ${themeBlock('dark')}
+}
+
+/* View > Dark page: data-page on <html> makes the page follow the dark theme too. */
+@media (forced-colors: none) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-page="dark"] {
+${darkPageBlock('  ')}
+  }
+  :root:not([data-theme="light"])[data-page="dark"] .qe-preview {
+${previewBlock('  ')}
+  }
+  :root:not([data-theme="light"])[data-page="dark"] .qe-sheet ::placeholder {
+    color: var(--qe-page-muted);
+  }
+}
+@media (forced-colors: none) {
+  :root[data-theme="dark"][data-page="dark"] {
+${darkPageBlock('  ')}
+  }
+  :root[data-theme="dark"][data-page="dark"] .qe-preview {
+${previewBlock('  ')}
+  }
+  :root[data-theme="dark"][data-page="dark"] .qe-sheet ::placeholder {
+    color: var(--qe-page-muted);
+  }
 }
 
 /* Windows contrast themes and other forced-colour modes: system colours only.

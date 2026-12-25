@@ -94,6 +94,18 @@ export function TestProblems({ doc }: { doc: Doc }) {
               <span className="qe-problem-msg">{e.text}</span>
               <span className="qe-problem-place">{e.place || editorT('page.problem.nowhere')}</span>
             </button>
+            {e.source ? (
+              <button
+                type="button"
+                className="qe-linkbtn"
+                data-show-xml={e.rule}
+                onClick={() => {
+                  if (e.source) controller.showInXml(e.source);
+                }}
+              >
+                {editorT('marginView.showInXml')}
+              </button>
+            ) : null}
           </li>
         ))}
       </ul>

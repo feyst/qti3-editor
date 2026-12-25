@@ -60308,8 +60308,10 @@
    "to": "imsqti_item_xmlv3p0",
    "class": "A",
    "rule": "version-suffix",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/package.test.ts::resource types > [cp-3.0.1:imscp:resource/@type] imsqti_item_xmlv2p1 becomes imsqti_item_xmlv3p0 and the manifest is XSD-valid"
+   ]
   },
   {
    "id": "rt:2.1:imsqti_resprocessing_xmlv2p1",
@@ -60320,8 +60322,10 @@
    "to": "imsqti_resprocessing_xmlv3p0",
    "class": "A",
    "rule": "version-suffix",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/package.test.ts::resource types > [cp-3.0.1:imscp:resource/@type] imsqti_resprocessing_xmlv2p1 becomes imsqti_resprocessing_xmlv3p0 and the manifest is XSD-valid"
+   ]
   },
   {
    "id": "rt:2.1:imsqti_section_xmlv2p1",
@@ -60332,8 +60336,10 @@
    "to": "imsqti_section_xmlv3p0",
    "class": "A",
    "rule": "version-suffix",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/package.test.ts::resource types > [cp-3.0.1:imscp:resource/@type] imsqti_section_xmlv2p1 becomes imsqti_section_xmlv3p0 and the manifest is XSD-valid"
+   ]
   },
   {
    "id": "rt:2.1:imsqti_test_xmlv2p1",
@@ -60344,8 +60350,10 @@
    "to": "imsqti_test_xmlv3p0",
    "class": "A",
    "rule": "version-suffix",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/package.test.ts::resource types > [cp-3.0.1:imscp:resource/@type] imsqti_test_xmlv2p1 becomes imsqti_test_xmlv3p0 and the manifest is XSD-valid"
+   ]
   },
   {
    "id": "rt:2.2:imsqti_fragment_xmlv2p2",
@@ -60356,8 +60364,10 @@
    "to": "imsqti_fragment_xmlv3p0",
    "class": "A",
    "rule": "version-suffix",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/package.test.ts::resource types > [cp-3.0.1:imscp:resource/@type] imsqti_fragment_xmlv2p2 becomes imsqti_fragment_xmlv3p0 and the manifest is XSD-valid"
+   ]
   },
   {
    "id": "rt:2.2:imsqti_item_xmlv2p2",
@@ -60368,8 +60378,10 @@
    "to": "imsqti_item_xmlv3p0",
    "class": "A",
    "rule": "version-suffix",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/package.test.ts::resource types > [cp-3.0.1:imscp:resource/@type] imsqti_item_xmlv2p2 becomes imsqti_item_xmlv3p0 and the manifest is XSD-valid"
+   ]
   },
   {
    "id": "rt:2.2:imsqti_outcomes_xmlv2p2",
@@ -60380,8 +60392,10 @@
    "to": "imsqti_outcomes_xmlv3p0",
    "class": "A",
    "rule": "version-suffix",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/package.test.ts::resource types > [cp-3.0.1:imscp:resource/@type] imsqti_outcomes_xmlv2p2 becomes imsqti_outcomes_xmlv3p0 and the manifest is XSD-valid"
+   ]
   },
   {
    "id": "rt:2.2:imsqti_rptemplate_xmlv2p2",
@@ -60392,8 +60406,10 @@
    "to": "imsqti_rptemplate_xmlv3p0",
    "class": "A",
    "rule": "version-suffix",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/package.test.ts::resource types > [cp-3.0.1:imscp:resource/@type] imsqti_rptemplate_xmlv2p2 becomes imsqti_rptemplate_xmlv3p0 and the manifest is XSD-valid"
+   ]
   },
   {
    "id": "rt:2.2:imsqti_section_xmlv2p2",
@@ -60404,8 +60420,10 @@
    "to": "imsqti_section_xmlv3p0",
    "class": "A",
    "rule": "version-suffix",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/package.test.ts::resource types > [cp-3.0.1:imscp:resource/@type] imsqti_section_xmlv2p2 becomes imsqti_section_xmlv3p0 and the manifest is XSD-valid"
+   ]
   },
   {
    "id": "rt:2.2:imsqti_stimulus_xmlv2p2",
@@ -60416,8 +60434,10 @@
    "to": "imsqti_stimulus_xmlv3p0",
    "class": "A",
    "rule": "version-suffix",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/package.test.ts::resource types > [cp-3.0.1:imscp:resource/@type] imsqti_stimulus_xmlv2p2 becomes imsqti_stimulus_xmlv3p0 and the manifest is XSD-valid"
+   ]
   },
   {
    "id": "rt:2.2:imsqti_test_xmlv2p2",
@@ -60428,8 +60448,10 @@
    "to": "imsqti_test_xmlv3p0",
    "class": "A",
    "rule": "version-suffix",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/package.test.ts::resource types > [cp-3.0.1:imscp:resource/@type] imsqti_test_xmlv2p2 becomes imsqti_test_xmlv3p0 and the manifest is XSD-valid"
+   ]
   },
   {
    "id": "rt:2.2:imsqti_usagedata_xmlv2p2",
@@ -60441,8 +60463,10 @@
    "class": "B",
    "rule": "usagedata",
    "reason": "The file itself moves to the 3.0 usage data namespace (http://www.imsglobal.org/xsd/imsqti_usagedata_v3p0).",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/package.test.ts::resource types > [cp-3.0.1:imscp:resource/@type] imsqti_usagedata_xmlv2p2 becomes qtiusagedata/xml and the manifest is XSD-valid"
+   ]
   }
  ],
  "metadata": [
@@ -60455,8 +60479,10 @@
    "to": "composite",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.1: composite keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.1:feedbackType",
@@ -60467,8 +60493,10 @@
    "to": "feedbackType",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.1: feedbackType keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.1:interactionType",
@@ -60479,8 +60507,10 @@
    "to": "interactionType",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.1: interactionType keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.1:itemTemplate",
@@ -60491,8 +60521,10 @@
    "to": "itemTemplate",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.1: itemTemplate keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.1:qtiMetadata",
@@ -60503,8 +60535,10 @@
    "to": "qtiMetadata",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.1: timeDependent keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.1:solutionAvailable",
@@ -60515,8 +60549,10 @@
    "to": "solutionAvailable",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.1: solutionAvailable keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.1:timeDependent",
@@ -60527,8 +60563,10 @@
    "to": "timeDependent",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.1: timeDependent keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.1:toolName",
@@ -60539,8 +60577,10 @@
    "to": "toolName",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.1: toolName keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.1:toolVendor",
@@ -60551,8 +60591,10 @@
    "to": "toolVendor",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.1: toolVendor keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.1:toolVersion",
@@ -60563,8 +60605,10 @@
    "to": "toolVersion",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.1: toolVersion keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.2:composite",
@@ -60575,8 +60619,10 @@
    "to": "composite",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: composite keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.2:feedbackType",
@@ -60587,8 +60633,10 @@
    "to": "feedbackType",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: feedbackType keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.2:interactionType",
@@ -60599,8 +60647,10 @@
    "to": "interactionType",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: interactionType keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.2:itemTemplate",
@@ -60611,8 +60661,10 @@
    "to": "itemTemplate",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: itemTemplate keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.2:qtiMetadata",
@@ -60623,8 +60675,10 @@
    "to": "qtiMetadata",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: timeDependent keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.2:scoringMode",
@@ -60635,8 +60689,10 @@
    "to": "scoringMode",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: scoringMode keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.2:solutionAvailable",
@@ -60647,8 +60703,10 @@
    "to": "solutionAvailable",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: solutionAvailable keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.2:timeDependent",
@@ -60659,8 +60717,10 @@
    "to": "timeDependent",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: timeDependent keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.2:toolName",
@@ -60671,8 +60731,10 @@
    "to": "toolName",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: toolName keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.2:toolVendor",
@@ -60683,8 +60745,10 @@
    "to": "toolVendor",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: toolVendor keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "md:2.2:toolVersion",
@@ -60695,8 +60759,10 @@
    "to": "toolVersion",
    "class": "A",
    "rule": "same-name-new-namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: toolVersion keeps its name and value in the 3.0 namespace"
+   ]
   }
  ],
  "constructs": [
@@ -60802,8 +60868,10 @@
    "to": "http://www.w3.org/2001/XInclude",
    "class": "A",
    "rule": "same",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/convert-test.test.ts::assessmentTest > [ADR 0063] an element of another vocabulary that 3.0 does not allow is left out with a warning; xi:include stays"
+   ]
   },
   {
    "id": "ns:cp",
@@ -60816,8 +60884,10 @@
    "class": "A",
    "rule": "namespace",
    "note": "The manifest namespace of the QTI 3.0 content-packaging profile.",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: timeDependent keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "ns:metadata@v2.1",
@@ -60828,8 +60898,10 @@
    "to": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
    "class": "A",
    "rule": "namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.1: timeDependent keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "ns:metadata@v2.2",
@@ -60840,8 +60912,10 @@
    "to": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
    "class": "A",
    "rule": "namespace",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::the QTI metadata of a resource > [cp-3.0.1:imscp:metadata[ResourceMetadataDType]] QTI 2.2: timeDependent keeps its name and value in the 3.0 namespace"
+   ]
   },
   {
    "id": "ns:apip",
@@ -60941,8 +61015,10 @@
    "to": "xml:lang",
    "class": "A",
    "rule": "same",
-   "status": "open",
-   "tests": []
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/rows.test.ts::namespaces that stay > [info§4.1.4] xml:lang is kept on the item and on its content"
+   ]
   }
  ],
  "required": [

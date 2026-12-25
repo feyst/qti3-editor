@@ -74,7 +74,7 @@ test('notes are walked and solved with the keyboard, and lead to the place to so
 
   await test.step('Show where goes to the place in the page, and Why names the spec', async () => {
     await notes(page).nth(1).locator('summary', { hasText: 'Why' }).click();
-    await expect(notes(page).nth(1)).toContainText('The specification asks for this:');
+    await expect(notes(page).nth(1)).toContainText('The QTI specification asks for this.');
     await notes(page).nth(0).locator('[data-note-show]').click();
     await expectFocusNotBody(page, 'Show where');
     await expect.poll(async () => (await active(page)).label).toContain('Multiple choice');

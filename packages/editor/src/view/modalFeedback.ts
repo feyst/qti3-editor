@@ -4,6 +4,7 @@ import {
   type XmlElement,
   type XmlNode,
 } from '@qti3-editor/qti-model';
+import { qel } from '../scoring/xmlUtil';
 
 /**
  * The pop-up after submitting (ADR 0042, addition of 2026-12-11): `qti-modal-feedback`, a child of
@@ -14,40 +15,22 @@ import {
 const MODAL = 'qti-modal-feedback';
 const isModal = (n: XmlNode): n is XmlElement => n.kind === 'element' && n.name === MODAL;
 const isEl = (n: XmlNode, name: string): n is XmlElement => n.kind === 'element' && n.name === name;
-const textOf = (n: XmlNode): string =>
-  n.kind === 'text' ? n.value : n.kind === 'element' ? n.children.map(textOf).join('') : '';
-
 /** The pop-ups of the item, in order. */
 export const modalFeedbacks = (root: XmlElement): XmlElement[] => root.children.filter(isModal);
 
-/** The paragraphs of the pop-up as text, one line each. */
-export function modalLines(modal: XmlElement): string[] {
-  const body = modal.children.find((c) => isEl(c, 'qti-content-body'));
-  if (!body) return [];
-  return body.children.filter((c) => isEl(c, 'p')).map(textOf);
-}
-
-/** Whether the content is only paragraphs of plain text, which the panel can edit without loss. */
-export function isPlainModal(modal: XmlElement): boolean {
-  const body = modal.children.find((c) => isEl(c, 'qti-content-body'));
-  if (!body) return true;
-  return body.children.every(
-    (c) =>
-      (c.kind === 'text' && c.value.trim() === '') ||
-      (isEl(c, 'p') && c.children.every((t) => t.kind === 'text')),
-  );
-}
-
-/** The pop-up with other text: a paragraph per line; the other children (stylesheet, catalog) stay. */
-export function withModalLines(modal: XmlElement, lines: readonly string[]): XmlElement {
-  const paragraphs = lines.map((line) =>
-    createElement('p', {}, line === '' ? [] : [{ kind: 'text' as const, value: line }]),
-  );
-  const body = createElement('qti-content-body', {}, paragraphs);
+/** The pop-up with this content; the other children (stylesheet, catalog) stay where they are. */
+export function withModalBody(modal: XmlElement, nodes: readonly XmlNode[]): XmlElement {
   const at = modal.children.findIndex((c) => isEl(c, 'qti-content-body'));
-  if (at >= 0) return { ...modal, children: modal.children.map((c, i) => (i === at ? body : c)) };
+  if (at >= 0) {
+    const old = modal.children[at] as XmlElement;
+    return {
+      ...modal,
+      children: modal.children.map((c, i) => (i === at ? { ...old, children: [...nodes] } : c)),
+    };
+  }
   const catalog = modal.children.findIndex((c) => isEl(c, 'qti-catalog-info'));
   const children = [...modal.children];
+  const body = qel('qti-content-body', {}, [...nodes]);
   children.splice(catalog >= 0 ? catalog : children.length, 0, body);
   return { ...modal, children };
 }

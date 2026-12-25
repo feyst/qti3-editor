@@ -1,4 +1,4 @@
-# Open punten, 25 december 2026 (main 2bfa9d65 + land34)
+# Open punten, 25 december 2026 (main 2bfa9d65 + land34; bijgewerkt op main fa43f51c)
 
 Opgesteld door spec-analist in opdracht van de lead. De afspraak met de gebruiker is dat het werk pas af is als alle
 open punten weg zijn, ook de punten die op "later" staan. Deze lijst bevat alles wat nog open staat. Er is niets
@@ -17,6 +17,14 @@ die nieuwer zijn in de gedeelde map (zoals `doorloop-2026-12-24.md` en de persoo
 
 **Controle**: voor elk punt is in de code, de tests of de git log van land34 nagegaan of het echt nog open is.
 
+**Bijgewerkt 25-12 op main fa43f51c** (`spec-analist-a9-on-fa43f51c.patch`):
+- A9 is gedaan, op de tweede doorloop na.
+- A6 is nagelopen:
+  - het voorbeeld van ADR 0029 klopte al; er is een test bij gekomen;
+  - de Citolab-checklist noemt nu wat de zes gesnoeide specs dekt en waar de gaten zitten.
+- Alle 36 onzekere punten (C) zijn alleen lezend nagelopen. Elk punt staat nu in A met een eigenaar, of in D of E met bewijs.
+- C is leeg.
+
 **Status**:
 
 - **open**: er is geen fix of test gevonden;
@@ -34,11 +42,11 @@ nagelopen, de uitkomsten samengevoegd en de belangrijkste "opgelost"-claims stee
 
 | | Aantal |
 |---|---:|
-| Open, werk voor het team | 64 |
+| Open, werk voor het team | 67 |
 | Open, wacht op iets buiten het team (opdrachtgever, Citolab 10, handtest op echte hardware) | 17 |
-| Onzeker, moet nagelopen worden | 36 |
-| Opgelost (gecontroleerd, onderaan) | ±70 |
-| Besluit, geen werk (onderaan) | 13 |
+| Onzeker, moet nagelopen worden | 0 |
+| Opgelost (gecontroleerd, onderaan) | ±90 |
+| Besluit, geen werk (onderaan) | 27 |
 
 Code: geen TODO, FIXME, XXX of HACK. Er zijn geen i18n-sleutels voor functies die nog niet gebouwd zijn
 ("notBuilt", "later"), dus ook geen ongebruikte sleutels om op te ruimen. In de dekkingsmatrix staan alle 8179 rijen
@@ -48,19 +56,19 @@ Open punten (team en extern) per voorgestelde eigenaar:
 
 | Eigenaar | Open (A+B) | Onzeker (C) |
 |---|---:|---:|
-| frontend-editor | 10 | 2 |
-| lead / opdrachtgever | 10 | 1 |
-| frontend-properties | 9 | 4 |
-| model-validatie | 9 | 3 |
-| frontend-overig | 7 | 2 |
-| model-pakket | 7 | 3 |
-| architect | 7 | 2 |
-| conformance-tester | 7 | 4 |
-| spec-analist | 5 | 5 |
-| ontwerper-a/b/c/d | 4 | 7 |
-| model-dev | 3 | 3 |
-| toegankelijkheid | 3 | 0 |
-| **totaal** | **81** | **36** |
+| frontend-editor | 11 | 0 |
+| lead / opdrachtgever | 10 | 0 |
+| frontend-properties | 9 | 0 |
+| model-validatie | 10 | 0 |
+| frontend-overig | 9 | 0 |
+| model-pakket | 8 | 0 |
+| architect | 8 | 0 |
+| conformance-tester | 8 | 0 |
+| spec-analist | 1 | 0 |
+| ontwerper-a/b/c/d | 4 | 0 |
+| model-dev | 2 | 0 |
+| toegankelijkheid | 4 | 0 |
+| **totaal** | **84** | **0** |
 
 "Met"-punten tellen bij de eerstgenoemde eigenaar.
 
@@ -80,6 +88,8 @@ Open punten (team en extern) per voorgestelde eigenaar:
 | woordcontrole-2026-12-23.md:93 | "(kept together, as qti-response-processing-fragment)" in tekst voor de docent | `scoring/texts.ts:52`, `ruleOpsTexts.ts:28-30` |
 | walkthrough-zicht-2026-12-23.md:18 | Puntentabel bij 200 %: niets laat zien dat er meer is | `scoring/scoring.css` heeft alleen `overflow: auto` |
 | walkthrough-zicht-2026-12-23.md:20 | De vaste Read aloud-balk kost bij 400 % de meeste ruimte (eerst een besluit van ontwerper-a) | `app.css:494-497` (`position: sticky`) |
+| C → walkthrough-properties-2026-12-23.md:124 | K6: een lege vraag (select point, position object) zegt niet dat je per punt of object kunt instellen hoe dichtbij goed genoeg is | `packages/editor/src/view/interactions/graphic/texts-point.ts:33,48` noemen "Close enough" niet; alleen Alt+Q wijst het aan (`searchKinds.ts:126-127`) |
+
 
 ### A2. Schil, toets, preview (frontend-overig)
 
@@ -92,6 +102,9 @@ Open punten (team en extern) per voorgestelde eigenaar:
 | doorloop-2026-12-24.md W-L3 | Het paneel Problems is bij 800 px hoog maar 86 px (één rij); de kop is wel opgelost | bij de hoogte geen wijziging gezien |
 | ADR 0005:20 | Donkere pagina als optie (eerst een ontwerp van ontwerper-b) | `tokens.css:3` houdt de pagina licht; er is geen schakelaar |
 | ADR 0071:189 | Bij Citolab 10 `pciIframe.sandbox` gebruiken in plaats van ons eigen omwikkelen | `pciSandbox.ts:58`; wacht op Citolab 10 (zie B) |
+| C → frontend-pakket-lijst.md:25 | In de kaart van de paklijst ontbreekt de knop Open voor een gedeelde tekst; via de boom kan het wel | `package/LineCard.tsx:107`: `openable` geldt alleen voor item en test |
+| C → woordcontrole-2026-12-23.md:85 | `pkgLabel.goals.partHint` zegt altijd "one of two questions". Op het etiket van een toets kiest de lijst item-refs (W1 item); op een item kiest hij outcome-identifiers. Per soort een eigen voorbeeld geven. Spec: CSM `resourcePartId` "e.g. a QTI-Item within a QTI-Assessment" (`imsqtiv3p0_csmv1p1_v1p0.xsd`, CurriculumStandardsMetadataSet.Type); wat een deel binnen een item is, laat de spec open | `label/texts.ts:190-191`, `label/model.ts:526-544` |
+
 
 ### A3. Properties en zoeken (frontend-properties)
 
@@ -118,6 +131,8 @@ Open punten (team en extern) per voorgestelde eigenaar:
 | status.md:51-56; report.md (import) | Importmatrix: 38 rijen staan op `open` (zonder test): 12 resourceTypes, 21 metadata, 5 constructs (namespaces, `xml:lang`) | `spec/mapping/qti2-to-qti3.json`; baseline `import-coverage.baseline.json` (open 38) |
 | idem | 144 rijen hebben `review: true` (133 structure, 6 attributes, 4 constructs, 1 required); nalopen met spec-analist | baseline (review 145, nu 144) |
 | code: `packages/qti-model/src/cp/package.ts:582` | Verouderd commentaar "test model is generic for now" | `test-document.ts` heeft een getypeerd model |
+| C → ontwerpen/10-pakketten-metadata/variant-d/rationale.md:69 (bevinding 4) | Wisselt de taal van een item, dan verhuist de titel in het etiket niet mee; PKG-04 neemt de eerste LOM-titel zonder taal | `qti-model/src/validation/rules/package.ts:358`; `followTitle.ts` volgt alleen een titelwijziging |
+
 
 ### A5. Validatieregels en meldingen (model-validatie)
 
@@ -132,13 +147,15 @@ Open punten (team en extern) per voorgestelde eigenaar:
 | woordcontrole-2026-12-23.md:78 | "metadata title/identifier" naast "packing list" | `fixes-package.ts:287-289`, `messages.en.ts:372` |
 | woordcontrole-2026-12-23.md:80 | "The organizations element…" | `messages.en.ts:354` |
 | model-dev.md:132-134 | `suppressConflicts` als validatieregel | staat alleen in `qti-model/src/read-as.ts` |
+| C → ADR 0069:51 | De pakketfix ook aanbieden vanuit TEST-10 in de toets | `fixes-elements.ts:276-289` hernoemt alleen refs en slaat bezette identifiers over; de pakketfix hangt alleen aan PKG-08 (`fixes-package.ts:86`) |
+
 
 ### A6. Model en RP (model-dev)
 
 | Bron | Punt | Bewijs dat het open is |
 |---|---|---|
-| model-dev.md:142 | Voorbeeld bij ADR 0029: `FEEDBACK multiple` geeft de hint dubbel | `docs/besluiten/voorbeelden/0029-adaptief-hint-feedback.xml:82-86` |
-| citolab-10-overstap.md:14, :48-89 | De checklist noemt zes e2e-specs die bij het snoeien verdwenen zijn (onder meer preview-rubric-view en test-default-score) | niet meer in `apps/web/e2e/` |
+| citolab-10-overstap.md:16-27 (bijgewerkt 25-12) | Drie gaten in de bewaking van de overstap: rubric-blokken in de toets (omweg 21 en 30, `qc-item-transform`); de kolom Citolab van een toets (23, 24, 29; alleen unit in `compat.test.ts`); de tekst bij tijdslimieten zonder max-time (28, `preview.differTimeLimits`) | de zes gesnoeide specs zijn weg; de rest staat nu per omweg in de tabel. Met conformance-tester |
+
 
 ### A7. Architectuur, release, administratie (architect)
 
@@ -151,6 +168,8 @@ Open punten (team en extern) per voorgestelde eigenaar:
 | ADR 0002, 0004, 0059, 0061, 0062, 0069 | Deze ADR's staan nog op "voorstel" maar zijn gebouwd; het concept `concept-details-in-tekstvelden.md` is vervangen door ADR 0068 en kan weg | kop van de ADR's |
 | ADR 0001:18; code `packages/ui/src/i18n/index.ts:5` | Nederlandse vertaling van de UI (eerst een productkeuze van de lead) | alleen `locales/en` |
 | code `packages/platform/src/tauri/platform.ts:159`, `types.ts:66` | Commentaar "not built yet" bij `menu.install` (op Windows en Linux bewust geweigerd) is misleidend | commentaar |
+| C → ontwerpen/10-pakketten-metadata/variant-d/rationale.md:76 (bevinding 7); ADR 0015 punt 11 | ADR 0015 punt 11 zegt "volledige run bij opslaan en export" van XSD en regelcatalogus. In de app draait geen XSD-validator; de regels uit `schema.ts` dekken de contentmodellen. Nagaan of dat genoeg is, en dat in een aanvulling op 0015 vastleggen | geen `validateXsd` buiten tests in `apps/web/src` of de platformlaag |
+
 
 ### A8. Tests en CI (conformance-tester)
 
@@ -159,16 +178,14 @@ Open punten (team en extern) per voorgestelde eigenaar:
 | status.md:145; conformance-tester.md:15, (gedeeld):95 | De koude CI-looptijd en de minuten per job meten na de eerste GitHub-run (wacht op de push, zie B) | er is geen git-remote |
 | code `packages/conformance/src/rp/run.ts:28`, `session-run.ts:70`, `extra-run.ts:112,151`, `test-session-run.ts:53`, `validation/run.ts:16` | Dode `it.skip('no … engine wired yet')`-takken: alle runners krijgen een engine | opruimen |
 | code `packages/conformance/src/rp/rp.test.ts:231` | Verouderd commentaar "engines not built yet" | de template- en outcome-engines bestaan |
+| C → frontend-properties/model-pakket/model-validatie.md (gedeeld) | De opruiming per testbestand (`apps/web/src/testSetup.ts:13-27`, `packages/editor/test/setup.ts`) is nooit met `--sequence.shuffle` gedraaid, terwijl `vite.config.ts:165-170` `isolate: false` heeft. Eén of twee shuffle-runs, en de uitkomst vastleggen | geen shuffle-run in de docs na 7fcdcf75 |
+
 
 ### A9. Spec, dekkingsmatrix, testen.md (spec-analist)
 
 | Bron | Punt | Bewijs dat het open is |
 |---|---|---|
-| report.md:63; status.md:152 | 5 testverwijzingen raken geen matrixrij: 3× `imscp:resource` in `package/paste.test.ts` (moet `imscp:resource` mét namespace of `cp-3.0.1:resource` zijn) en 2× `user test #2/#9` in `shellFlows.test.tsx` (geen spec-ref: weghalen of als ADR-ref schrijven) | report.md |
-| report.md:61 | 1 verwijzing met een placeholder die de scan niet kan uitvouwen (`convert-test.test.ts`, `${specRef(name)}`) | report.md |
-| report.md:69-76 | 7 spec-ankers zonder matrixrij (`DataAttribute_*_object` en `_imageSelection`, 28 testverwijzingen): een rij maken of als `anchorsWithoutRow` met reden opnemen | report.md |
-| model-dev.md:115 | Verouderd `timeFactor` in andere docs | `docs/besluiten/0052-preview-en-validatie.md:134`, `ontwerpen/11-preview-validatie/spec-brief.md` |
-| spec-analist.md | Tweede doorloop van testen.md (web) als alles geland is; ontwerper-a doet desktop | opdracht van de lead |
+| spec-analist.md; walkthrough-toetsenbord-2026-12-23.md:57 | Tweede doorloop van testen.md (web) als alles geland is, met K7 (Esc na "Accepted answers"); ontwerper-a doet desktop | opdracht van de lead |
 
 ### A10. UX-ontwerp (ontwerpers)
 
@@ -184,6 +201,8 @@ Open punten (team en extern) per voorgestelde eigenaar:
 |---|---|---|
 | ADR 0057:75 | Taal (`xml:lang`) van kaarttekst ook in de andere catalogusvensters | alleen in Translate (`CatalogDialog.tsx:566`) |
 | frontend-a11y-speech.md:33 | Toetsenbordtoegang tot de SSML-widgets in de kantlijn (nu bewust `tabIndex -1`) | `speechMargin.ts:67,101` |
+| C → ontwerper-d.md:21-23 | De fixknoppen van de Accessibility check (F7) alleen met het toetsenbord nalopen. De rest van de ontwerptrouw-review van 4-12 is achterhaald door de doorlopen van 23 en 24 december | `apps/web/e2e/a11y-check.spec.ts:25` gebruikt `.click()`. Met ontwerper-d |
+
 
 ## B. Open: wacht op iets buiten het team
 
@@ -209,44 +228,9 @@ Open punten (team en extern) per voorgestelde eigenaar:
 
 ## C. Onzeker: moet nagelopen worden
 
-| Bron | Punt | Waarom onzeker | Eigenaar |
-|---|---|---|---|
-| status.md:146 | Feedbackblok kiezen in plaats van identifiers typen | niet gericht gevonden | frontend-properties |
-| status.md:146; walkthrough-zoeken K9 | "Description of the picture, in Properties" wijst het veld niet aan | geen bewijs van een fix | frontend-properties |
-| walkthrough-properties-2026-12-23.md:111 | K2: een exacte treffer bij de huidige vraag bovenaan | `searchSources.ts:111` doet het deels | frontend-properties |
-| walkthrough-properties-2026-12-23.md:124 | K6: een lege vraag zegt niets over de tolerantie | alleen te vinden via Alt+Q (`searchKinds.ts:132`) | frontend-properties |
-| status.md:147 | selectPoint-maxChoices en mapEntry uit 2.1 bij de import | niet te vinden in `convert.ts` | model-dev |
-| qti2-importtest.md:54 | 2b: een vraag in `qti-feedback-block` telt niet mee bij "declaraties gelijk" | niet opnieuw gemeten | model-dev |
-| code `rp/types.ts:131`, `session-types.ts:82` | De seed voor `qti-random` is "always 1 for now" | testopzet: bewust of niet? | model-dev |
-| status.md:148 | Corpusbaseline verversen (AUTH-09) | niet nagegaan | model-validatie met conformance-tester |
-| ADR 0069:51 | De pakketfix ook vanuit TEST-10 in de toets | f3cf3ac2 voegde een andere TEST-10-fix toe | model-validatie |
-| model-dev.md:105 | Welke bron bepaalt de kindvolgorde (`child-order.ts` of `allows-child.ts`)? | CHILD-01 gebruikt `allows-child.ts` | model-validatie |
-| walkthrough-2026-12-19.md:82 | H3: vijf PKG-03-waarschuwingen direct na "Add items…" | het manifest wordt pas bij opslaan bijgewerkt (`controller.ts:1210`) | model-pakket |
-| frontend-pakket-etiket.md:24; frontend-pakket-lijst.md:25 | Oude gaten: LOM contributor, requirement en relation, de statusbalkteller, de openknop voor een stimulus | deels gebouwd (`label/listKeys.ts:4-5`) | model-pakket |
-| ontwerper-d.md:27 | Open bevindingen uit stap 10 (rationale 3-7) | 1-2 opgelost (`cp/index.ts:65`) | model-pakket |
-| walkthrough-2026-12-19.md:134 | K4: de Short answer-popover bevat Preview-knoppen | mogelijk bewust (Try-teksten in `texts-inline.ts:6-8`) | frontend-editor |
-| ADR 0062:180 | Undo van een pakketstap werkt niet voor een toets of gedeelde tekst in een tabblad, of voor een hernoemd bestand dat open is | genoemd als beperking, zonder plan | frontend-editor |
-| walkthrough-eerste-keer-2026-12-23.md:61 | K10: Save in Chromium zonder melding vooraf | het doc laat het bewust liggen (:79) | frontend-overig |
-| walkthrough-qti2-corpus-2026-12-24.md:125 | K4: Selection toont `airport.png` na het openen van items.zip | niet met grep vast te stellen | frontend-overig |
-| ADR 0071:184 | CSP voor de webapp | als risico beschreven; `apps/web` heeft geen CSP | architect |
-| ADR 0004:63 | GPG-handtekeningen of checksums voor Linux ("later eventueel") | niets in `release.yml` | architect |
-| conformance-tester.md (gedeeld):596 | De rooktest opnieuw bouwen volgens `apps/desktop/smoke/README.md` | in land34 nog aanwezig; in de gedeelde map niet-gecommit verwijderd | lead |
-| frontend-properties/model-pakket/model-validatie.md (gedeeld) | Tests die afhangen van de volgorde in het gedeelde vitest-project (packageFlows, ProblemMargin, StructureProperties) | er is per bestand opgeruimd (`testSetup.ts`), maar niet gedraaid | conformance-tester |
-| conformance-tester.md:16 | Test voor "details in een bijschrift" in `packageProperties.test.ts` | de functie zit in ae578a15; de test niet gevonden | conformance-tester |
-| ADR 0065:109 | Unit-test dat de ConversionTable geen knop voor een match table heeft | `VariablesTab.test.tsx:181` dekt het half | conformance-tester |
-| code `attribute-roundtrip.ts:321` | Skip "schema is not generated yet" wordt nooit geraakt | 0 rijen; kan weg | conformance-tester |
-| report.md (tabel 1, CP) | Round trip voor packaging: 79 van 81 | waarschijnlijk de AfA-rijen van ADR 0015 (bewust geen round trip); bevestigen en anders als uitzondering vastleggen | spec-analist |
-| woordcontrole-2026-12-23.md:85 | `partHint` "one of two questions": item of vraag? | niet beantwoord (`label/texts.ts:191`) | spec-analist |
-| woordcontrole-2026-12-23.md:88 | Aankomstverslag "was made for QTI {{version}}" tegenover W27 | niet gecontroleerd bij 2.x | spec-analist |
-| frontend-a11y-speech.md:33 | Control voor `phoneme.type` | spec-vraag: SSML-phoneme kent `type` niet in alle versies | spec-analist |
-| walkthrough-toetsenbord-2026-12-23.md:57 | K7: Esc na "Accepted answers" niet nagelopen | meenemen in de tweede doorloop | spec-analist |
-| status.md:151 | Nagaan of `pluralTexts.test` slaagt | het bestand bestaat niet meer; waarschijnlijk vervallen | ontwerper-b |
-| ADR 0005:23 | Schreefloos font als alternatief (Source Sans 3) | "heroverwegen als de pariteitstest staat" | ontwerper-b |
-| walkthrough-2026-12-19.md:143 | K9: standaardnaam "Package" bij de eerste keer opslaan | nu "My package" (`package/texts.ts:31`) | ontwerper-a |
-| ontwerper-a.md (gedeeld):330 | Toets 18: een andere titel blokkeert de export | melding niet meer gevonden | ontwerper-a |
-| frontend-a11y-catalog.md:49-50 | Simulate PNP in de pagina zelf ("eventueel") | `SimulatedBlocks.tsx` toont een lijst | ontwerper-c |
-| frontend-a11y-speech.md:33 | Read aloud per blok in de Citolab-preview | één knop (`CitolabPreview.tsx:469`) | ontwerper-c |
-| ontwerper-d.md:21-23 | Previewpunten uit de ontwerptrouw-review opnieuw nakijken; WebKit, schermlezer en fixknoppen met het toetsenbord | momentopname van 4-12 | ontwerper-d met toegankelijkheid |
+Leeg. De 36 punten van 25-12 zijn op main fa43f51c alleen lezend nagelopen (spec-analist, deels met een
+zoekagent; de belangrijkste claims steekproefsgewijs bevestigd). Elk punt staat nu in A (gemarkeerd met "C →"), of
+hieronder in D of E.
 
 ## D. Opgelost: gecontroleerd op land34
 
@@ -324,6 +308,39 @@ Open punten (team en extern) per voorgestelde eigenaar:
   - menuLater en textsLater;
   - de melding "comes later".
 
+- **A9 en A6 (25-12, deze patch)**:
+  - 5 testverwijzingen zonder matrixrij:
+    - `paste.test.ts` gebruikt nu `cp-3.0.1:imscp:resource`;
+    - `shellFlows.test.tsx` zet "user test #2/#9" niet meer tussen haken.
+  - De placeholder in `convert-test.test.ts`:
+    - de structuur-lus heet nu `[import:el:${name}]` over een letterlijke lijst;
+    - de operator-lus heeft geen spec-ref meer, want `mapping.test.ts` dekt elke elementrij.
+  - 7 ankers `DataAttribute_*_object`/`_imageSelection` staan als `anchorsWithoutRow` in `spec/coverage/index.json`, met als reden: abstracte container of kind-element met een eigen rij, getest als MEDIA-03.
+  - Resultaat in `report.md`: 0 placeholders, 0 refs zonder rij, 0 ankers zonder rij. De dekkingstest is ook groen met `QTI_COVERAGE_ENFORCE=1`.
+  - `timeFactor`: ADR 0052:134 en spec-brief 11 (§3, §6.5) noemen nu `extraTime`.
+  - Voorbeeld 0029:
+    - de guard van §2a staat al sinds 10c2f42c in het voorbeeld; de notitie in `model-dev.md:142` is van daarvoor;
+    - nu getest: twee keer een hint geeft één `HINT_HINT_1`, en daarna `RESPONSE_1_RIGHT` (`packages/editor/test/interactions/endAttempt.test.ts`, "the official example with feedback").
+- **Uit C (25-12)**:
+  - "Feedbackblok kiezen": `feedback/ShownWhen.tsx:90`, `feedbackShownWhen.test.tsx:126,134`.
+    - Restje: bij modal feedback is "outcome" nog vrije tekst (`ModalFeedbackPanel.tsx:190`).
+  - K9 "Description … in Properties": `find/actions.ts:409-449`, e2e `find-replace.spec.ts:63`.
+  - K2 exacte treffer bovenaan: `propertyHits.ts:23-24`, `searchReach.test.ts:467,478`.
+  - selectPoint-maxChoices en mapEntry uit 2.1: `qti-import/test/convert.test.ts:109,133`, `convert.ts:878-888`.
+  - 2b vraag in een feedback-blok: `questionsInContainers.test.ts:42`, `importRoundtrip.test.ts:172,184`.
+  - Corpusbaseline AUTH-09: `validation-baseline.json:161` (24-12), `corpus.test.ts:155-187`.
+  - H3 PKG-03 na "Add items…": `package/liveTests.ts:7,18`, `test/liveProblems.test.ts:22`.
+  - Oude etiketgaten LOM contributor, requirement en relation, plus de statusbalkteller: `label/listKeys.ts:2-9`, `listLines.test.tsx:63,118,130`, `StatusBarView.tsx:9`. De openknop staat in A2.
+  - Stap 10, bevindingen 1-3: `cp/index.ts:65-67`, `cp/messages.en.ts:34`, `cp/manifest.ts:212`. Bevinding 4 staat in A4, 7 in A7, 6 in E.
+  - K4 `airport.png` in Selection: `package/state.ts:72-76`, `PackageProperties.tsx:25`, `Contents.tsx:301`. Er is geen test op `picked`.
+  - De rooktest: `git ls-tree fa43f51c apps/desktop/smoke/` geeft 10 bestanden; CI-job `desktop-smoke` (`ci.yml:295`). Alleen in de gedeelde map zijn ze niet-gecommit verwijderd: terugzetten, niet opnieuw bouwen.
+  - "Details in een bijschrift": `packages/editor/test/captionForms.test.ts:14-23,47`, zoals ADR 0068 §Tests vraagt.
+  - ConversionTable zonder knop voor een match table: `VariablesTab.test.tsx:121-124,181-187`.
+  - `pluralTexts.test`: opgegaan in `textPins.test.ts:116-119`. Daarmee is `status.md:151` verouderd.
+  - K9 "Package" als standaardnaam: nu "My package" (`package/texts.ts:31`, `shellFlows.test.tsx:122`).
+  - Toets 18, een andere titel blokkeert de export: `followTitle.ts:31-35`, `followTitle.test.ts`.
+  - W27 en het aankomstverslag: een omgezet 2.x-bestand krijgt het verslag niet; alleen de balk (`ArrivalReport.tsx:34-35`, `convertedFrom`). Er is geen test op die tak.
+
 ## E. Besluit, geen werk
 
 Deze punten zijn bewuste keuzes en staan niet open:
@@ -353,3 +370,22 @@ Twee punten staan hier, maar gaan open zodra de gebruiker dat wil. Ze zijn bewus
 
 - de ADR's met "pas op verzoek" (0058, 0060, 0061, 0068);
 - de Nederlandse UI-vertaling (A7).
+
+Uit C (25-12):
+
+| Punt | Bewijs |
+|---|---|
+| De seed van `qti-random` is altijd 1 (`rp/types.ts:131`) | Bewust, voor reproduceerbare RP-tabellen. `qti-random` wordt over 80 seeds getest (`template-cases/qti-random.json:15`, `extra-run.ts:73-99`). Alleen "for now" in het commentaar misleidt |
+| Kindvolgorde `child-order.ts` of `allows-child.ts` | Beide lezen `PARTICLES` uit `generated/schema`: de XSD is de bron. child-order dient voor invoegen, allows-child voor controleren (CHILD-01); bewaakt door `synthetic-order.test.ts` |
+| K4: Try it in de popover van Short answer | Het gekozen ontwerp van stap 3: `ontwerpen/03-interactie-editors/definitief/interacties.md:173` |
+| Undo van een pakketstap voor een open tabblad of een hernoemd bestand | ADR 0062:180-183: niets doen en het melden ("Close the tab first", `controller.ts:1864`) |
+| K10: Save in Chromium zonder melding vooraf | Bewust laten liggen (`walkthrough-eerste-keer-2026-12-23.md:79`) |
+| CSP voor de webapp | ADR 0071:184-187 noemt het als voorwaardelijk risico, zonder besluit. De desktop heeft een CSP (`tauri.conf.json:30`) |
+| GPG of checksums voor Linux | ADR 0004:63 "later eventueel", onder "ongetekende builds (voorlopig)"; `release.yml:8` |
+| De skip "schema is not generated yet" (`attribute-roundtrip.ts:321`) | Een terechte bewaking voor een toekomstige md- of external-attribuutrij; laten staan |
+| Source Sans 3 als alternatief | ADR 0031:21-23: pas als de pariteitstest groen is. Die test (ADR 0002 §8) bestaat nog niet; dat valt onder de punten van ontwerper-b |
+| Simulate PNP in de pagina zelf | Optioneel ("eventueel"). De gekozen vorm, per blok via `readAs` (ADR 0043), is gebouwd (`SimulatedBlocks.tsx:11-15`) |
+| Read aloud per blok in de Citolab-preview | ADR 0043:20 vraagt het per blok in de studentweergave van de editor, en dat is gebouwd. In de player van een derde is het bewust één knop (`frontend-a11y-speech.md:33`) |
+| Round trip voor packaging: 79 van 81 | De twee rijen zijn `cpext:variant/@identifier` en `@identifierref`. Geen manifest kan ze bevatten, want een CP 3.0.1-resource laat geen `cpext:variant` toe (ADR 0009; `attribute-roundtrip.ts:289`). Andere tests hebben ze wel |
+| Een control voor `phoneme.type` | data-ssml §2.4.2.3: `type` (default/ruby) is optioneel, met default "default". Een gelezen waarde blijft bewaard (`speechSsml.ts:72-77` voegt samen). Een control is niet nodig (spec-analist) |
+| PKG-01 file-not-in-resource als warning (stap 10, bevinding 6) | Nee, het blijft een error: impl§6.1.1 zegt "All files in the Content Package other than the manifest must be referenced in a resource declaration" |

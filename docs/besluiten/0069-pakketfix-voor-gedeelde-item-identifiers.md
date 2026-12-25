@@ -1,7 +1,7 @@
 # 0069 — Een pakketfix over meer bestanden: elke vraag krijgt de identifier van zijn verwijzing
 
-Datum: 2026-12-23 · Status: voorgesteld (model-validatie; lead besliste 2026-12-23 dat de fix gebouwd wordt;
-architect-review verwerkt). Vult aan: ADR 0052 (fixes), ADR 0062 (undo van het pakket), regels PKG-08, TEST-10.
+Datum: 2026-12-23 · Status: aanvaard (2026-12-25; gebouwd: de pakketfix voor PKG-08). Voorstel: model-validatie; lead besliste 2026-12-23
+dat de fix gebouwd wordt; architect-review verwerkt. Vult aan: ADR 0052 (fixes), ADR 0062 (undo van het pakket), regels PKG-08, TEST-10.
 
 ## Vraag
 

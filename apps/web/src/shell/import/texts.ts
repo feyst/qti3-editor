@@ -31,8 +31,9 @@ export const IMPORT_TEXTS = {
   'importReport.bar.draft':
     'It is marked as a draft. It stays a draft until you change its Status in the label of the question.',
   'importReport.bar.saveHint':
-    'It is saved as QTI 3.0 in a new file: the QTI 2.x original stays as it is.',
-  'importReport.bar.savedHint': 'It is now saved as QTI 3.0. The QTI 2.x original stays as it is.',
+    'It is saved as QTI 3.0.1 in a new file: the QTI 2.x original stays as it is.',
+  'importReport.bar.savedHint':
+    'It is now saved as QTI 3.0.1. The QTI 2.x original stays as it is.',
   'importReport.openTestNamed': 'Open test {{name}}',
   'importReport.openTest': 'Open test',
   'importReport.details': 'Show details',

@@ -55,7 +55,7 @@ describe('Copy and Paste of questions in the packing list (ADR 0051)', () => {
     ]);
   });
 
-  it('[imscp:resource] in another package: the question comes with its picture, unchanged, as a resource of its own', () => {
+  it('[cp-3.0.1:imscp:resource] in another package: the question comes with its picture, unchanged, as a resource of its own', () => {
     const clip = copyOf(source(), ['items/q1.xml']);
     const target = cp.createPackage({ identifier: 'DST' });
     const out = pasteQuestions(target, clip, 'copy');
@@ -67,7 +67,7 @@ describe('Copy and Paste of questions in the packing list (ADR 0051)', () => {
     expect(hrefs).toContain('items/q1.xml');
   });
 
-  it('[imscp:resource] a name or identifier that is taken by something else gets a new one; the question follows', () => {
+  it('[cp-3.0.1:imscp:resource] a name or identifier that is taken by something else gets a new one; the question follows', () => {
     const clip = copyOf(source(), ['items/q1.xml']);
     const target = cp.createPackage({ identifier: 'DST' });
     cp.addFile(target, 'images/map.png', OTHER);
@@ -83,7 +83,7 @@ describe('Copy and Paste of questions in the packing list (ADR 0051)', () => {
     expect(text(target, 'elsewhere/q1.xml')).toContain('title="Mine"');
   });
 
-  it('[imscp:resource] a shared text comes along and keeps pointing at its own files', () => {
+  it('[cp-3.0.1:imscp:resource] a shared text comes along and keeps pointing at its own files', () => {
     const pkg = cp.createPackage({ identifier: 'SRC' });
     cp.addFile(pkg, 'images/tide.png', PNG);
     cp.addStimulus(

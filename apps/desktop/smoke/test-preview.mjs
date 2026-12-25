@@ -1,7 +1,7 @@
 // H1 of the desktop walkthrough: Try the test plays the test in the real app. qti-test fetches its
 // items from blob: addresses (connect-src blob:), a picture comes as a blob: address (img-src) and a
 // picture as `object` is shown as an img (object-src 'none'); see ADR 0071, the policy of the app window. The web
-// e2e `desktop-csp.spec.ts` runs the same policy in the browsers; this is the real webview.
+// e2e `csp.spec.ts` runs the same policy in the browsers; this is the real webview.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assert, poll, step } from './harness.mjs';

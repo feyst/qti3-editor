@@ -25,6 +25,7 @@
   font-weight: var(--qe-weight-semibold);
 }
 .qe-modal-text {
-  width: 100%;
-  resize: vertical;
+  min-height: 4.5em;
+  padding: var(--qe-space-2);
+  border: 1px solid var(--qe-rule-strong);
 }

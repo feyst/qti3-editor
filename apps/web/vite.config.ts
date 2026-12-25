@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import license from 'rollup-plugin-license';
 import { defineConfig, type Plugin, type PluginOption } from 'vite';
+import { PCI_FRAME_WEB_FILE, pciFrameWebPage } from '../../packages/preview-citolab/src/pciSandbox';
+import { WEB_CSP } from './csp';
 
 /**
  * Test files that replace modules or globals (vi.mock, vi.stubGlobal, fake timers) keep their own
@@ -111,6 +113,43 @@ function thirdPartyNotices(): PluginOption[] {
   ];
 }
 
+/**
+ * The CSP of the web app and the page in which a PCI module runs (ADR 0071). The production build
+ * gets the CSP as the first element of `<head>`; the e2e build does not, so the tests can put a
+ * policy over it (`e2e/csp.spec.ts`). Desktop has its own CSP (`tauri.conf.json`) and its own
+ * frame page, so it gets neither.
+ */
+function contentSecurity(mode: string): Plugin {
+  const page = pciFrameWebPage();
+  return {
+    name: 'qti3-editor:content-security',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html, ctx) =>
+        ctx.server || mode !== 'production'
+          ? html
+          : html.replace(
+              /<head>/i,
+              `<head>\n    <meta http-equiv="Content-Security-Policy" content="${WEB_CSP}" />`,
+            ),
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.split('?')[0] !== `/${PCI_FRAME_WEB_FILE}`) {
+          next();
+          return;
+        }
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(page);
+      });
+    },
+    generateBundle() {
+      if (mode === 'tauri') return;
+      this.emitFile({ type: 'asset', fileName: PCI_FRAME_WEB_FILE, source: page });
+    },
+  };
+}
+
 const tauriConf = JSON.parse(
   readFileSync(repoFile('apps/desktop/src-tauri/tauri.conf.json'), 'utf8'),
 ) as { productName: string; version: string };
@@ -128,7 +167,7 @@ export default defineConfig(({ mode }) => {
         version: tauriConf.version,
       }),
     },
-    plugins: [react(), licenseFiles(), ...thirdPartyNotices()],
+    plugins: [react(), licenseFiles(), ...thirdPartyNotices(), contentSecurity(mode)],
     resolve: {
       alias: {
         // Platform implementation chosen at build time (ADR 0004).

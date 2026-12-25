@@ -14,15 +14,21 @@ import type { InsertReasonKey } from './insertRules';
  * rubric or a stimulus (they are XSD-valid but have no response declaration to belong to) and no
  * feedback inside test feedback (info§5.157 allows embedding; we do not offer it).
  */
-export type FlowUse = 'testRubric' | 'testFeedback' | 'stimulus';
+export type FlowUse = 'testRubric' | 'testFeedback' | 'stimulus' | 'modalFeedback';
 
-export const FLOW_USES: readonly FlowUse[] = ['testRubric', 'testFeedback', 'stimulus'];
+export const FLOW_USES: readonly FlowUse[] = [
+  'testRubric',
+  'testFeedback',
+  'stimulus',
+  'modalFeedback',
+];
 
 /** The one sentence for a refused insertion or paste of a question, feedback or instructions. */
 export const FLOW_REASON: Record<FlowUse, InsertReasonKey> = {
   testRubric: 'editor.page.insert.reason.flowTestRubric',
   testFeedback: 'editor.page.insert.reason.flowTestFeedback',
   stimulus: 'editor.page.insert.reason.flowStimulus',
+  modalFeedback: 'editor.page.insert.reason.flowModalFeedback',
 };
 
 const QUESTION_LIKE = new Set([

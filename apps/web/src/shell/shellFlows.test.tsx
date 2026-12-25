@@ -528,7 +528,7 @@ describe('typing and the check of the page', () => {
 });
 
 describe('a new question from Start and a picture address', () => {
-  it('[user test #2] Start › Multiple choice puts the cursor in the prompt', async () => {
+  it('Start › Multiple choice puts the cursor in the prompt (user test #2)', async () => {
     boot();
     act(() => {
       fireEvent.click(q('[data-start-tile="multipleChoice"]'));
@@ -537,6 +537,32 @@ describe('a new question from Start and a picture address', () => {
       expect(document.activeElement?.className).toContain('qe-ix-prompt');
     });
     expect(all('#qe-doc-panel [data-qe-object="interaction"]')).toHaveLength(1);
+  });
+});
+
+describe('one name for a new question, however it is made (woordenlijst rule 4)', () => {
+  it.each([
+    ['multipleChoice', 'Multiple choice 1'],
+    ['shortAnswer', 'Short answer 1'],
+  ])('Start › %s is called %s, as in New in this package', async (tile, name) => {
+    const t = boot();
+    await act(async () => {
+      fireEvent.click(q(`[data-start-tile="${tile}"]`));
+      await Promise.resolve();
+    });
+    const active = () => t.state().docs.find((d) => d.id === t.state().activeId);
+    expect(active()?.attrs.title).toBe(name);
+  });
+
+  it('File › New › Multiple choice numbers on; a blank item stays unnamed', async () => {
+    const t = boot();
+    const title = () => t.state().docs.find((d) => d.id === t.state().activeId)?.attrs.title;
+    await t.run('file.new.multipleChoice');
+    expect(title()).toBe('Multiple choice 1');
+    await t.run('file.new.multipleChoice');
+    expect(title()).toBe('Multiple choice 2');
+    await t.run('file.new');
+    expect(title()).toBe('');
   });
 });
 
@@ -757,7 +783,7 @@ describe('menus say the keys and follow the view (WCAG 2.2 3.2.4)', () => {
     expect(settings.getAttribute('aria-keyshortcuts')).toBe('Alt+Shift+S');
   });
 
-  it('[user test #9] the status bar counts the page as it is, also in another view', async () => {
+  it('the status bar counts the page as it is, also in another view (user test #9)', async () => {
     const t = boot();
     t.newItem({ withChoice: true });
     await waitFor(() => {

@@ -7,13 +7,13 @@ import {
   readDeclarations,
   sayExpr,
   testOutline,
-  trEn,
   type Declaration,
   type Expr,
   type ExprDecl,
   type ExprEnv,
   type ExprProblem,
 } from '@qti3-editor/editor';
+import { appTr } from '../scoring/model';
 import { getAttribute, parseItem } from '@qti3-editor/qti-model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useId, useState } from 'react';
@@ -123,7 +123,7 @@ export function ItemLinksDialog({ doc, mode }: { doc: Doc; mode: Mode }) {
       return { x: null, problem: tt('links.values.notRight'), note: null };
     }
     const errs: ExprProblem[] = [];
-    const got = checkExpr(x, formulaEnv, errs, trEn);
+    const got = checkExpr(x, formulaEnv, errs, appTr);
     const error = errs.find((e) => e.sev === 'error');
     if (error) return { x: null, problem: error.msg, note: null };
     if (!fits(got, { b: t.baseType ?? 'any', c: t.cardinality }))

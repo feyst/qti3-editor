@@ -13,17 +13,20 @@ interface Kind {
   above: string;
   /** The same when the page has no text yet. */
   empty: string;
+  /** The case WebKit runs for this kind. */
+  webkit: 'empty' | 'above';
 }
 
 const KINDS: Kind[] = [
-  { label: 'Multiple choice', above: 'qe-ix-text', empty: 'qe-ix-prompt' },
+  { label: 'Multiple choice', above: 'qe-ix-text', empty: 'qe-ix-prompt', webkit: 'above' },
   // On an empty page the question comes first: a line of the page above the answer box (H4).
-  { label: 'Short answer', above: 'qe-ix-text', empty: 'ProseMirror' },
+  { label: 'Short answer', above: 'qe-ix-text', empty: 'ProseMirror', webkit: 'empty' },
   {
     label: 'Click areas on a picture',
     picture: true,
     above: 'qe-gx-prompt',
     empty: 'qe-gx-prompt',
+    webkit: 'above',
   },
 ];
 
@@ -49,20 +52,26 @@ async function anotherItem(page: Page): Promise<void> {
 test(
   'after Insert question the caret is where the teacher goes on: empty page and text above',
   { tag: '@webkit' },
-  async ({ page }) => {
+  async ({ page, browserName }) => {
     await openApp(page);
+    // WebKit: one case per way the caret is placed (an answer of a block, a line above a box in the
+    // text, focus after a dialog). Chromium: every kind on both pages.
+    const runs = (kind: Kind, state: 'empty' | 'above') =>
+      browserName !== 'webkit' || kind.webkit === state;
     for (const kind of KINDS) {
-      await test.step(`${kind.label}, empty page`, async () => {
-        await anotherItem(page);
-        await insert(page, kind);
-        await expect.poll(() => focused(page)).toContain(kind.empty);
-      });
-      await test.step(`${kind.label}, text above`, async () => {
-        await anotherItem(page);
-        await page.keyboard.type('Which pigment makes a leaf green?');
-        await insert(page, kind);
-        await expect.poll(() => focused(page)).toContain(kind.above);
-      });
+      if (runs(kind, 'empty'))
+        await test.step(`${kind.label}, empty page`, async () => {
+          await anotherItem(page);
+          await insert(page, kind);
+          await expect.poll(() => focused(page)).toContain(kind.empty);
+        });
+      if (runs(kind, 'above'))
+        await test.step(`${kind.label}, text above`, async () => {
+          await anotherItem(page);
+          await page.keyboard.type('Which pigment makes a leaf green?');
+          await insert(page, kind);
+          await expect.poll(() => focused(page)).toContain(kind.above);
+        });
     }
   },
 );

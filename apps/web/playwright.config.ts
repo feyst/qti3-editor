@@ -67,6 +67,8 @@ export default defineConfig({
     ? [['github'], ['html', { open: 'never' }], ['./e2e/budget-reporter.ts']]
     : 'list',
   use: {
+    // The specs find things by their English texts: the app follows the browser's language.
+    locale: 'en-US',
     baseURL: `http://localhost:${port}`,
     // A click on something that is not there fails in 15 s, not at the end of the test (60–120 s); 15 s is
     // still more than the expect timeout, so a busy machine is not a reason to fail.

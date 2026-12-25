@@ -96,6 +96,12 @@ const WRAP: Record<FlowUse, (body: string) => string> = {
   </qti-test-part>
   <qti-test-feedback access="atEnd" outcome-identifier="FB" show-hide="show" identifier="done"><qti-content-body>${body}</qti-content-body></qti-test-feedback>
 </qti-assessment-test>`,
+  modalFeedback: (body) => `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" identifier="i" title="I" time-dependent="false" adaptive="false">
+  <qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"/>
+  <qti-item-body><p>Q</p></qti-item-body>
+  <qti-modal-feedback outcome-identifier="FEEDBACK" show-hide="show" identifier="done"><qti-content-body>${body}</qti-content-body></qti-modal-feedback>
+</qti-assessment-item>`,
   stimulus: (body) => `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-stimulus xmlns="${NS}" identifier="s" title="S"><qti-stimulus-body>${body}</qti-stimulus-body></qti-assessment-stimulus>`,
 };
@@ -118,56 +124,60 @@ const SOURCE: Record<FlowUse, string> = {
   testRubric:
     '<p>Read <strong>all</strong> questions first.</p><ul><li>Use a pen</li><li>No phones</li></ul>',
   testFeedback: '<h2>Well done</h2><p>You finished the test.</p>',
+  modalFeedback: '<p><strong>Well</strong> done.</p><ul><li>One</li></ul>',
   stimulus:
     '<h2>Bees</h2>This loose text becomes a paragraph.<p>Bees make <em>honey</em>.</p><audio src="media/bee.mp3"/>',
 };
 
-describe.each(['testRubric', 'testFeedback', 'stimulus'] as const)('flow page for %s', (use) => {
-  it('[asi-3.0.1] gives the nodes back, edited, and the body is XSD-valid in its place', async () => {
-    const { page } = flowPage(use, SOURCE[use]);
-    expect(await valid(use, page.currentFlow())).toEqual([]);
-    edit(page);
-    const nodes = page.currentFlow();
-    expect(xmlOf(nodes)).toContain('More.');
-    expect(await valid(use, nodes)).toEqual([]);
-  });
+describe.each(['testRubric', 'testFeedback', 'stimulus', 'modalFeedback'] as const)(
+  'flow page for %s',
+  (use) => {
+    it('[asi-3.0.1] gives the nodes back, edited, and the body is XSD-valid in its place', async () => {
+      const { page } = flowPage(use, SOURCE[use]);
+      expect(await valid(use, page.currentFlow())).toEqual([]);
+      edit(page);
+      const nodes = page.currentFlow();
+      expect(xmlOf(nodes)).toContain('More.');
+      expect(await valid(use, nodes)).toEqual([]);
+    });
 
-  it.each([
-    ['insert.choice', undefined],
-    ['insert.interaction', { kind: 'text-entry' }],
-    ['insert.interaction', { kind: 'gap-match' }],
-    ['insert.feedbackBlock', undefined],
-    ['insert.rubricBlock', undefined],
-    ['make.dropdown', undefined],
-  ] as const)('refuses %s with the one sentence of the use', (id, args) => {
-    const { page, status } = flowPage(use, SOURCE[use]);
-    const before = xmlOf(page.currentFlow());
-    const can = page.can(id, args);
-    expect(can).toMatchObject({ ok: false, reasonKey: FLOW_REASON[use] });
-    const ran = page.run(id, args);
-    expect(ran).toMatchObject({ ok: false, reasonKey: FLOW_REASON[use] });
-    expect(status).toContain(FLOW_REASON[use]);
-    expect(xmlOf(page.currentFlow())).toBe(before);
-  });
+    it.each([
+      ['insert.choice', undefined],
+      ['insert.interaction', { kind: 'text-entry' }],
+      ['insert.interaction', { kind: 'gap-match' }],
+      ['insert.feedbackBlock', undefined],
+      ['insert.rubricBlock', undefined],
+      ['make.dropdown', undefined],
+    ] as const)('refuses %s with the one sentence of the use', (id, args) => {
+      const { page, status } = flowPage(use, SOURCE[use]);
+      const before = xmlOf(page.currentFlow());
+      const can = page.can(id, args);
+      expect(can).toMatchObject({ ok: false, reasonKey: FLOW_REASON[use] });
+      const ran = page.run(id, args);
+      expect(ran).toMatchObject({ ok: false, reasonKey: FLOW_REASON[use] });
+      expect(status).toContain(FLOW_REASON[use]);
+      expect(xmlOf(page.currentFlow())).toBe(before);
+    });
 
-  it('still inserts a formula', () => {
-    const { page } = flowPage(use, SOURCE[use]);
-    expect(page.can('insert.formula')).toEqual({ ok: true });
-    expect(page.can('insert.image')).toEqual({ ok: true });
-  });
+    it('still inserts a formula', () => {
+      const { page } = flowPage(use, SOURCE[use]);
+      expect(page.can('insert.formula')).toEqual({ ok: true });
+      expect(page.can('insert.image')).toEqual({ ok: true });
+    });
 
-  it('leaves out of a paste what the use cannot hold, with the same sentence', () => {
-    const { schema: s } = { schema };
-    const feedback = s.nodes['feedback_block']?.createAndFill();
-    const paragraph = s.nodes['paragraph']?.create(null, s.text('Kept'));
-    if (!feedback || !paragraph) throw new Error('schema');
-    const refused = new Set<string>();
-    const out = filterForFlow(Fragment.from([paragraph, feedback]), use, refused);
-    expect([...refused]).toEqual([FLOW_REASON[use]]);
-    expect(out.childCount).toBe(1);
-    expect(out.firstChild?.textContent).toBe('Kept');
-  });
-});
+    it('leaves out of a paste what the use cannot hold, with the same sentence', () => {
+      const { schema: s } = { schema };
+      const feedback = s.nodes['feedback_block']?.createAndFill();
+      const paragraph = s.nodes['paragraph']?.create(null, s.text('Kept'));
+      if (!feedback || !paragraph) throw new Error('schema');
+      const refused = new Set<string>();
+      const out = filterForFlow(Fragment.from([paragraph, feedback]), use, refused);
+      expect([...refused]).toEqual([FLOW_REASON[use]]);
+      expect(out.childCount).toBe(1);
+      expect(out.firstChild?.textContent).toBe('Kept');
+    });
+  },
+);
 
 describe('an item page is unchanged', () => {
   it('does not refuse questions', () => {

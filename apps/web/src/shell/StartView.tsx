@@ -75,11 +75,12 @@ export function StartView() {
                       onClick={() => {
                         // ---- 8 test ----
                         if (tile === 'test') controller.newTest();
-                        else if (tile === 'shortAnswer')
-                          controller.newItem({ insert: 'insert.shortAnswer' }); // user test #19
+                        // A question tile names its item as New in this package does.
+                        else if (tile === 'shortAnswer' || tile === 'multipleChoice')
+                          controller.newQuestion(tile); // user test #19
                         else if (tile === 'stimulus') newSharedText(controller);
                         else if (tile === 'emptyPackage') controller.newPackage();
-                        else controller.newItem({ withChoice: tile === 'multipleChoice' });
+                        else controller.newItem();
                       }}
                     >
                       <TileIcon className="qe-icon qe-tile-icon" />

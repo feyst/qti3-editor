@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
 // The panel of pop-ups under the page (ADR 0042, addition; info§2.6, info§5.93
 // qti-modal-feedback): typing a title and a text, and taking a pop-up away.
 import { modalFeedback } from '@qti3-editor/editor';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import type { EditorView } from '@tiptap/pm/view';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { useShellState } from '../context';
+import { flowPlane } from '../flowPlane';
 import { activeDoc } from '../store';
 import { mountNewItem, stubLayout, xsdErrors } from '../testingPage';
 import { ModalFeedbackPanel } from './ModalFeedbackPanel';
@@ -35,6 +38,21 @@ function setup() {
   return s;
 }
 
+/** Focuses the text of the first pop-up, changes it, and leaves it. */
+const write = (change: (view: EditorView) => void) => {
+  const text = document.querySelector<HTMLElement>('[data-modal-text] .ProseMirror');
+  if (!text) throw new Error('no text');
+  act(() => {
+    fireEvent.focusIn(text);
+  });
+  const view = flowPlane.current()?.editor.view;
+  if (!view) throw new Error('the text is not the open plane');
+  act(() => {
+    change(view);
+    fireEvent.focusOut(text);
+  });
+};
+
 const type = (selector: string, value: string) => {
   const field = document.querySelector(selector) as HTMLInputElement;
   fireEvent.change(field, { target: { value } });
@@ -45,7 +63,9 @@ describe('the pop-up panel (ADR 0042, addition)', () => {
   it('[asi-3.0.1:qti-modal-feedback/@title] a typed title and text are written; an emptied title goes', async () => {
     const s = setup();
     type('[data-control-id="feedback.modal.title"]', 'Not quite');
-    type('[data-modal-text]', 'Look at the picture again');
+    write((view) => {
+      view.dispatch(view.state.tr.insertText('Look at the picture again'));
+    });
     const written = s.xml();
     expect(written).toMatch(/<qti-modal-feedback [^>]*title="Not quite"/);
     expect(written).toContain('Look at the picture again');
@@ -60,5 +80,34 @@ describe('the pop-up panel (ADR 0042, addition)', () => {
     fireEvent.click(document.querySelector('[data-control-id="feedback.modal.remove"]') as Element);
     expect(s.xml()).not.toContain('<qti-modal-feedback');
     expect(document.querySelector('[data-modal-feedback]')).toBeNull();
+  });
+
+  it('[asi-3.0.1:qti-modal-feedback] rich content is edited, not kept as it is (info§5.93)', async () => {
+    const s = setup();
+    write((view) => {
+      view.dispatch(view.state.tr.insertText('Well done'));
+    });
+    cleanup();
+    render(<Panel />, { wrapper: s.wrapper });
+    write((view) => {
+      view.dispatch(view.state.tr.addMark(1, 5, view.state.schema.marks['strong']!.create()));
+    });
+    const written = s.xml();
+    expect(written).toContain('<strong>Well</strong> done');
+    expect(await xsdErrors(written)).toEqual([]);
+    cleanup();
+    render(<Panel />, { wrapper: s.wrapper });
+    const text = document.querySelector('[data-modal-text] .ProseMirror');
+    expect(text?.querySelector('strong')?.textContent).toBe('Well');
+    expect(text?.getAttribute('contenteditable')).toBe('true');
+  });
+
+  it('a question cannot go in a pop-up', () => {
+    setup();
+    const text = document.querySelector<HTMLElement>('[data-modal-text] .ProseMirror')!;
+    act(() => {
+      fireEvent.focusIn(text);
+    });
+    expect(flowPlane.current()?.editor.can('insert.choice').ok).toBe(false);
   });
 });

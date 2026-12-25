@@ -36,7 +36,7 @@ const ROWS: readonly Row[] = [
     rule: 'PKG-01',
     variant: 'organizations-not-empty',
     fix: 'empty-organizations',
-    label: /^Empty the organizations$/,
+    label: /^Delete the table of contents$/,
   },
   {
     rule: 'PKG-01',
@@ -54,13 +54,13 @@ const ROWS: readonly Row[] = [
     rule: 'PKG-04',
     variant: 'identifier-mismatch',
     fix: 'use-metadata-identifier',
-    label: /^Use the identifier from the metadata/,
+    label: /^Use the identifier in the packing list/,
   },
   {
     rule: 'PKG-04',
     variant: 'title-mismatch',
     fix: 'use-metadata-title',
-    label: /^Use the title from the metadata/,
+    label: /^Use the name in the packing list/,
   },
   {
     rule: 'PKG-06',

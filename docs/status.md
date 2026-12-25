@@ -129,7 +129,7 @@ Toelichting bij de kolommen:
 - **Besluiten:**
   - ADR 0055–0058, 0060 en 0064–0066 zijn besloten of aanvaard;
   - ADR 0063 is aangenomen;
-  - ADR 0059, 0061 en 0062 zijn voorstellen, maar al gebouwd.
+  - ADR 0002, 0004, 0059, 0061, 0062 en 0069 zijn aanvaard (25 december; ze waren al gebouwd).
 
 ## Open per eigenaar
 

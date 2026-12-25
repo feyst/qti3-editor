@@ -1,4 +1,4 @@
-import { parseItem, rp, serializeItem } from '@qti3-editor/qti-model';
+import { parseItem, rp, serializeItem, createElement } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { initialDoc, writeItem } from '../src/view/itemBridge';
 import { modalFeedback } from '../src/view/index';
@@ -23,10 +23,12 @@ describe('the pop-up after submitting (info§2.6, info§5.93; ADR 0042, addition
       identifier: 'RESPONSE_WRONG',
     });
     const withText = modalFeedback.changeModal(added, 0, (m) =>
-      modalFeedback.withModalLines(modalFeedback.modalAttr(m, 'title', 'Not quite'), [
-        'Try again',
-        'Look at B',
-      ]),
+      modalFeedback.withModalBody(
+        modalFeedback.modalAttr(m, 'title', 'Not quite'),
+        ['Try again', 'Look at B'].map((line) =>
+          createElement('p', {}, [{ kind: 'text', value: line }]),
+        ),
+      ),
     );
     const written = writeItem(withText, initialDoc(withText));
     const xml = serializeItem(written);
@@ -39,8 +41,7 @@ describe('the pop-up after submitting (info§2.6, info§5.93; ADR 0042, addition
     const wrong = session.submit({ RESPONSE: rp.single('identifier', 'B') });
     expect(JSON.stringify(wrong.outcomes['FEEDBACK'])).toContain('RESPONSE_WRONG');
     const [first] = modalFeedback.modalFeedbacks(written.root);
-    const lines = first ? modalFeedback.modalLines(first) : [];
-    expect(lines).toEqual(['Try again', 'Look at B']);
+    expect(JSON.stringify(first?.children)).toMatch(/Try again.*Look at B/);
   });
 
   it('removing it leaves the other pop-ups; the title is optional', () => {

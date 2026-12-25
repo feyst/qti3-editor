@@ -9,7 +9,7 @@ interface TauriConfig {
   build: { frontendDist: string; beforeBuildCommand: string };
   bundle: {
     license: string;
-    macOS: { signingIdentity: string };
+    macOS: { signingIdentity: string; minimumSystemVersion: string };
     resources: Record<string, string>;
     linux: Record<'deb' | 'rpm' | 'appimage', { files: Record<string, string> }>;
   };
@@ -31,6 +31,10 @@ describe('tauri.conf.json', () => {
   it('declares GPL-3.0-only for installers and ad-hoc signs on macOS (ADR 0003, 0004)', () => {
     expect(config.bundle.license).toBe('GPL-3.0-only');
     expect(config.bundle.macOS.signingIdentity).toBe('-');
+  });
+
+  it('asks macOS 13.3 or later: the WebKit (Safari 16.4) the build and the player need (ADR 0004)', () => {
+    expect(config.bundle.macOS.minimumSystemVersion).toBe('13.3');
   });
 
   it('ships the GPL text and the notices as files in every installer (ADR 0003)', () => {

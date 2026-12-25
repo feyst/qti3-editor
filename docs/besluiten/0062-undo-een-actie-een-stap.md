@@ -1,6 +1,6 @@
 # 0062 — Undo: één actie is één stap, in één geschiedenis
 
-Datum: 2026-12-19 · Status: voorstel (architect, review op vraag van de lead). Nagelopen op main
+Datum: 2026-12-19 · Status: aanvaard (2026-12-25; gebouwd: één geschiedenis, ook over bestanden). Voorstel: architect, review op vraag van de lead. Nagelopen op main
 7af396c.
 
 ## Context

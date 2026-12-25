@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { allowedChildren, parseItem, parseXml, rp, type XmlElement } from '@qti3-editor/qti-model';
 import { convertSection2, convertStimulus2, convertTest2, convertTestDocument } from '../src';
 import { ELEMENT_MAP } from '../src/generated/mapping';
-import { examples2Dir, repoRoot, requireCorpus, validateXsd } from './helpers';
+import { examples2Dir, requireCorpus, validateXsd } from './helpers';
 
 const data = (f: string): string => readFileSync(join(import.meta.dirname, 'data', f), 'utf8');
 const FULL = data('test22-full.xml');
@@ -12,16 +12,6 @@ const OPERATORS = data('test22-outcomes.xml');
 const SECTION = data('section22.xml');
 const STIMULUS = data('stimulus22.xml');
 const MATCHTABLE = data('test22-matchtable.xml');
-
-interface Row {
-  from: string;
-  specRef?: string;
-}
-const mapping = JSON.parse(
-  readFileSync(join(repoRoot, 'spec/mapping/qti2-to-qti3.json'), 'utf8'),
-) as { elements: Row[] };
-const specRef = (name: string): string =>
-  mapping.elements.find((e) => e.from === name)?.specRef?.replace('#', ' ') ?? `mapping ${name}`;
 
 const valid = async (xml: string | null): Promise<string[]> => {
   const r = await validateXsd({ 'doc.xml': xml ?? '' }, 'asi-3.0.1');
@@ -90,8 +80,10 @@ describe('assessmentTest', () => {
     'testVariables',
     'testFeedback',
   ];
+  // The title names the row of the import matrix; the scan of the coverage test expands `${name}`
+  // over the literal list above (a computed ref in a title cannot be read).
   for (const name of STRUCTURE)
-    it(`[${specRef(name)}] <${name}> is <${ELEMENT_MAP[name] ?? '?'}>`, () => {
+    it(`[import:el:${name}] <${name}> gets its QTI 3 element`, () => {
       expect(ELEMENT_MAP[name]).toBeDefined();
       expect(FULL).toContain(`<${name}`);
       expect(r.output).toContain(`<${ELEMENT_MAP[name] ?? ''}`);
@@ -175,8 +167,10 @@ describe('the operators and rules of outcome processing', () => {
       ELEMENT_MAP[n] !== undefined &&
       !['assessmentTest', 'testPart', 'assessmentSection', 'assessmentItemRef'].includes(n),
   );
+  // Computed from the file, so no spec ref in the title: the import matrix rows of these elements
+  // are covered by mapping.test.ts (every element row).
   for (const name of operators)
-    it(`[${specRef(name)}] <${name}> is <${ELEMENT_MAP[name] ?? '?'}>`, () => {
+    it(`<${name}> gets its QTI 3 element`, () => {
       expect(r.output).toContain(`<${ELEMENT_MAP[name] ?? ''}`);
       expect(r.output).not.toMatch(new RegExp(`<${name}[ />]`));
     });

@@ -43,7 +43,9 @@ export {
   moduleDataUrl,
   PCI_FRAME_CSP,
   PCI_FRAME_SANDBOX,
+  PCI_FRAME_WEB_FILE,
   pciFramePage,
+  pciFrameWebPage,
   pciSandboxReady,
   setPciFramePage,
 } from './pciSandbox';

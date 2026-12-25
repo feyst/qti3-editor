@@ -92,7 +92,7 @@ function adaptiveOf(sel: XmlElement, path: string, pass: Pass): XmlElement | und
         pass,
         'warning',
         'import.foreign-dropped',
-        `<${c.name}> in the adaptive selection has no counterpart in QTI 3.0 and is left out.`,
+        `<${c.name}> in the adaptive selection has no counterpart in QTI 3.0.1 and is left out.`,
         c,
         `${path}/${c.name}`,
       );
@@ -109,7 +109,7 @@ function adaptiveOf(sel: XmlElement, path: string, pass: Pass): XmlElement | und
     pass,
     'info',
     'import.adaptive-selection',
-    'The adaptive item selection (IMS CAT) is a qti-adaptive-selection in QTI 3.0.',
+    'The adaptive item selection (IMS CAT) is a qti-adaptive-selection in QTI 3.0.1.',
     sel,
     path,
   );
@@ -150,7 +150,7 @@ function walk(el: XmlElement, path: string, pass: Pass): XmlElement {
         pass,
         'warning',
         'import.foreign-dropped',
-        `<${child.name}> (${child.ns ?? 'no namespace'}) is not allowed here in QTI 3.0 and is left out.`,
+        `<${child.name}> (${child.ns ?? 'no namespace'}) is not allowed here in QTI 3.0.1 and is left out.`,
         child,
         cpath,
       );
@@ -164,7 +164,7 @@ function walk(el: XmlElement, path: string, pass: Pass): XmlElement {
         pass,
         'warning',
         'import.child-not-allowed',
-        'QTI 3.0 does not allow qti-ordering next to qti-adaptive-selection; the ordering is left out.',
+        'QTI 3.0.1 does not allow qti-ordering next to qti-adaptive-selection; the ordering is left out.',
         el,
         path,
       );

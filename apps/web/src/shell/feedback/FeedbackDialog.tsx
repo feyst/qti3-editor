@@ -124,7 +124,7 @@ export function FeedbackDialog({
       controller.announce(editorT('feedback.add.popupAdded'));
       // The focus goes to the text of the new pop-up under the page.
       window.requestAnimationFrame(() => {
-        const fields = document.querySelectorAll<HTMLElement>('[data-modal-text]');
+        const fields = document.querySelectorAll<HTMLElement>('[data-modal-text] .ProseMirror');
         fields[fields.length - 1]?.focus();
       });
       return;

@@ -528,7 +528,8 @@ export function createController(deps: ControllerDeps) {
   }
 
   /**
-   * New in this package (toetsflow-walkthrough 13): a new question of this kind, with the example
+   * New in this package, the question tiles of Start and File › New (toetsflow-walkthrough 13): a
+   * new question of this kind, with the example
    * content that Insert › Question puts in, and a title from its kind ("Multiple choice 2", the
    * first number no other document of the package or tab has), never its file name.
    */
@@ -670,7 +671,7 @@ export function createController(deps: ControllerDeps) {
 
   function insertChoice(): void {
     if (!doc() && !flowPlane.current()) {
-      newItem({ withChoice: true });
+      newQuestion('multipleChoice');
       return;
     }
     runPage('insert.choice');
@@ -3048,7 +3049,10 @@ export function createController(deps: ControllerDeps) {
     if (!current) return;
     // The editor of the view takes it from here when it is there.
     revealInXml(current.id, problem);
-    setView('xml');
+    // A test and a shared text have their XML in the dialog (ADR 0059).
+    if (current.view === 'test' || current.view === 'sharedText')
+      state().setDialog({ kind: 'editXml', docId: current.id });
+    else setView('xml');
   }
 
   /**

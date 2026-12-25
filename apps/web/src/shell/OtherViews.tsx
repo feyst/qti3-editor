@@ -21,7 +21,9 @@ export function StructureView({ doc }: { doc: Doc }) {
   const hits = controller.find.structure();
   const mark = (id: string, label: ReactNode): ReactNode =>
     hits?.rows.has(id) ? (
-      <span className={hits.current === id ? 'qe-find-row qe-find-row-cur' : 'qe-find-row'}>
+      <span
+        className={hits.current === id ? 'qe-find-hitrow qe-find-hitrow-cur' : 'qe-find-hitrow'}
+      >
         {label}
         <span className="qe-treeitem-tag">
           {editorT(hits.current === id ? 'find.row.current' : 'find.row.hit')}

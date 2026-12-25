@@ -25,7 +25,7 @@ import { withResolvedMedia, mimeOf } from '../media';
 import { modelMessageText, type PlainNames } from '../plainParams';
 import { lexical, responseValuesOf } from '../preview/sitting';
 import { itemMaximum } from './itemMaximum';
-import { testTotal } from './testTotal';
+import { shownOutcomes, testTotal } from './testTotal';
 import { previewStimuli } from '../preview/stimuli';
 import { copyIndex, playerTestXml, type CopyIndex } from '../preview/testCopy';
 import { testFiles } from '../preview/testFiles';
@@ -238,7 +238,11 @@ function EngineRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               {tt('preview.byEngine')}
             </p>
             <h3>{tt('try.outcomes')}</h3>
-            <OutcomesTable editor={tried.run.outcomes} names={names} test={state.doc.root} />
+            <OutcomesTable
+              editor={shownOutcomes(tried.run.outcomes, tried.run.session)}
+              names={names}
+              test={state.doc.root}
+            />
             <EndFeedback
               test={state.doc.root}
               shown={feedbackShown(state.doc.root, tried.run.outcomes, 'atEnd')}
@@ -1285,7 +1289,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
             ) : null}
             <h3>{tt('try.outcomes')}</h3>
             <OutcomesTable
-              editor={ending.editor}
+              editor={session ? shownOutcomes(ending.editor, session) : ending.editor}
               player={ending.player?.values}
               names={names}
               test={state.doc.root}

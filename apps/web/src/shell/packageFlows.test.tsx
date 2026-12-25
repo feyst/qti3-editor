@@ -253,7 +253,7 @@ describe('[cp-3.0.1] Not right yet: the solutions for the manifest', () => {
   it('each button (PKG-02, organizations, PKG-01) solves its report in one step', async () => {
     await list('<organization identifier="o"><item identifier="i"/></organization>');
     expect(button('use-found-type')?.textContent).toBe('Make the type imsqti_item_xmlv3p0');
-    expect(button('empty-organizations')?.textContent).toBe('Empty the organizations');
+    expect(button('empty-organizations')?.textContent).toBe('Delete the table of contents');
     expect(button('list-href')?.textContent).toBe('List "items/q2.xml" among its files');
     for (const fix of ['use-found-type', 'empty-organizations', 'list-href']) {
       await act(async () => {

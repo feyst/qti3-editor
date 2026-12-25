@@ -17,7 +17,8 @@ Variant B is de basis, aangevuld met:
   forced colors en reduced motion uitgeschreven, geen gevulde Preview-knop, fonts zelf gehost.
 
 Open punten, besloten volgens juryadvies:
-1. **Pagina in donker thema:** standaard licht, iets gedimd; donkere pagina als optie (later).
+1. **Pagina in donker thema:** standaard licht, iets gedimd; donkere pagina als optie (View ›
+   Dark page, zie de aanvulling hieronder).
 2. **Accentkleur:** vast (petrol), niet de systeemkleur; systeemkleuren alleen bij forced colors.
 3. **Itemfont:** Source Serif 4 (OFL), zelf gehost, gedeeld door documentvlak en preview.
    Een schreefloos alternatief (Source Sans 3) is niet nu; heroverwegen als de
@@ -26,3 +27,20 @@ Open punten, besloten volgens juryadvies:
 ## Gevolgen
 Ontwerper B levert de definitieve richtlijn in `docs/ontwerpen/00-visuele-richtlijn/definitief/`
 met tokens als bruikbaar bestand. Lint of geen lint wordt beslist in stap 1.
+
+## Aanvulling 2026-12-25: donkere pagina
+
+View › Dark page maakt ook de pagina donker. De keuze is alleen te bedienen in het donkere thema
+(gekozen, of gevolgd van het systeem); in het lichte thema is het menu-item uitgeschakeld met de
+reden "Only in the dark theme.". De keuze wordt per computer bewaard (`flags`, localStorage) en
+standaard staat hij uit.
+
+- De kleuren staan in `tokens.json` onder `darkPage`; `tokens.css` past ze toe bij
+  `data-page="dark"` op `<html>`, alleen in het donkere thema en niet bij forced colors. Tekst haalt
+  minstens 4,5:1 (WCAG 2.2 SC 1.4.3), kaders, bedieningselementen, selectie en focus minstens 3:1
+  (SC 1.4.11); `tokens.test.ts` bewaakt dat.
+- Plaatjes blijven zoals ze zijn. Een tekening met doorzichtige achtergrond en donkere lijnen is op
+  de donkere pagina slechter te zien; we kleuren plaatjes niet om.
+- **De Preview blijft licht** (de gedimde pagina). De Citolab-player schildert zijn eigen witte
+  vlakken; donkere tekst-kleuren zouden daarop onleesbaar zijn, en de Preview toont wat de student
+  ziet.

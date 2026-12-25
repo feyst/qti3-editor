@@ -133,6 +133,8 @@ Besluit (lead, 2026-12-05), op advies van de spec-analist (spec-brief stap 11, �
   waarden, `time()` geeft de effectieve. De preview laat beide zien.
 - Gevolg voor model-dev: `timeFactor` in `createTestSession` schaalt nu ook min-time. Dat wordt
   alleen max-time, en `unlimited` en `fixed-minutes` komen erbij. Op de 1EdTech-lijst.
+  Gedaan: `TestSessionOptions.extraTime` (type `rp.ExtraTime`) vervangt `timeFactor`; tests in
+  `packages/qti-model/test/test-time-limits.test.ts`.
 
 **B. Lege score en *Players can differ*** (ADR 0018, aanvulling punt 2)
 - Is de score van onze engine NULL en geeft de player 0, dan toont de kantlijn **één regel** met de

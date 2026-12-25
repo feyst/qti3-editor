@@ -56,7 +56,7 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.kind.section': 'section',
   'packageList.kind.labelfile': 'label file',
   'packageList.kind.results': 'results file',
-  'packageList.kind.outcomes': 'outcomes file',
+  'packageList.kind.outcomes': 'result definitions file',
   'packageList.kind.template': 'processing file',
   'packageList.kind.file': 'file',
   'packageList.doc.question': '{{count}} items',
@@ -114,7 +114,7 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.report.kept.results':
     '“{{file}}”: results of earlier use. Kept as it is; this editor does not open it.',
   'packageList.report.kept.outcomes':
-    '“{{file}}”: a file of outcome declarations. Kept as it is; this editor does not open it.',
+    '“{{file}}”: a result definitions file. Kept as it is; this editor does not open it.',
   'packageList.report.kept.base':
     '“{{title}}”: its files are listed from a folder of their own. Kept as it is.',
   'packageList.report.kept.baseResources':

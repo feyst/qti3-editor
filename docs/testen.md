@@ -75,6 +75,8 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
     as" "One file (.zip)", dan "Save". De statusbalk zegt "Saved" met de tijd en het pakketpaneel toont de
     naam van het pakket. Ctrl+S bewaart het hele pakket: ook het tweede item en de toets staan erin (hun
     tabbladen hebben geen punt meer). Ctrl+S in een ander tabblad van het pakket bewaart zonder venster.
+    In de desktopapp is er geen venster "Save": Ctrl+S opent meteen het venster "Save as" van het systeem
+    met een voorgestelde naam (.zip). Een map kies je daar met File > "Save as folder…".
 12. **Sluiten en opnieuw openen.** Kies op het
     Start-tabblad "Open a file or package…". Kies het zojuist bewaarde .zip. Het pakket opent met de
     tabblad "Packing list" en in het pakketpaneel Items (2), Tests (1). Dubbelklik een item: het opent zoals je het liet.
@@ -83,14 +85,16 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
 
 13. **Een 2.x-voorbeeld openen.** "Open a file or package…" en kies `hottext.xml` uit
     `spec/examples-qti2/qtiv2p2-examples/items/`. Boven het item staat een balk: "Converted from QTI 2.2.
-    2 things were changed, and nothing is left to look at. It is saved as QTI 3.0 in a new file: the QTI 2.x
-    original stays as it is." (Bij een bestand met meer werk staat er "… need your attention".) Het item opent
+    2 things were changed, 1 to check under Show details. It is saved as QTI 3.0 in a new file: the QTI 2.x
+    original stays as it is." (Is er niets na te kijken, dan staat er "and nothing is left to look at"; bij een
+    bestand met meer werk "… need your attention".) Het item opent
     als "Identifying Sentence Errors" met een selecteer-woorden-vraag.
 14. **Het rapport.** Klik "Show details": per wijziging staat een zin in gewone woorden. Gelijke meldingen
     staan als één regel met een aantal en regelnummers. "Copy report" en "Save report…" geven dezelfde
     tekst. "Dismiss" haalt de balk weg.
 15. **Opslaan als QTI 3.** Ctrl+S opent het venster "Save" met een nieuwe naam (`hottext-qti3`); kies "This
-    question only (.xml)" of "One file (.zip)". Het 2.x-bestand blijft zoals het was. Controleer
+    question only (.xml)" of "One file (.zip)". In de desktopapp opent meteen het venster "Save as" van het
+    systeem met `hottext-qti3.xml`. Het 2.x-bestand blijft zoals het was. Controleer
     in de bestandsverkenner dat het origineel niet is veranderd. Een heel pakket kun je ook proberen:
     `spec/examples-qti2/qtiv2p2-examples/CAT/CAT_Test01_Adaptive_CitoCat/CAT_Test01_Adaptive_CitoCat.zip`.
     Het opent als tabblad "Packing list" met de balk "Converted from QTI 2.2. … need your attention" en een

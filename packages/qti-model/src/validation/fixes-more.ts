@@ -29,6 +29,8 @@ const number = (value: string | undefined): number | undefined => {
   return Number.isFinite(n) ? n : undefined;
 };
 
+import { tableColumnFixes } from './fixes-structure';
+
 const variantOf = (messageKey: string): string => messageKey.split('.').pop() ?? '';
 
 /** Two fixes for a maximum below a minimum: lower the maximum to the minimum, or raise the minimum. */
@@ -246,8 +248,9 @@ export const MORE_MAKERS: Readonly<Record<string, Maker>> = {
       }),
     ];
   },
-  'TABLE-01': (_el, _doc, problem) => {
+  'TABLE-01': (el, doc, problem, context) => {
     const variant = variantOf(problem.messageKey);
+    if (variant === 'col-and-colgroup') return tableColumnFixes(el, doc, problem, context);
     if (variant === 'span-not-positive') return [setTo('span-one', 'TABLE-01', 'span', '1')];
     if (variant === 'cell-span-not-positive') {
       const attribute = problem.location.attribute ?? '';

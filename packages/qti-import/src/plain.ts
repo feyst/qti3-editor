@@ -100,26 +100,26 @@ const SIMPLE: Partial<Record<ImportCode, string>> = {
     'This file is damaged or incomplete, so it cannot be read. Export it again from the program it came from.',
   'import.not-qti2':
     'This is not a QTI 2.1 or 2.2 file, so it cannot be converted. Check that you chose the right file.',
-  'import.already-qti3': 'This file is already QTI 3.0. There is nothing to convert.',
+  'import.already-qti3': 'This file is not in an older format. There is nothing to convert.',
   'import.unsupported-version':
     'Only QTI 2.1 and 2.2 can be converted, and this file is of another version.',
   'import.base-type-changed':
-    'The score is now kept as a number that may have decimals, as the standard scoring of QTI 3.0 does. The points stay the same.',
+    'The score is now kept as a number that may have decimals, as the standard scoring of QTI 3.0.1 does. The points stay the same.',
   'import.template-uri':
-    'The standard scoring is now named the way QTI 3.0 names it. Nothing changes for the student.',
+    'The standard scoring is now named the way QTI 3.0.1 names it. Nothing changes for the student.',
   'import.template-unknown':
-    'This item uses a scoring template that is not one of the standard templates of QTI 3.0. Not every player can score it. Set up the scoring again, or check that your player knows this template.',
+    'This item uses a scoring template that is not one of the standard templates of QTI 3.0.1. Not every player can score it. Set up the scoring again, or check that your player knows this template.',
   'import.match-table-converted':
-    'A table of values is written in the form QTI 3.0 allows. The result is the same.',
+    'A table of values is written in the form QTI 3.0.1 allows. The result is the same.',
   'import.adaptive-selection':
-    'The adaptive selection of items is written in the form QTI 3.0 uses. It still needs the external program that picks the items; Preview does not pick them. Nothing to do.',
+    'The adaptive selection of items is written in the form QTI 3.0.1 uses. It still needs the external program that picks the items; Preview does not pick them. Nothing to do.',
   'import.cat-file-kept':
     'A file for the adaptive selection of items has no QTI format and is kept as it is.',
   'import.legacy-metadata':
-    'The label of this file (for example keywords, author or rights) is in an old format that QTI 3.0 does not use, so it is left out. Fill in the label again if you need it.',
+    'The label of this file (for example keywords, author or rights) is in an old format that QTI 3.0.1 does not use, so it is left out. Fill in the label again if you need it.',
   'import.dependency-dropped':
     'A link from one file to another is left out, because that other file is not in the package.',
-  'import.manifest-schema': 'The kind of package is now written the way QTI 3.0 writes it.',
+  'import.manifest-schema': 'The kind of package is now written the way QTI 3.0.1 writes it.',
   'import.foreign-kept': 'Content from another system is kept as it was.',
 };
 
@@ -200,7 +200,7 @@ function situationText(m: ImportMessage): string | undefined {
       if (m.variant === 'unknown')
         return 'The item statistics are not in a format the editor knows. They are kept as they are. Nothing to do, unless another program has to read them.';
       if (m.variant === 'converted')
-        return 'The item statistics were converted to QTI 3.0. Nothing to do.';
+        return 'The item statistics were converted to QTI 3.0.1. Nothing to do.';
       return 'A file with item statistics is kept as it is. Nothing to do.';
     default:
       return undefined;
@@ -220,43 +220,43 @@ export function plainText(m: ImportMessage): string {
         return `A picture of ${what} has no description. Describe it for people who cannot see it.`;
       if (m.variant === 'kept')
         return `A file of ${what} is not stored as an ordinary picture, so it may not show in Preview. Replace it with a picture.`;
-      return `A picture of ${what} is written the way QTI 3.0 writes pictures. Nothing changes for the student.`;
+      return `A picture of ${what} is written the way QTI 3.0.1 writes pictures. Nothing changes for the student.`;
     case 'import.default-written':
       return `${cap(what)} did not say how many a student may choose. QTI 2.1 then allows any number, and that is now written out. Check how many a student may pick in Properties.`;
     case 'import.required-attribute-written':
-      return `${cap(what)} was missing a setting that QTI 3.0 needs. It is filled in from the rest of the question. Check that it is what you meant.`;
+      return `${cap(what)} was missing a setting that QTI 3.0.1 needs. It is filled in from the rest of the question. Check that it is what you meant.`;
     case 'import.content-wrapped':
-      return `The text of ${what} is kept in a different place, as QTI 3.0 requires. Nothing changes for the student.`;
+      return `The text of ${what} is kept in a different place, as QTI 3.0.1 requires. Nothing changes for the student.`;
     case 'import.attribute-renamed':
-      return `A setting of ${what} has a new name in QTI 3.0. Nothing changes.`;
+      return `A setting of ${what} has a new name in QTI 3.0.1. Nothing changes.`;
     case 'import.element-replaced':
-      return `${cap(what)} does not exist in QTI 3.0. It is now a block the student can open and close, with its title as the heading. Check how it looks.`;
+      return `${cap(what)} does not exist in QTI 3.0.1. It is now a block the student can open and close, with its title as the heading. Check how it looks.`;
     case 'import.value-replaced':
-      return `A setting of ${what} had a value that does not exist in QTI 3.0. The nearest value is used. Check that it is right.`;
+      return `A setting of ${what} had a value that does not exist in QTI 3.0.1. The nearest value is used. Check that it is right.`;
     case 'import.value-undefined':
       return m.element === 'mapEntry'
-        ? 'For an answer with points it was not stated whether capitals count. QTI 2.1 leaves that open; QTI 3.0 then ignores capitals, so "Paris" and "paris" get the same points. If capitals should count, turn off "Ignore capitals" in Properties.'
-        : `A setting of ${what} was not filled in, and QTI 2.1 does not say what that means. QTI 3.0 takes its default value. Check that the question works as you meant.`;
+        ? 'For an answer with points it was not stated whether capitals count. QTI 2.1 leaves that open; QTI 3.0.1 then ignores capitals, so "Paris" and "paris" get the same points. If capitals should count, turn off "Ignore capitals" in Properties.'
+        : `A setting of ${what} was not filled in, and QTI 2.1 does not say what that means. QTI 3.0.1 takes its default value. Check that the question works as you meant.`;
     case 'import.element-not-converted':
-      return `${cap(what)} is not converted: QTI 3.0 has nothing like it. Set it up again.`;
+      return `${cap(what)} is not converted: QTI 3.0.1 has nothing like it. Set it up again.`;
     case 'import.child-not-allowed':
-      return `${cap(what)} is not converted: QTI 3.0 does not allow it at this place. Move it to another place or set it up again.`;
+      return `${cap(what)} is not converted: QTI 3.0.1 does not allow it at this place. Move it to another place or set it up again.`;
     case 'import.attribute-not-converted':
-      return `A setting of ${what} does not exist in QTI 3.0 and is left out.`;
+      return `A setting of ${what} does not exist in QTI 3.0.1 and is left out.`;
     case 'import.value-not-converted':
-      return `A setting of ${what} had a value that QTI 3.0 does not allow. The setting is left out.`;
+      return `A setting of ${what} had a value that QTI 3.0.1 does not allow. The setting is left out.`;
     case 'import.value-not-valid':
       return m.element === 'sliderInteraction' && m.text.startsWith('This slider')
         ? m.text
-        : `${cap(what)} is not converted: a setting has a value that QTI 3.0 does not allow. Set it up again.`;
+        : `${cap(what)} is not converted: a setting has a value that QTI 3.0.1 does not allow. Set it up again.`;
     case 'import.id-duplicate':
       return `Two parts of the item had the same internal name. The second one lost it. Nothing changes for the student.`;
     case 'import.foreign-dropped':
-      return `Content from another system has no place here in QTI 3.0 and is left out.`;
+      return `Content from another system has no place here in QTI 3.0.1 and is left out.`;
     case 'import.manifest-fixed':
-      return `${cap(packagePlace(m.path))} was adjusted to what QTI 3.0 needs. Nothing is lost.`;
+      return `${cap(packagePlace(m.path))} was adjusted to what QTI 3.0.1 needs. Nothing is lost.`;
     case 'import.manifest-dropped':
-      return `Something in ${packagePlace(m.path)} has no place in QTI 3.0 and is left out.`;
+      return `Something in ${packagePlace(m.path)} has no place in QTI 3.0.1 and is left out.`;
     case 'import.resource-not-converted':
       // The reason travels in `text` (it is the only place that has it); two reasons are known.
       return /is not in the package\.$/.test(m.text)

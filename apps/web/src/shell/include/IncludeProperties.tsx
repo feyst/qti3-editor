@@ -1,17 +1,11 @@
 import type { PageEditor } from '@qti3-editor/editor';
-import {
-  cp,
-  resolveIncludes,
-  xincludeMessagesEn,
-  type XmlElement,
-  type XmlNode,
-} from '@qti3-editor/qti-model';
+import { cp, resolveIncludes, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { useMemo, useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
-import { fill, fragmentFiles, fragmentXml, relativeHref, targetOf } from './ops';
+import { fragmentFiles, fragmentXml, relativeHref, targetOf } from './ops';
 
 const isEl = (n: XmlNode, name: string): n is XmlElement => n.kind === 'element' && n.name === name;
 const textOf = (n: XmlNode): string =>
@@ -96,7 +90,7 @@ export function IncludeProperties({
     const root = followed ? result.element : null;
     return {
       text: root ? textOf(root).replaceAll(/\s+/g, ' ').trim() : '',
-      why: result.messages.map((m) => fill(xincludeMessagesEn[m.code] ?? m.code, m.params)),
+      why: result.messages.map((m) => editorT(`include.why.${m.code}`, m.params)),
       followed,
     };
   }, [pkg, include, href, docId, fragments]);

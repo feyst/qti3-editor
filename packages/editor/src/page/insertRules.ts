@@ -50,6 +50,8 @@ export const INSERT_REASONS = {
     'Instructions for a role hold only text, pictures, equations and media, not questions, feedback or other instructions.',
   'editor.page.insert.reason.flowTestFeedback':
     'Test feedback holds only text, pictures, equations and media, not questions, feedback or instructions.',
+  'editor.page.insert.reason.flowModalFeedback':
+    'A pop-up holds only text, pictures, equations and media, not questions, feedback or instructions.',
   'editor.page.insert.reason.flowStimulus':
     'A shared text holds only text, pictures, equations, audio and video, not questions, feedback or instructions.',
   'editor.page.insert.reason.printedNotHere':

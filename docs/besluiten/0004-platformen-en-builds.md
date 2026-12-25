@@ -1,6 +1,6 @@
 # 0004 — Platformen, builds en opslag-adapter
 
-Datum: 2026-11-26 · Status: voorgesteld (architect)
+Datum: 2026-11-26 · Status: aanvaard (2026-12-25; gebouwd: web- en Tauri-build met de platform-adapters, release-workflow). Voorstel: architect
 
 Versies opgehaald op 2026-11-26: `tauri` crate 2.12.7, `@tauri-apps/cli` 2.12.6,
 `@tauri-apps/api` 2.12.5, `@tauri-apps/plugin-fs` 2.7.1, `-dialog` 2.8.4, `-updater` 2.14.1,
@@ -60,7 +60,7 @@ GStreamer-plugins meeneemt (Tauri-docs, AppImage).
 |---|---|---|
 | Windows | SmartScreen: "Windows protected your PC" → *More info* → *Run anyway* | Uitleg met schermafbeelding in de releasenotes. |
 | macOS | Gatekeeper weigert de app eerst. Sinds macOS 15 werkt de omweg via Control-klik → *Open* niet meer; het moet via *Systeeminstellingen → Privacy en beveiliging → Toch openen*. | **Ad-hoc ondertekenen** (`signingIdentity: "-"`): op Apple Silicon is een handtekening verplicht om überhaupt te starten. Dit voorkomt de Gatekeeper-melding niet (Tauri-docs, macOS signing). Stappen in de releasenotes. |
-| Linux | Geen blokkade | Later eventueel GPG-handtekeningen of checksums. |
+| Linux | Geen blokkade | SHA-256-checksums in de release (`SHA256SUMS.txt`); geen GPG (zie aanvulling 2026-12-25). |
 
 De Tauri-**updater** heeft een eigen sleutelpaar (minisign) dat losstaat van
 OS-ondertekening. Die kan dus ook met ongetekende builds, zodra we de updater aanzetten. De
@@ -168,8 +168,8 @@ Opmerkingen:
   Mitigatie: Playwright in Chromium én WebKit
   ([06](../specs/06-teststrategie.md)), en een Tauri-rooktest in CI met WebdriverIO en
   `@wdio/tauri-service`. Die ondersteunt Windows, Linux en macOS; kale `tauri-driver` kan
-  alleen Windows en Linux. We leggen een minimum-macOS-versie vast in `tauri.conf.json`
-  (`minimumSystemVersion`) zodra de webviewtests laten zien wat nodig is.
+  alleen Windows en Linux. De minimum-macOS-versie staat in `tauri.conf.json`
+  (`minimumSystemVersion` 13.3, zie aanvulling 2026-12-25).
 - **Ondertekening** (expliciet risico): tot er certificaten zijn, krijgen gebruikers op
   Windows en macOS waarschuwingen, en op macOS een extra handeling. Bij een grotere
   gebruikersgroep is dat een adoptiedrempel. Later nodig: een Windows-code-signing-certificaat
@@ -182,7 +182,7 @@ Opmerkingen:
   de volledige bundel-matrix alleen bij releases, en per PR alleen de lichte Tauri-check.
 - **Runner-levensduur**: verdwijnt `ubuntu-22.04` bij GitHub, dan een Debian 12-container
   (zie boven).
-- **ARM64-Linux** en een **offline WebView2-installer** zijn bewust uitgesteld.
+- **ARM64-Linux** bouwen we niet (aanvulling 2026-12-25); een **offline WebView2-installer** is bewust uitgesteld.
 
 ## Aanvulling 2026-11-26 — fs-scope na een herstart
 
@@ -331,6 +331,58 @@ beëindigt de app met het systeemeigen Quit, zonder die vraag. Daarom:
 start als "Recovered" aangeboden. Die kopie wordt 0,5 s na de eerste wijziging sinds het opslaan geschreven, daarna
 uiterlijk 5 s na een wijziging; alleen wat daarbinnen valt kan verloren gaan. Open bij Tauri: [tauri#9198](https://github.com/tauri-apps/tauri/issues/9198);
 in de tao-repository is geen issue gevonden. Zelf melden we niets.
+
+## Aanvulling 2026-12-25: minimum-macOS, checksums en ARM64-Linux
+
+**Minimum-macOS: 13.3.** `bundle.macOS.minimumSystemVersion` in `tauri.conf.json`. Tauri zelf
+kan vanaf 10.13 (de standaard in het config-schema van `@tauri-apps/cli` 2.12.6), maar de app
+draait in WKWebView, en die WebKit is die van het systeem. Wat wij nodig hebben:
+
+- Vite 8 bouwt voor "Baseline Widely Available" (`build.target` niet gezet): `safari16.4`
+  (`ESBUILD_BASELINE_WIDELY_AVAILABLE_TARGET` in Vite 8.3.8). Wat daarna komt, wordt niet
+  omgezet.
+- De Citolab-player gebruikt `ElementInternals` (`attachInternals`, en
+  `"states" in ElementInternals.prototype` in `@citolab/qti-components` 9.6.2), onder meer voor de
+  rol en waarde van interacties. Safari heeft `ElementInternals` sinds 16.4.
+- Onze eigen code gebruikt ES2023 (`toSorted`, `tsconfig.base.json` target ES2023, Safari 16),
+  `structuredClone` en `:has()` (Safari 15.4) en `inert` (15.5).
+
+Het minimum is dus WebKit 16.4. macOS 13.3 (Ventura, maart 2023) heeft Safari 16.4 aan boord.
+macOS 11 en 12 kunnen Safari 16.4 ook krijgen, als losse update, maar `minimumSystemVersion`
+kijkt naar de macOS-versie, niet naar de Safari-versie. Een gebruiker van macOS 12 zonder die
+update zou een app krijgen die opent en dan geen vragen toont. 13.3 is het laagste dat het
+zeker geeft.
+
+- **Risico.** We testen WebKit alleen in de nieuwste versie (Playwright WebKit, WebKitGTK in de
+  rooktest). Op 13.3 zelf draait geen test. Gaan we iets gebruiken dat nieuwer is dan Safari
+  16.4 (bijvoorbeeld CSS `@starting-style` of `Promise.withResolvers`, Safari 17.x), dan moet
+  dit getal mee omhoog. Zet in dat geval `build.target` in `apps/web/vite.config.ts` gelijk,
+  zodat de build het minimum ook afdwingt.
+
+**Linux: SHA-256-checksums, geen GPG.** De release-workflow zet na de builds
+`SHA256SUMS.txt` in dezelfde conceptrelease (job `checksums` in `.github/workflows/release.yml`).
+Daarmee ziet een gebruiker of een download heel is (`sha256sum -c SHA256SUMS.txt
+--ignore-missing`); dat geldt ook voor Windows en macOS. GPG laten we liggen: een GPG-handtekening
+helpt alleen als de gebruiker de publieke sleutel uit een andere bron vertrouwt, en die sleutel
+hoort bij de opdrachtgever, net als de certificaten voor Windows en macOS en de sleutel van de
+updater. Checksums zeggen niet wie de release maakte, alleen dat het bestand gelijk is aan wat de
+build op GitHub maakte; ze staan op dezelfde plek als de bestanden.
+
+**ARM64-Linux: niet bouwen.** Opties waren: (1) een ARM64-build op GitHub-runners, (2)
+cross-compileren vanaf x64, (3) niet bouwen. Keuze: 3.
+
+- Gratis ARM64-runners zijn er alleen voor openbare repo's; deze repo is privé. Cross-compileren
+  met WebKitGTK 4.1 vraagt een sysroot met de hele GTK-stapel en kan niet getest worden zonder
+  ARM-machine.
+- Wie op ARM64-Linux werkt (Raspberry Pi, Linux op een Chromebook of ARM-laptop), heeft de
+  webversie. Die is volwaardig (ADR 0002, 0004); alleen opslaan naast het origineel werkt anders
+  dan op desktop.
+- We komen hierop terug als de repo openbaar wordt (dan kost een runner niets) of als docenten er
+  om vragen. De matrix in `release.yml` krijgt dan een `ubuntu-22.04-arm`-regel en de rooktest
+  draait daar ook.
+
+Niet in deze aanvulling: de Tauri-updater en code-ondertekening voor Windows en macOS. Die hangen
+af van sleutels en certificaten van de opdrachtgever.
 
 ## Bronnen
 

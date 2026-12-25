@@ -1,6 +1,7 @@
 /* QTI 3 Editor design tokens (visual guideline, ADR 0005).
    GENERATED from tokens.json by scripts/build-tokens.mjs. Do not edit by hand.
-   Prefix --qe- = QTI editor. The page tokens (--qe-page-*) keep the page light in the dark theme. */
+   Prefix --qe- = QTI editor. The page tokens (--qe-page-*) keep the page light in the dark theme,
+   unless View > Dark page is on (data-page). */
 
 @font-face {
   font-family: "Source Serif 4";
@@ -186,6 +187,86 @@
   --qe-menu-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.6);
   --qe-page-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.6);
   --qe-dialog-shadow: 0 0 8px rgba(0, 0, 0, 0.5), 0 32px 64px rgba(0, 0, 0, 0.6);
+}
+
+/* View > Dark page: data-page on <html> makes the page follow the dark theme too. */
+@media (forced-colors: none) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-page="dark"] {
+    --qe-page-bg: #23262D;
+    --qe-page-text: #E8E9EC;
+    --qe-page-muted: #B4BAC7;
+    --qe-page-rule: #3D4451;
+    --qe-page-object-rule: #8A93A5;
+    --qe-page-control: #9AA2B3;
+    --qe-page-accent: #62ABF5;
+    --qe-page-on-accent: #0A1929;
+    --qe-page-focus: #FFFFFF;
+    --qe-page-error: #F57F89;
+    --qe-page-error-weak: #3F1D20;
+    --qe-page-warn: #F7A35C;
+    --qe-page-warn-weak: #3D2614;
+    --qe-page-ok: #6CCB5F;
+    --qe-page-ok-weak: #17321A;
+  }
+  :root:not([data-theme="light"])[data-page="dark"] .qe-preview {
+    --qe-page-bg: #F5F5F5;
+    --qe-page-text: #212327;
+    --qe-page-muted: #50555E;
+    --qe-page-rule: #D3D5D9;
+    --qe-page-object-rule: #7B828F;
+    --qe-page-control: #626874;
+    --qe-page-accent: #0F6CBD;
+    --qe-page-on-accent: #FFFFFF;
+    --qe-page-focus: #000000;
+    --qe-page-error: #A50D1A;
+    --qe-page-error-weak: #F9E9EA;
+    --qe-page-warn: #803306;
+    --qe-page-warn-weak: #FBEBDD;
+    --qe-page-ok: #0D690D;
+    --qe-page-ok-weak: #E6F2E6;
+  }
+  :root:not([data-theme="light"])[data-page="dark"] .qe-sheet ::placeholder {
+    color: var(--qe-page-muted);
+  }
+}
+@media (forced-colors: none) {
+  :root[data-theme="dark"][data-page="dark"] {
+    --qe-page-bg: #23262D;
+    --qe-page-text: #E8E9EC;
+    --qe-page-muted: #B4BAC7;
+    --qe-page-rule: #3D4451;
+    --qe-page-object-rule: #8A93A5;
+    --qe-page-control: #9AA2B3;
+    --qe-page-accent: #62ABF5;
+    --qe-page-on-accent: #0A1929;
+    --qe-page-focus: #FFFFFF;
+    --qe-page-error: #F57F89;
+    --qe-page-error-weak: #3F1D20;
+    --qe-page-warn: #F7A35C;
+    --qe-page-warn-weak: #3D2614;
+    --qe-page-ok: #6CCB5F;
+    --qe-page-ok-weak: #17321A;
+  }
+  :root[data-theme="dark"][data-page="dark"] .qe-preview {
+    --qe-page-bg: #F5F5F5;
+    --qe-page-text: #212327;
+    --qe-page-muted: #50555E;
+    --qe-page-rule: #D3D5D9;
+    --qe-page-object-rule: #7B828F;
+    --qe-page-control: #626874;
+    --qe-page-accent: #0F6CBD;
+    --qe-page-on-accent: #FFFFFF;
+    --qe-page-focus: #000000;
+    --qe-page-error: #A50D1A;
+    --qe-page-error-weak: #F9E9EA;
+    --qe-page-warn: #803306;
+    --qe-page-warn-weak: #FBEBDD;
+    --qe-page-ok: #0D690D;
+    --qe-page-ok-weak: #E6F2E6;
+  }
+  :root[data-theme="dark"][data-page="dark"] .qe-sheet ::placeholder {
+    color: var(--qe-page-muted);
+  }
 }
 
 /* Windows contrast themes and other forced-colour modes: system colours only.

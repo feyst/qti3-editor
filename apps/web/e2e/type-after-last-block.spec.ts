@@ -42,9 +42,13 @@ async function anotherItem(page: Page): Promise<void> {
 test(
   'Ctrl+End and ArrowDown after a picture, question, formula or table at the end lead to a paragraph to type in',
   { tag: '@webkit' },
-  async ({ page }) => {
+  async ({ page, browserName }) => {
     await openApp(page);
+    // WebKit: the caret after a question and after MathML, and out of a table cell (the last step);
+    // the picture and Ctrl+End after a table are the same code and run in Chromium.
+    const inWebKit = ['a question', 'a formula'];
     for (const [name, insert] of kinds) {
+      if (browserName === 'webkit' && !inWebKit.includes(name)) continue;
       await test.step(`after ${name}: Ctrl+End`, async () => {
         await anotherItem(page);
         await insert(page);

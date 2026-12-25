@@ -1,4 +1,5 @@
 import { appTool } from './appTool';
+import { flags } from './flags';
 import { NO_FIND, type FindState } from './find/model';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type {
@@ -130,7 +131,8 @@ export type DialogState =
   | { kind: 'exportBlocked'; entries?: readonly { text: string; place: string; todo?: true }[] }
   | { kind: 'exportTitle' }
   | { kind: 'saveTitle' }
-  | { kind: 'editXml'; docId: string; path: ModelPath }
+  /** Without `path`: the whole document (a test, a shared text). */
+  | { kind: 'editXml'; docId: string; path?: ModelPath }
   // ---- 3c pci ----
   | { kind: 'pciSave'; docId: string }
   | { kind: 'itemStylesheets'; docId: string }
@@ -166,6 +168,8 @@ export interface ShellState {
   /** View › Who sees what (ADR 0042): the table under the page. */
   whoSees: boolean;
   theme: 'system' | 'light' | 'dark';
+  /** View > Dark page (ADR 0005): in the dark theme the page is dark too. Kept on this computer. */
+  darkPage: boolean;
   infobarDismissed: boolean;
   propsTab: PropsTab;
   dialog: DialogState | null;
@@ -248,6 +252,7 @@ export function createShellStore(): ShellStore {
     find: NO_FIND,
     whoSees: false,
     theme: 'system',
+    darkPage: flags.get('darkPage'),
     infobarDismissed: false,
     propsTab: 'properties',
     dialog: null,

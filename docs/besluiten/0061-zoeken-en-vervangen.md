@@ -1,6 +1,6 @@
 # 0061 — Zoeken en vervangen: het modeldeel
 
-Datum: 2026-12-19 · Status: voorstel (architect, op vraag van de lead). Past bij het ontwerp van
+Datum: 2026-12-19 · Status: aanvaard (2026-12-25; gebouwd: Find and replace, ook over het pakket). Voorstel: architect, op vraag van de lead. Past bij het ontwerp van
 ontwerper-c in `docs/ontwerpen/find-replace/` (`rationale.md`, `index.html`), dat zij nagelopen
 heeft tegen dit besluit.
 

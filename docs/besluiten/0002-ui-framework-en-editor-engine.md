@@ -1,6 +1,6 @@
 # 0002 — UI-framework, editor-engine en frontend-stack
 
-Datum: 2026-11-26 · Status: voorgesteld (architect), ter bevestiging aan de opdrachtgever
+Datum: 2026-11-26 · Status: aanvaard (2026-12-25; gebouwd: React, Tiptap/ProseMirror en de stack hieronder staan in main). Voorstel: architect
 
 Versies en downloadcijfers zijn op 2026-11-26 opgehaald uit de npm-registry
 (`registry.npmjs.org/<pakket>/latest`, `api.npmjs.org/downloads/point/last-week/<pakket>`)

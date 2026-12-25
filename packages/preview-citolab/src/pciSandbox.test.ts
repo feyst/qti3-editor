@@ -9,8 +9,11 @@ import {
   moduleDataUrl,
   PCI_ELEMENTS,
   PCI_FRAME_CSP,
+  PCI_FRAME_SCRIPT,
+  PCI_FRAME_WEB_FILE,
   pciForPlayer,
   pciFramePage,
+  pciFrameWebPage,
   pciSandboxReady,
   sandboxPciFrames,
   setPciFramePage,
@@ -106,6 +109,7 @@ describe('desktop: the frame loads the page of its own scheme (ADR 0071, step 2)
       'utf8',
     );
     expect(rust).toContain(`pub const CSP: &str = "${PCI_FRAME_CSP}";`);
+    expect(rust).toContain(`<script>\n${PCI_FRAME_SCRIPT}\n</script>`);
     expect(rust).toContain("data.source !== 'qti-pci-host'");
     expect(rust).toContain("source: 'qti-pci-frame', written: true");
   });
@@ -222,5 +226,18 @@ describe('what the player gets', () => {
     const once = withFrameCsp('<html><head><title>x</title></head></html>');
     expect(withFrameCsp(once)).toBe(once);
     expect(once.indexOf('Content-Security-Policy')).toBeLessThan(once.indexOf('<title>'));
+  });
+});
+
+describe('web: the frame page is a file of the build (ADR 0071, the CSP of the web app)', () => {
+  it('impl§3.8.2.2 (a PCI in its own frame): the CSP comes before the script, and the script is that of the desktop page', () => {
+    const page = pciFrameWebPage();
+    const csp = page.indexOf(
+      `<meta http-equiv="Content-Security-Policy" content="${PCI_FRAME_CSP}" />`,
+    );
+    expect(csp).toBeGreaterThan(0);
+    expect(csp).toBeLessThan(page.indexOf('<script>'));
+    expect(page).toContain(`<script>\n${PCI_FRAME_SCRIPT}\n</script>`);
+    expect(PCI_FRAME_WEB_FILE).toBe('pci-frame.html');
   });
 });

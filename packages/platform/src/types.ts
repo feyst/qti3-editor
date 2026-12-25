@@ -63,10 +63,13 @@ export class PlatformError extends Error {
   }
 }
 
-/** Thrown by stub implementations for operations that are not built yet. */
+/**
+ * Thrown for an operation a platform does not offer, by choice: for example a native menu bar on
+ * Windows and Linux, where the menu bar stays in the page (ADR 0004). The caller falls back.
+ */
 export class PlatformNotImplementedError extends Error {
   constructor(readonly operation: string) {
-    super(`Platform operation not implemented: ${operation}`);
+    super(`Platform operation not offered on this platform: ${operation}`);
     this.name = 'PlatformNotImplementedError';
   }
 }

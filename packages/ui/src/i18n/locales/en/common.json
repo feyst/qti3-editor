@@ -110,6 +110,8 @@
         "light": "Light",
         "dark": "Dark"
       },
+      "darkPage": "Dark page",
+      "darkPageWhy": "Only in the dark theme.",
       "readAloud": "Read aloud",
       "outlineMenu": {
         "title": "Test outline",
@@ -739,6 +741,9 @@
     "interfaceSize": "Interface size",
     "interfaceSizeHelp": "Scales all text and controls of the editor. The page has its own zoom in the status bar.",
     "theme": "Theme",
-    "close": "Close"
+    "close": "Close",
+    "language": "Language of the app",
+    "languageSystem": "Same as system",
+    "languageNote": "Applies the next time you start the editor or reload the page. The language of your questions does not change."
   }
 }

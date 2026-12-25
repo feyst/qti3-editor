@@ -79,6 +79,8 @@ describe('plainText: a sentence of a teacher for every import code', () => {
       expect(s).not.toBe(m.text);
       expect(s).not.toMatch(QTI_NAME);
       expect(s.endsWith('.')).toBe(true);
+      // One version number in the import bar: the editor writes QTI 3.0.1.
+      expect(s).not.toMatch(/QTI 3(\.0)?(?![.\d])|QTI 3\.0(?!\.1)/);
       // Something with an element names it in teacher words.
       if (code === 'import.element-not-converted')
         expect(s).toContain('"Multiple choice" question');
@@ -189,7 +191,7 @@ describe('plainText: a sentence of a teacher for every import code', () => {
 
   it('names a part it does not know as a part of the item, never by its QTI name', () => {
     const s = plainText(message('import.attribute-not-converted', { element: 'someNewElement' }));
-    expect(s).toBe('A setting of a part of the item does not exist in QTI 3.0 and is left out.');
+    expect(s).toBe('A setting of a part of the item does not exist in QTI 3.0.1 and is left out.');
   });
 
   it('names a part of a test as a part of the test', () => {
@@ -199,7 +201,7 @@ describe('plainText: a sentence of a teacher for every import code', () => {
         path: '/assessmentTest/testPart',
       }),
     );
-    expect(s).toBe('A setting of a part of the test does not exist in QTI 3.0 and is left out.');
+    expect(s).toBe('A setting of a part of the test does not exist in QTI 3.0.1 and is left out.');
   });
 
   it('[info§2.5.1 | info§4.6.1] an unknown template is not one of the standard templates', () => {

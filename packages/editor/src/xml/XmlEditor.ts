@@ -69,7 +69,9 @@ export interface XmlEditorHandle {
   setLabel: (label: string) => void;
   setDiagnostics: (diagnostics: readonly XmlEditorDiagnostic[]) => void;
   /** Puts the caret at an offset and scrolls it into view. */
-  goTo: (offset: number) => void;
+  /** Puts the caret at `offset`; with `end` the text up to there is selected. */
+  goTo: (offset: number, end?: number) => void;
+  selection: () => { from: number; to: number };
   focus: () => void;
   hasFocus: () => boolean;
   /** The buffer has something to undo (the typing in it), or redo. */
@@ -189,8 +191,15 @@ export function createXmlEditor(options: XmlEditorOptions): XmlEditorHandle {
         ),
       );
     },
-    goTo(offset) {
-      view.dispatch({ selection: { anchor: clamp(offset) }, scrollIntoView: true });
+    goTo(offset, end) {
+      view.dispatch({
+        selection: { anchor: clamp(offset), head: clamp(end ?? offset) },
+        scrollIntoView: true,
+      });
+    },
+    selection: () => {
+      const { from, to } = view.state.selection.main;
+      return { from, to };
     },
     focus: () => {
       view.focus();

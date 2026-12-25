@@ -1,7 +1,12 @@
 import { EditXmlDialog } from './xml/EditXmlDialog';
 import { ImportOriginalDialog } from './import/OriginalDialog';
 import { SaveNotUndoneDialog } from './import/SaveNotUndoneDialog';
-import { ShellDialog, useShellServices, type DialogButton } from '@qti3-editor/ui';
+import {
+  ShellDialog,
+  useShellServices,
+  type DialogButton,
+  type LanguageChoice,
+} from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
@@ -14,6 +19,7 @@ import { PciSaveDialog } from './PciSaveDialog';
 import { ItemStylesheetsDialog } from './stylesheets/ItemStylesheetsDialog';
 import { ExportBlockedDialog } from './a11y/ExportBlockedDialog';
 import { activeDoc } from './store';
+import { languageChoice, setLanguageChoice } from '../i18n';
 
 /** All dialogs of the shell. Each one is mounted while open, so its fields start fresh. */
 export function Dialogs() {
@@ -34,7 +40,7 @@ export function Dialogs() {
     case 'saveNotUndone':
       return <SaveNotUndoneDialog />;
     case 'editXml':
-      return <EditXmlDialog docId={dialog.docId} path={dialog.path} />;
+      return <EditXmlDialog docId={dialog.docId} {...(dialog.path ? { path: dialog.path } : {})} />;
     case 'saveTitle':
       return <ExportTitleDialog save />;
     case 'pciSave':
@@ -589,11 +595,18 @@ function AboutDialog() {
 
 const SIZES = [1, 1.25, 1.5, 1.75, 2] as const;
 
+/** A language is named in itself, so that it can be found from any other. */
+const APP_LANGUAGES = [
+  ['en', 'English'],
+  ['nl', 'Nederlands'],
+] as const;
+
 function SettingsDialog() {
   const { t } = useTranslation();
   const { env, controller, store } = useShell();
   const scale = useShellState((s) => s.interfaceScale);
   const theme = useShellState((s) => s.theme);
+  const [language, setLanguage] = useState(languageChoice);
   const close = useClose();
   const buttons: DialogButton[] = [{ id: 'close', label: t('settings.close'), role: 'default' }];
   return (
@@ -636,6 +649,27 @@ function SettingsDialog() {
           <option value="light">{t('menu.view.themeMenu.light')}</option>
           <option value="dark">{t('menu.view.themeMenu.dark')}</option>
         </select>
+      </label>
+      <label className="qe-field">
+        <span className="qe-field-label">{t('settings.language')}</span>
+        <select
+          className="qe-input"
+          data-control-id="settings.language"
+          value={language}
+          onChange={(e) => {
+            const choice = e.target.value as LanguageChoice;
+            setLanguageChoice(choice);
+            setLanguage(choice);
+          }}
+        >
+          <option value="system">{t('settings.languageSystem')}</option>
+          {APP_LANGUAGES.map(([code, name]) => (
+            <option key={code} value={code} lang={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <small className="qe-dialog-note">{t('settings.languageNote')}</small>
       </label>
     </ShellDialog>
   );

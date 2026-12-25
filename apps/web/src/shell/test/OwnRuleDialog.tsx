@@ -6,11 +6,11 @@ import {
   ruleProblems,
   sayExpr,
   testOutline,
-  trEn,
   type Expr,
   type ExprEnv,
   type ExprProblem,
 } from '@qti3-editor/editor';
+import { appTr } from '../scoring/model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useId, useRef, useState } from 'react';
 import { useShell } from '../context';
@@ -88,15 +88,15 @@ export function OwnRuleDialog({ doc, onClose }: { doc: Doc; onClose: (pos?: stri
     if (!formula.trim()) problem = tt('own.dlg.empty');
     else {
       try {
-        expr = parseFormula(formula, false, trEn);
+        expr = parseFormula(formula, false, appTr);
         const errs: ExprProblem[] =
           kind === 'if'
             ? (() => {
                 const e: ExprProblem[] = [];
-                checkCondition(expr, ruleEnv, e, trEn);
+                checkCondition(expr, ruleEnv, e, appTr);
                 return e;
               })()
-            : ruleProblems(ruleEnv, testOutline.newRule(kind, variable, expr), trEn);
+            : ruleProblems(ruleEnv, testOutline.newRule(kind, variable, expr), appTr);
         const error = errs.find((e) => e.sev !== 'warning');
         if (error) problem = error.msg;
       } catch (e) {
@@ -104,7 +104,7 @@ export function OwnRuleDialog({ doc, onClose }: { doc: Doc; onClose: (pos?: stri
       }
     }
   }
-  const words = expr ? sayExpr(expr, { label }, trEn) : '';
+  const words = expr ? sayExpr(expr, { label }, appTr) : '';
 
   const where = (() => {
     if (dialog.mode !== 'add') return '';

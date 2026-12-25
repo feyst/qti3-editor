@@ -1,6 +1,6 @@
 # 0059 — XML bewerken: de XML-weergave en Edit XML of selection
 
-Datum: 2026-12-19 · Status: voorstel (architect, op vraag van de lead)
+Datum: 2026-12-19 · Status: aanvaard (2026-12-25; gebouwd: XML-weergave en Edit XML of selection). Voorstel: architect, op vraag van de lead
 
 ## Context
 - ADR 0012 §3 maakte de XML-weergave alleen-lezen. `XmlView` in `apps/web/src/shell/OtherViews.tsx`
@@ -231,7 +231,7 @@ Acceptatie:
 | 4 | frontend-editor | *Edit › Edit XML of selection…* terug in het menu; dialoog; doel bepalen van PM-selectie naar `ModelPath` | `apps/web/src/shell/xml/EditXmlDialog.tsx`, `menus.ts` | e2e: attribuut van een interactie wijzigen; `opaque`-node bewerken; fragment dat niet past → geblokkeerd met reden |
 | 5 | conformance-tester | conformiteitstests: no-op round-trip op het corpus; na Apply geldig in Xerces (`xmllint-runner`); geërfde ongeldigheid blijft byte-gelijk | `packages/conformance/src/xml-edit.test.ts` | groen, met verwijzing naar conf§4.2 en ADR 0013 |
 | 6 | frontend-editor met toegankelijkheid | toetsenbordtest (geen val, Tab eruit), live-gebied, contrast van de kleuring; daarna de echte schermlezertest | e2e `a11y-xml-edit.spec.ts` | WCAG 2.1.1, 2.1.2, 1.4.3, 1.4.10 en 4.1.3 aangetoond |
-| later | frontend-editor met model-pakket | dezelfde kern voor stimulus, toets en sectie (`parseStimulus`, `test-document.ts`); niet voor het manifest (dat is pakketniveau, ADR 0051) | — | — |
+| 7 | frontend-editor | dezelfde kern voor gedeelde tekst, toets en sectie (aanvulling 2026-12-25); niet voor het manifest (dat is pakketniveau, ADR 0051) | `apps/web/src/shell/xml/source.ts` | `xml/otherDocs.test.tsx` |
 
 Stap 1 en 2 kunnen tegelijk; 2 heeft `positions` uit 1 nodig, en die API komt eerst. Stap 3 heeft 1
 en 2 nodig, stap 4 heeft 3 nodig, en 5 kan beginnen na 1 en 2.
@@ -291,3 +291,18 @@ lopen via het eigen kanaal hierboven. Bij het nakijken bleek wel dat een herstel
 document bevatte dat als laatste aan het pakket was gekoppeld. Niet-opgeslagen wijzigingen in een
 ander tabblad van hetzelfde pakket gingen bij een crash verloren. De kopie neemt nu elke open vraag
 van het pakket mee, zoals Export for delivery dat al deed.
+
+## Aanvulling 2026-12-25: gedeelde tekst, toets en sectie
+
+XML bewerken werkt ook buiten een vraag (info§4.3 gedeelde tekst, info§7 toets en sectie).
+
+- **Waar.** *Edit › Edit XML of selection…* en *View › XML* openen de dialoog. Een toets en een
+  gedeelde tekst krijgen geen eigen XML-weergave: hun tab blijft wat hij is, er is geen concept om
+  te bewaren. *View › XML* geeft het hele document; *Edit XML of selection* op een toets geeft de
+  geselecteerde rij (deel, sectie, verwijzing), op de wortelrij de hele toets. In een
+  sectiebestand is de wortel de sectie zelf, niet de omhulling van de editor.
+- **Controle.** Dezelfde `checkXmlEdit` met de XSD-tabellen. De basislijn is het document zoals
+  het bij het openen van de dialoog is: wat al ongeldig was, blokkeert niet.
+- **Eén undo-stap.** Toets: één `commit` in de geschiedenis van de toets. Gedeelde tekst: één
+  stap van haar pagina met een journaalmarkering (ADR 0062 §2c), zodat Ctrl+Z ook het bestand
+  (titel, taal en wat niet in de tekst staat) terugzet.

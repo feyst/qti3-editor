@@ -6,6 +6,7 @@ import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import { DeleteButton, List } from '../panel/lists';
 import type { Doc } from '../store';
+import { ModalText } from './ModalText';
 import './modal.css';
 import { afterDialogFrame } from '../focus';
 
@@ -62,6 +63,7 @@ export function ModalFeedbackPanel({ doc }: { doc: Doc }) {
         {modals.map((m, i) => (
           <ModalRow
             key={`${String(i)}-${m.attributes['identifier'] ?? ''}`}
+            doc={doc}
             modal={m}
             index={i}
             options={whenOptions}
@@ -86,12 +88,14 @@ export function ModalFeedbackPanel({ doc }: { doc: Doc }) {
 }
 
 function ModalRow({
+  doc,
   modal,
   index,
   options,
   onChange,
   onRemove,
 }: {
+  doc: Doc;
   modal: XmlElement;
   index: number;
   options: readonly { value: string; text: string; off: boolean }[];
@@ -100,8 +104,6 @@ function ModalRow({
 }) {
   const identifier = modal.attributes['identifier'] ?? '';
   const known = options.some((o) => o.value === identifier);
-  const plain = modalFeedback.isPlainModal(modal);
-  const [lines, setLines] = useState<string | null>(null);
   const [title, setTitle] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<string | null>(null);
   const n = String(index + 1);
@@ -147,30 +149,17 @@ function ModalRow({
           }}
         />
       </label>
-      <label className="qe-field">
-        <span className="qe-field-label">{editorT('feedback.modal.text')}</span>
-        <textarea
-          className="qe-input qe-modal-text"
-          data-modal-text
-          rows={3}
-          readOnly={!plain}
-          aria-describedby={plain ? undefined : `qe-modal-keep-${n}`}
-          value={lines ?? modalFeedback.modalLines(modal).join('\n')}
-          onChange={(e) => {
-            setLines(e.target.value);
-          }}
-          onBlur={() => {
-            if (lines !== null)
-              onChange('text', (m) => modalFeedback.withModalLines(m, lines.split('\n')));
-            setLines(null);
-          }}
+      <div className="qe-field">
+        <span className="qe-field-label" aria-hidden="true">
+          {editorT('feedback.modal.text')}
+        </span>
+        <ModalText
+          doc={doc}
+          modal={modal}
+          index={index}
+          label={`${editorT('feedback.modal.text')}, ${editorT('feedback.modal.legend', { n })}`}
         />
-      </label>
-      {plain ? null : (
-        <p id={`qe-modal-keep-${n}`} className="qe-hint">
-          {editorT('feedback.modal.keptAsIs')}
-        </p>
-      )}
+      </div>
       <label className="qe-field">
         <span className="qe-field-label">{editorT('feedback.modal.showHide')}</span>
         <select

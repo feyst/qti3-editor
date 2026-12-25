@@ -2,6 +2,9 @@
 
 Datum: 2026-12-23 · Status: aanvaard (architect, 2026-12-23). Voorstel: frontend-editor.
 
+Vervangt het concept `concept-details-in-tekstvelden.md` van frontend-editor (verwijderd op
+2026-12-25; staat in de git-geschiedenis): de vraag, de bevindingen en de keuze staan hieronder.
+
 ## Vraag
 Mag `details` (Collapsible text) staan in `figcaption`, `caption` van een tabel, `qti-prompt` en `qti-simple-choice`,
 en gaat er iets verloren als een item dat bevat wordt geopend?

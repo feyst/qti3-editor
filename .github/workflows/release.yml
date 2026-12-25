@@ -1,7 +1,8 @@
 name: Release
 
 # Builds unsigned installers for Windows (nsis, msi), macOS (dmg, universal, ad-hoc signed) and
-# Linux (AppImage, deb) on a v* tag and publishes them as a draft GitHub release (ADR 0004).
+# Linux (AppImage, deb) on a v* tag and publishes them as a draft GitHub release with SHA256SUMS.txt
+# (ADR 0004).
 # The version comes from apps/desktop/src-tauri/tauri.conf.json, the same source as the tool name
 # the app writes into imported QTI (appTool); the tag must match it.
 #
@@ -49,6 +50,9 @@ jobs:
           - platform: ubuntu-22.04
             args: '--bundles appimage,deb'
     runs-on: ${{ matrix.platform }}
+    outputs:
+      # The same draft release for every platform.
+      release-id: ${{ steps.tauri.outputs.releaseId }}
     steps:
       - uses: actions/checkout@v7
       - name: Tag matches the version in tauri.conf.json
@@ -79,6 +83,7 @@ jobs:
           workspaces: apps/desktop/src-tauri -> target
       - run: pnpm install --frozen-lockfile
       - uses: tauri-apps/tauri-action@v1
+        id: tauri
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Code signing comes later (ADR 0004): see the secrets listed at the top of this file.
@@ -90,7 +95,47 @@ jobs:
           releaseBody: >-
             Unsigned builds. Windows: choose "More info" and "Run anyway" in SmartScreen.
             macOS: open the app once, then allow it under System Settings > Privacy & Security.
+            Check a download against SHA256SUMS.txt (sha256sum -c SHA256SUMS.txt --ignore-missing).
             Builds are licensed GPL-3.0-only as a whole; see LICENSING.md.
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+  # A SHA-256 checksum of every installer, as SHA256SUMS.txt in the same draft release (ADR 0004):
+  # nothing is signed yet, but a download can be checked against what the build made.
+  checksums:
+    needs: publish
+    name: Checksums
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_ID: ${{ needs.publish.outputs.release-id }}
+    steps:
+      - name: Download the installers of the release
+        run: |
+          set -euo pipefail
+          test -n "$RELEASE_ID"
+          mkdir assets
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" \
+            --jq '.[] | select(.name != "SHA256SUMS.txt") | "\(.id) \(.name)"' |
+            while read -r id name; do
+              gh api -H 'Accept: application/octet-stream' \
+                "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "assets/$name"
+            done
+          test -n "$(ls assets)"
+      - name: Write and upload SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          (cd assets && sha256sum -- * > ../SHA256SUMS.txt)
+          cat SHA256SUMS.txt
+          old=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" \
+            --jq '.[] | select(.name == "SHA256SUMS.txt") | .id')
+          if [ -n "$old" ]; then
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$old"
+          fi
+          gh api --method POST -H 'Content-Type: text/plain' \
+            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=SHA256SUMS.txt" \
+            --input SHA256SUMS.txt > /dev/null

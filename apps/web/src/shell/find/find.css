@@ -13,6 +13,19 @@
   white-space: nowrap;
 }
 
+.qe-find-withlabel,
+.qe-find-withfield {
+  grid-row: 2;
+}
+
+.qe-find-withlabel {
+  grid-column: 1;
+}
+
+.qe-find-withfield {
+  grid-column: 2;
+}
+
 .qe-find-row {
   display: flex;
   flex-wrap: wrap;
@@ -158,11 +171,11 @@
 }
 
 /* Structure: a row that holds results is marked as the page marks its text; the current one has a line. */
-.qe-find-row {
+.qe-find-hitrow {
   background: var(--qe-warn-weak);
   border-bottom: 2px dotted var(--qe-warn);
 }
-.qe-find-row-cur {
+.qe-find-hitrow-cur {
   border-bottom-style: solid;
   outline: 2px solid var(--qe-text);
   outline-offset: 1px;

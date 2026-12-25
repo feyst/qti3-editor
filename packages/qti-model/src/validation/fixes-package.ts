@@ -280,12 +280,12 @@ export const PACKAGE_MAKERS: Readonly<Record<string, Maker>> = {
 export const PACKAGE_MESSAGES_EN: Readonly<Record<string, string>> = {
   'fix.PKG-01.delete-listed-file': 'Delete "{href}" from the list of files',
   'fix.PKG-01.list-href': 'List "{href}" among its files',
-  'fix.PKG-01.empty-organizations': 'Empty the organizations',
+  'fix.PKG-01.empty-organizations': 'Delete the table of contents',
   'fix.PKG-01.reason.organizations-have-text': 'There are titles in it: delete them yourself.',
   'fix.PKG-01.list-file': 'List "{path}" with the question that uses it',
   'fix.PKG-02.use-found-type': 'Make the type {value}',
-  'fix.PKG-04.use-metadata-identifier': 'Use the identifier from the metadata: "{value}"',
+  'fix.PKG-04.use-metadata-identifier': 'Use the identifier in the packing list: "{value}"',
   'fix.PKG-04.use-document-title': 'Use the title of the file: "{value}"',
-  'fix.PKG-04.use-metadata-title': 'Use the title from the metadata: "{value}"',
+  'fix.PKG-04.use-metadata-title': 'Use the name in the packing list: "{value}"',
   'fix.PKG-06.add-languages': 'Add the missing languages: {languages}',
 };

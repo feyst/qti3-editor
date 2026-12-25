@@ -211,6 +211,8 @@ export function Card({
         ) : null}
       </span>
     );
+  const refs = problem.category === 'spec' ? (problem.source?.specRef ?? []) : [];
+  const spec = refs.length > 0;
   return (
     <li
       className={`qe-note qe-sev-${problem.severity}`}
@@ -261,10 +263,9 @@ export function Card({
       <details className="qe-details">
         <summary>{mt('why')}</summary>
         <p>
-          {problem.category === 'spec' && problem.source && problem.source.specRef.length > 0
-            ? mt('whySpec', { refs: problem.source.specRef.join(', ') })
-            : mt('whyAuthoring')}{' '}
+          {spec ? mt('whySpec') : mt('whyAuthoring')}{' '}
           {showQtiNames ? mt('whyRule', { rule: problem.ruleId }) : null}
+          {showQtiNames && spec ? ` ${mt('whyRefs', { refs: refs.join(', ') })}` : null}
         </p>
       </details>
     </li>

@@ -97,7 +97,7 @@ export interface ConvertOptions {
   markerText?: (message: ImportMessage) => string;
   /**
    * The name and version of the app (from the build, never hardcoded here). A 2.x item that uses
-   * `label` but has no toolName gets them as tool-name and tool-version, because QTI 3.0 asks the
+   * `label` but has no toolName gets them as tool-name and tool-version, because QTI 3.0.1 asks the
    * tool that creates the item to name itself when it writes labels (info§4.1.5, §4.1.6, §5.20.5;
    * ADR 0067). A toolName the 2.x item has is always kept; without this option nothing is set.
    */
@@ -157,7 +157,7 @@ export function convertQti2(
   }
   const root = doc.root;
   if (root.ns === QTI_ASI_NAMESPACE)
-    return fail('import.already-qti3', 'This is already QTI 3.0; nothing to convert.');
+    return fail('import.already-qti3', 'This is already QTI 3.0.1; nothing to convert.');
   const version = root.ns === NS_ASI_21 ? '2.1' : root.ns === NS_ASI_22 ? '2.2' : null;
   if (version === null) {
     const old = root.ns?.match(/imsqti_v(\d)p(\d)/);
@@ -438,7 +438,7 @@ function convertElement(
   if (el.name === 'matchTable') return matchTableToInterpolation(el, ctx, trail, path);
   const target = ELEMENT_MAP[el.name];
   if (target === undefined) {
-    const reason = NO_ELEMENT[el.name] ?? 'This element has no QTI 3.0 counterpart.';
+    const reason = NO_ELEMENT[el.name] ?? 'This element has no QTI 3.0.1 counterpart.';
     const m = say(
       ctx,
       'error',
@@ -455,7 +455,7 @@ function convertElement(
       ctx,
       'error',
       'import.child-not-allowed',
-      `<${el.name}> is not converted: QTI 3.0 does not allow ${target} inside ${parent}.`,
+      `<${el.name}> is not converted: QTI 3.0.1 does not allow ${target} inside ${parent}.`,
       at,
     );
     return replacement(el, ctx, trail, m, path, false);
@@ -474,7 +474,7 @@ function convertElement(
     const text =
       el.name === 'sliderInteraction'
         ? `This slider went from ${was['lowerBound'] ?? '?'} to ${was['upperBound'] ?? '?'}; QTI 3 only allows from 0. Set it up again.`
-        : `<${el.name}> is not converted: ${invalid.join(', ')} has a value QTI 3.0 does not allow. Set it up again.`;
+        : `<${el.name}> is not converted: ${invalid.join(', ')} has a value QTI 3.0.1 does not allow. Set it up again.`;
     const m = say(ctx, 'error', 'import.value-not-valid', text, {
       el,
       path,
@@ -513,7 +513,7 @@ function convertElement(
       ctx,
       'info',
       'import.content-wrapped',
-      `The content of <${el.name}> now stands in a qti-content-body, as QTI 3.0 requires.`,
+      `The content of <${el.name}> now stands in a qti-content-body, as QTI 3.0.1 requires.`,
       at,
     );
     content = [newElement('qti-content-body', {}, children)];
@@ -540,7 +540,7 @@ function convertElement(
 }
 
 /**
- * An information control offers extra information (a hint) when the candidate triggers it. QTI 3.0
+ * An information control offers extra information (a hint) when the candidate triggers it. QTI 3.0.1
  * has no such element; a details element with a summary does the same and keeps the content hidden
  * until the candidate opens it (decision of the lead after the second reading of the mapping).
  */
@@ -585,7 +585,7 @@ function matchTableToInterpolation(
     ctx,
     'info',
     'import.match-table-converted',
-    `<matchTable>${outcome ? ` of ${outcome}` : ''} is written as a qti-interpolation-table with the same result, because the QTI 3.0 schema does not allow a value as target-value of a match table.`,
+    `<matchTable>${outcome ? ` of ${outcome}` : ''} is written as a qti-interpolation-table with the same result, because the QTI 3.0.1 schema does not allow a value as target-value of a match table.`,
     at,
   );
   const out: XmlNode[] = [];
@@ -612,14 +612,14 @@ function convertInfoControl(
     ctx,
     'warning',
     'import.element-replaced',
-    `<infoControl> has no QTI 3.0 element; it is converted to a details element with its title as the summary.`,
+    `<infoControl> has no QTI 3.0.1 element; it is converted to a details element with its title as the summary.`,
     { el, path },
   );
   // 3.0 allows a details element in a div but not among the blocks of the item body itself.
   const wrapInDiv = !allowsChild(trail, 'details') && allowsChild(trail, 'div');
   const outer = wrapInDiv ? [...trail, 'div'] : trail;
   if (!allowsChild(outer, 'details')) {
-    const text2 = `<infoControl> is not converted: QTI 3.0 does not allow details inside ${trail[trail.length - 1] ?? 'here'}.`;
+    const text2 = `<infoControl> is not converted: QTI 3.0.1 does not allow details inside ${trail[trail.length - 1] ?? 'here'}.`;
     const failed: ImportMessage = {
       ...m,
       level: 'error',
@@ -689,8 +689,8 @@ function apipNote(ctx: Ctx): ApipNote {
       converted ? 'info' : 'warning',
       code,
       converted
-        ? `APIP <${el.name}>: the ${part} information is now in QTI 3.0 form (catalog, class or companion materials).`
-        : `APIP <${el.name}>: the ${part} information is not (fully) converted to QTI 3.0.`,
+        ? `APIP <${el.name}>: the ${part} information is now in QTI 3.0.1 form (catalog, class or companion materials).`
+        : `APIP <${el.name}>: the ${part} information is not (fully) converted to QTI 3.0.1.`,
       { el, path },
     );
     ctx.messages[ctx.messages.indexOf(m)] = { ...m, part };
@@ -769,7 +769,7 @@ function convertAttributes(
         ctx,
         'warning',
         'import.attribute-not-converted',
-        `The attribute ${qname} of <${el.name}> is not converted: QTI 3.0 no longer has it.`,
+        `The attribute ${qname} of <${el.name}> is not converted: QTI 3.0.1 no longer has it.`,
         at,
       );
       continue;
@@ -780,7 +780,7 @@ function convertAttributes(
         ctx,
         'info',
         'import.attribute-renamed',
-        `The attribute ${qname} of <${el.name}> is called ${to} in QTI 3.0.`,
+        `The attribute ${qname} of <${el.name}> is called ${to} in QTI 3.0.1.`,
         at,
       );
     if (!known.has(to) && !(info?.dataAttributes && isDataAttributeName(to))) {
@@ -788,7 +788,7 @@ function convertAttributes(
         ctx,
         'warning',
         'import.attribute-not-converted',
-        `The attribute ${qname} of <${el.name}> is not converted: QTI 3.0 has no attribute ${to} here.`,
+        `The attribute ${qname} of <${el.name}> is not converted: QTI 3.0.1 has no attribute ${to} here.`,
         at,
       );
       continue;
@@ -799,7 +799,7 @@ function convertAttributes(
         ctx,
         'warning',
         'import.value-replaced',
-        `The value "${raw}" of ${qname} is not in QTI 3.0 (ARIA 1.2 removed it); "${mapped}" is written instead.`,
+        `The value "${raw}" of ${qname} is not in QTI 3.0.1 (ARIA 1.2 removed it); "${mapped}" is written instead.`,
         at,
       );
       out[to] = mapped;
@@ -810,7 +810,7 @@ function convertAttributes(
         ctx,
         'warning',
         'import.value-not-converted',
-        `The value "${raw}" of ${qname} is not allowed in QTI 3.0; the attribute is left out.`,
+        `The value "${raw}" of ${qname} is not allowed in QTI 3.0.1; the attribute is left out.`,
         at,
       );
       continue;
@@ -828,7 +828,7 @@ function convertAttributes(
           ctx,
           'warning',
           'import.value-not-converted',
-          `The value "${raw}" of ${qname} is not ${what}, which QTI 3.0 requires; the attribute is left out.`,
+          `The value "${raw}" of ${qname} is not ${what}, which QTI 3.0.1 requires; the attribute is left out.`,
           at,
         );
         continue;
@@ -840,7 +840,7 @@ function convertAttributes(
           ctx,
           'warning',
           'import.id-duplicate',
-          `The id "${raw}" is used more than once; QTI 3.0 requires it to be unique, so this one is left out.`,
+          `The id "${raw}" is used more than once; QTI 3.0.1 requires it to be unique, so this one is left out.`,
           at,
         );
         continue;
@@ -854,7 +854,7 @@ function convertAttributes(
           ctx,
           'info',
           'import.template-uri',
-          `The response processing template ${raw} is ${uri} in QTI 3.0.`,
+          `The response processing template ${raw} is ${uri} in QTI 3.0.1.`,
           at,
         );
       if (!std)
@@ -862,7 +862,7 @@ function convertAttributes(
           ctx,
           'warning',
           'import.template-unknown',
-          `The response processing template ${raw} is not one of the standard QTI 3.0 templates.`,
+          `The response processing template ${raw} is not one of the standard QTI 3.0.1 templates.`,
           at,
         );
       out[to] = uri;
@@ -882,7 +882,7 @@ function convertAttributes(
       ctx,
       'warning',
       'import.required-attribute-written',
-      `<${el.name}> had no ${attr}, which QTI 3.0 requires here; ${attr}="${value}" is written, derived from the rest of the element. Check that it is the purpose you meant.`,
+      `<${el.name}> had no ${attr}, which QTI 3.0.1 requires here; ${attr}="${value}" is written, derived from the rest of the element. Check that it is the purpose you meant.`,
       { el, path, attribute: attr },
     );
   }
@@ -898,7 +898,7 @@ function convertAttributes(
       ctx,
       'info',
       'import.base-type-changed',
-      'SCORE was an integer; the QTI 3.0 standard templates set it as a float, so it is declared as a float.',
+      'SCORE was an integer; the QTI 3.0.1 standard templates set it as a float, so it is declared as a float.',
       { el, path, attribute: 'baseType', was: 'integer' },
     );
   }
@@ -914,7 +914,7 @@ function convertAttributes(
       ctx,
       'warning',
       'import.value-undefined',
-      `<mapEntry> has no caseSensitive; QTI 2.1 requires it in its information model but not in its schema, so the meaning is undefined. QTI 3.0 treats it as false.`,
+      `<mapEntry> has no caseSensitive; QTI 2.1 requires it in its information model but not in its schema, so the meaning is undefined. QTI 3.0.1 treats it as false.`,
       { el, path, attribute: 'caseSensitive' },
     );
 
@@ -929,7 +929,7 @@ function convertAttributes(
       ctx,
       'info',
       'import.default-written',
-      `<${el.name}> had no ${attr}; the QTI ${ctx.version} schema defaults it to ${value} but QTI 3.0 defaults to something else, so ${attr}="${value}" is written out.${note}`,
+      `<${el.name}> had no ${attr}; the QTI ${ctx.version} schema defaults it to ${value} but QTI 3.0.1 defaults to something else, so ${attr}="${value}" is written out.${note}`,
       { el, path, attribute: attr },
     );
   }

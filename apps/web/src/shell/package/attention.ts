@@ -88,6 +88,8 @@ export interface Attention {
   readonly path: string | null;
   /** In a test file: the place of the outline it is about (kind and identifier), to go to it. */
   readonly at?: { readonly kind: string; readonly identifier: string };
+  /** The problem of the validation layer it comes from, for *Show in XML view*. */
+  readonly source?: validation.Problem;
   /** Work not done yet: shown as "To do", severity `note`. */
   readonly todo?: true;
   /** A to-do that stops the export for delivery until it is done. */
@@ -301,6 +303,7 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
       qn: qnOf(e),
       fixes: fixesOf(pkg, index, e, kind),
       path: e.file,
+      source: e.problem,
       ...(at ? { at } : {}),
     };
     made.set(e, a);

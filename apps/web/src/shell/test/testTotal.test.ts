@@ -5,7 +5,7 @@
 import { withComputedMaximum } from '@qti3-editor/editor';
 import { parseItem, parseXml, QTI_ASI_NAMESPACE, rp } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
-import { testTotal } from './testTotal';
+import { shownOutcomes, testTotal } from './testTotal';
 
 const NS = QTI_ASI_NAMESPACE;
 const item = (id: string) =>
@@ -39,5 +39,11 @@ describe('Try the test: the total at the end', () => {
   it('after handing in, the MAXSCORE of outcome processing', () => {
     const r = run('right');
     expect(testTotal(r.outcomes, r.session)).toEqual({ score: '2', max: 2 });
+  });
+  it('[info§2.11.2.7] the table shows the same highest score as the total when nothing was handed in (M3)', () => {
+    const r = run('skip');
+    expect(shownOutcomes(r.outcomes, r.session)['MAXSCORE']).toMatchObject({ value: 2 });
+    // What the rules read stays as the session has it.
+    expect(r.outcomes['MAXSCORE']).toMatchObject({ value: 0 });
   });
 });

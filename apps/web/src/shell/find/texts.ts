@@ -11,6 +11,7 @@ export const FIND_TEXTS = {
   'find.showReplace': 'Show Replace',
   'find.replace': 'Replace',
   'find.replaceAll': 'Replace all',
+  'find.with.empty': 'Nothing: what is found is deleted',
   'find.close': 'Close Find',
   'find.matchCase': 'Match case',
   'find.wholeWord': 'Whole words only',
@@ -25,6 +26,13 @@ export const FIND_TEXTS = {
   'find.said.replacedLast': 'Replaced. No more results.',
   'find.said.replacedAll_one': '{{count}} replaced. Ctrl+Z restores it.',
   'find.said.replacedAll_other': '{{count}} replaced. Ctrl+Z restores them.',
+  'find.said.deleted': 'Deleted. ',
+  'find.said.deletedLast': 'Deleted. No more results.',
+  'find.said.deletedAll_one': '{{count}} deleted. Ctrl+Z restores it.',
+  'find.said.deletedAll_other': '{{count}} deleted. Ctrl+Z restores them.',
+  'find.said.deletedInPackage_one': '{{count}} deleted in the package. Ctrl+Z restores it.',
+  'find.said.deletedInPackage_other':
+    '{{count}} deleted in {{docs}} documents. Ctrl+Z restores them.',
   'find.said.skipped_one': ' {{count}} not replaced: a correct answer stays as it is.',
   'find.said.skipped_other': ' {{count}} not replaced: correct answers stay as they are.',
   'find.said.notReplaced':

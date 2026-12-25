@@ -224,7 +224,7 @@ export function convertManifest(input: string, options: ManifestOptions = {}): M
   }
   const root = doc.root;
   if (root.name === 'manifest' && root.ns === cp.CP_NAMESPACE)
-    return fail('import.already-qti3', 'This manifest is already QTI 3.0; nothing to convert.');
+    return fail('import.already-qti3', 'This manifest is already QTI 3.0.1; nothing to convert.');
   if (root.name !== 'manifest' || root.ns !== NS_CP_2)
     return fail(
       'import.not-qti2',
@@ -268,7 +268,7 @@ export function convertManifest(input: string, options: ManifestOptions = {}): M
       say(
         'warning',
         'import.manifest-dropped',
-        `The attribute ${name} of the manifest has no place in QTI 3.0 and is left out.`,
+        `The attribute ${name} of the manifest has no place in QTI 3.0.1 and is left out.`,
         root,
         '/manifest',
         { attribute: name, was: value },
@@ -298,7 +298,7 @@ export function convertManifest(input: string, options: ManifestOptions = {}): M
     say(
       'warning',
       'import.manifest-dropped',
-      `<${c.name}> in the manifest has no place in QTI 3.0 and is left out.`,
+      `<${c.name}> in the manifest has no place in QTI 3.0.1 and is left out.`,
       c,
       `/manifest/${c.name}`,
     );
@@ -315,7 +315,7 @@ export function convertManifest(input: string, options: ManifestOptions = {}): M
       'info',
       'import.manifest-schema',
       SCHEMA_OF[schemaText] !== undefined
-        ? `The package type "${schemaText}" is "${schema}" in QTI 3.0, version 3.0.1.`
+        ? `The package type "${schemaText}" is "${schema}" in QTI 3.0.1.`
         : `The package type "${schemaText}" is not a QTI 2.x package type; it is written as "${schema}", version 3.0.1.`,
       schemaIn ?? mdIn,
       '/manifest/metadata/schema',
@@ -354,7 +354,7 @@ export function convertManifest(input: string, options: ManifestOptions = {}): M
       say(
         'warning',
         'import.manifest-dropped',
-        `<${c.name}> in the organizations has no place in a QTI 3.0 package and is left out.`,
+        `<${c.name}> in the organizations has no place in a QTI 3.0.1 package and is left out.`,
         c,
         '/manifest/organizations',
       );
@@ -374,7 +374,7 @@ export function convertManifest(input: string, options: ManifestOptions = {}): M
         say(
           'warning',
           'import.manifest-dropped',
-          `<${r.name}> in the resources has no place in QTI 3.0 and is left out.`,
+          `<${r.name}> in the resources has no place in QTI 3.0.1 and is left out.`,
           r,
           path,
         );
@@ -418,7 +418,7 @@ function dropMetadata(c: XmlElement, path: string, say: Say): void {
     say(
       'warning',
       'import.legacy-metadata',
-      'This record is in the metadata format of IMS Content Packaging 1.1 (imsmd 1.2), which QTI 3.0 does not use. It is left out; the LOM record of QTI 3.0 (IEEE LOM) has to be made again.',
+      'This record is in the metadata format of IMS Content Packaging 1.1 (imsmd 1.2), which QTI 3.0.1 does not use. It is left out; the LOM record of QTI 3.0.1 (IEEE LOM) has to be made again.',
       c,
       `${path}/${c.name}`,
     );
@@ -426,7 +426,7 @@ function dropMetadata(c: XmlElement, path: string, say: Say): void {
     say(
       'warning',
       'import.manifest-dropped',
-      `<${c.name}> (${c.ns ?? 'no namespace'}) has no place in the metadata of QTI 3.0 and is left out.`,
+      `<${c.name}> (${c.ns ?? 'no namespace'}) has no place in the metadata of QTI 3.0.1 and is left out.`,
       c,
       `${path}/${c.name}`,
     );
@@ -449,7 +449,7 @@ function convertResource(
       say(
         'warning',
         'import.manifest-dropped',
-        `The attribute ${name} of a resource has no place in QTI 3.0 and is left out.`,
+        `The attribute ${name} of a resource has no place in QTI 3.0.1 and is left out.`,
         r,
         path,
         { attribute: name, was: value },
@@ -459,7 +459,7 @@ function convertResource(
     say(
       'info',
       'import.usagedata',
-      'A usage-data resource has the type qtiusagedata/xml in QTI 3.0.',
+      'A usage-data resource has the type qtiusagedata/xml in QTI 3.0.1.',
       r,
       path,
       { attribute: 'type', was: type },
@@ -475,7 +475,7 @@ function convertResource(
       say(
         'warning',
         'import.manifest-dropped',
-        `<${c.name}> in a resource has no place in QTI 3.0 and is left out.`,
+        `<${c.name}> in a resource has no place in QTI 3.0.1 and is left out.`,
         c,
         `${path}/${c.name}`,
       );
@@ -516,7 +516,7 @@ function convertResource(
       say(
         'warning',
         'import.manifest-dropped',
-        `<${c.name}> in a resource has no place in QTI 3.0 and is left out.`,
+        `<${c.name}> in a resource has no place in QTI 3.0.1 and is left out.`,
         c,
         `${path}/${c.name}`,
       );
@@ -529,7 +529,7 @@ function convertResource(
     say(
       'info',
       'import.manifest-fixed',
-      `The resource lists no file; the file ${href} is added (QTI 3.0 needs at least one).`,
+      `The resource lists no file; the file ${href} is added (QTI 3.0.1 needs at least one).`,
       r,
       path,
     );
@@ -570,7 +570,7 @@ function resourceMetadata(
           ctx.say(
             'warning',
             'import.manifest-dropped',
-            `<${c.name}> is not used twice with a resource in QTI 3.0 and is left out.`,
+            `<${c.name}> is not used twice with a resource in QTI 3.0.1 and is left out.`,
             c,
             p,
           );
@@ -580,7 +580,7 @@ function resourceMetadata(
           ctx.say(
             'warning',
             'import.manifest-dropped',
-            'A resource has one LOM record in QTI 3.0; the second one is left out.',
+            'A resource has one LOM record in QTI 3.0.1; the second one is left out.',
             c,
             p,
           );

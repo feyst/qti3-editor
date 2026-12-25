@@ -3632,6 +3632,34 @@
     {
       "ref": "info§4.2.15#RootAttribute_AssessmentSection_sectionPart",
       "reason": "Information Model Table 4.2.15: sectionPart is an abstract attribute of AssessmentSection (\"Abstract Container\"), the choice of qti-assessment-item-ref, qti-assessment-section, qti-assessment-section-ref and xi:include, which each have their own row. Tested as the rule INC-03 (an include in a section must give a sectionPart)."
+    },
+    {
+      "ref": "info§5.107.4#DataAttribute_PositionObjectInteraction_object",
+      "reason": "Information Model Table 5.107.4: object of PositionObjectInteraction is the picture as a child element, which has its own row (object); the text deprecates object for the picture. Tested as the rule MEDIA-03."
+    },
+    {
+      "ref": "info§5.108.3#DataAttribute_PositionObjectStage_imageSelection",
+      "reason": "Information Model Table 5.108.3: imageSelection of PositionObjectStage is an abstract container (the picture: img, picture or object), each with its own row; the text deprecates object for the picture. Tested as the rule MEDIA-03."
+    },
+    {
+      "ref": "info§5.128.3#DataAttribute_SelectPointInteraction_object",
+      "reason": "Information Model Table 5.128.3: object of SelectPointInteraction is the picture as a child element, which has its own row (object); the text deprecates object for the picture. Tested as the rule MEDIA-03."
+    },
+    {
+      "ref": "info§5.56.10#DataAttribute_GapImg_object",
+      "reason": "Information Model Table 5.56.10: object of GapImg is the picture as a child element, which has its own row (object); the text deprecates object for the picture. Tested as the rule MEDIA-03."
+    },
+    {
+      "ref": "info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection",
+      "reason": "Information Model Table 5.60.7: imageSelection of GraphicGapMatchInteraction is an abstract container (the picture: img, picture or object), each with its own row; the text deprecates object for the picture. Tested as the rule MEDIA-03."
+    },
+    {
+      "ref": "info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection",
+      "reason": "Information Model Table 5.61.4: imageSelection of GraphicOrderInteraction is an abstract container (the picture: img, picture or object), each with its own row; the text deprecates object for the picture. Tested as the rule MEDIA-03."
+    },
+    {
+      "ref": "info§5.68.5#DataAttribute_HotspotInteraction_imageSelection",
+      "reason": "Information Model Table 5.68.5: imageSelection of HotspotInteraction is an abstract container (the picture: img, picture or object), each with its own row; the text deprecates object for the picture. Tested as the rule MEDIA-03."
     }
   ]
 }

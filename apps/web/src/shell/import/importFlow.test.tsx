@@ -54,7 +54,7 @@ describe('[ADR 0063] a converted 2.x item in the shell', () => {
     expect(activeDoc(runtime.store.getState())?.status.kind).toBe('dirty');
     expect(bar('item').textContent).toContain('Converted from QTI 2.2.');
     expect(bar('item').textContent).toContain('It is marked as a draft.');
-    expect(bar('item').textContent).toContain('It is saved as QTI 3.0 in a new file');
+    expect(bar('item').textContent).toContain('It is saved as QTI 3.0.1 in a new file');
     expect(bar('item').textContent).not.toContain('packing list');
 
     controller.nextPick('/Toetsen/old-qti3.zip');
@@ -64,7 +64,7 @@ describe('[ADR 0063] a converted 2.x item in the shell', () => {
     const saved = unzipPackage(controller.disk.get('/Toetsen/old-qti3.zip') ?? new Uint8Array());
     expect(saved.files.map((f) => f.path).toSorted()).toEqual(['imsmanifest.xml', 'old.xml']);
     await waitFor(() => {
-      expect(bar('item').textContent).toContain('It is now saved as QTI 3.0');
+      expect(bar('item').textContent).toContain('It is now saved as QTI 3.0.1');
     });
   });
 

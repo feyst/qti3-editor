@@ -95,7 +95,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TEST-10.ref-identifier-differs':
     'The test calls the item "{title}" "{ref}", but the item calls itself "{item}", so results may not be matched to it.',
   'validation.PKG-08.duplicate-item-identifier':
-    'The item identifier "{identifier}" is also used by {other}; distinct items need distinct identifiers.',
+    'This item has the same identifier "{identifier}" as {other}; every item needs its own.',
   'validation.TPL-05.ref-not-uri':
     'The setting refers to "{identifier}", which holds {found}; a reference setting needs a variable that holds a web address. Refer to another variable.',
   'validation.TPL-05.file-in-param':
@@ -113,9 +113,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.SHOW-02.interaction-in-test-feedback':
     'Test feedback cannot contain a question. Move the question into an item of the test.',
   'validation.ARIA-03.max-below-min':
-    'aria-valuemax ({max}) cannot be less than aria-valuemin ({min}).',
+    'The highest value ({max}) is lower than the lowest value ({min}). Change one of the two.',
   'validation.ARIA-04.mixed-unsupported':
-    'aria-checked "mixed" is not supported on role {role}; it is read as false.',
+    '"Partly checked" is not possible here ({role}); it is read as not checked.',
   'validation.Q-01.quote-outside':
     'Quotation marks {position} a quotation (q) are added by the browser; leave them out.',
   'validation.Q-01.quote-inside':
@@ -175,7 +175,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.MAP-01.duplicate-map-key':
     'The answer "{key}" has points more than once. Keep one of them.',
   'validation.PKG-07.foreign-element':
-    'The metadata of the file "{path}" (resource {resource}) contains {element}, which the package schema does not know.',
+    'The packing list has extra information about the file "{path}" ({element}) that the package format does not know.',
   'validation.DECL-03.undeclared':
     'The variable "{identifier}" does not exist in this item. Add it, or use another one.',
   'validation.DECL-03.not-a-response':
@@ -203,7 +203,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.EXPR-03.duration-operand':
     '{operator} cannot compare durations: use duration-lt or duration-gte.',
   'validation.EXPR-03.float-operand':
-    '{operator} compares numbers with decimals exactly, which is unreliable: use equal or equal-rounded.',
+    '{operator} compares numbers with decimals exactly, so a tiny difference already counts. Use equal or equal rounded.',
   'validation.EXPR-04.figures-out-of-range':
     'The number of figures ({figures}) is not allowed with {mode}.',
   'validation.EXPR-04.index-out-of-range': 'The index n ({n}) must be at least 1.',
@@ -245,9 +245,10 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The fragment "{fragment}" breaks a rule in the context of this item. Open that file to solve it.',
   'validation.INC-03.wrong-root':
     'The included file "{href}" starts with {root}; in a section it must be an item, a section or a section reference. Include another file.',
-  'validation.INC-01.xpointer': 'The included file "{href}" uses xpointer, which is not allowed.',
+  'validation.INC-01.xpointer':
+    'Only a part of the file "{href}" is included, which is not allowed. Include the whole file.',
   'validation.INC-01.parse-text':
-    'The included file "{href}" is read as plain text (parse="text"); an included file must be read as XML.',
+    'The file "{href}" is included as plain text, so its content does not show as it should. Include it as XML.',
   'validation.STIM-02.no-reference':
     'The shared text "{identifier}" is not one of the shared texts of this item. Choose a shared text of this item, or delete the place.',
   'validation.STIM-02.not-in-item':
@@ -279,16 +280,17 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.CAT-03.not-verifiable':
     'The file "{href}" can only be checked inside a package. Save the item in a package to check it.',
   'validation.SSML-01.not-json':
-    'The value of data-ssml is not valid JSON. Correct the read-aloud markup, or take it off.',
+    'The read-aloud markup cannot be read: it is not valid JSON. Correct it, or take it off.',
   'validation.SSML-01.not-object':
-    'The value of data-ssml must be a JSON object. Correct the read-aloud markup, or take it off.',
-  'validation.SSML-01.not-object-member': 'In data-ssml, "{key}" must be an object.',
+    'The read-aloud markup cannot be read: it must be a JSON object. Correct it, or take it off.',
+  'validation.SSML-01.not-object-member': 'In the read-aloud markup, "{key}" must be an object.',
   'validation.SSML-01.unknown-key':
-    'In data-ssml, "{key}" is not allowed: use break, phoneme, prosody, say-as or sub.',
-  'validation.SSML-01.unknown-field': 'In data-ssml, "{key}" has no field "{field}".',
+    'In the read-aloud markup, "{key}" is not allowed: use break, phoneme, prosody, say-as or sub.',
+  'validation.SSML-01.unknown-field': 'In the read-aloud markup, "{key}" has no field "{field}".',
   'validation.SSML-01.bad-field-value':
-    'In data-ssml, the field "{field}" of "{key}" has an invalid value.',
-  'validation.SSML-01.missing-field': 'In data-ssml, "{key}" needs the field "{field}".',
+    'In the read-aloud markup, the field "{field}" of "{key}" has an invalid value.',
+  'validation.SSML-01.missing-field':
+    'In the read-aloud markup, "{key}" needs the field "{field}".',
   'validation.OUT-01.score-not-float':
     'The result "{identifier}" must hold a number with decimals, not {found}.',
   'validation.OUT-01.passed-not-boolean': 'The pass/fail result must hold yes or no, not {found}.',
@@ -351,25 +353,26 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.PKG-01.nested-manifest':
     'The package contains a nested packing list: {path}. Delete it, or open it as a package of its own.',
   'validation.PKG-01.organizations-not-empty':
-    'The organizations element of a QTI package must be empty.',
+    'The packing list has a table of contents, which a QTI package may not have.',
   'validation.PKG-01.file-not-in-resource': 'The file "{path}" is not listed in any resource.',
   'validation.PKG-01.file-missing':
     'The file "{href}" is listed in the packing list but is not in the package.',
-  'validation.PKG-01.href-not-in-files': 'The resource href "{href}" is not one of its files.',
+  'validation.PKG-01.href-not-in-files':
+    'The packing list names "{href}" as the main file of an entry, but does not list it among the files of that entry.',
   'validation.PKG-01.href-not-xml':
-    'The resource href "{href}" must point at an XML file. Point it at the XML file of the resource.',
+    'The main file of an entry in the packing list, "{href}", must be an XML file. Point it at the XML file.',
   'validation.PKG-02.type-mismatch':
-    'The resource type {type} does not fit the file, which has root element {root} (expected {expected}).',
+    'The type in the packing list ({type}) does not fit the file, which starts with {root} (expected {expected}).',
   'validation.PKG-03.unknown-dependency':
     'The dependency "{identifierref}" refers to a resource that does not exist. Delete the dependency from the packing list.',
   'validation.PKG-03.undeclared-dependency':
     'This item uses the file "{href}", but the package does not list it with this item, so an importer may not find it. Add the file to this item in the packing list.',
   'validation.PKG-06.lom-language-missing':
-    'The metadata has no language (general/language), but the content uses: {languages}.',
+    'The packing list gives no language, but the content uses: {languages}.',
   'validation.PKG-06.lom-language-incomplete':
-    'The metadata does not list these languages that the content uses: {languages}.',
+    'The packing list does not name these languages that the content uses: {languages}.',
   'validation.PKG-04.identifier-mismatch':
-    'The metadata identifier "{metadata}" differs from the identifier of the file ("{document}").',
+    'The identifier in the packing list ("{metadata}") differs from the identifier of the file ("{document}").',
   'validation.PKG-04.title-mismatch':
     'The name in the packing list ("{metadata}") differs from the title of the file ("{document}").',
   'validation.PKG-05.doctype':
@@ -393,16 +396,16 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TABLE-02.duplicate-token': 'The header "{token}" is listed more than once.',
   'validation.MEDIA-01.empty-url': 'The {attribute} is empty: give the address of the file.',
   'validation.MEDIA-01.missing-src':
-    'A source in audio or video needs a src. Give the address of the file.',
-  'validation.TRACK-01.subtitles-without-srclang':
-    'Subtitles need the language they are in (srclang).',
+    'A part of this audio or video has no file address. Give the address of the file.',
+  'validation.TRACK-01.subtitles-without-srclang': 'Subtitles need the language they are in.',
   'validation.TRACK-01.default-kind-without-srclang':
-    'This track has no kind, so it counts as subtitles, and then it needs the language it is in (srclang).',
+    'This text track has no kind, so it counts as subtitles, and then it needs the language it is in.',
   'validation.LANG-02.not-bcp47':
     'The {attribute} "{value}" is not a well-formed language tag (BCP 47), for example "nl" or "en-GB".',
   'validation.BDO-01.missing-dir':
-    'A bdo needs a direction: left-to-right (ltr) or right-to-left (rtl).',
-  'validation.BDO-01.auto-dir': 'The direction of a bdo is ltr or rtl, not auto.',
+    'This piece of text with its own reading direction has none: choose left to right or right to left.',
+  'validation.BDO-01.auto-dir':
+    'This piece of text with its own reading direction must be left to right or right to left, not automatic.',
   'validation.PAT-01.invalid-regex':
     'The {attribute} is not a valid regular expression (XML Schema syntax): {reason}. Correct the expression, or take it off.',
   'validation.RUBRIC-02.no-view': 'Choose at least one role that sees these instructions.',
@@ -512,7 +515,7 @@ export function formatMessage(
   messages: Readonly<Record<string, string>> = validationMessagesEn,
 ): string {
   const template = messages[problem.messageKey] ?? problem.messageKey;
-  return template.replace(/\{(\w+)\}/g, (whole, name: string) =>
+  return template.replace(/\{([\w-]+)\}/g, (whole, name: string) =>
     String(problem.params[name] ?? whole),
   );
 }

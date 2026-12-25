@@ -4,6 +4,7 @@ import { hasPci } from '@qti3-editor/editor';
 import {
   moduleDataUrl,
   mountPreviewItem,
+  PCI_FRAME_WEB_FILE,
   pciFramePage,
   setPciFramePage,
   type PlayerResult,
@@ -192,8 +193,13 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     attemptStart.current = performance.now();
     setEnded(false);
     setStartError(started.error);
-    // On desktop the module frame loads the page of its own scheme, not srcdoc (ADR 0071).
-    setPciFramePage(env.runtime === 'tauri' ? pciFramePage(env.os === 'win') : null);
+    // The module frame loads a page of its own, not srcdoc: a scheme of its own on desktop, a file
+    // of the build on the web (ADR 0071).
+    setPciFramePage(
+      env.runtime === 'tauri'
+        ? pciFramePage(env.os === 'win')
+        : new URL(PCI_FRAME_WEB_FILE, document.baseURI).href,
+    );
     mountPreviewItem(el, xml, {
       contextValues: playerContext(item, current),
       stimuli: stimuli.shown,

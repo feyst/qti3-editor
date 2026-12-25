@@ -1,4 +1,5 @@
-import { exprFromXml, printFormula, sayExpr, testOutline, trEn } from '@qti3-editor/editor';
+import { exprFromXml, printFormula, sayExpr, testOutline } from '@qti3-editor/editor';
+import { appTr } from '../scoring/model';
 import { ShellDialog } from '@qti3-editor/ui';
 import { useState, type KeyboardEvent } from 'react';
 import { useShell } from '../context';
@@ -191,7 +192,7 @@ function StandardRules({ doc }: { doc: Doc }) {
               <td>
                 <code>{expr ? printFormula(expr) : ''}</code>
               </td>
-              <td>{expr ? sayExpr(expr, { label }, trEn) : ''}</td>
+              <td>{expr ? sayExpr(expr, { label }, appTr) : ''}</td>
               <td>{run && (row.kind === 'set' || row.kind === 'lookup') ? valueOf(shown) : ''}</td>
             </tr>
           );
@@ -446,7 +447,7 @@ function OwnRules({ doc }: { doc: Doc }) {
                   ? plainValue('identifier', row.identifier, names)
                   : undefined;
               const formula = row.expr ? printFormula(row.expr) : '';
-              const words = row.expr ? sayExpr(row.expr, { label }, trEn) : '';
+              const words = row.expr ? sayExpr(row.expr, { label }, appTr) : '';
               const shown =
                 run && (row.kind === 'set' || row.kind === 'lookup') && row.identifier
                   ? valueOf(sets.get(row.topIndex)?.[row.identifier])

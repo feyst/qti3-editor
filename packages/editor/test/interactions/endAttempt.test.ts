@@ -609,6 +609,14 @@ describe('feedback rules and the hint button (ADR 0029 section 2b)', () => {
     expect(marks(session.submit({ HINT_1: rp.bool(true) }).outcomes['FEEDBACK'])).toEqual([
       'HINT_HINT_1',
     ]);
+    // FEEDBACK is multiple and carries over between attempts of an adaptive item (info§2.2.2.3);
+    // the guard of ADR 0029 §2a keeps a second hint from adding HINT_HINT_1 again.
+    expect(marks(session.submit({ HINT_1: rp.bool(true) }).outcomes['FEEDBACK'])).toEqual([
+      'HINT_HINT_1',
+    ]);
+    const done = session.submit({ RESPONSE_1: rp.single('identifier', 'MARS') });
+    expect(marks(done.outcomes['FEEDBACK'])).toEqual(['HINT_HINT_1', 'RESPONSE_1_RIGHT']);
+    expect(done.closed).toBe(true);
   });
 });
 

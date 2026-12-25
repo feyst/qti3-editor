@@ -1,11 +1,5 @@
-import {
-  BASETYPES,
-  VIEWS,
-  declProblems,
-  testOutline,
-  trEn,
-  type Declaration,
-} from '@qti3-editor/editor';
+import { BASETYPES, VIEWS, declProblems, testOutline, type Declaration } from '@qti3-editor/editor';
+import { appTr } from '../scoring/model';
 import { useId, useState, type ReactNode } from 'react';
 import type { Doc } from '../store';
 import { valueOf } from './format';
@@ -137,7 +131,7 @@ export function VariablesPanel({ doc }: { doc: Doc }) {
     );
 
   const detail = (d: testOutline.TestVariable) => {
-    const problems = declProblems(vars, d, trEn);
+    const problems = declProblems(vars, d, appTr);
     const outcome = d.kind === 'outcome';
     const table = d.table;
     const setEntries = (entries: Declaration['table'] | undefined) => {

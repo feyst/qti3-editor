@@ -110,6 +110,33 @@ export function FindBar({ doc }: { doc: Doc | null }) {
             e.stopPropagation();
         }}
       />
+      {/* Right after Find, so Tab goes there next, as in Word; the grid puts it on the second row. */}
+      {find.replaceOpen ? (
+        <>
+          <label className="qe-find-label qe-find-withlabel" htmlFor={`${uid}-with`}>
+            {editorT('find.with')}
+          </label>
+          <input
+            id={`${uid}-with`}
+            className="qe-input qe-find-withfield"
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            data-control-id="find.with"
+            placeholder={editorT('find.with.empty')}
+            value={find.replacement}
+            onChange={(e) => {
+              actions.setReplacement(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                actions.replace(false);
+              }
+            }}
+          />
+        </>
+      ) : null}
       <span className="qe-find-row">
         <button
           type="button"
@@ -182,27 +209,6 @@ export function FindBar({ doc }: { doc: Doc | null }) {
       </span>
       {find.replaceOpen ? (
         <>
-          <label className="qe-find-label" htmlFor={`${uid}-with`}>
-            {editorT('find.with')}
-          </label>
-          <input
-            id={`${uid}-with`}
-            className="qe-input"
-            type="text"
-            autoComplete="off"
-            spellCheck={false}
-            data-control-id="find.with"
-            value={find.replacement}
-            onChange={(e) => {
-              actions.setReplacement(e.target.value);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                actions.replace(false);
-              }
-            }}
-          />
           <span className="qe-find-row qe-find-wide">
             <button
               type="button"

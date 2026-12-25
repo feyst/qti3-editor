@@ -1,0 +1,749 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Er is geen document geopend. Maak een nieuw item of open een bestaand item om te beginnen."
+  },
+  "regions": {
+    "menubar": "Hoofdmenu",
+    "toolbar": "Bewerken en invoegen",
+    "tabs": "Geopende documenten",
+    "package": "Pakket",
+    "document": "Document",
+    "properties": "Eigenschappen",
+    "result": "Resultaat",
+    "problems": "Problemen",
+    "statusBar": "Statusbalk"
+  },
+  "common": {
+    "close": "Sluiten",
+    "cancel": "Annuleren",
+    "ok": "OK",
+    "none": "— geen",
+    "unsavedChanges": "Niet-opgeslagen wijzigingen",
+    "closeTab": "{{title}} sluiten",
+    "moreTabs": "Meer tabbladen",
+    "closeDocument": "{{title}} sluiten",
+    "gotIt": "Begrepen"
+  },
+  "menu": {
+    "collapsed": "Menu",
+    "focusMenubar": "Menubalk",
+    "file": {
+      "title": "Bestand",
+      "new": "Nieuw item",
+      "newMenu": {
+        "title": "Nieuw",
+        "item": "Item",
+        "multipleChoice": "Meerkeuze",
+        "stimulus": "Gedeelde tekst",
+        "test": "Toets",
+        "emptyPackage": "Leeg pakket"
+      },
+      "open": "Openen…",
+      "openAny": "Bestand of pakket openen…",
+      "openFolder": "Pakketmap openen…",
+      "openRecent": "Recent openen",
+      "noRecent": "Nog niets recent geopend",
+      "save": "Opslaan",
+      "download": "Pakket downloaden (.zip)",
+      "saveAs": "Opslaan als…",
+      "saveAsFolder": "Opslaan als map…",
+      "saveAsSingle": "Opslaan als losse vraag…",
+      "exportDelivery": "Exporteren voor afname…",
+      "exportMenu": {
+        "title": "Exporteren",
+        "item": "Dit item als .xml…"
+      },
+      "packageProperties": "Pakketeigenschappen…",
+      "checkPackage": "Pakket controleren",
+      "close": "Document sluiten",
+      "closePackage": "Pakket sluiten",
+      "newWindow": "Nieuw venster",
+      "exit": "Afsluiten"
+    },
+    "edit": {
+      "title": "Bewerken",
+      "undo": "Ongedaan maken",
+      "undoTyping": "Typen ongedaan maken",
+      "redo": "Opnieuw uitvoeren",
+      "redoTyping": "Opnieuw typen",
+      "cut": "Knippen",
+      "copy": "Kopiëren",
+      "paste": "Plakken",
+      "editXml": "XML van selectie bewerken…",
+      "pastePlain": "Plakken als platte tekst",
+      "find": "Zoeken…",
+      "findNext": "Volgende zoeken",
+      "findPrevious": "Vorige zoeken",
+      "replace": "Vervangen…",
+      "findInPackage": "Zoeken in het hele pakket…",
+      "settings": "Instellingen…",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag"
+    },
+    "view": {
+      "title": "Beeld",
+      "page": "Pagina",
+      "structure": "Structuur",
+      "xml": "XML",
+      "scoring": "Scoring",
+      "preview": "Voorbeeld",
+      "sharedSheet": "Gedeelde teksten en hulpmiddelen",
+      "packageList": "Paklijst",
+      "panelsMenu": {
+        "title": "Deelvensters",
+        "package": "Pakket",
+        "properties": "Eigenschappen",
+        "problems": "Problemen"
+      },
+      "nextRegion": "Volgend gebied",
+      "previousRegion": "Vorig gebied",
+      "showHidden": "Verborgen tonen",
+      "showQtiNames": "QTI-namen tonen",
+      "whoSees": "Wie ziet wat",
+      "themeMenu": {
+        "title": "Thema",
+        "system": "Zoals het systeem",
+        "light": "Licht",
+        "dark": "Donker"
+      },
+      "readAloud": "Voorlezen",
+      "outlineMenu": {
+        "title": "Toetsoverzicht",
+        "showAll": "Alles tonen",
+        "showHeadings": "Alleen delen en secties tonen",
+        "showSettings": "Instellingen tonen"
+      },
+      "darkPage": "Donkere pagina",
+      "darkPageWhy": "Alleen in het donkere thema.",
+      "interfaceLarger": "Interfacegrootte: groter",
+      "interfaceSmaller": "Interfacegrootte: kleiner",
+      "interfaceReset": "Interfacegrootte: standaard"
+    },
+    "insert": {
+      "title": "Invoegen",
+      "picture": "Afbeelding…",
+      "table": "Tabel…",
+      "equation": "Formule",
+      "media": "Audio of video…",
+      "link": "Koppeling…",
+      "glossary": "Begrip met uitleg…",
+      "include": "Uit bestand invoegen…",
+      "question": {
+        "title": "Vraag",
+        "multipleChoice": "Meerkeuze",
+        "shortAnswer": "Kort antwoord",
+        "longAnswer": "Lang antwoord",
+        "dropdown": "Keuzelijst in de tekst",
+        "order": "Op volgorde zetten",
+        "match": "Paren maken",
+        "associate": "Paren verbinden",
+        "gapMatch": "Woorden naar gaten slepen",
+        "hottext": "Woorden in een tekst kiezen",
+        "hotspot": "Gebieden op een afbeelding aanklikken",
+        "selectPoint": "Punt op een afbeelding aanklikken",
+        "positionObject": "Object op een afbeelding plaatsen",
+        "graphicOrder": "Gebieden van een afbeelding op volgorde zetten",
+        "graphicAssociate": "Gebieden van een afbeelding verbinden",
+        "graphicGapMatch": "Plaatjes op een afbeelding slepen",
+        "pci": "Eigen vraagtype",
+        "drawing": "Tekenen op een afbeelding",
+        "upload": "Bestand uploaden",
+        "slider": "Schuifbalk",
+        "hintButton": "Hintknop",
+        "group": {
+          "choose": "Kiezen",
+          "write": "Schrijven",
+          "orderMatch": "Ordenen en koppelen",
+          "picture": "Op een afbeelding",
+          "other": "Overig"
+        },
+        "hint": {
+          "multipleChoice": "Leerlingen kiezen een of meer van de antwoorden die je geeft.",
+          "dropdown": "Een woord in de tekst wordt een keuzelijst.",
+          "hottext": "Leerlingen klikken in een tekst de woorden aan die bij de vraag passen.",
+          "slider": "Leerlingen schuiven naar een getal.",
+          "shortAnswer": "Een kort antwoord in een vakje: een woord of een getal.",
+          "longAnswer": "Een langere tekst die je zelf nakijkt.",
+          "order": "Leerlingen zetten de antwoorden in de juiste volgorde.",
+          "match": "Leerlingen koppelen elk onderdeel aan een onderdeel uit een andere lijst.",
+          "associate": "Leerlingen verbinden wat bij elkaar hoort.",
+          "gapMatch": "Leerlingen slepen woorden in de gaten van een tekst.",
+          "hotspot": "Leerlingen klikken de juiste gebieden van een afbeelding aan.",
+          "selectPoint": "Leerlingen klikken één punt op een afbeelding aan.",
+          "positionObject": "Leerlingen zetten een object op de juiste plek op een afbeelding.",
+          "graphicOrder": "Leerlingen zetten gebieden van een afbeelding op volgorde.",
+          "graphicAssociate": "Leerlingen verbinden gebieden van een afbeelding.",
+          "graphicGapMatch": "Leerlingen slepen plaatjes naar plekken op een afbeelding.",
+          "drawing": "Leerlingen tekenen op een afbeelding.",
+          "upload": "Leerlingen leveren een bestand in.",
+          "pci": "Een vraag met een eigen script. Voor experts.",
+          "hintButton": "Een knop waarmee leerlingen om een hint vragen."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Feedback",
+        "add": "Feedback toevoegen…",
+        "inline": "Feedback in de tekst",
+        "block": "Feedbackblok",
+        "modal": "Feedback in een venster"
+      },
+      "moreMenu": {
+        "title": "Meer",
+        "object": "Ingesloten object (oud)…",
+        "custom": "Eigen vraagtype (verouderd)…"
+      },
+      "rubric": "Instructies voor een rol…",
+      "templateMenu": {
+        "title": "Verschilt per leerling",
+        "block": "Tekst alleen tonen als…",
+        "inline": "Woorden alleen tonen als… (in een zin)",
+        "printed": "Getrokken waarde…",
+        "printedInTest": "Waarde uit de toets…"
+      },
+      "stimulus": "Gedeelde tekst…",
+      "stimulusMake": "Gedeelde tekst maken…",
+      "toolsMenu": {
+        "title": "Hulpmiddel voor leerlingen",
+        "calculator": "Rekenmachine",
+        "ruler": "Liniaal",
+        "protractor": "Gradenboog",
+        "other": "Ander hulpmiddel…"
+      }
+    },
+    "format": {
+      "title": "Opmaak",
+      "bold": "Vet",
+      "italic": "Cursief",
+      "underline": "Onderstrepen",
+      "subscript": "Subscript",
+      "superscript": "Superscript",
+      "styleMenu": {
+        "title": "Alineastijl",
+        "normal": "Gewone tekst",
+        "heading": "Kop",
+        "bulleted": "Lijst met opsommingstekens",
+        "numbered": "Genummerde lijst",
+        "indent": "Onderdeel een niveau dieper",
+        "outdent": "Onderdeel een niveau terug"
+      },
+      "language": "Taal van de selectie…",
+      "classes": "Stijlklassen…",
+      "speechMenu": {
+        "title": "Spraak",
+        "pronounce": "Uitspreken als…",
+        "pause": "Pauze",
+        "emphasis": "Nadruk"
+      },
+      "screenReaderLabel": "Label voor schermlezers…",
+      "moreMenu": {
+        "title": "Meer opmaak",
+        "abbr": "Afkorting",
+        "dfn": "Definitie",
+        "cite": "Citaat (een titel)",
+        "q": "Kort citaat…",
+        "kbd": "Toetsenbordinvoer",
+        "samp": "Uitvoer van de computer",
+        "var": "Naam van een variabele",
+        "bdi": "Tekstrichting afzonderen",
+        "bdo": "Tekstrichting afdwingen…",
+        "small": "Kleinere tekst",
+        "b": "Vet, zonder nadruk",
+        "i": "Cursief, zonder nadruk",
+        "html_label": "Label van een veld",
+        "ruby": "Ruby-aantekening…",
+        "collapsible": "Uitklapbare tekst",
+        "oldMenu": {
+          "title": "Oude HTML",
+          "big": "Grotere tekst",
+          "tt": "Typemachinetekst",
+          "acronym": "Acroniem"
+        }
+      },
+      "makeGap": "Gat maken",
+      "makeDropdown": "Keuzelijst maken",
+      "makeAnswerBox": "Antwoordvak maken",
+      "makeSelectable": "Kiesbaar maken",
+      "itemStylesheets": "Stylesheets van het item…",
+      "tableMenu": {
+        "title": "Tabel",
+        "rowAbove": "Rij erboven invoegen",
+        "rowBelow": "Rij eronder invoegen",
+        "columnLeft": "Kolom links invoegen",
+        "columnRight": "Kolom rechts invoegen",
+        "deleteRow": "Rij verwijderen",
+        "deleteColumn": "Kolom verwijderen",
+        "selectCell": "Cel selecteren",
+        "selectRow": "Rij selecteren",
+        "selectColumn": "Kolom selecteren",
+        "selectTable": "Tabel selecteren",
+        "merge": "Cellen samenvoegen",
+        "mergeRight": "Samenvoegen met de cel rechts",
+        "mergeBelow": "Samenvoegen met de cel eronder",
+        "split": "Cel splitsen",
+        "headerColumn": "Koptekstkolom aan of uit",
+        "delete": "Tabel verwijderen"
+      }
+    },
+    "item": {
+      "title": "Item",
+      "check": "Item controleren",
+      "tryIt": "Uitproberen",
+      "nextProblem": "Volgend probleem",
+      "previousProblem": "Vorig probleem",
+      "scoring": "Scoring…",
+      "draws": "Trekkingen",
+      "drawAgain": "Opnieuw trekken",
+      "showDraw": "Waarden van een trekking tonen",
+      "calculateScore": "Score berekenen",
+      "wrapRule": "De regel in Als … anders zetten",
+      "readRule": "Deze regel voorlezen",
+      "insertFunction": "Functie invoegen…",
+      "changeType": "Vraagtype wijzigen…",
+      "feedback": "Feedback…",
+      "accessibility": "Toegankelijkheid…",
+      "settings": "Itemeigenschappen…",
+      "metadata": "Metadata…",
+      "markDraft": "Status van het label op concept zetten",
+      "advancedMenu": {
+        "title": "Geavanceerd",
+        "variables": "Variabelen",
+        "responseProcessing": "Antwoordverwerking",
+        "templateProcessing": "Regels vóór de vraag",
+        "catalog": "Catalogus",
+        "companion": "Hulpmiddelen voor leerlingen"
+      }
+    },
+    "help": {
+      "title": "Help",
+      "help": "Help voor $t(app.name)",
+      "search": "Opdrachten en instellingen zoeken…",
+      "shortcuts": "Sneltoetsen",
+      "spec": "QTI 3-specificatie (opent de site van 1EdTech)",
+      "about": "Over $t(app.name)"
+    },
+    "contextMenu": "Contextmenu"
+  },
+  "toolbar": {
+    "save": "Opslaan",
+    "saveText": "Opslaan",
+    "download": "Pakket downloaden (.zip)",
+    "downloadText": "Downloaden",
+    "undo": "Ongedaan maken",
+    "undoTyping": "Typen ongedaan maken",
+    "redo": "Opnieuw uitvoeren",
+    "redoTyping": "Opnieuw typen",
+    "paragraphStyle": "Alineastijl",
+    "bold": "Vet",
+    "italic": "Cursief",
+    "underline": "Onderstrepen",
+    "bulletedList": "Lijst met opsommingstekens",
+    "picture": "Afbeelding",
+    "table": "Tabel",
+    "equation": "Formule",
+    "insertQuestion": "Vraag invoegen",
+    "check": "Controleren",
+    "preview": "Voorbeeld"
+  },
+  "context": {
+    "multipleChoice": "Meerkeuze",
+    "markCorrect": "Als goed markeren",
+    "addAnswer": "Antwoord toevoegen",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "fromSelection": "Maken van geselecteerde tekst"
+  },
+  "search": {
+    "title": "Opdrachten en instellingen zoeken",
+    "placeholder": "Opdrachten zoeken…",
+    "noResults": "Niets gevonden.",
+    "results_one": "{{count}} resultaat",
+    "results_other": "{{count}} resultaten",
+    "kind": {
+      "command": "Opdracht",
+      "property": "Instelling",
+      "structure": "Structuur"
+    }
+  },
+  "start": {
+    "title": "Start",
+    "new": "Nieuw",
+    "open": "Openen",
+    "openButton": "Bestand of pakket openen…",
+    "recent": "Recent",
+    "noRecent": "Nog niets recent geopend.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Zipbestand",
+      "folder": "Map",
+      "xml": "Losse vraag"
+    },
+    "recoveredIn": "{{name}} (in {{package}})",
+    "recoveredMore": "{{names}} en nog {{count}}",
+    "kept": "Bewaard in deze browser",
+    "keptHelp": "Deze kopieën bewaart de browser; ze staan niet in je map Downloads.",
+    "keptLastChange": "Laatst gewijzigd {{time}} · nieuwer dan je laatste download",
+    "keptNotDownloaded": "Laatst gewijzigd {{time}} · nog niet gedownload",
+    "recoveryPending": "Niet-opgeslagen werk van zojuist: {{names}}. Over een paar seconden kun je het openen.",
+    "recoveredTitle": "Hersteld: {{title}}",
+    "recoveredText": "Dit werk was geopend en niet opgeslagen toen de editor de laatste keer sloot. Er is een herstelde kopie.",
+    "openRecovered": "Herstelde versie openen",
+    "discard": "Weggooien",
+    "goodToKnow": "Goed om te weten",
+    "goodToKnowText": "Je werk wordt opgeslagen in bestanden die andere toetssystemen kunnen lezen (QTI 3). Onaf werk kun je altijd opslaan; problemen staan in de lijst en houden alleen het exporteren tegen.",
+    "tiles": {
+      "item": "Item",
+      "itemHint": "Een lege pagina voor een of meer vragen",
+      "multipleChoice": "Meerkeuze",
+      "shortAnswer": "Kort antwoord",
+      "test": "Toets",
+      "stimulus": "Gedeelde tekst",
+      "emptyPackage": "Leeg pakket"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Item zonder titel",
+    "untitledItem": "Item zonder titel",
+    "placeholder": "Typ hier de tekst van je vraag.",
+    "paragraphLabel": "Itemtekst",
+    "howAnswer": "Hoe moeten leerlingen antwoorden?",
+    "answerRow": "Antwoordsoorten",
+    "multipleChoice": "Meerkeuze",
+    "shortAnswer": "Kort antwoord",
+    "putInOrder": "Op volgorde zetten",
+    "matchPairs": "Paren maken",
+    "allTypes": "Alle vraagtypen…",
+    "prompt": "Vraag",
+    "promptPlaceholder": "Typ de vraag",
+    "answerLabel": "Antwoord {{letter}}",
+    "answerPlaceholder": "Typ een antwoord",
+    "correct": "✓ Goed",
+    "markCorrect": "Als goed markeren",
+    "addAnswer": "Antwoord toevoegen",
+    "structureTitle": "Structuur van het item",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Antwoord {{letter}} als goed markeren"
+  },
+  "preview": {
+    "backToEditing": "Terug naar bewerken",
+    "startAgain": "Opnieuw beginnen",
+    "bar": "Voorbeeld",
+    "noQuestion": "Er is nog geen vraag om uit te proberen.",
+    "submit": "Inleveren",
+    "player": {
+      "adjustedContext": "Deze speler kan geen waarden van buiten lezen. In dit voorbeeld heeft hij ze als vaste waarden gekregen: {{list}}.",
+      "adjustedUndeclared": "De vraag gebruikt namen die niet gedeclareerd zijn: {{list}}. De speler heeft ze zonder waarde gekregen, zodat hij niet stopt.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} zonder waarde",
+      "adjustedPicture": "Deze speler plaatst gebieden en objecten alleen op een afbeelding in een eigen vorm. In dit voorbeeld heeft hij de afbeelding van de vraag in die vorm gekregen.",
+      "adjustedObject_one": "{{list}} wordt niet getoond in het voorbeeld: als object kunnen alleen afbeeldingen worden getoond.",
+      "adjustedObject_other": "{{list}} worden niet getoond in het voorbeeld: als object kunnen alleen afbeeldingen worden getoond.",
+      "adjustedUnchanged": "De vraag zelf is niet veranderd.",
+      "logged_one": "In deze sessie gaf het voorbeeld bij {{count}} poging een andere score dan de editor. Controleer de scoring van de vraag.",
+      "logged_other": "In deze sessie gaf het voorbeeld bij {{count}} pogingen een andere score dan de editor. Controleer de scoring van de vraag."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Selectie",
+      "item": "Item",
+      "test": "Toets",
+      "sharedText": "Gedeelde tekst",
+      "package": "Pakket",
+      "accessibility": "Toegankelijkheid"
+    },
+    "nothing": "Niets geselecteerd.",
+    "itemProperties": "Itemeigenschappen",
+    "breadcrumb": "Selectie",
+    "section": {
+      "general": "Algemeen",
+      "scoring": "Scoring",
+      "itemAttributes": "Item",
+      "language": "Taal"
+    },
+    "item": {
+      "title": "Titel",
+      "label": "Label",
+      "language": "Taal",
+      "adaptive": "Adaptief",
+      "tryAgain": "Na een fout antwoord kan de leerling het opnieuw proberen",
+      "tryAgainOff": "Uit: het eerste antwoord dat de leerling inlevert, sluit de vraag af.",
+      "tryAgainOn": "Feedback over het antwoord verschijnt alleen bij de laatste poging; een hint blijft staan. Het item is adaptief.",
+      "tryAgainEndsRight": "De vraag is klaar als elk antwoord goed is.",
+      "tryAgainEndsLimit_one": "De vraag is klaar als elk antwoord goed is, of na {{count}} poging.",
+      "tryAgainEndsLimit_other": "De vraag is klaar als elk antwoord goed is, of na {{count}} pogingen.",
+      "tryAgainOwnRules": "De scoring heeft eigen regels, dus dit kun je hier niet instellen. Ga eerst in Scoring terug naar de standaardscoring.",
+      "tryAgainTurnedOn": "Leerlingen kunnen het na een fout antwoord opnieuw proberen. Het item is nu adaptief. Met Ctrl+Z maak je dit ongedaan.",
+      "tryAgainTurnedOff": "Leerlingen leveren weer één keer in: het eerste antwoord sluit de vraag af.",
+      "tryAgainLimit": "Stoppen na",
+      "tryAgainUntilRight": "Geen grens: tot alles goed is",
+      "tryAgainAttempts_one": "{{count}} poging",
+      "tryAgainAttempts_other": "{{count}} pogingen",
+      "tryAgainNoLimit": "Zonder grens kan een leerling die het nooit goed heeft de vraag niet afsluiten.",
+      "timeDependent": "Tijdafhankelijk",
+      "toolName": "Naam van het programma",
+      "toolVersion": "Versie van het programma",
+      "titleRequired": "Geef het item een titel, zodat je het in het pakket terugvindt.",
+      "titleHint": "Zichtbaar in het pakketvenster en in toetsoverzichten."
+    },
+    "choice": {
+      "maxChoices": "Hoogste aantal antwoorden",
+      "maxChoicesHint": "Bij 0 mogen leerlingen er zoveel kiezen als ze willen.",
+      "minChoices": "Laagste aantal antwoorden",
+      "shuffle": "Antwoorden husselen",
+      "correctAnswer": "Goed antwoord",
+      "noCorrect": "— niet gekozen",
+      "points": "Punten",
+      "answerName": "Naam van het antwoord"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "De XML-weergave toont het hele item. Ga terug naar de pagina om de eigenschappen te zien van wat je selecteert."
+  },
+  "problems": {
+    "title": "Problemen",
+    "close": "Venster Problemen sluiten",
+    "none": "Geen problemen in dit item.",
+    "severity": {
+      "error": "Fout",
+      "warning": "Waarschuwing",
+      "note": "Tip"
+    },
+    "todo": "Nog te doen",
+    "noCorrect": "Leerlingen kunnen dit punt nooit halen.",
+    "noCorrectPlace": "Meerkeuze, geen goed antwoord",
+    "emptyPrompt": "Leerlingen weten niet wat ze moeten antwoorden.",
+    "emptyPromptPlace": "Meerkeuze, vraag",
+    "emptyAnswer": "Een leeg antwoord is niet van de andere te onderscheiden.",
+    "emptyAnswerPlace": "Meerkeuze, antwoord {{letter}}",
+    "titleMissing": "Zonder titel is dit item lastig terug te vinden in het pakket.",
+    "titleMissingPlace": "Item, titel"
+  },
+  "status": {
+    "more": "Status",
+    "region": "Statusbalk",
+    "position": "Item {{n}} van {{total}}",
+    "positionStimulus": "Gedeelde tekst {{n}} van {{total}}",
+    "positionTest": "Toets {{n}} van {{total}}",
+    "noDocument": "Geen document",
+    "todo": "Nog {{count}} te doen",
+    "problemsHint": "Toont ze in het venster Problemen",
+    "errors_one": "{{count}} fout",
+    "errors_other": "{{count}} fouten",
+    "warnings_one": "{{count}} waarschuwing",
+    "warnings_other": "{{count}} waarschuwingen",
+    "tips_one": "{{count}} tip",
+    "tips_other": "{{count}} tips",
+    "noProblems": "Geen problemen",
+    "views": "Weergave",
+    "zoom": "Zoom {{percent}}%",
+    "language": "Taal",
+    "save": {
+      "never": "Nog niet opgeslagen",
+      "saved": "Opgeslagen {{time}}",
+      "dirty": "Niet-opgeslagen wijzigingen · bewaard voor herstel",
+      "dirtyNotKept": "Niet-opgeslagen wijzigingen",
+      "otherTabs": "Opgeslagen · andere tabbladen hebben wijzigingen",
+      "partial_one": "Opgeslagen {{time}} · {{count}} wijziging niet opgeslagen: {{reason}}",
+      "partial": "Opgeslagen {{time}} · {{count}} wijzigingen niet opgeslagen: {{reason}}",
+      "savedNoTime": "Opgeslagen"
+    },
+    "kept": {
+      "never": "Bewaard in deze browser · nog niet gedownload",
+      "clean": "Bewaard in deze browser · gedownload {{time}}, sindsdien niets gewijzigd",
+      "dirty_one": "Bewaard in deze browser · {{count}} wijziging sinds de laatste download ({{time}})",
+      "dirty_other": "Bewaard in deze browser · {{count}} wijzigingen sinds de laatste download ({{time}})",
+      "dirtyNever_one": "Bewaard in deze browser · {{count}} wijziging, nog niet gedownload",
+      "dirtyNever_other": "Bewaard in deze browser · {{count}} wijzigingen, nog niet gedownload"
+    },
+    "download": ".zip downloaden",
+    "view": {
+      "page": "Pagina",
+      "structure": "Structuur",
+      "xml": "XML",
+      "scoring": "Scoring",
+      "preview": "Voorbeeld"
+    },
+    "pageZoom": "Paginazoom {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "Opslaan",
+      "name": "Naam",
+      "saveAs": "Opslaan als",
+      "package": "Eén bestand (.zip)",
+      "packageHelp": "Alles in één bestand dat je kunt delen of weer openen.",
+      "folder": "Map met bestanden",
+      "folderHelp": "Een map met losse bestanden. Het handigst voor versiebeheer.",
+      "single": "Alleen deze vraag (.xml)",
+      "singleHelp": "Alleen deze vraag, zonder pakket. Kan alleen bij één vraag.",
+      "save": "Opslaan"
+    },
+    "download": {
+      "title": "Je pakket downloaden",
+      "intro": "Deze browser kan niet terugschrijven naar je bestanden.",
+      "point1": "Terwijl je werkt, wordt je werk in deze browser bewaard.",
+      "point2": "Pakket downloaden bewaart een .zip-kopie die je kunt houden, delen of weer openen.",
+      "fileName": "Bestandsnaam",
+      "example": "Gedownload als: {{name}}",
+      "dontExplain": "Dit op deze computer niet meer uitleggen",
+      "download": "Downloaden"
+    },
+    "closeConfirm": {
+      "title": "Wijzigingen opslaan?",
+      "text": "“{{title}}” heeft wijzigingen die niet zijn opgeslagen.",
+      "save": "Opslaan",
+      "dontSave": "Niet opslaan",
+      "cancel": "Annuleren",
+      "windowText": "Deze hebben wijzigingen die niet zijn opgeslagen:",
+      "andMore_one": "en nog {{count}}",
+      "andMore_other": "en nog {{count}}"
+    },
+    "closePackage": {
+      "text": "“{{name}}” heeft wijzigingen die niet zijn opgeslagen."
+    },
+    "closeBrowser": {
+      "title": "Downloaden vóór het sluiten?",
+      "text_one": "{{count}} wijziging sinds je laatste download. Als je sluit, blijft je werk in deze browser bewaard.",
+      "text_other": "{{count}} wijzigingen sinds je laatste download. Als je sluit, blijft je werk in deze browser bewaard.",
+      "download": "Downloaden…",
+      "close": "Sluiten, in de browser bewaren",
+      "cancel": "Annuleren"
+    },
+    "shortcuts": {
+      "title": "Sneltoetsen",
+      "command": "Opdracht",
+      "shortcut": "Sneltoets",
+      "none": "Alleen in het menu"
+    },
+    "about": {
+      "title": "Over $t(app.name)",
+      "text": "Een editor voor toetsmateriaal in QTI 3.0 die werkt als een tekstverwerker.",
+      "player": "Het voorbeeld toont vragen met de speler qti-components van Citolab. Een andere speler kan ze anders tonen."
+    }
+  },
+  "infobar": {
+    "label": "Melding",
+    "browserCannotSave": "Deze browser kan niet terugschrijven naar je bestanden. Je werk wordt in deze browser bewaard; Pakket downloaden bewaart een .zip-kopie."
+  },
+  "package": {
+    "title": "Pakket",
+    "untitled": "Pakket zonder titel",
+    "notSavedYet": "Nog niet opgeslagen",
+    "newInPackage": "Nieuw in dit pakket",
+    "filter": "Items filteren",
+    "filterPlaceholder": "Items filteren",
+    "count": "{{shown}} van {{total}}",
+    "items": "Items",
+    "stimuli": "Gedeelde teksten",
+    "tests": "Toetsen",
+    "media": "Media",
+    "properties": "Pakketeigenschappen",
+    "draft": "Concept",
+    "empty": "Niets geopend.",
+    "noMatches": "Geen items gevonden.",
+    "where": {
+      "browser": "Bewaard in deze browser",
+      "unsaved": "Nog niet opgeslagen"
+    },
+    "sampleName": "Biologietoets"
+  },
+  "structure": {
+    "question": "Vraag {{n}}",
+    "feedbackBlock": "Feedbackblok",
+    "feedbackInline": "Feedback in de tekst",
+    "node": {
+      "item": "Item",
+      "variables": "Variabelen",
+      "itemText": "Itemtekst",
+      "responseProcessing": "Antwoordverwerking",
+      "templateProcessing": "Regels vóór de vraag",
+      "feedback": "Feedback in een venster",
+      "stylesheets": "Stylesheets",
+      "catalog": "Catalogus",
+      "companion": "Hulpmiddelen voor leerlingen",
+      "metadata": "Metadata"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI-pakket of -item",
+      "zip": "QTI-pakket (.zip)",
+      "xml": "QTI-item (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Openen",
+      "openFolder": "Pakketmap openen",
+      "savePackage": "Opslaan als",
+      "saveFolder": "Pakketmap opslaan",
+      "exportPackage": "Exporteren voor afname"
+    },
+    "appMenu": {
+      "about": "Over {{app}}",
+      "services": "Voorzieningen",
+      "hide": "Verberg {{app}}",
+      "hideOthers": "Verberg andere",
+      "showAll": "Toon alles",
+      "quit": "Stop {{app}}",
+      "selectAll": "Selecteer alles",
+      "fullscreen": "Schermvullende weergave",
+      "window": "Venster",
+      "minimize": "Minimaliseer",
+      "maximize": "Zoom"
+    }
+  },
+  "announce": {
+    "checkNone": "Controle klaar: geen problemen.",
+    "checkDone": "Controle klaar: {{summary}}.",
+    "problem": "{{severity}} {{n}} van {{total}}: {{message}}",
+    "moved": "Antwoord {{letter}} verplaatst naar plaats {{n}} van {{total}}."
+  },
+  "documentFailed": {
+    "title": "Dit document kan niet worden getoond",
+    "what": "Er ging iets mis in de editor bij het tonen van dit document. Je andere documenten werken nog.",
+    "kept": "Je wijzigingen worden nog bewaard voor herstel. Je kunt de XML van dit document bekijken, of het sluiten.",
+    "openXml": "Openen in XML-weergave",
+    "close": "Sluiten"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Er ging iets mis",
+      "what": "De editor liep tegen een probleem aan en kan niet verder. Laad hem opnieuw om door te gaan."
+    },
+    "packageList": {
+      "title": "De inhoud van het pakket kan niet worden getoond",
+      "what": "Er ging iets mis in de editor bij het tonen van de lijst. Je geopende document werkt nog."
+    },
+    "kept": "Werk dat niet was opgeslagen, wordt na het opnieuw laden weer aangeboden.",
+    "reload": "Opnieuw laden"
+  },
+  "shell": {
+    "commands": "Opdrachten",
+    "skipDocument": "Naar het document",
+    "skipPackage": "Naar het pakket",
+    "more": "Meer",
+    "package": "Pakket",
+    "properties": "Eigenschappen",
+    "splitter": "Breedte van het venster aanpassen"
+  },
+  "settings": {
+    "title": "Instellingen",
+    "interfaceSize": "Interfacegrootte",
+    "interfaceSizeHelp": "Maakt alle tekst en knoppen van de editor groter of kleiner. De pagina heeft een eigen zoom in de statusbalk.",
+    "theme": "Thema",
+    "close": "Sluiten",
+    "language": "Taal van de app",
+    "languageSystem": "Zoals het systeem",
+    "languageNote": "Geldt vanaf de volgende keer dat je de editor start of de pagina opnieuw laadt. De taal van je vragen verandert niet."
+  }
+}

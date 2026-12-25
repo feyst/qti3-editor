@@ -20,6 +20,8 @@ import {
 } from '@qti3-editor/editor';
 import type { ItemDocument, XmlElement, XmlNode } from '@qti3-editor/qti-model';
 import { parseXsBoolean } from '@qti3-editor/qti-model';
+import { SCORING_NL } from '@qti3-editor/ui';
+import { i18n } from '../../i18n';
 
 /** One question of the item (an interaction with a response declaration), in document order. */
 export interface Question {
@@ -177,15 +179,25 @@ export type SayLang = 'en' | 'nl';
 const fill = (s: string, p?: Record<string, string | number>): string =>
   s.replace(/\{(\w+)\}/g, (_m, k: string) => String(p?.[k] ?? ''));
 
-const EN: Record<string, string> = {
+export const EN: Record<string, string> = {
   ...SCORING_TEXTS,
   ...RULE_OPS_TEXTS,
   ...SCORING_PROBLEM_TEXTS,
 };
-const NL: Record<string, string> = { ...SCORING_TEXTS_NL, ...RULE_OPS_TEXTS_NL };
+export const NL: Readonly<Record<string, string>> = {
+  ...SCORING_NL,
+  ...SCORING_TEXTS_NL,
+  ...RULE_OPS_TEXTS_NL,
+};
 
 /** The translator of the scoring language (sentences, function names, problems of rules). */
 export const scoringTr =
   (lang: SayLang): Tr =>
   (key, params) =>
     fill((lang === 'nl' ? NL[key] : undefined) ?? EN[key] ?? key, params);
+
+/** The language the app shows, for the sentences of scoring rules. */
+export const appSayLang = (): SayLang => (i18n.language === 'nl' ? 'nl' : 'en');
+
+/** The scoring translator of the app's language, for messages that have no language choice. */
+export const appTr: Tr = (key, params) => scoringTr(appSayLang())(key, params);

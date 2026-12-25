@@ -5,7 +5,7 @@ import type { VariableDecl } from '../types';
 import { defineRule } from './define';
 import { parseXsBoolean } from '../../model';
 
-const RESERVED = ['completionStatus', 'numAttempts', 'duration', 'QTI_CONTEXT'];
+export const RESERVED = ['completionStatus', 'numAttempts', 'duration', 'QTI_CONTEXT'];
 
 export const DECL_01 = defineRule({
   id: 'DECL-01',

@@ -1,10 +1,10 @@
 import { createXmlEditor, type XmlEditorHandle } from '@qti3-editor/editor';
 import {
   inScopeNamespaces,
+  prettyXml,
   prettyXmlNodes,
   resolvePath,
   validation,
-  type ItemDocument,
   type ModelPath,
   type XmlElement,
 } from '@qti3-editor/qti-model';
@@ -12,7 +12,8 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
-import { useRevision } from '../scoring/useScoring';
+import { setActiveXmlEditor, showPendingReveal } from './active';
+import { xmlSourceOf } from './source';
 import './xml.css';
 
 /** Text of a cancelled dialog, kept so the Cancel that was meant as "no" loses nothing. */
@@ -51,9 +52,9 @@ function parentOf(root: XmlElement, target: XmlElement): XmlElement | undefined 
 /**
  * Edit › Edit XML of selection… (ADR 0059): the XML of one element in a dialog. What the author
  * writes replaces that element (0..n nodes) and has to fit where the element stands; Apply is one
- * step of the page.
+ * step of the page. Without `path` it is the XML of the whole document (a test, a shared text).
  */
-export function EditXmlDialog({ docId, path }: { docId: string; path: ModelPath }) {
+export function EditXmlDialog({ docId, path }: { docId: string; path?: ModelPath }) {
   const { env, controller, store, platform } = useShell();
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<XmlEditorHandle | null>(null);
@@ -63,7 +64,11 @@ export function EditXmlDialog({ docId, path }: { docId: string; path: ModelPath 
   const [canApply, setCanApply] = useState(true);
   const [live, setLive] = useState('');
   const [original, setOriginal] = useState('');
-  const key = `${docId}:${JSON.stringify(path.steps)}`;
+  const key = `${docId}:${JSON.stringify(path?.steps ?? [])}`;
+  const source = useCallback(
+    () => xmlSourceOf(controller, store, docId),
+    [controller, store, docId],
+  );
 
   const close = useCallback(() => {
     store.getState().setDialog(null);
@@ -72,15 +77,16 @@ export function EditXmlDialog({ docId, path }: { docId: string; path: ModelPath 
 
   const check = useCallback(
     (text: string) => {
-      const item = controller.page.currentItem(docId);
-      if (!item) return null;
-      const baseline = controller.page.xmlBaseline(docId);
-      return validation.checkXmlEdit(item, text, {
-        target: path,
+      const from = source();
+      const current = from?.current();
+      if (!current) return null;
+      const baseline = from?.baseline();
+      return validation.checkXmlEdit(current, text, {
+        ...(path ? { target: path } : {}),
         ...(baseline ? { baseline } : {}),
       });
     },
-    [controller, docId, path],
+    [source, path],
   );
 
   const show = useCallback((result: validation.XmlEditCheck) => {
@@ -127,14 +133,12 @@ export function EditXmlDialog({ docId, path }: { docId: string; path: ModelPath 
     if (result.unchanged || !result.doc) {
       controller.announce(editorT('xmlEdit.nothingToApply'));
     } else {
-      const next = result.doc as ItemDocument;
-      controller.page.replaceItem(docId, () => next, 'xml');
-      useRevision.getState().bump(); // the scoring view reads the item again
+      source()?.replace(result.doc);
       controller.announce(editorT('xmlEdit.applied'));
     }
     kept.delete(key);
     close();
-  }, [check, close, controller, docId, key, show]);
+  }, [check, close, controller, key, show, source]);
   const applyRef = useRef(apply);
   useEffect(() => {
     applyRef.current = apply;
@@ -142,19 +146,20 @@ export function EditXmlDialog({ docId, path }: { docId: string; path: ModelPath 
 
   useEffect(() => {
     const element = host.current;
-    const item = controller.page.currentItem(docId);
-    if (!element || !item) return;
-    const target = resolvePath(item, path);
-    const parent = target ? parentOf(item.root, target) : undefined;
-    const scope = target ? inScopeNamespaces(item.root, target) : undefined;
-    const text = target && parent && scope ? prettyXmlNodes([target], { parent, scope }) : '';
+    const current = source()?.current();
+    if (!element || !current) return;
+    const target = path ? resolvePath(current, path) : undefined;
+    const parent = target ? parentOf(current.root, target) : undefined;
+    const scope = target ? inScopeNamespaces(current.root, target) : undefined;
+    const part = target && parent && scope ? prettyXmlNodes([target], { parent, scope }) : '';
+    const text = path ? part : prettyXml(current);
     const start = kept.get(key) ?? text;
     // `original` is only used to tell whether the author changed anything.
     setOriginal(text);
     const handle = createXmlEditor({
       host: element,
       text: start,
-      label: editorT('xmlEdit.selectionLabel', { name: target?.name ?? '' }),
+      label: editorT('xmlEdit.selectionLabel', { name: target?.name ?? current.root.name }),
       onChange: (changed) => {
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(() => {
@@ -167,10 +172,13 @@ export function EditXmlDialog({ docId, path }: { docId: string; path: ModelPath 
       },
     });
     editor.current = handle;
+    setActiveXmlEditor(handle);
     handle.focus();
+    showPendingReveal(docId, handle, () => check(start));
     return () => {
       window.clearTimeout(timer.current);
       editor.current = null;
+      setActiveXmlEditor(null);
       handle.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -196,7 +204,7 @@ export function EditXmlDialog({ docId, path }: { docId: string; path: ModelPath 
         if (discard) {
           kept.delete(key);
           close();
-        } else store.getState().setDialog({ kind: 'editXml', docId, path });
+        } else store.getState().setDialog({ kind: 'editXml', docId, ...(path ? { path } : {}) });
       });
   }, [close, docId, key, original, path, platform, store]);
 
@@ -221,7 +229,7 @@ export function EditXmlDialog({ docId, path }: { docId: string; path: ModelPath 
   return (
     <ShellDialog
       isOpen
-      title={editorT('xmlEdit.selectionTitle')}
+      title={editorT(path ? 'xmlEdit.selectionTitle' : 'xmlEdit.documentTitle')}
       os={env.os}
       buttons={buttons}
       onClose={cancel}

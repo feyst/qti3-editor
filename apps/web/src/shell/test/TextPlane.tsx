@@ -269,7 +269,7 @@ export function TextPlane({ doc }: { doc: Doc }) {
  * Insert › Printed variable in the text of a test: one of the test's outcomes (impl§4.8.4). The
  * page puts it inside a paragraph, never directly in the content body (info§5.161).
  */
-function PrintedDialog({
+export function PrintedDialog({
   os,
   outcomes,
   onInsert,

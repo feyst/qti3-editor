@@ -624,7 +624,7 @@ export type AppTextKey = keyof typeof APP_TEXTS;
 const validation: Record<string, string> = Object.fromEntries(
   Object.entries(validationMessagesEn).map(([key, text]) => [
     key,
-    text.replaceAll(/\{(\w+)\}/g, '{{$1}}'),
+    text.replaceAll(/\{([\w-]+)\}/g, '{{$1}}'),
   ]),
 );
 

@@ -58,6 +58,7 @@ export const VOCABULARY: readonly VocabularyRule[] = [
       'editor.page.insert.reason.flowTestRubric',
       'editor.page.insert.reason.flowTestFeedback',
       'editor.page.insert.reason.flowStimulus',
+      'editor.page.insert.reason.flowModalFeedback',
       'editor.convert.no.blocks',
       'editor.interaction.insert.plainWord',
       'editor.speech.formula.dontRead',

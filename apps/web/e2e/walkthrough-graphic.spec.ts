@@ -225,7 +225,7 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
   test(
     '[info§5.68 | info§5.61] hotspot and graphic order: areas by keyboard and mouse, the key by keyboard, played in Try it and Citolab',
     { tag: '@webkit' },
-    async ({ page }) => {
+    async ({ page, browserName }) => {
       await test.step('hotspot: a drag draws the leaves, the pen the roots', async () => {
         await start(page, 'Which part of the plant takes in water?', 'Click areas on a picture', {
           name: 'plant-parts.png',
@@ -260,6 +260,10 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
         await expect(frame(page)).toBeFocused();
         await expect(frame(page)).toHaveClass(/qe-selected/);
       });
+      // WebKit differs in dragging on an SVG and in where the focus goes, which is the step above.
+      // Points, XML, Try it and the player are the same code, run in Chromium (the player in WebKit
+      // by citolab-preview.spec.ts).
+      if (browserName === 'webkit') return;
 
       await test.step('hotspot: points, export, Try it and Citolab', async () => {
         await points(page, 2);

@@ -122,7 +122,8 @@ staat en wat ontbreekt.
 
 Op main:
 - het model: `rp.createItemSession`, `rp.itemFeedbackVisibility`/`feedbackVisibility`,
-  `rp.checkResponses`, `rp.createTestSession` met `now` en `timeFactor`, `createManualClock` en
+  `rp.checkResponses`, `rp.createTestSession` met `now` en `timeFactor` (later vervangen door
+  `extraTime`, zie 6.5), `createManualClock` en
   `createScaledClock`;
 - *Try it*: `apps/web/src/shell/preview/sitting.ts`, `SittingProperties.tsx`, `WhatHappened.tsx` en
   `CitolabPreview.tsx`;
@@ -224,6 +225,10 @@ Verder bij de pogingen:
   Dat volgt ADR 0052 ("bij elk scoreverschil").
 
 ### 6.5 Tijdslimieten en `timeFactor` in *Try the test* (info§2.8.5, §7.40, impl§4.3, impl§5.2.4)
+> Bijgewerkt: het advies hieronder is besloten in ADR 0052 en gebouwd. `timeFactor` bestaat niet
+> meer; `TestSessionOptions.extraTime` (`rp.ExtraTime`: multiplier, fixed minutes of unlimited)
+> schaalt alleen max-time, op alle niveaus.
+
 - Model ✓ (getest; matrix na e987430):
   - de klok komt van buiten, de spec-lezingen a–d staan in `test-session.ts` punt 6;
   - `allow-late-submission` (§7.40.3);

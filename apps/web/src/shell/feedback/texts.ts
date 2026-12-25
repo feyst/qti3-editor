@@ -48,8 +48,7 @@ export const FEEDBACK_VIEW_TEXTS = {
   'feedback.modal.own': 'Own condition: {{name}}',
   'feedback.modal.titleLabel': 'Title (leave empty to show none)',
   'feedback.modal.text': 'Text, one paragraph per line',
-  'feedback.modal.keptAsIs':
-    'This pop-up holds more than paragraphs of text. It is kept as it is; its text cannot be changed here.',
+  'feedback.modal.textHelp': 'The text of the pop-up. Insert and Format work here as on the page.',
   'feedback.modal.showHide': 'When it applies',
   'feedback.modal.outcome': 'Feedback variable',
   'feedback.modal.name': 'Pop-up {{n}}',

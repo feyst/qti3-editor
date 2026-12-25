@@ -60,15 +60,16 @@ titel, tekst en voorwaarde van een pop-up nergens bewerkt worden (info§5.93; 6 
   Feedback after answering); *When* is dezelfde lijst als bij een blok (right / wrong or not
   answered / not answered, per vraag). De focus gaat naar de tekst van de nieuwe pop-up.
 - **Per pop-up:** *When* (de mark `identifier`; een eigen waarde staat als "Own condition: x"),
-  *Title* (leeg = geen `title`, het attribuut is optioneel, besluit 4 van deze ADR), *Text* (een
-  alinea per regel, geschreven als `<p>` in `qti-content-body`), *When it applies* (`show-hide`,
+  *Title* (leeg = geen `title`, het attribuut is optioneel, besluit 4 van deze ADR), *Text* (de
+  inhoud van `qti-content-body`, in dezelfde paginabewerker als een feedbackblok), *When it applies* (`show-hide`,
   altijd geschreven), *Feedback variable* (`outcome-identifier`, standaard FEEDBACK) en *Remove*.
-- **Inhoud die meer is dan alinea's tekst** (stijlbestand, catalogus, markeringen) blijft zoals ze
-  is: het tekstveld is dan alleen-lezen met een zin die dat zegt. Rijke inhoud in een pop-up is
-  een latere stap.
+- **Rijke inhoud** (aanvulling 2026-12-25, info§5.93): de tekst is een pagina met dezelfde regels
+  als een feedbackblok, zonder vragen, feedback en instructies (`use` `modalFeedback`). Zolang de
+  cursor erin staat, werken Insert, Format en Undo daarop. Wat de pagina niet kent, blijft staan
+  zoals het is; stijlbestand en catalogus van de pop-up blijven ongemoeid.
 - **Schrijven:** elke wijziging gaat door `pageHost.editItem` en daarna `writeItem`, zodat de mark
   zijn outcome en regel krijgt (ADR 0029 §2b) en een template-item standaardvorm wordt. Een
-  tekstveld schrijft bij verlaten van het veld, niet per toets.
+  tekstveld schrijft bij verlaten van het veld (en voor Save), niet per toets.
 - **Regels:** `feedbackMarks` en de declaratie-stap van `syncFeedbackRules` lopen ook over
   `qti-modal-feedback`.
 

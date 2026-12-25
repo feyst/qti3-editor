@@ -1,5 +1,14 @@
 import type {} from './i18n/i18next';
-export { createI18n, resources, SOURCE_LANGUAGE } from './i18n';
+export {
+  createI18n,
+  LANGUAGES,
+  resolveLanguage,
+  resources,
+  SCORING_NL,
+  SOURCE_LANGUAGE,
+  type Language,
+  type LanguageChoice,
+} from './i18n';
 export { WelcomeScreen } from './WelcomeScreen';
 
 export * from './keys/keys';

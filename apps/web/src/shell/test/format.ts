@@ -1,4 +1,5 @@
-import { exprFromXml, printFormula, sayExpr, testOutline, trEn } from '@qti3-editor/editor';
+import { exprFromXml, printFormula, sayExpr, testOutline } from '@qti3-editor/editor';
+import { appTr } from '../scoring/model';
 import {
   getAttribute,
   isElement,
@@ -121,7 +122,7 @@ export function conditionText(
     });
   }
   if (!rule.expr) return '';
-  return sayExpr(exprFromXml(rule.expr), { label }, trEn);
+  return sayExpr(exprFromXml(rule.expr), { label }, appTr);
 }
 
 /** Where a jump goes, in words: "Section C", "the end of the test part". */

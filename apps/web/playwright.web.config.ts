@@ -13,6 +13,8 @@ export default defineConfig({
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
+    // The specs find things by their English texts: the app follows the browser's language.
+    locale: 'en-US',
     baseURL: `http://localhost:${port}`,
     trace: 'on-first-retry',
     contextOptions: { reducedMotion: 'reduce' },

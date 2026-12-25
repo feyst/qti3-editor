@@ -5,8 +5,9 @@
  * two public methods are wrapped once per page:
  * - `createIframe`: the frame gets `sandbox="allow-scripts"` before it is put in the document;
  * - `generateIframeContent`: the document of the frame starts with a CSP that loads nothing.
- * Player and frame only talk through `postMessage`, which works across origins. On desktop the frame
- * loads a page of its own scheme instead of `srcdoc` (`setPciFramePage`).
+ * Player and frame only talk through `postMessage`, which works across origins. The frame loads a
+ * page of its own instead of `srcdoc` (`setPciFramePage`): a scheme of its own on desktop, a file of
+ * the build on the web.
  * When Citolab no longer has these methods, modules do not run at all (`pciForPlayer`).
  */
 import type { PciOptions } from './adapt';
@@ -87,13 +88,15 @@ function wrap(proto: FramePrototype): boolean {
   return true;
 }
 
-/** Where the frame loads from instead of `srcdoc` (desktop), or null (web: `srcdoc`). */
+/** Where the frame loads from instead of `srcdoc`, or null (`srcdoc`, only in unit tests). */
 let frameAddress: string | null = null;
 
 /**
- * On desktop a `srcdoc` frame takes over the CSP of the app window, which blocks the inline scripts
- * of the player. There the frame loads a page of its own scheme (`apps/desktop/src-tauri/src/pci_frame.rs`,
- * with this CSP as a header and no IPC) and gets the document of the player as a message.
+ * A `srcdoc` frame takes over the CSP of the app, which blocks the inline scripts of the player and
+ * cannot be widened for them. So the frame loads a page of its own, with this CSP, and gets the
+ * document of the player as a message. On desktop the page comes from a scheme of its own
+ * (`apps/desktop/src-tauri/src/pci_frame.rs`, the CSP as a header, no IPC); on the web it is a file
+ * of the build ({@link PCI_FRAME_WEB_FILE}, the CSP as `<meta>`). Both keep the sandbox.
  */
 export function setPciFramePage(address: string | null): void {
   frameAddress = address;
@@ -102,6 +105,34 @@ export function setPciFramePage(address: string | null): void {
 /** The address of the frame page on desktop: Windows serves a custom scheme over http. */
 export const pciFramePage = (windows: boolean): string =>
   windows ? 'http://qti-pci.localhost/' : 'qti-pci://localhost/';
+
+/** The frame page of the web build, next to `index.html` (ADR 0071, the CSP of the web app). */
+export const PCI_FRAME_WEB_FILE = 'pci-frame.html';
+
+/**
+ * The script of the frame page: only a message from the window that holds the frame, once, is
+ * written. The same as in `PAGE` of `pci_frame.rs` (a test compares them).
+ */
+export const PCI_FRAME_SCRIPT = `(function () {
+  var done = false;
+  addEventListener('message', function (event) {
+    var data = event.data;
+    if (done || event.source !== parent || !data || data.source !== 'qti-pci-host' || typeof data.html !== 'string') return;
+    done = true;
+    document.open();
+    document.write(data.html);
+    document.close();
+    parent.postMessage({ source: 'qti-pci-frame', written: true }, '*');
+  });
+  parent.postMessage({ source: 'qti-pci-frame', ready: true }, '*');
+})();`;
+
+/**
+ * The frame page of the web build. Static hosting sends no headers of ours, so the CSP is the
+ * first element, before the script; it stays in force after `document.write`.
+ */
+export const pciFrameWebPage = (): string =>
+  `<!doctype html>\n${CSP_META}\n<meta charset="utf-8">\n<title>Custom question</title>\n<script>\n${PCI_FRAME_SCRIPT}\n</script>\n`;
 
 /**
  * Moves the `srcdoc` of the player to the frame page: the page asks for the document, writes it and

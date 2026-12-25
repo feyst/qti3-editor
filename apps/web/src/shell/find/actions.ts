@@ -463,6 +463,11 @@ export function createFindActions(deps: FindDeps) {
     showInProperties(results()?.matches.find((m) => m.match.index === hit.ordinal));
   }
 
+  /** With an empty Replace with, what was found is deleted: the bar says that, not "replaced". */
+  const emptied = (): boolean => find().replacement === '';
+  const oneDone = () => editorT(emptied() ? 'find.said.deleted' : 'find.said.replaced');
+  const lastDone = () => editorT(emptied() ? 'find.said.deletedLast' : 'find.said.replacedLast');
+
   /** Replace the current result, or all of them: one step, one Ctrl+Z. */
   function replace(all: boolean): void {
     const f = find();
@@ -493,12 +498,12 @@ export function createFindActions(deps: FindDeps) {
       }
       const after = packageHits();
       if (after.length === 0) {
-        sayAction(editorT('find.said.replacedLast'));
+        sayAction(lastDone());
         keepFocus();
         return;
       }
       actionSaidAt = performance.now();
-      choose(Math.min(find().pkgAt, after.length - 1), 0, editorT('find.said.replaced'));
+      choose(Math.min(find().pkgAt, after.length - 1), 0, oneDone());
       return;
     }
     const found = results();
@@ -510,16 +515,15 @@ export function createFindActions(deps: FindDeps) {
     const after = sync(true);
     if (all) {
       sayAction(
-        editorT('find.said.replacedAll', { count: done.replaced }) +
-          (done.kept > 0 ? editorT('find.said.skipped', { count: done.kept }) : ''),
+        editorT(emptied() ? 'find.said.deletedAll' : 'find.said.replacedAll', {
+          count: done.replaced,
+        }) + (done.kept > 0 ? editorT('find.said.skipped', { count: done.kept }) : ''),
       );
       keepFocus();
       return;
     }
     sayAction(
-      after && after.matches.length > 0
-        ? describe(after, find().at, editorT('find.said.replaced'))
-        : editorT('find.said.replacedLast'),
+      after && after.matches.length > 0 ? describe(after, find().at, oneDone()) : lastDone(),
     );
     keepFocus();
   }
@@ -593,8 +597,10 @@ export function createFindActions(deps: FindDeps) {
     packageHits();
     sync();
     sayAction(
-      editorT('find.said.replacedInPackage', { count: done.replaced, docs: done.documents }) +
-        (done.kept > 0 ? editorT('find.said.skipped', { count: done.kept }) : ''),
+      editorT(emptied() ? 'find.said.deletedInPackage' : 'find.said.replacedInPackage', {
+        count: done.replaced,
+        docs: done.documents,
+      }) + (done.kept > 0 ? editorT('find.said.skipped', { count: done.kept }) : ''),
     );
     keepFocus();
   }

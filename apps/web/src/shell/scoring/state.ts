@@ -1,6 +1,6 @@
 import type { Answers, ScoringRule as Rule } from '@qti3-editor/editor';
 import { create } from 'zustand';
-import type { SayLang } from './model';
+import { appSayLang, type SayLang } from './model';
 
 /** `before`: the template processing of a question that varies (ADR 0045), shown only for such an item. */
 export type ScoringTab = 'points' | 'variables' | 'rules' | 'before';
@@ -40,7 +40,7 @@ export const emptyScoringUi = (): ScoringDocUi => ({
   collapsed: [],
   answers: {},
   students: [],
-  lang: 'en',
+  lang: appSayLang(),
   variable: null,
   question: null,
 });

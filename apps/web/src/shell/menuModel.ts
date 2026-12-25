@@ -19,6 +19,8 @@ export function isChecked(id: string, state: ShellState): boolean {
       return state.docs.find((d) => d.id === state.activeId)?.page.showHidden ?? false;
     case 'view.showQtiNames':
       return state.showQtiNames;
+    case 'view.darkPage':
+      return state.darkPage;
     case 'view.theme.system':
       return state.theme === 'system';
     case 'view.theme.light':

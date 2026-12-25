@@ -147,7 +147,7 @@ maakt:
   - Het opgeslagen item verandert niet; alleen de kopie voor de player. De round-trip blijft
     lossless.
 - **Bewaakt.** In Rust (`main.rs`) staat welke waarden elke directive mag hebben. De web-e2e
-  `desktop-csp.spec.ts` draait de webbuild onder precies deze CSP, met een positieve controle,
+  `csp.spec.ts` (eerst `desktop-csp.spec.ts`) draait de webbuild onder precies deze CSP, met een positieve controle,
   in Chromium en WebKit (@webkit). Hij speelt Try the test met een plaatje als `img` en als
   `object` (dat als `img` geladen moet zijn, zonder `object` in de player), en de preview van
   een vraag. Zonder `blob:` bleef de toets leeg (tegenproef). De rooktest `test-preview` speelt
@@ -167,6 +167,51 @@ maakt:
   of een font) loopt op desktop opnieuw tegen de CSP. De e2e vangt dat alleen voor wat hij
   speelt; zet daar een stap bij als zoiets erbij komt.
 
+## Aanvulling: een CSP voor de webapp (2026-12-25)
+
+De webapp had geen CSP (risico hierboven). Nu wel, zo streng als de desktop waar het kan.
+
+- **De regels** staan in `apps/web/csp.ts` (`WEB_CSP`):
+  `default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:;
+  style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; frame-src 'self'; base-uri 'self';
+  object-src 'none'; form-action 'self'`. Verschillen met desktop: `img-src` en `media-src` staan
+  `https:` toe (zie "Media van internet" hieronder), `connect-src` noemt de app zelf in plaats van
+  het commandokanaal van Tauri, `frame-src` heeft geen eigen schema, en `frame-ancestors` ontbreekt,
+  omdat een `<meta>`-CSP die negeert (CSP3 §6.4.2). Een host die headers kan zetten, hoort
+  `frame-ancestors 'none'` als header te sturen.
+- **Hoe.** De productiebuild (`vite build`) zet de CSP als eerste element van `<head>` in
+  `index.html` (plugin `contentSecurity` in `vite.config.ts`). Een header kan niet: de webversie
+  is statische hosting zonder eigen server. De e2e-build krijgt de `<meta>` niet, zodat een test er
+  een policy overheen kan leggen; de desktopbuild heeft zijn eigen CSP.
+- **Het PCI-frame op het web.** Met een CSP op de app erft een `srcdoc`-frame die, en dan draaien
+  de inline scripts van de speler niet. Daarom laadt het frame nu ook op het web een eigen pagina,
+  zoals op desktop: `pci-frame.html`, een bestand van de build (`PCI_FRAME_WEB_FILE`,
+  `pciFrameWebPage()` in `pciSandbox.ts`). Daarin staat de CSP van het frame als eerste `<meta>`,
+  vóór het script. Het script is hetzelfde als op desktop (een unittest vergelijkt het met
+  `pci_frame.rs`). Het frame houdt `sandbox="allow-scripts"`, dus een opaque origin, ook al komt de
+  pagina van dezelfde host. Een `<meta>`-CSP blijft na `document.open/write` gelden.
+- **Bewaakt.**
+  - e2e `apps/web/e2e/csp.spec.ts`: Try the test en de preview, onder de desktop- én de web-CSP
+    (header op `index.html`), Chromium en WebKit.
+  - e2e-web `apps/web/e2e-web/csp.spec.ts` (de echte productiebuild): de `<meta>` staat er, een
+    positieve controle, en een PCI-module draait in `pci-frame.html` zonder melding. Tegenproef:
+    met `srcdoc` op het web draait de module onder deze CSP niet.
+  - `pci-sandbox.spec.ts` loopt nu ook via de framepagina.
+- **Media van internet (besluit lead, 2026-12-25).** Een plaatje, geluid of video met een
+  `https:`-adres in een item is geldige QTI, en zonder `https:` zou het op het web niet meer laden:
+  een achteruitgang voor docenten. Plaatjes en media voeren geen code uit, dus `img-src` en
+  `media-src` krijgen `https:` op het web. `script-src`, `connect-src`, `frame-src` en `object-src`
+  blijven streng: van internet draait niets en wordt niets opgehaald met `fetch`. Wat overblijft: de
+  host van zo'n plaatje ziet dat de toets geopend wordt (IP-adres, tijd). Geen `http:`: dat zou
+  gemengde inhoud zijn op een https-host.
+  - Desktop blijft zonder `https:` (dit ADR, aanvulling H1): daar blijven media uit het pakket.
+  - Getest in e2e-web `csp.spec.ts`: een `https:`-plaatje (via `page.route`) laadt onder de
+    productie-CSP, een script van dezelfde host niet (`script-src`-melding, het script draait
+    niet). Tegenproef: zonder `https:` in `img-src` laadt het plaatje niet.
+- **Risico.** Een host die zelf een CSP-header op alles zet, zet die ook op `pci-frame.html`. Dan
+  draait geen module meer (fail closed). In de hostinghandleiding hoort: geen eigen CSP-header op
+  `pci-frame.html`.
+
 ## Waarom
 
 Optie 1 sluit het gat waar het nu open staat (web, na "Run the module") zonder nieuwe hosting en
@@ -181,10 +226,8 @@ round-trip is onveranderd, want alleen de kopie voor de player wordt aangepast.
   Chromium (WebView2) en WebKit (WKWebView, WebKitGTK). Het `csp`-attribuut op een iframe is een
   draft en werkt alleen in Chromium; daarom staat de CSP via `<meta>` in het document. De e2e draait
   in Chromium en WebKit.
-- **Een CSP voor de webapp later.** De webapp heeft nu geen CSP. Krijgt hij er een (header of
-  `<meta>`), dan erft het `srcdoc`-frame die. Staat die geen inline scripts en `data:` toe, dan
-  draait de module op het web niet meer. Dat is fail closed, en de e2e `pci-sandbox.spec.ts` wordt
-  dan rood. De uitweg is dan dezelfde als op desktop: een eigen origin voor het frame (optie 2).
+- **Een CSP voor de webapp.** Gebouwd op 2026-12-25, zie de aanvulling hieronder. Het
+  `srcdoc`-frame zou die CSP erven; daarom laadt het frame ook op het web een eigen pagina.
 - **Citolab-updates** (10.0.0-next komt eraan) kunnen de methoden hernoemen. Dan draait de module
   niet (fail closed), en de unittest op de echte Citolab-klasse wordt rood. 10.0.0-next.106 heeft
   zelf `pciIframe.sandbox`; daarmee kan het omwikkelen van `createIframe` voor de sandbox weg. Een

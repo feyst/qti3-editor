@@ -5,11 +5,11 @@ import {
   printFormula,
   exprFromXml,
   testOutline,
-  trEn,
   type ExprDecl,
   type ExprEnv,
   type ExprProblem,
 } from '@qti3-editor/editor';
+import { appTr } from '../scoring/model';
 import { getAttribute, isElement } from '@qti3-editor/qti-model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useId, useRef, useState } from 'react';
@@ -93,9 +93,9 @@ export function RuleDialog({ doc, onClose }: { doc: Doc; onClose: (focusKey?: st
   if (what === FORMULA) {
     if (formula.trim()) {
       try {
-        const expr = parseFormula(formula, false, trEn);
+        const expr = parseFormula(formula, false, appTr);
         const errs: ExprProblem[] = [];
-        checkCondition(expr, ruleEnv(state.doc, test.itemTitle), errs, trEn);
+        checkCondition(expr, ruleEnv(state.doc, test.itemTitle), errs, appTr);
         const error = errs.find((e) => e.sev === 'error');
         if (error) problem = error.rule === 'EXPR-02' ? tt('dlg.formulaTestOnly') : error.msg;
         else condition = { expr: exprToXml(expr) };

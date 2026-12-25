@@ -1,9 +1,12 @@
 import type { ModelPath } from '@qti3-editor/qti-model';
 import { scoringXmlTarget } from './scoring/xmlTarget';
+import { xmlTargetOfTest } from './xml/source';
 import { emptyScoringUi, useScoringStore } from './scoring/state';
 import type { PageCommandId } from '@qti3-editor/editor';
 import { GALLERY, galleryCheck } from './gallery';
 import { flowPlane } from './flowPlane';
+import { flags } from './flags';
+import { inDarkTheme } from './darkPage';
 import { usePackageStore } from './package/state';
 import { useTestStore } from './test/state';
 import { controlEl, focusSoon } from './focus';
@@ -64,7 +67,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('file.new.stimulus', () => {
     newSharedText(c);
   }); // ---- 9 shared (ADR 0057) ----
-  bind('file.new.multipleChoice', () => c.newItem({ withChoice: true }));
+  bind('file.new.multipleChoice', () => c.newQuestion('multipleChoice'));
   bind('file.new.package', () => {
     c.newPackage();
   });
@@ -190,7 +193,22 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     },
     previewing,
   );
-  for (const view of ['page', 'structure', 'xml', 'scoring'] as const) {
+  // A test and a shared text have no XML view of their own: their XML opens in the dialog of
+  // Edit XML of selection, with the whole document in it (ADR 0059, addendum 2026-12-25).
+  const hasOwnXml = () => isTest() || doc()?.view === 'sharedText';
+  const openXmlDialog = (docId: string, path?: ModelPath) => {
+    state().setDialog({ kind: 'editXml', docId, ...(path ? { path } : {}) });
+  };
+  bind(
+    'view.xml',
+    () => {
+      const current = doc();
+      if (current && hasOwnXml()) openXmlDialog(current.id);
+      else c.setView('xml');
+    },
+    () => hasItem() || hasOwnXml(),
+  );
+  for (const view of ['page', 'structure', 'scoring'] as const) {
     bind(
       `view.${view}`,
       () => {
@@ -290,6 +308,15 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('view.showQtiNames', () => {
     state().set({ showQtiNames: !state().showQtiNames });
   });
+  bind(
+    'view.darkPage',
+    () => {
+      const darkPage = !state().darkPage;
+      flags.set('darkPage', darkPage);
+      state().set({ darkPage });
+    },
+    () => inDarkTheme(state().theme),
+  );
   for (const theme of ['system', 'light', 'dark'] as const) {
     bind(`view.theme.${theme}`, () => {
       state().set({ theme });
@@ -923,6 +950,10 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     () => {
       const current = doc();
       if (!current) return;
+      if (hasOwnXml()) {
+        openXmlDialog(current.id, isTest() ? xmlTargetOfTest(current.id) : undefined);
+        return;
+      }
       // The variable or the rule that has the focus in the scoring view, else the page selection.
       const item = current.view === 'scoring' ? c.page.currentItem(current.id) : null;
       const ui = useScoringStore.getState().docs[current.id] ?? emptyScoringUi();
@@ -936,9 +967,9 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
         c.announce(editorT('xmlEdit.noTarget'));
         return;
       }
-      state().setDialog({ kind: 'editXml', docId: current.id, path });
+      openXmlDialog(current.id, path);
     },
-    () => doc()?.view === 'page' || doc()?.view === 'scoring',
+    () => doc()?.view === 'page' || doc()?.view === 'scoring' || hasOwnXml(),
   );
   // Undo and Redo are off without a step to take; the shortcut then still says so.
   for (const direction of ['undo', 'redo'] as const) {

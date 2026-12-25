@@ -5,7 +5,8 @@
  * (`fixMessagesEn` has the English texts), `input` says whether the fix needs a value from the
  * user. `all` marks fixes that are safe to apply to every problem of the rule at once.
  *
- * More rules with fixes are in `fixes-more.ts` (numbers that contradict each other, attributes to set or take off).
+ * More rules with fixes are in `fixes-more.ts` (numbers that contradict each other, attributes to set or
+ * take off) and `fixes-structure.ts` (parts in the wrong place, names, links).
  *
  * Rules with fixes: ALT-01, DETAILS-01 (only where the parent takes a div), MINMAX-01, ID-01, AUTH-02, AUTH-08, ARIA-02, OUTCOME-01, EXT-01, AUTH-05 (only `scored-by-person`),
  * AUTH-16, BIND-03, PKG-07, INC-01, FB-01 (only `identifier-never-set`), and PREV-02 (a preview
@@ -27,6 +28,7 @@ import { BIND_02_LABELS, CREATE_MAKERS, CREATE_MESSAGES_EN } from './fixes-creat
 import { PACKAGE_MAKERS, PACKAGE_MESSAGES_EN } from './fixes-package';
 import { ELEMENT_MAKERS, ELEMENT_MESSAGES_EN } from './fixes-elements';
 import { MORE_MAKERS, MORE_MESSAGES_EN } from './fixes-more';
+import { STRUCTURE_MAKERS, STRUCTURE_MESSAGES_EN } from './fixes-structure';
 import {
   allElements,
   def,
@@ -581,6 +583,7 @@ const MAKERS: Readonly<Record<string, Maker>> = {
   ...ELEMENT_MAKERS,
   ...CREATE_MAKERS,
   ...PACKAGE_MAKERS,
+  ...STRUCTURE_MAKERS,
 };
 
 /** Counts the errors of a document by rule and variant, XSD errors included. */
@@ -689,6 +692,7 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   ...ELEMENT_MESSAGES_EN,
   ...CREATE_MESSAGES_EN,
   ...PACKAGE_MESSAGES_EN,
+  ...STRUCTURE_MESSAGES_EN,
   ...BIND_02_LABELS,
   'fix.gone': 'This problem is gone: the document changed.',
   'fix.DECL-04.remove-declaration': 'Delete the variable',

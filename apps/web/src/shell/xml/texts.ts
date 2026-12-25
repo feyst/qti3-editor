@@ -36,6 +36,7 @@ export const XML_EDIT_TEXTS: Record<string, string> = {
   'xmlEdit.keptQuestion': 'The XML you were editing before the app closed was kept. Restore it?',
   'xmlEdit.keptRestore': 'Restore XML',
   'xmlEdit.selectionTitle': 'Edit XML of selection',
+  'xmlEdit.documentTitle': 'Edit XML',
   'xmlEdit.selectionLabel': 'XML of {{name}}',
   'xmlEdit.discardTitle': 'Discard changes?',
   'xmlEdit.discardText': 'The XML in this dialog has changes that were not applied.',

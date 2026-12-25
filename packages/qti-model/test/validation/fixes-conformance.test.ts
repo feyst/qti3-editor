@@ -9,7 +9,11 @@ import { allCases } from './cases';
  * the problem is gone afterwards, no other problem of that rule is added, and the document is still
  * schema-valid when it was before (and has no more XSD errors when it was not).
  */
-const INPUT: Readonly<Record<string, string>> = { text: 'A description', language: 'en' };
+const INPUT: Readonly<Record<string, string>> = {
+  text: 'A description',
+  language: 'en',
+  'DECL-01.rename': 'NEW_NAME',
+};
 
 interface Run {
   readonly label: string;
@@ -32,7 +36,8 @@ function collect(): Run[] {
       for (const f of fixesFor(doc, p)) {
         // A blocked fix is shown with its reason and not applied.
         if (f.blocked || f.onLabel) continue;
-        const result = applyFix(doc, p, f.id, f.input ? INPUT[f.input.kind] : undefined);
+        const input = f.input ? (INPUT[`${c.rule}.${f.id}`] ?? INPUT[f.input.kind]) : undefined;
+        const result = applyFix(doc, p, f.id, input);
         if (result.error) throw new Error(`${c.rule} ${f.id}: ${result.error.code}`);
         const after = validate(result.document, { only: [c.rule] });
         runs.push({
@@ -77,10 +82,12 @@ describe('fixes keep the document valid and solve their problem', () => {
         "BIND-02",
         "BIND-03",
         "BIND-04",
+        "CAT-01",
         "CAT-02",
         "CAT-04",
         "CHILD-01",
         "COORDS-01",
+        "DECL-01",
         "DECL-02",
         "DECL-04",
         "DETAILS-01",
@@ -104,10 +111,17 @@ describe('fixes keep the document valid and solve their problem', () => {
         "ORDER-01",
         "OUT-01",
         "OUTCOME-01",
+        "PAT-01",
         "POS-01",
         "Q-01",
         "RPT-02",
         "RUBRIC-01",
+        "RUBRIC-02",
+        "SCOPE-01",
+        "SHOW-02",
+        "SSML-01",
+        "STIM-01",
+        "STIM-02",
         "STR-01",
         "TABLE-01",
         "TABLE-02",
@@ -117,6 +131,7 @@ describe('fixes keep the document valid and solve their problem', () => {
         "TEST-06",
         "TEST-08",
         "TIME-01",
+        "TRACK-01",
       ]
     `);
   });
