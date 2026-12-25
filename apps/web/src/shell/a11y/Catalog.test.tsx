@@ -756,6 +756,8 @@ describe('control ids and texts', () => {
       'catalog.section.removeFromGlossary',
       'catalog.section.translateWord',
       'catalog.section.addWordAlternative',
+      // the whole of a shared text (checked in stimulusCatalog.test)
+      'catalog.section.addTextAlternative',
     ]);
     for (const id of ids)
       if (!unreachable.has(id)) expect(seen.has(id), `not rendered: ${id}`).toBe(true);

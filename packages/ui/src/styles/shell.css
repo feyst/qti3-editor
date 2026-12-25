@@ -1136,6 +1136,8 @@ footer:focus-visible {
 }
 
 .qe-treeitem-chevron {
+  /* Never narrower: a title over two lines keeps its indent (walkthrough 2026-12-25c, L7). */
+  flex: none;
   width: 1.2308rem;
   display: inline-flex;
 }

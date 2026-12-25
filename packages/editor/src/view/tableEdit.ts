@@ -99,6 +99,10 @@ export const hasHeaderRow = (table: PMNode): boolean => {
   return found;
 };
 
+/** True when the table has a footer row (`tfoot`). */
+export const hasFooterRow = (table: PMNode): boolean =>
+  table.content.content.some((child) => child.type.name === 'table_foot');
+
 export const captionOf = (table: PMNode): string => {
   const first = table.firstChild;
   return first?.type.name === 'table_caption' ? first.textContent : '';

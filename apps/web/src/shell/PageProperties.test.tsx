@@ -326,6 +326,14 @@ describe('table properties: UI to XML', () => {
     expect(t.xml()).toContain('<th scope="row">a</th>');
   });
 
+  it('[asi-3.0.1:tfoot] footer row on and off', () => {
+    const t = open();
+    t.click('page.table.footer');
+    expect(t.xml()).toContain('<tfoot>');
+    t.click('page.table.footer');
+    expect(t.xml()).not.toContain('<tfoot>');
+  });
+
   it('an empty header cell is warned about (AUTH-23)', () => {
     const t = open(table.replace('<td>a</td>', '<td/>'));
     t.click('page.table.header');

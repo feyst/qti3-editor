@@ -34,6 +34,7 @@ export const CATALOG_CONTROLS = {
   'item.alternatives.open': c('qti-catalog-info', 'props.tools.alternatives'),
   // Properties › Accessibility: Alternatives and Glossary (T1)
   'catalog.section.addAlternative': c('qti-card', 'a11y.catalog.section.add'),
+  'catalog.section.addTextAlternative': c('qti-card', 'a11y.catalog.section.addText'),
   'catalog.section.deleteCard': c('qti-card', 'props.list.deleteNamed'),
   'catalog.section.addGlossary': c('qti-card/@support', 'a11y.catalog.section.glossary'),
   'catalog.section.removeFromGlossary': c(

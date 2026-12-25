@@ -12,8 +12,9 @@ export interface OutlineButtonSpec {
   readonly id: string;
   readonly group: OutlineGroup;
   /**
-   * 0: never into the overflow menu; higher goes first (Show 3, Rules 2, Move and Delete 1). Add, Jump
-   * after this… and Show settings stay on a laptop of 1280 px with Properties open.
+   * 0: never into the overflow menu; higher goes first (Show 3, Rules 2, Move, Delete, Insert from
+   * file…, Add instructions and Jump after this… 1). Add and Show settings stay, on one line, on a
+   * laptop of 1100 to 1280 px with both panels open (walkthrough 2026-12-25c, M5).
    */
   readonly rank: 0 | 1 | 2 | 3;
   readonly label: TestTextKey;
@@ -41,14 +42,14 @@ export const OUTLINE_BUTTONS: readonly OutlineButtonSpec[] = [
   {
     id: 'fromFile',
     group: 'add',
-    rank: 0,
+    rank: 1,
     label: 'sectionFile.open',
     controlId: 'test.toolbar.fromFile',
   },
   {
     id: 'instructions',
     group: 'add',
-    rank: 0,
+    rank: 1,
     label: 'instructions.add',
     controlId: 'test.toolbar.instructions',
   },
@@ -57,7 +58,7 @@ export const OUTLINE_BUTTONS: readonly OutlineButtonSpec[] = [
   { id: 'moveIn', group: 'move', rank: 1, label: 'moveIn', shortcut: 'Alt+Shift+Right' },
   { id: 'moveOut', group: 'move', rank: 1, label: 'moveOut', shortcut: 'Alt+Shift+Left' },
   { id: 'delete', group: 'move', rank: 1, label: 'delete', shortcut: 'Delete' },
-  { id: 'jump', group: 'rules', rank: 0, label: 'addJump', controlId: 'test.toolbar.jump' },
+  { id: 'jump', group: 'rules', rank: 1, label: 'addJump', controlId: 'test.toolbar.jump' },
   {
     id: 'condition',
     group: 'rules',

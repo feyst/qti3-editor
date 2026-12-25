@@ -243,6 +243,11 @@ h3.qe-to-h {
   color: var(--qe-text-muted);
   margin: var(--qe-space-1) 0 var(--qe-space-2);
 }
+/* The notes above the page of a shared text or included file keep the inset of the bar above them
+   (walkthrough 2026-12-25c, M2). */
+.qe-to-text > .qe-to-note {
+  padding-inline: var(--qe-space-4);
+}
 .qe-to-warn {
   margin: var(--qe-space-1) 0;
   padding: var(--qe-space-1) var(--qe-space-2);

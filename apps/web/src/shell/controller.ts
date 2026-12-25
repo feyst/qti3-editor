@@ -997,7 +997,8 @@ export function createController(deps: ControllerDeps) {
     doc,
     editor: (id) => page.editor(id),
     item: (id) => page.currentItem(id),
-    replaceItem: (id, edit, key) => page.replaceItem(id, edit, key),
+    replaceItem: (id, edit, key, undoName) =>
+      page.replaceItem(id, edit, key, undoName !== undefined ? { undoName } : {}),
     announce: (text) => {
       announce(text);
     },
@@ -1267,6 +1268,10 @@ export function createController(deps: ControllerDeps) {
   function markPackageSaved(storage: StorageDocument): void {
     convertedStorages.delete(storage);
     restoredStorages.delete(storage);
+    // Saved, the package is CP 3.0.1: the title bar no longer says Compatibility Mode (L10).
+    const arrival = usePackageStore.getState().list.arrival;
+    if (storage === pkgStorage && arrival?.compatibility)
+      usePackageStore.getState().patch({ arrival: { ...arrival, compatibility: false } });
     for (const [id, { original, made }] of conversions)
       if (made === storage) {
         conversions.delete(id);
@@ -1467,6 +1472,26 @@ export function createController(deps: ControllerDeps) {
     }
     const prepared = prepareImport(opened.data, (m) => ir('marker', { text: plainOf(m) }));
     if (!prepared) {
+      // One file that is no QTI document and no packing list, such as a fragment that an item
+      // includes: there is nothing to show, so it is not opened as an empty package (L11).
+      const [only, ...more] = opened.data.files;
+      if (
+        only &&
+        more.length === 0 &&
+        !/<(?:[\w-]+:)?(?:qti-assessment-[\w-]+|manifest)\b/.test(cp.bytesToText(only.bytes))
+      ) {
+        void opened.document.close();
+        void platform.dialogs.message({
+          title: 'QTI 3 Editor',
+          message: ir('refused', {
+            name: only.path.split('/').pop() ?? only.path,
+            reason: ir('refused.notQti'),
+          }),
+          kind: 'error',
+        });
+        focusDocument();
+        return;
+      }
       showPackage(opened);
       return;
     }
@@ -1692,6 +1717,11 @@ export function createController(deps: ControllerDeps) {
   store.subscribe((s, before) => {
     if (s.activeId === before.activeId && s.docs.length === before.docs.length) return;
     for (const storage of new Set(storages.values())) storage.recordLayout();
+  });
+  // The bar after "Export for delivery" is about the tab it was made in: another tab in front puts it
+  // away, so it does not stand above a tab or a package it is not about (walkthrough 2026-12-25c, L6).
+  store.subscribe((s, before) => {
+    if (s.activeId !== before.activeId && s.exportDone !== null) s.set({ exportDone: null });
   });
 
   useMediaStore.subscribe(refreshPackageContext);

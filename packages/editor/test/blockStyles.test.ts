@@ -216,6 +216,7 @@ describe('horizontal line and definition list', () => {
     await xml(editor(body));
     const commands = [
       'shift-enter',
+      'insert.figure',
       'style.address',
       'style.quote',
       'style.code',

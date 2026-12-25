@@ -190,7 +190,8 @@ gelden voor de webversie en de desktopapp; waar het verschilt, staat het erbij.
     of de map aan, en zegt niet dat het bestand er niet naast staat.
 29. **Try it met het toetsenbord.** Open in hetzelfde pakket "Richard III (Take 1)" en druk Ctrl+F2. Ga met
     Tab naar een woord en druk
-    Spatie: onder de vraag staat "Picked up …". Ga met Tab naar een gat en druk Spatie: "… put in Gap 1."
+    Spatie: onder de vraag staat "Picked up …". Kies met de pijltjes een gat en zet het woord neer met
+    Spatie, Enter of Tab: "… put in Gap 1." (Tab zet het woord dus neer; het gaat niet naar het volgende gat.)
     Een schermlezer noemt het gat daarna "Gap 1: …". Open "Jedi Knights" en druk Ctrl+F2: de schuif gaat met
     de pijltjes, Page Up/Page Down, Home en End. Open "Grand Prix of Bahrain": ook daar pak je met Spatie op
     en zet je neer.

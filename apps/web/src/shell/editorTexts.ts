@@ -355,7 +355,7 @@ export const APP_TEXTS = {
   // ---- inline choice: visible label (info§5.82) ----
   'page.props.inline.visibleLabel': 'Visible label',
   'page.props.inline.visibleLabelHint':
-    'Shown on the page before the list, for every student. Empty: no label. This is not the text in the empty list: that is "Text before" below.',
+    'Shown on the page before the list, for every student. Empty: no label. This is not the text in the empty list: that is "Text before choosing" below.',
   'page.props.inline.visibleLabelMarkup':
     'The label has formatting. It stays as it is; change it in the XML view.',
   'page.props.inline.textBeforeHint':

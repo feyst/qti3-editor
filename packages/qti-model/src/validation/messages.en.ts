@@ -312,6 +312,12 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     '{rule} is ignored in a test part with non-linear navigation.',
   'validation.TEST-02.unknown-target':
     'The jump target "{target}" does not exist. Choose another target.',
+  'validation.TEST-02.part-target':
+    'The jump target "{target}" is a part of the test. A question or section can only jump to a question or section further on in the same part. Choose another target, or jump to the end of this part.',
+  'validation.TEST-02.other-part':
+    'The jump target "{target}" is in another part of the test. A question or section can only jump within its own part. Choose a target in the same part, or set the jump on the part itself.',
+  'validation.TEST-02.needs-part':
+    'The jump target "{target}" is not a part of the test. A part of the test can only jump to another part. Choose a later part.',
   'validation.TEST-02.not-forward':
     'The jump target "{target}" is not further on in the test; jumping back is not allowed. Choose a target further on.',
   'validation.TEST-03.required-exceeds-select':

@@ -122,7 +122,7 @@ export const TEMPLATE_VIEW_TEXTS = {
   'template.correct.cleared': 'The formula is gone; the answers typed on the page count again.',
   'template.correct.error.formula': 'The formula is not right yet: {{message}}',
   'template.correct.error.type':
-    'This formula gives {{found}}, but the answer box takes {{wanted}}. Change “The answer is” above, or the formula.',
+    'This formula gives {{found}}, but the answer box takes {{wanted}}. Change “Answer is” above, or the formula.',
   'template.correct.error.count':
     'The number of values the formula gives ({{found}}) is not what the answer takes ({{wanted}}).',
   'template.correct.found.integer': 'a whole number',

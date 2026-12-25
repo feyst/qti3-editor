@@ -19,6 +19,38 @@ staan in ADR 0004 (platformen en builds).
 Nergens zit een handtekening op. Wat de gebruiker daardoor ziet, staat in ADR 0004 onder
 "Ondertekening".
 
+### De eerste run op Windows en macOS
+
+Tot 2026-12-25 heeft de release-workflow op Windows en macOS nooit verder gedraaid dan
+`build:tauri`. Wat daarna komt, is daar dus nog niet bewezen. Nagelopen zonder runner:
+- **Hoofdletters in bestandsnamen.** Windows en macOS maken geen onderscheid tussen hoofd- en
+  kleine letters, Linux wel. `apps/web/src/fileNameCase.test.ts` bewaakt dat twee modules niet
+  alleen daarin verschillen.
+- **Clippy voor Windows.** Lokaal gecontroleerd met `--target x86_64-pc-windows-msvc`. Een
+  testhulp die alleen Unix-tests gebruiken, gaf daar dead code; die staat nu achter `cfg(unix)`.
+  Met `--features updater` lukt de check lokaal niet: `ring` wil een C-compiler voor Windows.
+- **Clippy voor macOS** lukt lokaal niet (`objc2` heeft de macOS-SDK nodig). De macOS-takken in de
+  code zijn met de hand nagelezen.
+- **Regeleinden.** De Windows-runners checken uit met `core.autocrlf=true`. `.gitattributes` houdt
+  tekst op LF, zodat ingesloten bestanden en fixtures overal gelijk zijn.
+
+Wat de eerste run nog moet laten zien:
+- **`cargo test` op Windows en macOS.** Die tests draaiden nog nooit, ook de tests die alleen op
+  Windows draaien (`atomic_write.rs`: schijfletters en `\`). De scope-tests vergelijken
+  gecanonicaliseerde paden: `\\?\`-prefixen op Windows en `/private/var` op macOS. Dat verwerkt
+  Tauri zelf, maar het is nog niet gezien.
+- **De dmg.** `bundle_dmg.sh` stuurt Finder aan met AppleScript. Op gedeelde macOS-runners geeft dat
+  soms "Resource busy" of een time-out. Dan helpt een nieuwe poging (re-run job).
+- **De MSI.** WiX zet `licenseFile` (GPL-tekst als `.txt`) om naar RTF. De versie moet uit drie
+  getallen bestaan: `0.1.0` mag, `0.1.0-beta` niet.
+- **workflow_dispatch zonder tag.** tauri-action maakt dan zelf een concept-release `v0.1.0` op de
+  gekozen commit. De tag ontstaat pas bij het publiceren. Een tweede run vult dezelfde
+  concept-release aan: verwijder die eerst als je een schone wilt.
+- **Ondertekening.** Er zijn geen secrets nodig: Windows is niet ondertekend en macOS is ad-hoc
+  (`signingIdentity "-"`). SmartScreen en Gatekeeper waarschuwen, zoals ADR 0004 beschrijft.
+- **De updater** blijft uit zolang `QTI3_UPDATER` niet `on` is. Met de vlag aan moet de build
+  ondertekenen. Hij stopt dan op een placeholder-`pubkey` (zie hieronder).
+
 ## De updater
 
 **Stand: klaargezet, niet aan.** Een gewone build heeft geen updater. Er wordt dan geen

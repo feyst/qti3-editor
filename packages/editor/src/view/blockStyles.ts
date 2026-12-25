@@ -1,7 +1,7 @@
 import { chainCommands, newlineInCode, wrapIn } from '@tiptap/pm/commands';
 import { closeHistory } from '@tiptap/pm/history';
 import { keymap } from '@tiptap/pm/keymap';
-import type { Node as PMNode } from '@tiptap/pm/model';
+import { Fragment, type Node as PMNode } from '@tiptap/pm/model';
 import { type Command, type EditorState, Selection, type Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { nodeType } from '../page/schemaAccess';
@@ -157,13 +157,115 @@ function toggleDefinitionList(view: EditorView, env: CommandEnv): CommandResult 
   return OK;
 }
 
+/** The figure around the cursor without its frame: its blocks and the words of its caption. */
+function unfigure(tr: Transaction, state: EditorState): boolean {
+  const depth = depthOf(state, 'figure');
+  if (depth === null) return false;
+  const { $from } = state.selection;
+  const figure = $from.node(depth);
+  const start = $from.before(depth);
+  const blocks: PMNode[] = [];
+  figure.forEach((child) => {
+    if (child.type.name !== 'figcaption') blocks.push(child);
+    else
+      child.forEach((block) => {
+        if (block.type.name !== 'paragraph') blocks.push(block);
+        else if (block.content.size > 0)
+          blocks.push(
+            nodeType('paragraph').create({ ...block.attrs, implicit: false }, block.content),
+          );
+      });
+  });
+  tr.replaceWith(start, start + figure.nodeSize, blocks);
+  tr.setSelection(Selection.near(tr.doc.resolve(state.selection.from - 1), 1));
+  return true;
+}
+
 /**
- * Normal text: a code block, definition list or quotation around the cursor goes, its words stay.
+ * Insert > Figure with caption: the block at the cursor (or the selected blocks) becomes a figure
+ * with an empty caption to type in. In a figure it goes to the caption.
+ */
+function insertFigure(view: EditorView, env: CommandEnv): CommandResult {
+  const { state } = view;
+  const tr = state.tr;
+  const caption = nodeType('figcaption');
+  const empty = () => caption.create(null, nodeType('paragraph').create({ implicit: true }));
+  const inside = depthOf(state, 'figure');
+  let at: number;
+  if (inside !== null) {
+    const { $from } = state.selection;
+    const figure = $from.node(inside);
+    const end = $from.end(inside);
+    let found = end;
+    let missing = true;
+    for (let i = 0, offset = $from.start(inside); i < figure.childCount; i += 1) {
+      if (figure.child(i).type === caption) {
+        found = offset;
+        missing = false;
+      }
+      offset += figure.child(i).nodeSize;
+    }
+    if (missing) tr.insert(end, empty());
+    at = found + 2;
+  } else {
+    const { $from, $to } = state.selection;
+    const range = $from.blockRange($to);
+    if (!range || !canHoldBlock($from, range.depth, 'figure')) return refused;
+    const blocks: PMNode[] = [];
+    for (let i = range.startIndex; i < range.endIndex; i += 1) {
+      const block = range.parent.child(i);
+      blocks.push(
+        block.type.name === 'paragraph'
+          ? block.type.create({ ...block.attrs, implicit: false }, block.content)
+          : block,
+      );
+    }
+    const content = Fragment.from([...blocks, empty()]);
+    const figure = nodeType('figure');
+    if (!figure.validContent(content)) return refused;
+    if (!range.parent.canReplaceWith(range.startIndex, range.endIndex, figure)) return refused;
+    const made = figure.create(null, content);
+    tr.replaceWith(range.start, range.end, made);
+    keepRoomAfter(tr, range.start);
+    // Into an empty paragraph first (for the picture), otherwise on to the caption.
+    const first = blocks[0];
+    const blank = blocks.length === 1 && first?.isTextblock === true && first.content.size === 0;
+    at = blank ? range.start + 2 : range.start + made.nodeSize - 3;
+  }
+  tr.setSelection(Selection.near(tr.doc.resolve(at), 1));
+  view.dispatch(closeHistory(tr).scrollIntoView());
+  env.callbacks.announce(env.t('editor.page.cmd.figure'));
+  return OK;
+}
+
+/** Enter at the end of a caption goes on after the figure. */
+const leaveCaption: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  const depth = $from.depth - 1;
+  if (!empty || depth < 1 || $from.node(depth).type.name !== 'figcaption') return false;
+  if ($from.parentOffset !== $from.parent.content.size) return false;
+  if ($from.index(depth) !== $from.node(depth).childCount - 1) return false;
+  // A caption before its picture: Enter goes on as usual.
+  if ($from.index(depth - 1) !== $from.node(depth - 1).childCount - 1) return false;
+  const after = $from.after(depth - 1);
+  const tr = state.tr;
+  const next = tr.doc.resolve(after).nodeAfter;
+  if (!next?.isTextblock || next.content.size > 0) tr.insert(after, nodeType('paragraph').create());
+  dispatch?.(tr.setSelection(Selection.near(tr.doc.resolve(after + 1), 1)).scrollIntoView());
+  return true;
+};
+
+/**
+ * Normal text: a code block, definition list, figure or quotation around the cursor goes, its words stay.
  * Returns whether something was changed.
  */
 export function plainBlock(view: EditorView): boolean {
   const tr = view.state.tr;
-  const done = uncode(tr, view.state) || undefine(tr, view.state) || unquote(tr, view.state);
+  const done =
+    uncode(tr, view.state) ||
+    undefine(tr, view.state) ||
+    unfigure(tr, view.state) ||
+    unquote(tr, view.state);
   if (done) view.dispatch(closeHistory(tr).scrollIntoView());
   return done;
 }
@@ -305,6 +407,7 @@ registerCommand('insert.lineBreak', (view) => {
   });
   return OK;
 });
+registerCommand('insert.figure', insertFigure);
 registerCommand('style.definitionList', toggleDefinitionList);
 registerCommand('style.quote', toggleQuote);
 registerCommand('style.code', toggleCode);
@@ -312,6 +415,6 @@ registerCommand('style.code', toggleCode);
 registerPlugin(() =>
   keymap({
     'Shift-Enter': breakLine,
-    Enter: enterInDefinitionList,
+    Enter: chainCommands(leaveCaption, enterInDefinitionList),
   }),
 );

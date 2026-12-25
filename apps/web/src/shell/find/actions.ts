@@ -29,6 +29,8 @@ interface FindDeps {
     docId: string,
     edit: (item: ItemDocument) => ItemDocument | null,
     changeKey: string,
+    /** What Undo and Redo of the step say (`editor.page.undo.replaceAll`). */
+    undoName?: string,
   ) => boolean;
   announce: (text: string) => void;
   focusDocument: () => void;
@@ -547,7 +549,12 @@ export function createFindActions(deps: FindDeps) {
       sayAction(editorT(kept > 0 ? 'find.said.notReplaced' : 'find.said.refused'));
       return null;
     }
-    deps.replaceItem(found.docId, () => done.doc, key);
+    deps.replaceItem(
+      found.docId,
+      () => done.doc,
+      key,
+      key === 'find.replaceAll' ? 'editor.page.undo.replaceAll' : 'editor.page.undo.replace',
+    );
     last = {
       where: 'page',
       docId: found.docId,

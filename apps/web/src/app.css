@@ -1135,6 +1135,15 @@ input[data-invalid='true'] {
   border-radius: var(--qe-radius);
 }
 
+/* The tick of Mark correct takes its room in both states: marking an answer does not move the row. */
+.qe-ix .qe-ix-mark-tick {
+  margin-inline-end: 0.25em;
+}
+
+.qe-ix .qe-ix-mark[aria-pressed='false'] .qe-ix-mark-tick {
+  visibility: hidden;
+}
+
 /* In a popover the button has the colours of the popover, not of the sheet (user test #13). */
 .qe-ix-pop .qe-ix-add {
   font: inherit;

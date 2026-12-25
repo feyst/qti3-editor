@@ -122,6 +122,8 @@ export interface ConvertOptions {
    * ADR 0067). A toolName the 2.x item has is always kept; without this option nothing is set.
    */
   tool?: { readonly name: string; readonly version: string };
+  /** Item outcomes a test of the same package needs to stay whole numbers. */
+  readonly keepInteger?: ReadonlySet<string>;
   /** Keeps rules that are incomplete, for samples of one element (the mapping test). */
   readonly keepBrokenRules?: boolean;
 }
@@ -257,7 +259,7 @@ export function convertQti2(
     keepRules(ctx, converted, dropped);
   }
 
-  reportOutcomes(ctx, root, floatOutcomes(converted));
+  reportOutcomes(ctx, root, floatOutcomes(converted, options.keepInteger));
 
   sourceErrors(ctx, root, converted);
 

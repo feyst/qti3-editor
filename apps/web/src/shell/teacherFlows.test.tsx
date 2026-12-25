@@ -3,12 +3,14 @@
 // 2026-12-19) as state: what the e2e flows found once, kept here so the flows can stay short.
 import { cp } from '@qti3-editor/qti-model';
 import { testOutline } from '@qti3-editor/editor';
-import { zipPackage } from '@qti3-editor/platform';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PackagePanel } from './PackagePanel';
-import { activeDoc } from './store';
+import { activeDoc, type Doc } from './store';
+import { AddQuestionsDialog } from './test/AddQuestionsDialog';
 import { plainTitle } from './test/format';
+import { useTestStore } from './test/state';
 import { createNewTest } from './test/testDocs';
 import { createTestRuntime } from './testing';
 
@@ -277,5 +279,51 @@ describe('the words of a new test (walkthrough toets #10)', () => {
       expect(title).toMatch(/^Part \d+$/);
       expect(title).not.toMatch(/part-\d|^p\d+$/i);
     }
+  });
+});
+
+describe('[ADR 0057 | impl§6.1] a new test next to an open package', () => {
+  it('[ADR 0057 | info§4.4 | asi-3.0.1] Add items puts the questions in the order ticked; Save writes the test into the package without a dialog', async () => {
+    const { runtime, controller, wrapper } = createTestRuntime();
+    const item = (n: number) =>
+      `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="q${String(n)}" title="Question ${String(n)}" adaptive="false" time-dependent="false" xml:lang="en"><qti-item-body><p>Q</p></qti-item-body></qti-assessment-item>`;
+    controller.disk.set(
+      '/Documents/Exam.zip',
+      zipPackage(
+        createPackageData([
+          textFile('imsmanifest.xml', '<manifest/>'),
+          textFile('items/q1.xml', item(1)),
+          textFile('items/q2.xml', item(2)),
+        ]),
+      ),
+    );
+    controller.nextPick('/Documents/Exam.zip');
+    await runtime.controller.openPackage('file');
+    const id = runtime.controller.newTest();
+    expect(runtime.store.getState().docs.find((d) => d.id === id)?.attrs.title).toBe('New test');
+    const doc = () => {
+      const found = useTestStore.getState().docs[id]?.doc;
+      if (!found) throw new Error('no test');
+      return found;
+    };
+    const rows = () => testOutline.outlineRows(doc(), { show: 'all', collapsed: new Set() });
+    const section = rows().find((r) => r.kind === 'section');
+    if (!section) throw new Error('no section');
+    render(<AddQuestionsDialog doc={{ id } as Doc} at={section.path} onClose={() => undefined} />, {
+      wrapper,
+    });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Question 2/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Question 1/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(rows().flatMap((r) => (r.href ? [r.href] : []))).toEqual([
+      'items/q2.xml',
+      'items/q1.xml',
+    ]);
+
+    await act(() => runtime.controller.save());
+    expect(runtime.store.getState().dialog).toBeNull();
+    const written = unzipPackage(controller.disk.get('/Documents/Exam.zip') ?? new Uint8Array());
+    const file = written.files.find((f) => f.path === 'new-test.xml');
+    expect(new TextDecoder().decode(file?.bytes)).toMatch(/identifier="q2"[\s\S]*identifier="q1"/);
   });
 });

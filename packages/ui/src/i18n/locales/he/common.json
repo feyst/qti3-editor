@@ -1,0 +1,787 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "אין מסמך פתוח. כדי להתחיל, יש ליצור פריט חדש או לפתוח פריט קיים."
+  },
+  "regions": {
+    "menubar": "תפריט ראשי",
+    "toolbar": "עריכה והוספה",
+    "tabs": "מסמכים פתוחים",
+    "package": "חבילה",
+    "document": "מסמך",
+    "properties": "מאפיינים",
+    "result": "תוצאה",
+    "problems": "בעיות",
+    "statusBar": "שורת מצב"
+  },
+  "common": {
+    "close": "סגירה",
+    "cancel": "ביטול",
+    "ok": "אישור",
+    "none": "— ללא",
+    "unsavedChanges": "שינויים שלא נשמרו",
+    "closeTab": "סגירת {{title}}",
+    "moreTabs": "כרטיסיות נוספות",
+    "closeDocument": "סגירת {{title}}",
+    "gotIt": "הבנתי"
+  },
+  "menu": {
+    "collapsed": "תפריט",
+    "focusMenubar": "שורת התפריטים",
+    "file": {
+      "title": "קובץ",
+      "new": "פריט חדש",
+      "newMenu": {
+        "title": "חדש",
+        "item": "פריט",
+        "multipleChoice": "רב-ברירה",
+        "stimulus": "טקסט משותף",
+        "test": "מבחן",
+        "emptyPackage": "חבילה ריקה"
+      },
+      "open": "פתיחה…",
+      "openAny": "פתיחת קובץ או חבילה…",
+      "openFolder": "פתיחת תיקיית חבילה…",
+      "openRecent": "פתיחת קובץ אחרון",
+      "noRecent": "לא נפתח דבר לאחרונה",
+      "save": "שמירה",
+      "download": "הורדת החבילה (.zip)",
+      "saveAs": "שמירה בשם…",
+      "saveAsFolder": "שמירה כתיקייה…",
+      "saveAsSingle": "שמירה כשאלה בודדת…",
+      "exportDelivery": "ייצוא להפעלת מבחן…",
+      "exportMenu": {
+        "title": "ייצוא",
+        "item": "פריט זה כקובץ .xml…"
+      },
+      "packageProperties": "מאפייני חבילה…",
+      "checkPackage": "בדיקת החבילה",
+      "close": "סגירת המסמך",
+      "closePackage": "סגירת החבילה",
+      "newWindow": "חלון חדש",
+      "exit": "יציאה"
+    },
+    "edit": {
+      "title": "עריכה",
+      "undo": "ביטול פעולה",
+      "undoTyping": "ביטול הקלדה",
+      "redo": "ביצוע חוזר",
+      "redoTyping": "ביצוע חוזר של הקלדה",
+      "cut": "גזירה",
+      "copy": "העתקה",
+      "paste": "הדבקה",
+      "editXml": "עריכת ה-XML של הבחירה…",
+      "pastePlain": "הדבקה כטקסט פשוט",
+      "find": "חיפוש…",
+      "findNext": "חיפוש הבא",
+      "findPrevious": "חיפוש הקודם",
+      "replace": "החלפה…",
+      "findInPackage": "חיפוש בכל החבילה…",
+      "settings": "הגדרות…",
+      "moveUp": "הזזה למעלה",
+      "moveDown": "הזזה למטה"
+    },
+    "view": {
+      "title": "תצוגה",
+      "page": "עמוד",
+      "structure": "מבנה",
+      "xml": "XML",
+      "scoring": "ניקוד",
+      "preview": "תצוגה מקדימה",
+      "sharedSheet": "טקסטים משותפים וכלים",
+      "packageList": "רשימת תכולה",
+      "panelsMenu": {
+        "title": "חלוניות",
+        "package": "חבילה",
+        "properties": "מאפיינים",
+        "problems": "בעיות"
+      },
+      "nextRegion": "האזור הבא",
+      "previousRegion": "האזור הקודם",
+      "showHidden": "הצגת רכיבים מוסתרים",
+      "showQtiNames": "הצגת שמות QTI",
+      "whoSees": "מי רואה מה",
+      "themeMenu": {
+        "title": "ערכת נושא",
+        "system": "כמו במערכת",
+        "light": "בהירה",
+        "dark": "כהה"
+      },
+      "darkPage": "עמוד כהה",
+      "darkPageWhy": "רק בערכת הנושא הכהה.",
+      "readAloud": "הקראה",
+      "outlineMenu": {
+        "title": "מתאר המבחן",
+        "showAll": "הצגת הכל",
+        "showHeadings": "הצגת חלקים ומקטעים בלבד",
+        "showSettings": "הצגת הגדרות"
+      },
+      "interfaceLarger": "גודל הממשק: גדול יותר",
+      "interfaceSmaller": "גודל הממשק: קטן יותר",
+      "interfaceReset": "גודל הממשק: איפוס"
+    },
+    "insert": {
+      "title": "הוספה",
+      "picture": "תמונה…",
+      "table": "טבלה…",
+      "equation": "משוואה",
+      "media": "שמע או וידאו…",
+      "link": "קישור…",
+      "glossary": "מונח במילון המונחים…",
+      "include": "הוספה מקובץ…",
+      "question": {
+        "title": "שאלה",
+        "multipleChoice": "רב-ברירה",
+        "shortAnswer": "תשובה קצרה",
+        "longAnswer": "תשובה ארוכה",
+        "dropdown": "רשימה נפתחת בטקסט",
+        "order": "סידור לפי הסדר",
+        "match": "התאמת זוגות",
+        "associate": "חיבור זוגות",
+        "gapMatch": "גרירת מילים למקומות ריקים",
+        "hottext": "בחירת מילים בטקסט",
+        "hotspot": "לחיצה על אזורים בתמונה",
+        "selectPoint": "לחיצה על נקודה בתמונה",
+        "positionObject": "מיקום עצם על תמונה",
+        "graphicOrder": "סידור אזורים בתמונה לפי הסדר",
+        "graphicAssociate": "חיבור אזורים בתמונה",
+        "graphicGapMatch": "גרירת תמונות אל תמונה",
+        "pci": "שאלה מותאמת אישית",
+        "drawing": "ציור על תמונה",
+        "upload": "העלאת קובץ",
+        "slider": "מחוון",
+        "hintButton": "לחצן רמז",
+        "group": {
+          "choose": "בחירה",
+          "write": "כתיבה",
+          "orderMatch": "סידור והתאמה",
+          "picture": "על תמונה",
+          "other": "אחר"
+        },
+        "hint": {
+          "multipleChoice": "התלמידים בוחרים תשובה אחת או יותר מתוך התשובות שמוצעות להם.",
+          "dropdown": "מילה בטקסט הופכת לרשימה שבוחרים ממנה.",
+          "hottext": "התלמידים לוחצים על המילים בטקסט שמתאימות לשאלה.",
+          "slider": "התלמידים מזיזים מחוון אל מספר.",
+          "shortAnswer": "תשובה קצרה בתיבה: מילה או מספר.",
+          "longAnswer": "טקסט ארוך יותר שבודקים ידנית.",
+          "order": "התלמידים מסדרים את התשובות בסדר הנכון.",
+          "match": "התלמידים מתאימים כל פריט לפריט מרשימה אחרת.",
+          "associate": "התלמידים מחברים את הפריטים ששייכים זה לזה.",
+          "gapMatch": "התלמידים גוררים מילים אל המקומות הריקים בטקסט.",
+          "hotspot": "התלמידים לוחצים על האזורים הנכונים בתמונה.",
+          "selectPoint": "התלמידים לוחצים על נקודה אחת בתמונה.",
+          "positionObject": "התלמידים ממקמים עצם במקום הנכון בתמונה.",
+          "graphicOrder": "התלמידים מסדרים אזורים בתמונה לפי הסדר.",
+          "graphicAssociate": "התלמידים מחברים אזורים בתמונה.",
+          "graphicGapMatch": "התלמידים גוררים תמונות למקומות בתמונה.",
+          "drawing": "התלמידים מציירים על תמונה.",
+          "upload": "התלמידים מגישים קובץ.",
+          "pci": "שאלה שמריצה סקריפט משלה. למשתמשים מומחים.",
+          "hintButton": "לחצן שהתלמידים לוחצים עליו כדי לבקש רמז."
+        }
+      },
+      "feedbackMenu": {
+        "title": "משוב",
+        "add": "הוספת משוב…",
+        "inline": "משוב בתוך הטקסט",
+        "block": "בלוק משוב",
+        "modal": "משוב בחלון קופץ"
+      },
+      "moreMenu": {
+        "title": "עוד",
+        "object": "עצם מוטבע (ישן)…",
+        "custom": "שאלה מותאמת אישית (הוצאה משימוש)…"
+      },
+      "rubric": "הוראות לתפקיד…",
+      "templateMenu": {
+        "title": "משתנה לפי תלמיד",
+        "block": "טקסט שמוצג רק כאשר…",
+        "inline": "מילים שמוצגות רק כאשר… (בתוך משפט)",
+        "printed": "ערך מוגרל…",
+        "printedInTest": "ערך של המבחן…"
+      },
+      "stimulus": "טקסט משותף…",
+      "stimulusMake": "יצירת טקסט משותף…",
+      "toolsMenu": {
+        "title": "כלי לתלמידים",
+        "calculator": "מחשבון",
+        "ruler": "סרגל",
+        "protractor": "מד זווית",
+        "other": "כלי אחר…"
+      }
+    },
+    "format": {
+      "title": "עיצוב",
+      "bold": "מודגש",
+      "italic": "נטוי",
+      "underline": "קו תחתון",
+      "subscript": "כתב תחתי",
+      "superscript": "כתב עילי",
+      "styleMenu": {
+        "title": "סגנון פסקה",
+        "normal": "טקסט רגיל",
+        "heading": "כותרת",
+        "bulleted": "רשימת תבליטים",
+        "numbered": "רשימה ממוספרת",
+        "indent": "הורדת הפריט ברמה אחת",
+        "outdent": "העלאת הפריט ברמה אחת"
+      },
+      "language": "שפת הבחירה…",
+      "classes": "מחלקות סגנון…",
+      "speechMenu": {
+        "title": "דיבור",
+        "pronounce": "הגייה כ…",
+        "pause": "השהיה",
+        "emphasis": "הדגשה"
+      },
+      "screenReaderLabel": "תווית לקורא מסך…",
+      "moreMenu": {
+        "title": "עיצוב נוסף",
+        "abbr": "קיצור",
+        "dfn": "הגדרה",
+        "cite": "ציטוט (שם של יצירה)",
+        "q": "מובאה קצרה…",
+        "kbd": "קלט מקלדת",
+        "samp": "פלט מחשב",
+        "var": "שם משתנה",
+        "bdi": "בידוד כיוון הטקסט",
+        "bdo": "עקיפת כיוון הטקסט…",
+        "small": "טקסט קטן יותר",
+        "b": "מודגש, ללא הטעמה",
+        "i": "נטוי, ללא הטעמה",
+        "html_label": "תווית של שדה",
+        "ruby": "הערת רובי…",
+        "collapsible": "טקסט מתקפל",
+        "oldMenu": {
+          "title": "HTML ישן",
+          "big": "טקסט גדול יותר",
+          "tt": "טקסט מכונת כתיבה",
+          "acronym": "ראשי תיבות"
+        }
+      },
+      "makeGap": "יצירת מקום ריק",
+      "makeDropdown": "יצירת רשימה נפתחת",
+      "makeAnswerBox": "יצירת תיבת תשובה",
+      "makeSelectable": "הפיכה לניתן לבחירה",
+      "itemStylesheets": "גיליונות סגנונות של הפריט…",
+      "tableMenu": {
+        "title": "טבלה",
+        "rowAbove": "הוספת שורה מעל",
+        "rowBelow": "הוספת שורה מתחת",
+        "columnLeft": "הוספת עמודה משמאל",
+        "columnRight": "הוספת עמודה מימין",
+        "deleteRow": "מחיקת שורה",
+        "deleteColumn": "מחיקת עמודה",
+        "selectCell": "בחירת תא",
+        "selectRow": "בחירת שורה",
+        "selectColumn": "בחירת עמודה",
+        "selectTable": "בחירת טבלה",
+        "merge": "מיזוג תאים",
+        "mergeRight": "מיזוג התא עם התא שמימין",
+        "mergeBelow": "מיזוג התא עם התא שמתחת",
+        "split": "פיצול תא",
+        "headerColumn": "עמודת כותרת: הפעלה או כיבוי",
+        "delete": "מחיקת טבלה"
+      }
+    },
+    "item": {
+      "title": "פריט",
+      "check": "בדיקת הפריט",
+      "tryIt": "התנסות",
+      "nextProblem": "הבעיה הבאה",
+      "previousProblem": "הבעיה הקודמת",
+      "scoring": "ניקוד…",
+      "draws": "הגרלות",
+      "drawAgain": "הגרלה חוזרת",
+      "showDraw": "הצגת הערכים של הגרלה",
+      "calculateScore": "חישוב הציון",
+      "wrapRule": "הכנסת הכלל לתוך אם … אחרת",
+      "readRule": "הקראת כלל זה",
+      "insertFunction": "הוספת פונקציה…",
+      "changeType": "שינוי סוג השאלה…",
+      "feedback": "משוב…",
+      "accessibility": "נגישות…",
+      "settings": "מאפייני פריט…",
+      "metadata": "מטא-נתונים…",
+      "markDraft": "הגדרת מצב התווית כטיוטה",
+      "advancedMenu": {
+        "title": "מתקדם",
+        "variables": "משתנים",
+        "responseProcessing": "עיבוד תשובות",
+        "templateProcessing": "כללים לפני השאלה",
+        "catalog": "קטלוג",
+        "companion": "כלים לתלמידים"
+      }
+    },
+    "help": {
+      "title": "עזרה",
+      "help": "עזרה עבור $t(app.name)",
+      "search": "חיפוש פקודות והגדרות…",
+      "shortcuts": "קיצורי מקשים",
+      "spec": "מפרט QTI 3 (נפתח באתר של 1EdTech)",
+      "checkUpdates": "בדיקת עדכונים…",
+      "about": "אודות $t(app.name)"
+    },
+    "contextMenu": "תפריט הקשר"
+  },
+  "toolbar": {
+    "save": "שמירה",
+    "saveText": "שמירה",
+    "download": "הורדת החבילה (.zip)",
+    "downloadText": "הורדה",
+    "undo": "ביטול פעולה",
+    "undoTyping": "ביטול הקלדה",
+    "redo": "ביצוע חוזר",
+    "redoTyping": "ביצוע חוזר של הקלדה",
+    "paragraphStyle": "סגנון פסקה",
+    "bold": "מודגש",
+    "italic": "נטוי",
+    "underline": "קו תחתון",
+    "bulletedList": "רשימת תבליטים",
+    "picture": "תמונה",
+    "table": "טבלה",
+    "equation": "משוואה",
+    "insertQuestion": "הוספת שאלה",
+    "check": "בדיקה",
+    "preview": "תצוגה מקדימה"
+  },
+  "context": {
+    "multipleChoice": "רב-ברירה",
+    "markCorrect": "סימון כנכונה",
+    "addAnswer": "הוספת תשובה",
+    "moveUp": "הזזה למעלה",
+    "moveDown": "הזזה למטה",
+    "fromSelection": "יצירה מהטקסט שנבחר"
+  },
+  "search": {
+    "title": "חיפוש פקודות והגדרות",
+    "placeholder": "חיפוש פקודות…",
+    "noResults": "לא נמצא דבר.",
+    "results_one": "תוצאה אחת",
+    "results_two": "{{count}} תוצאות",
+    "results_other": "{{count}} תוצאות",
+    "kind": {
+      "command": "פקודה",
+      "property": "הגדרה",
+      "structure": "מבנה"
+    }
+  },
+  "start": {
+    "title": "התחלה",
+    "new": "חדש",
+    "open": "פתיחה",
+    "openButton": "פתיחת קובץ או חבילה…",
+    "recent": "אחרונים",
+    "noRecent": "לא נפתח דבר לאחרונה.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "קובץ Zip",
+      "folder": "תיקייה",
+      "xml": "שאלה בודדת"
+    },
+    "recoveredIn": "{{name}} (בתוך {{package}})",
+    "recoveredMore": "{{names}} ועוד {{count}}",
+    "kept": "שמור בדפדפן זה",
+    "keptHelp": "העותקים האלה נשמרים בדפדפן זה, לא בתיקיית ההורדות שלך.",
+    "keptLastChange": "שינוי אחרון {{time}} · חדש יותר מההורדה האחרונה שלך",
+    "keptNotDownloaded": "שינוי אחרון {{time}} · עדיין לא הורד",
+    "recoveryPending": "עבודה שלא נשמרה מלפני רגע: {{names}}. אפשר יהיה לפתוח אותה בעוד כמה שניות.",
+    "recoveredTitle": "שוחזר: {{title}}",
+    "recoveredText": "העבודה הזו הייתה פתוחה ולא נשמרה כשהעורך נסגר בפעם האחרונה. עותק משוחזר זמין.",
+    "openRecovered": "פתיחת הגרסה המשוחזרת",
+    "discard": "מחיקה",
+    "goodToKnow": "טוב לדעת",
+    "goodToKnowText": "העבודה שלך נשמרת בקבצים שמערכות מבחנים אחרות יכולות לקרוא (QTI 3). תמיד אפשר לשמור עבודה שלא הושלמה; בעיות מוצגות ברשימה וחוסמות רק את הייצוא.",
+    "tiles": {
+      "item": "פריט",
+      "itemHint": "עמוד ריק לשאלה אחת או יותר",
+      "multipleChoice": "רב-ברירה",
+      "shortAnswer": "תשובה קצרה",
+      "test": "מבחן",
+      "stimulus": "טקסט משותף",
+      "emptyPackage": "חבילה ריקה"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "פריט ללא כותרת",
+    "untitledItem": "פריט ללא כותרת",
+    "placeholder": "יש להקליד כאן את טקסט השאלה.",
+    "paragraphLabel": "טקסט הפריט",
+    "howAnswer": "איך התלמידים יענו?",
+    "answerRow": "סוגי תשובות",
+    "multipleChoice": "רב-ברירה",
+    "shortAnswer": "תשובה קצרה",
+    "putInOrder": "סידור לפי הסדר",
+    "matchPairs": "התאמת זוגות",
+    "allTypes": "כל סוגי השאלות…",
+    "prompt": "שאלה",
+    "promptPlaceholder": "להקליד את השאלה",
+    "answerLabel": "תשובה {{letter}}",
+    "answerPlaceholder": "להקליד תשובה",
+    "correct": "✓ נכונה",
+    "markCorrect": "סימון כנכונה",
+    "addAnswer": "הוספת תשובה",
+    "structureTitle": "מבנה הפריט",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "סימון כנכונה, תשובה {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "חזרה לעריכה",
+    "startAgain": "התחלה מחדש",
+    "bar": "תצוגה מקדימה",
+    "noQuestion": "עדיין אין שאלה להתנסות בה.",
+    "submit": "הגשה",
+    "player": {
+      "adjustedContext": "הנגן הזה לא יכול לקרוא ערכים מבחוץ. בתצוגה המקדימה הוא קיבל אותם כערכים קבועים: {{list}}.",
+      "adjustedUndeclared": "השאלה משתמשת בשמות שהיא לא מצהירה עליהם: {{list}}. הנגן קיבל אותם ללא ערך, כדי שלא ייעצר.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} ללא ערך",
+      "adjustedPicture": "הנגן הזה ממקם אזורים ועצמים רק על תמונה בתבנית משלו. בתצוגה המקדימה הוא קיבל את התמונה של השאלה בתבנית הזו.",
+      "adjustedObject_one": "{{list}} לא מוצג בתצוגה המקדימה: רק תמונות אפשר להציג כעצם.",
+      "adjustedObject_two": "{{list}} לא מוצגים בתצוגה המקדימה: רק תמונות אפשר להציג כעצם.",
+      "adjustedObject_other": "{{list}} לא מוצגים בתצוגה המקדימה: רק תמונות אפשר להציג כעצם.",
+      "adjustedUnchanged": "השאלה עצמה לא שונתה.",
+      "logged_one": "בהפעלה הזו, התצוגה המקדימה ניקדה ניסיון אחד אחרת מהעורך. יש לבדוק את הניקוד של השאלה.",
+      "logged_two": "בהפעלה הזו, התצוגה המקדימה ניקדה {{count}} ניסיונות אחרת מהעורך. יש לבדוק את הניקוד של השאלה.",
+      "logged_other": "בהפעלה הזו, התצוגה המקדימה ניקדה {{count}} ניסיונות אחרת מהעורך. יש לבדוק את הניקוד של השאלה."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "בחירה",
+      "item": "פריט",
+      "test": "מבחן",
+      "sharedText": "טקסט משותף",
+      "package": "חבילה",
+      "accessibility": "נגישות"
+    },
+    "nothing": "לא נבחר דבר.",
+    "itemProperties": "מאפייני פריט",
+    "breadcrumb": "בחירה",
+    "section": {
+      "general": "כללי",
+      "scoring": "ניקוד",
+      "itemAttributes": "פריט",
+      "language": "שפה"
+    },
+    "item": {
+      "title": "כותרת",
+      "label": "תווית לשימוש אישי",
+      "labelHint": "מערכות מסוימות מציגות אותה ברשימות. התלמידים לא רואים אותה.",
+      "language": "שפה",
+      "adaptive": "התלמידים יכולים להגיש יותר מפעם אחת (מסתגל)",
+      "adaptiveHint": "הניקוד קובע מתי השאלה הסתיימה. לחצני רמז וניסיון חוזר דורשים את זה.",
+      "tryAgain": "אחרי תשובה שגויה, התלמידים יכולים לנסות שוב",
+      "tryAgainOff": "כבוי: התשובה הראשונה שמוגשת מסיימת את השאלה.",
+      "tryAgainOn": "משוב על התשובה מוצג רק לניסיון האחרון; רמז נשאר. הפריט מסתגל.",
+      "tryAgainEndsRight": "השאלה מסתיימת כשכל התשובות נכונות.",
+      "tryAgainEndsLimit_one": "השאלה מסתיימת כשכל התשובות נכונות, או אחרי ניסיון אחד.",
+      "tryAgainEndsLimit_two": "השאלה מסתיימת כשכל התשובות נכונות, או אחרי {{count}} ניסיונות.",
+      "tryAgainEndsLimit_other": "השאלה מסתיימת כשכל התשובות נכונות, או אחרי {{count}} ניסיונות.",
+      "tryAgainOwnRules": "לניקוד יש כללים משלו, ולכן אי אפשר להגדיר את זה כאן. יש לחזור קודם לניקוד הרגיל בתצוגת הניקוד.",
+      "tryAgainTurnedOn": "התלמידים יכולים לנסות שוב אחרי תשובה שגויה. הפריט מסתגל עכשיו. Ctrl+Z מבטל את זה.",
+      "tryAgainTurnedOff": "התלמידים שוב מגישים פעם אחת בלבד: התשובה הראשונה מסיימת את השאלה.",
+      "tryAgainLimit": "עצירה אחרי",
+      "tryAgainUntilRight": "ללא הגבלה: עד שהכל נכון",
+      "tryAgainAttempts_one": "ניסיון אחד",
+      "tryAgainAttempts_two": "{{count}} ניסיונות",
+      "tryAgainAttempts_other": "{{count}} ניסיונות",
+      "tryAgainNoLimit": "ללא הגבלה, תלמיד שאף פעם לא עונה נכון לא יכול לסיים את השאלה.",
+      "timeDependent": "תלוי זמן",
+      "toolName": "שם הכלי",
+      "toolVersion": "גרסת הכלי",
+      "titleRequired": "יש לתת לפריט כותרת כדי שאפשר יהיה למצוא אותו בחבילה.",
+      "titleHint": "מוצגת בחלונית החבילה ובמבנה המבחנים. אם היא נשארת ריקה, הכרטיסייה וחלונית החבילה משתמשות בשורה הראשונה של השאלה."
+    },
+    "choice": {
+      "maxChoices": "מספר תשובות מרבי",
+      "maxChoicesHint": "0 מאפשר לתלמידים לבחור כמה תשובות שירצו.",
+      "minChoices": "מספר תשובות מזערי",
+      "shuffle": "ערבוב התשובות",
+      "correctAnswer": "תשובה נכונה",
+      "noCorrect": "— לא נבחרה",
+      "points": "נקודות",
+      "answerName": "שם התשובה"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "תצוגת ה-XML מציגה את הפריט כולו. כדי לראות את המאפיינים של מה שנבחר, יש לחזור לעמוד."
+  },
+  "problems": {
+    "title": "בעיות",
+    "close": "סגירת חלונית הבעיות",
+    "none": "אין בעיות בפריט זה.",
+    "severity": {
+      "error": "שגיאה",
+      "warning": "אזהרה",
+      "note": "עצה"
+    },
+    "todo": "לביצוע",
+    "noCorrect": "התלמידים לעולם לא יוכלו לקבל את הנקודה הזו.",
+    "noCorrectPlace": "רב-ברירה, אין תשובה נכונה",
+    "emptyPrompt": "התלמידים לא יידעו מה לענות.",
+    "emptyPromptPlace": "רב-ברירה, שאלה",
+    "emptyAnswer": "אי אפשר להבחין בין תשובה ריקה לבין התשובות האחרות.",
+    "emptyAnswerPlace": "רב-ברירה, תשובה {{letter}}",
+    "titleMissing": "בלי כותרת קשה למצוא את הפריט הזה בחבילה.",
+    "titleMissingPlace": "פריט, כותרת"
+  },
+  "status": {
+    "more": "מצב",
+    "region": "שורת מצב",
+    "position": "פריט {{n}} מתוך {{total}}",
+    "positionStimulus": "טקסט משותף {{n}} מתוך {{total}}",
+    "positionTest": "מבחן {{n}} מתוך {{total}}",
+    "noDocument": "אין מסמך",
+    "todo": "{{count}} לביצוע",
+    "problemsHint": "מציג אותן בחלונית הבעיות",
+    "errors_one": "שגיאה אחת",
+    "errors_two": "{{count}} שגיאות",
+    "errors_other": "{{count}} שגיאות",
+    "warnings_one": "אזהרה אחת",
+    "warnings_two": "{{count}} אזהרות",
+    "warnings_other": "{{count}} אזהרות",
+    "tips_one": "עצה אחת",
+    "tips_two": "{{count}} עצות",
+    "tips_other": "{{count}} עצות",
+    "noProblems": "אין בעיות",
+    "views": "תצוגה",
+    "zoom": "מרחק מתצוגה {{percent}}%",
+    "language": "שפה",
+    "save": {
+      "never": "עדיין לא נשמר",
+      "saved": "נשמר {{time}}",
+      "dirty": "שינויים שלא נשמרו · שמורים לשחזור",
+      "dirtyNotKept": "שינויים שלא נשמרו",
+      "otherTabs": "נשמר · יש שינויים בכרטיסיות אחרות",
+      "partial_one": "נשמר {{time}} · שינוי אחד לא נשמר: {{reason}}",
+      "partial_two": "נשמר {{time}} · {{count}} שינויים לא נשמרו: {{reason}}",
+      "partial": "נשמר {{time}} · {{count}} שינויים לא נשמרו: {{reason}}",
+      "savedNoTime": "נשמר"
+    },
+    "kept": {
+      "never": "שמור בדפדפן זה · עדיין לא הורד",
+      "clean": "שמור בדפדפן זה · הורד {{time}}, ללא שינויים מאז",
+      "dirty_one": "שמור בדפדפן זה · שינוי אחד מאז ההורדה האחרונה ({{time}})",
+      "dirty_two": "שמור בדפדפן זה · {{count}} שינויים מאז ההורדה האחרונה ({{time}})",
+      "dirty_other": "שמור בדפדפן זה · {{count}} שינויים מאז ההורדה האחרונה ({{time}})",
+      "dirtyNever_one": "שמור בדפדפן זה · שינוי אחד, עדיין לא הורד",
+      "dirtyNever_two": "שמור בדפדפן זה · {{count}} שינויים, עדיין לא הורד",
+      "dirtyNever_other": "שמור בדפדפן זה · {{count}} שינויים, עדיין לא הורד"
+    },
+    "download": "הורדת .zip",
+    "view": {
+      "page": "עמוד",
+      "structure": "מבנה",
+      "xml": "XML",
+      "scoring": "ניקוד",
+      "preview": "תצוגה מקדימה"
+    },
+    "pageZoom": "מרחק מתצוגה של העמוד {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "שמירה",
+      "name": "שם",
+      "saveAs": "שמירה בשם",
+      "package": "קובץ אחד (.zip)",
+      "packageHelp": "הכל בקובץ אחד שאפשר לשתף או לפתוח שוב.",
+      "folder": "תיקיית קבצים",
+      "folderHelp": "תיקייה עם קבצים נפרדים. מתאים במיוחד לניהול גרסאות.",
+      "single": "שאלה זו בלבד (.xml)",
+      "singleHelp": "רק השאלה הזו, בלי חבילה. זמין רק כשיש שאלה אחת.",
+      "save": "שמירה"
+    },
+    "download": {
+      "title": "הורדת החבילה שלך",
+      "intro": "הדפדפן הזה לא יכול לשמור חזרה לקבצים שלך.",
+      "point1": "העבודה שלך נשמרת בדפדפן זה בזמן העריכה.",
+      "point2": "הורדת החבילה שומרת עותק .zip שאפשר לשמור, לשתף או לפתוח שוב.",
+      "fileName": "שם הקובץ",
+      "example": "יורד בשם: {{name}}",
+      "dontExplain": "לא להסביר זאת שוב במחשב זה",
+      "download": "הורדה"
+    },
+    "closeConfirm": {
+      "title": "לשמור את השינויים?",
+      "text": "ב-\"{{title}}\" יש שינויים שלא נשמרו.",
+      "save": "שמירה",
+      "dontSave": "לא לשמור",
+      "cancel": "ביטול",
+      "windowText": "באלה יש שינויים שלא נשמרו:",
+      "andMore_one": "ועוד אחד",
+      "andMore_two": "ועוד {{count}}",
+      "andMore_other": "ועוד {{count}}"
+    },
+    "closePackage": {
+      "text": "ב-\"{{name}}\" יש שינויים שלא נשמרו."
+    },
+    "closeBrowser": {
+      "title": "להוריד לפני הסגירה?",
+      "text_one": "שינוי אחד מאז ההורדה האחרונה שלך. גם אחרי הסגירה, העבודה שלך נשארת שמורה בדפדפן זה.",
+      "text_two": "{{count}} שינויים מאז ההורדה האחרונה שלך. גם אחרי הסגירה, העבודה שלך נשארת שמורה בדפדפן זה.",
+      "text_other": "{{count}} שינויים מאז ההורדה האחרונה שלך. גם אחרי הסגירה, העבודה שלך נשארת שמורה בדפדפן זה.",
+      "download": "הורדה…",
+      "close": "סגירה ושמירה בדפדפן",
+      "cancel": "ביטול"
+    },
+    "shortcuts": {
+      "title": "קיצורי מקשים",
+      "command": "פקודה",
+      "shortcut": "קיצור מקשים",
+      "none": "בתפריט בלבד"
+    },
+    "about": {
+      "title": "אודות $t(app.name)",
+      "text": "עורך בסגנון מעבד תמלילים לתוכן הערכה ב-QTI 3.0.1.",
+      "player": "התצוגה המקדימה מציגה שאלות באמצעות הנגן Citolab qti-components. נגן אחר עשוי להציג אותן אחרת."
+    },
+    "updates": {
+      "title": "בדיקת עדכונים",
+      "checking": "מחפש גרסה חדשה יותר…",
+      "latest": "הגרסה העדכנית ביותר כבר מותקנת.",
+      "found": "גרסה {{version}} זמינה.",
+      "notes": "מה חדש:",
+      "restart": "יש לשמור קודם את העבודה: $t(app.name) ייסגר ויופעל מחדש כדי להתקין את העדכון.",
+      "failed": "לא ניתן לבדוק אם יש עדכונים. יש לבדוק את החיבור לאינטרנט ולנסות שוב מאוחר יותר.",
+      "installing": "מוריד ומתקין את העדכון…",
+      "installFailed": "לא ניתן להתקין את העדכון. שום דבר לא השתנה.",
+      "install": "התקנה והפעלה מחדש",
+      "later": "מאוחר יותר"
+    }
+  },
+  "infobar": {
+    "label": "הודעה",
+    "browserCannotSave": "הדפדפן הזה לא יכול לשמור חזרה לקבצים שלך. העבודה שלך נשמרת בדפדפן זה; \"הורדת החבילה\" שומרת עותק .zip."
+  },
+  "package": {
+    "title": "חבילה",
+    "untitled": "חבילה ללא שם",
+    "notSavedYet": "עדיין לא נשמר",
+    "newInPackage": "חדש בחבילה זו",
+    "filter": "סינון פריטים",
+    "filterPlaceholder": "סינון פריטים",
+    "count": "{{shown}} מתוך {{total}}",
+    "items": "פריטים",
+    "stimuli": "טקסטים משותפים",
+    "tests": "מבחנים",
+    "media": "מדיה",
+    "properties": "מאפייני חבילה",
+    "draft": "טיוטה",
+    "empty": "אין דבר פתוח.",
+    "noMatches": "אין פריטים מתאימים.",
+    "where": {
+      "browser": "שמור בדפדפן זה",
+      "unsaved": "עדיין לא נשמר"
+    },
+    "sampleName": "מבחן בביולוגיה"
+  },
+  "structure": {
+    "question": "שאלה {{n}}",
+    "feedbackBlock": "בלוק משוב",
+    "feedbackInline": "משוב בתוך הטקסט",
+    "node": {
+      "item": "פריט",
+      "variables": "משתנים",
+      "itemText": "טקסט הפריט",
+      "responseProcessing": "עיבוד תשובות",
+      "templateProcessing": "כללים לפני השאלה",
+      "feedback": "משוב בחלון קופץ",
+      "stylesheets": "גיליונות סגנונות",
+      "catalog": "קטלוג",
+      "companion": "כלים לתלמידים",
+      "metadata": "מטא-נתונים"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "חבילת QTI או פריט QTI",
+      "zip": "חבילת QTI (.zip)",
+      "xml": "פריט QTI (.xml)"
+    },
+    "dialog": {
+      "openPackage": "פתיחה",
+      "openFolder": "פתיחת תיקיית חבילה",
+      "savePackage": "שמירה בשם",
+      "saveFolder": "שמירת תיקיית חבילה",
+      "exportPackage": "ייצוא להפעלת מבחן",
+      "saveReport": "שמירת הדוח"
+    },
+    "appMenu": {
+      "about": "אודות {{app}}",
+      "services": "שירותים",
+      "hide": "הסתרת {{app}}",
+      "hideOthers": "הסתרת האחרים",
+      "showAll": "הצגת הכל",
+      "quit": "יציאה מ-{{app}}",
+      "selectAll": "בחירת הכל",
+      "fullscreen": "מעבר למסך מלא",
+      "window": "חלון",
+      "minimize": "מזעור",
+      "maximize": "הגדלה"
+    }
+  },
+  "announce": {
+    "checkNone": "הבדיקה הסתיימה: אין בעיות.",
+    "checkDone": "הבדיקה הסתיימה: {{summary}}.",
+    "problem": "{{severity}} {{n}} מתוך {{total}}: {{message}}",
+    "moved": "תשובה {{letter}} הוזזה למקום {{n}} מתוך {{total}}."
+  },
+  "documentFailed": {
+    "title": "אי אפשר להציג את המסמך הזה",
+    "what": "משהו השתבש בעורך בזמן הצגת המסמך הזה. המסמכים האחרים שלך עדיין פועלים.",
+    "kept": "השינויים שלך עדיין שמורים לשחזור. אפשר לעיין ב-XML של המסמך הזה או לסגור אותו.",
+    "openXml": "פתיחה בתצוגת XML",
+    "close": "סגירה"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "משהו השתבש",
+      "what": "העורך נתקל בבעיה ואינו יכול להמשיך. כדי להמשיך יש לטעון אותו מחדש."
+    },
+    "packageList": {
+      "title": "אי אפשר להציג את תוכן החבילה",
+      "what": "משהו השתבש בעורך בזמן הצגת הרשימה. המסמך הפתוח שלך עדיין פועל."
+    },
+    "kept": "עבודה שלא נשמרה תוצע שוב אחרי הטעינה מחדש.",
+    "reload": "טעינה מחדש"
+  },
+  "shell": {
+    "commands": "פקודות",
+    "skipDocument": "דילוג אל המסמך",
+    "skipPackage": "דילוג אל החבילה",
+    "more": "עוד",
+    "package": "חבילה",
+    "properties": "מאפיינים",
+    "splitterHint": "גרירה משנה את הגודל; לחיצה כפולה מרחיבה או מצמצמת את החלונית עד הסוף",
+    "splitter": "שינוי גודל החלונית"
+  },
+  "settings": {
+    "title": "הגדרות",
+    "interfaceSize": "גודל הממשק",
+    "interfaceSizeHelp": "משנה את גודל כל הטקסט והפקדים של העורך. לעמוד יש מרחק מתצוגה משלו בשורת המצב.",
+    "theme": "ערכת נושא",
+    "close": "סגירה",
+    "language": "שפת האפליקציה",
+    "languageSystem": "כמו במערכת",
+    "languageSearch": "חיפוש שפות",
+    "languageNone": "לא נמצאה שפה.",
+    "languageNote": "ייכנס לתוקף בפעם הבאה שהעורך יופעל או שהעמוד ייטען מחדש. השפה של השאלות שלך לא משתנה."
+  },
+  "loadFailed": {
+    "title": "הטעינה נכשלה",
+    "text": "לא ניתן היה לטעון את החלק הזה של האפליקציה. יש לבדוק את החיבור, או לטעון מחדש את העמוד אם יצאה גרסה חדשה.",
+    "retry": "ניסיון חוזר"
+  }
+}

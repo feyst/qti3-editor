@@ -19,6 +19,7 @@ export {
   captionIsPlain,
   captionOf,
   hasBorders,
+  hasFooterRow,
   hasHeaderRow,
   tableHere,
   type TableHere,
@@ -36,6 +37,7 @@ export {
 export * from './texts';
 export * from './types';
 export * from './undoText';
+export * from './undoNameStep';
 export { stepIsTyping } from './undoKind';
 export * from './interactions';
 export * from './mediaSrc';

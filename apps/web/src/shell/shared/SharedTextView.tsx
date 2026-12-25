@@ -28,6 +28,7 @@ import { sharedReload } from './sharedReload';
 import { addStimulusMedia, withManifest } from './stimulusMedia';
 import { sheetChangeKey } from './state';
 import { st } from './texts';
+import { useLivePackage } from '../package/usePackageEdit';
 
 const openPackage = (controller: ShellController): cp.QtiPackage | null => {
   const data = controller.packageData();
@@ -72,13 +73,16 @@ export function SharedTextView({ doc }: { doc: Doc }) {
   // Re-read when the package changes (a new title in Properties, a new user): every change of
   // its files gives a new summary.
   const summary = useShellState((s) => s.pkg);
+  // The users as they read now: an item that includes the file and is not saved yet counts too
+  // (walkthrough 2026-12-25c, M2).
+  const live = useLivePackage();
   const info = useMemo(() => {
     const pkg = summary ? openPackage(controller) : null;
     const file = pkg ? flowFileOf(pkg, path) : null;
     if (!pkg || !file) return null;
     const { kind, title, lang } = file;
-    return { kind, title, lang, users: cp.usedBy(pkg, path).items };
-  }, [controller, path, summary]);
+    return { kind, title, lang, users: cp.usedBy(live?.pkg ?? pkg, path).items };
+  }, [controller, path, summary, live]);
   const readable = info !== null;
   // The file changed under the tab by a step of the package: read the page from it again.
   const reload = sharedReload.use(doc.id);
@@ -239,10 +243,15 @@ export function SharedTextView({ doc }: { doc: Doc }) {
   const heading = st(info.kind === 'fragment' ? 'view.headingFile' : 'view.heading', {
     title: info.title,
   });
+  // An included file is not a shared text: it is included, not used next to the items (M2).
+  const file = info.kind === 'fragment';
   const used =
     info.users.length === 0
-      ? st('view.usedByNone')
-      : st('view.usedBy', { count: info.users.length, names: names(info.users) });
+      ? st(file ? 'view.includedByNone' : 'view.usedByNone')
+      : st(file ? 'view.includedBy' : 'view.usedBy', {
+          count: info.users.length,
+          names: names(info.users),
+        });
 
   return (
     <div className="qe-to-text" data-shared-text-view>
@@ -253,7 +262,7 @@ export function SharedTextView({ doc }: { doc: Doc }) {
         {used}
       </p>
       <p id={helpId} className="qe-to-note">
-        {st('view.help')}
+        {st(file ? 'view.helpFile' : 'view.help')}
       </p>
       <div className="qe-pageview">
         <article className="qe-page" aria-label={heading} lang={info.lang || undefined}>

@@ -939,6 +939,8 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     page('table.setHeaderColumn'),
     onPageUnless('format.table.headerColumn'),
   );
+  bind('format.table.footerRow', page('table.setFooter'), onPageUnless('format.table.footerRow'));
+  bind('insert.figure', page('insert.figure'), onPage);
   bind('format.table.delete', page('table.delete'), onPageUnless('format.table.delete'));
   bind('format.style.normal', page('paragraph'), onPage);
   bind('format.style.heading', page('heading.1'), onPage);

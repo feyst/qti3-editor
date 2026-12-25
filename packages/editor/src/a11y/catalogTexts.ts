@@ -9,8 +9,12 @@ export const CATALOG_TEXTS = {
   'editor.catalog.block.paragraph': 'paragraph {{n}}',
   'editor.catalog.block.heading': 'heading {{n}}',
   'editor.catalog.block.other': 'this text',
+  'editor.catalog.block.text': 'the whole text',
   'editor.catalog.row.prompt': 'the question',
   'editor.catalog.row.answer': 'answer {{n}}',
+  'editor.catalog.row.choice': 'answer {{n}}',
+  'editor.catalog.row.word': 'selectable word {{n}}',
+  'editor.catalog.row.area': 'area {{n}}',
   // The 15 fixed supports in teacher words (kaart.md, Catalogus).
   'editor.catalog.support.sign-language': 'Sign language video',
   'editor.catalog.support.audio-description': 'Audio description',

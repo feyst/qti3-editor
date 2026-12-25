@@ -214,7 +214,8 @@
         "other": "Autre outil…"
       },
       "horizontalLine": "Ligne horizontale",
-      "lineBreak": "Saut de ligne"
+      "lineBreak": "Saut de ligne",
+      "figure": "Figure avec légende"
     },
     "format": {
       "title": "Format",
@@ -292,7 +293,8 @@
         "mergeBelow": "Fusionner avec la cellule du dessous",
         "split": "Fractionner la cellule",
         "headerColumn": "Activer ou désactiver la colonne d'en-tête",
-        "delete": "Supprimer le tableau"
+        "delete": "Supprimer le tableau",
+        "footerRow": "Activer ou désactiver la ligne de pied"
       }
     },
     "item": {
@@ -466,7 +468,8 @@
       "test": "Test",
       "sharedText": "Texte partagé",
       "package": "Paquet",
-      "accessibility": "Accessibilité"
+      "accessibility": "Accessibilité",
+      "includedFile": "Fichier inclus"
     },
     "nothing": "Rien n'est sélectionné.",
     "itemProperties": "Propriétés de l'item",
@@ -595,7 +598,8 @@
       "scoring": "Notation",
       "preview": "Aperçu"
     },
-    "pageZoom": "Zoom de la page {{percent}} %"
+    "pageZoom": "Zoom de la page {{percent}} %",
+    "positionFile": "Fichier inclus"
   },
   "dialog": {
     "save": {

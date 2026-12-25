@@ -1,5 +1,6 @@
 import { gapCursor } from '@tiptap/pm/gapcursor';
 import { describeUndo } from './undoText';
+import { undoNameOf } from './undoNameStep';
 import { undoKindPlugin } from './undoKind';
 import { isItemStep } from '../template/itemStep';
 import { JournalMarkStep, journalMarks } from '../template/journalMarkStep';
@@ -206,7 +207,14 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
         callbacks.onChange(next.doc, tr);
       // Undo and redo say what they took back or brought back (WCAG 4.1.3).
       const history = tr.getMeta('history$') as { redo?: boolean } | undefined;
-      if (history && tr.steps.length > 0)
+      const named = history && tr.steps.length > 0 ? undoNameOf(tr) : null;
+      if (history && named !== null)
+        callbacks.announce(
+          t(named, {
+            head: t(history.redo === true ? 'editor.page.undo.redone' : 'editor.page.undo.undone'),
+          }),
+        );
+      else if (history && tr.steps.length > 0)
         callbacks.announce(
           describeUndo(
             t,

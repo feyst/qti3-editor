@@ -16,7 +16,7 @@ export const INCLUDE_VIEW_TEXTS = {
   'include.dialog.title': 'Insert from file',
   'include.dialog.kind': 'Kind: Fragment (include)',
   'include.dialog.intro':
-    'The included file is shown here as if it were part of this text. It stays a file of its own in the package.',
+    'On the page it is one line with the name of the file; its text is under What it shows, next to the page. It stays a file of its own in the package.',
   'include.dialog.noPackage':
     'This item is not part of a package yet. Open or create a package first, then include a file.',
   'include.dialog.choose': 'Choose a file of the package',

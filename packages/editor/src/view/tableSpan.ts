@@ -38,6 +38,7 @@ export type TableSpanId =
   | 'table.merge'
   | 'table.clearCells'
   | 'table.setHeader'
+  | 'table.setFooter'
   | 'table.insertRow'
   | 'table.insertColumn'
   | 'table.deleteRow'
@@ -53,6 +54,7 @@ export const TABLE_SPAN_IDS: readonly string[] = [
   'table.merge',
   'table.clearCells',
   'table.setHeader',
+  'table.setFooter',
   'table.insertRow',
   'table.insertColumn',
   'table.deleteRow',
@@ -146,7 +148,8 @@ function mergeRightPlan(state: EditorState, plan: SpanPlan): SpanPlan | CommandR
 export function tableSpanCheck(state: EditorState, id: TableSpanId): CommandResult {
   const here = tableHere(state);
   if (!here) return refused('editor.page.cmd.table.notIn');
-  if (id === 'table.setColgroups' || id === 'table.setHeader') return OK;
+  if (id === 'table.setColgroups' || id === 'table.setHeader' || id === 'table.setFooter')
+    return OK;
   if (id === 'table.merge' || id === 'table.clearCells') return cellSelectionCheck(state, id);
   if (ROW_COLUMN_IDS.includes(id)) return rowColumnCheck(state, id);
   if (id === 'table.setHeaderColumn') {
@@ -777,6 +780,66 @@ registerCommand('table.setHeader', (view, env, args) => {
   commit(view, m, cursor);
   env.callbacks.announce(
     env.t(want ? 'editor.page.cmd.table.headerOn' : 'editor.page.cmd.table.headerOff'),
+  );
+  return OK;
+});
+
+/**
+ * The footer row (`tfoot`) on or off. On: the last body row moves into the footer; a cell that spans
+ * into it from above is cut there. A table with one body row gets a new, empty footer row instead.
+ * Off: the footer rows go back to the end of the body.
+ */
+registerCommand('table.setFooter', (view, env, args) => {
+  const here = tableHere(view.state);
+  if (!here) return fail(env, refused('editor.page.cmd.table.notIn'));
+  const m = modelOf(here.table, here.pos);
+  const footIndex = m.sections.findIndex((x) => x.type.name === 'table_foot');
+  const want = typeof args['on'] === 'boolean' ? args['on'] : footIndex < 0;
+  if (want === footIndex >= 0) return OK;
+  const cursor = cursorEntry(m, view)?.entry;
+  const bodyRows = m.rows.flatMap((r, i) =>
+    m.sections[r.section]?.type.name === 'table_body' ? [i] : [],
+  );
+  const last = bodyRows.at(-1);
+  if (last === undefined) return fail(env, refused('editor.page.cmd.table.noBodyRows'));
+  if (want) {
+    const row = m.rows[last];
+    if (!row) return OK;
+    m.sections.push(nodeType('table_foot').create(null, []));
+    const section = m.sections.length - 1;
+    if (bodyRows.length > 1) {
+      for (const e of [...m.entries]) {
+        if (e.row >= last || e.row + e.rowspan <= last) continue;
+        m.entries.push({
+          node: emptyLike(e.node),
+          row: last,
+          column: e.column,
+          colspan: e.colspan,
+          rowspan: e.row + e.rowspan - last,
+        });
+        e.rowspan = last - e.row;
+      }
+      m.rows[last] = { node: row.node, section };
+    } else {
+      m.rows.push({ node: row.node.type.create({ ...row.node.attrs, id: null }), section });
+      for (let column = 0; column < m.width; column += 1)
+        m.entries.push({
+          node: nodeType('table_cell').createAndFill() as PMNode,
+          row: m.rows.length - 1,
+          column,
+          colspan: 1,
+          rowspan: 1,
+        });
+    }
+  } else {
+    const bodyIndex = m.rows[last]?.section ?? 0;
+    m.rows = m.rows.map((r) =>
+      r.section === footIndex ? { node: r.node, section: bodyIndex } : r,
+    );
+  }
+  commit(view, m, cursor);
+  env.callbacks.announce(
+    env.t(want ? 'editor.page.cmd.table.footerOn' : 'editor.page.cmd.table.footerOff'),
   );
   return OK;
 });

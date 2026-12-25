@@ -395,7 +395,7 @@
         "asi-3.0.1:dl",
         "asi-3.0.1:figure"
       ],
-      "note": "Een aantal HTML-elementen ontstaat alleen door plakken: br, blockquote, pre, hr, dl/dt/dd, figure, address, de sectie-elementen, tfoot en inline code (spec-balans 25-12, top 4 en 5)."
+      "note": "Een aantal HTML-elementen ontstaat alleen door plakken: figure, address, tfoot en inline code (frontend-overig), en de sectie-elementen (bewust; docs/bekende-beperkingen.md, punt 3). br, blockquote, pre, hr en dl/dt/dd hebben een invoegpad."
     },
     {
       "id": "I-9a",

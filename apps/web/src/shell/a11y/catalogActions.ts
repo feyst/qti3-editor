@@ -17,7 +17,9 @@ import {
   type CatalogTarget,
   type PageEditor,
 } from '@qti3-editor/editor';
-import type { ItemDocument } from '@qti3-editor/qti-model';
+import type { ItemDocument, XmlElement, XmlNode } from '@qti3-editor/qti-model';
+
+const CATALOG_IDREF = 'data-catalog-idref';
 
 /**
  * What the catalog dialogs and Properties do (ADR 0043): the catalog is in the item (one undo
@@ -54,12 +56,35 @@ const changeKey = (): string => {
 export const targetIdBase = (target: CatalogTarget): string =>
   target.kind === 'word' ? glossaryIdBase(target.text) : target.idBase;
 
+const isElement = (c: XmlNode, name: string): c is XmlElement =>
+  c.kind === 'element' && c.name === name;
+
+/** The `qti-stimulus-body` of the shared text the host keeps. */
+const bodyOf = (item: ItemDocument): XmlElement | undefined =>
+  item.root.children.find((c): c is XmlElement => isElement(c, 'qti-stimulus-body'));
+
+/** The stimulus with its text as a whole pointing at the catalog (`null` removes the reference). */
+function withBodyRef(item: ItemDocument, idref: string | null): ItemDocument {
+  const children = item.root.children.map((c) =>
+    isElement(c, 'qti-stimulus-body')
+      ? { ...c, attributes: { ...c.attributes, [CATALOG_IDREF]: idref ?? undefined } }
+      : c,
+  );
+  return { ...item, root: { ...item.root, children } };
+}
+
+/** Where the target points now; the reference of a whole text is in the file of the host. */
+const idrefOf = (host: CatalogHost, target: CatalogTarget): string | null =>
+  target.kind === 'body'
+    ? (bodyOf(host.item())?.attributes[CATALOG_IDREF] ?? null)
+    : catalogIdrefOf(host.editor.view.state, target);
+
 /** The catalog of the target (and its id), as the item has it now. */
 export function targetCatalog(
   host: CatalogHost,
   target: CatalogTarget,
 ): { idref: string | null; catalog: CatalogData | null } {
-  const idref = host.fixed ?? catalogIdrefOf(host.editor.view.state, target);
+  const idref = host.fixed ?? idrefOf(host, target);
   return { idref, catalog: idref ? catalogOf(host.item(), idref) : null };
 }
 
@@ -83,9 +108,16 @@ export function commitCard(
     return { ok: done, id: fixed, linked: 0 };
   }
   const { view } = host.editor;
-  const existing = catalogIdrefOf(view.state, target);
+  const existing = idrefOf(host, target);
   const id = existing ?? uniqueCatalogId(host.item(), targetIdBase(target));
   host.prepare?.();
+  if (target.kind === 'body') {
+    const done = host.edit((item) => {
+      const next = upsertCard(item, id, input);
+      return next ? withBodyRef(next, id) : null;
+    }, changeKey());
+    return { ok: done, id, linked: done && !existing ? 1 : 0 };
+  }
   // The links in the text come first and the catalog after them: both are then one step of the
   // page, and one Ctrl+Z takes the entry and its links back together.
   view.dispatch(closeHistory(view.state.tr));
@@ -112,7 +144,7 @@ export function dropCard(
   target: CatalogTarget,
   support: string,
 ): { ok: boolean; catalogGone: boolean } {
-  const idref = host.fixed ?? catalogIdrefOf(host.editor.view.state, target);
+  const idref = host.fixed ?? idrefOf(host, target);
   if (!idref) return { ok: false, catalogGone: false };
   if (host.fixed !== undefined) {
     let catalogGone = false;
@@ -124,6 +156,16 @@ export function dropCard(
     return { ok: done, catalogGone: done && catalogGone };
   }
   host.prepare?.();
+  if (target.kind === 'body') {
+    let catalogGone = false;
+    const done = host.edit((item) => {
+      const r = removeCard(item, idref, support);
+      catalogGone = r.catalogGone;
+      if (r.item === item) return null;
+      return catalogGone ? withBodyRef(r.item, null) : r.item;
+    }, changeKey());
+    return { ok: done, catalogGone: done && catalogGone };
+  }
   // The links go first and the catalog after them: one step of the page (see `commitCard`).
   const current = host.item();
   const gone = removeCard(current, idref, support);

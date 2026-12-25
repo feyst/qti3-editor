@@ -2,7 +2,7 @@ import { closeHistory } from '@tiptap/pm/history';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
-import type { XmlElement } from '@qti3-editor/qti-model';
+import type { XmlElement, XmlNode } from '@qti3-editor/qti-model';
 import { elementOf, markType } from '../page/schemaAccess';
 
 /**
@@ -24,19 +24,26 @@ export type CatalogTarget =
       block: BlockTarget;
     }
   | ({ kind: 'block' } & BlockTarget)
+  /**
+   * The whole of a shared text: the reference is on its `qti-stimulus-body` (info§5.137), in the
+   * file and not in the page; the app keeps it.
+   */
+  | { kind: 'body'; idBase: string; excerpt: string; idref: string | null }
   | RowTarget;
 
 /**
- * The prompt or one answer of an interaction. Its text is a plain input in the node view, so the
- * reference sits on the element itself (`qti-prompt`, `qti-simple-choice`): alternatives, glossary
- * and translations are for the whole prompt or answer, not for a word inside it.
+ * The prompt or one choice of an interaction (answer, gap text or picture, selectable word, area).
+ * The reference sits on the element itself (`qti-prompt`, `qti-simple-choice`, ...): alternatives,
+ * glossary and translations are for the whole prompt or choice, not for a word inside it.
  */
 export interface RowTarget {
   kind: 'row';
-  /** Position of the interaction node. */
+  /** Position of the node that holds the row: the interaction, or the gap word or selectable word. */
   pos: number;
-  /** `prompt`, or the `identifier` of the answer. */
+  /** `prompt`, or the `identifier` of the choice. */
   rowId: string;
+  /** The element of the row (`qti-prompt`, `qti-hottext`, ...). */
+  element: string;
   /** The text of the row. */
   text: string;
   /** Number in the interaction (prompt 0, answers 1...), for names and ids. */
@@ -321,11 +328,15 @@ export function unlinkCatalog(view: EditorView, idref: string): number {
           n += 1;
         }
       });
-      return false;
     }
     return true;
   });
   view.state.doc.descendants((node, pos) => {
+    if (NODE_ROWS[node.type.name] && attrsOf(node)[CATALOG_IDREF] === idref) {
+      tr.setNodeMarkup(tr.mapping.map(pos), undefined, nodeAttrsWithRef(node, null));
+      n += 1;
+      return false;
+    }
     const xml = elementOf(node);
     if (!xml) return true;
     const r = withoutRowRefs(xml, idref);
@@ -343,6 +354,7 @@ export function unlinkCatalog(view: EditorView, idref: string): number {
 export function catalogRefCount(doc: PMNode, idref: string): number {
   let n = 0;
   doc.descendants((node) => {
+    if (NODE_ROWS[node.type.name] && attrsOf(node)[CATALOG_IDREF] === idref) n += 1;
     const xml = elementOf(node);
     if (xml) {
       n += withoutRowRefs(xml, idref).count;
@@ -353,7 +365,6 @@ export function catalogRefCount(doc: PMNode, idref: string): number {
       node.forEach((child) => {
         if (child.isText && child.marks.some((m) => dataOf(m)[CATALOG_IDREF] === idref)) n += 1;
       });
-      return false;
     }
     return true;
   });
@@ -365,6 +376,14 @@ export function catalogRefCount(doc: PMNode, idref: string): number {
 const elementsIn = (el: XmlElement): XmlElement[] =>
   el.children.filter((c): c is XmlElement => c.kind === 'element');
 
+const EMPTY = {
+  kind: 'element',
+  name: '',
+  ns: '',
+  attributes: {},
+  children: [],
+} as unknown as XmlElement;
+
 const textIn = (el: XmlElement): string =>
   el.children
     .map((c) => (c.kind === 'text' ? c.value : c.kind === 'element' ? textIn(c) : ''))
@@ -372,33 +391,92 @@ const textIn = (el: XmlElement): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** The prompt (`prompt`) or the answer with this identifier, as an element of the interaction xml. */
+/** The choices that can have alternatives (info§5.26: the attribute is on each of them). */
+const CHOICES = new Set([
+  'qti-simple-choice',
+  'qti-simple-associable-choice',
+  'qti-inline-choice',
+  'qti-gap-text',
+  'qti-gap-img',
+  'qti-hottext',
+  'qti-hotspot-choice',
+  'qti-associable-hotspot',
+]);
+
+/** Choices that are nodes of the page themselves (gap match and hottext written in the page). */
+const NODE_ROWS: Record<string, string> = {
+  gap_text: 'qti-gap-text',
+  gap_img: 'qti-gap-img',
+  hottext: 'qti-hottext',
+};
+
+const attrsOf = (node: PMNode): Record<string, string | undefined> =>
+  (node.attrs['xmlAttrs'] as Record<string, string> | undefined) ?? {};
+
+/** The choices of the interaction, at any depth (the sets of a match interaction), in order. */
+const choicesIn = (el: XmlElement): XmlElement[] =>
+  elementsIn(el).flatMap((c) => (CHOICES.has(c.name) ? [c] : choicesIn(c)));
+
+/** The prompt (`prompt`) or the choice with this identifier, as an element of the interaction xml. */
 export function rowElement(xml: XmlElement, rowId: string): XmlElement | undefined {
   if (rowId === 'prompt') return elementsIn(xml).find((c) => c.name === 'qti-prompt');
-  return elementsIn(xml).find(
-    (c) => c.name.endsWith('choice') && c.attributes['identifier'] === rowId,
-  );
+  return choicesIn(xml).find((c) => c.attributes['identifier'] === rowId);
 }
 
-/** The target for a row of the interaction at `pos`, or `null` when the row is not there. */
-export function catalogRowAt(doc: PMNode, pos: number, rowId: string): RowTarget | null {
-  const node = doc.nodeAt(pos);
-  const xml = node?.attrs['xml'] as XmlElement | undefined;
-  if (!xml) return null;
-  const row = rowElement(xml, rowId);
-  if (!row) return null;
-  const index =
-    rowId === 'prompt'
-      ? 0
-      : elementsIn(xml)
-          .filter((c) => c.name.endsWith('choice'))
-          .indexOf(row) + 1;
+/** The text of a choice; a picture is named by its description. */
+const rowText = (el: XmlElement): string =>
+  textIn(el) ||
+  elementsIn(el)
+    .map((c) => c.attributes['alt'] ?? c.attributes['aria-label'] ?? '')
+    .join(' ')
+    .trim() ||
+  (el.attributes['aria-label'] ?? '');
+
+/** The row of a gap word or selectable word of the page. */
+function nodeRowAt(doc: PMNode, pos: number, node: PMNode, rowId: string): RowTarget | null {
+  const element = NODE_ROWS[node.type.name];
+  if (!element || attrsOf(node)['identifier'] !== rowId) return null;
+  let n = 0;
+  doc.descendants((child, at) => {
+    if (NODE_ROWS[child.type.name] && at <= pos) n += 1;
+    return true;
+  });
+  // A gap text holds text; a gap picture and a selectable word keep their content as xml.
+  const content = (node.attrs['content'] ?? []) as XmlNode[];
+  const text = node.textContent || rowText({ ...EMPTY, children: content });
   return {
     kind: 'row',
     pos,
     rowId,
-    text: textIn(row),
-    n: index,
+    element,
+    text,
+    n,
+    idBase: `alt-${rowId}`,
+    idref: attrsOf(node)[CATALOG_IDREF] ?? null,
+  };
+}
+
+/** The target for a row of the node at `pos`, or `null` when the row is not there. */
+export function catalogRowAt(doc: PMNode, pos: number, rowId: string): RowTarget | null {
+  const node = doc.nodeAt(pos);
+  if (!node) return null;
+  if (NODE_ROWS[node.type.name]) return nodeRowAt(doc, pos, node, rowId);
+  const xml = node.attrs['xml'] as XmlElement | undefined;
+  if (!xml) return null;
+  const row = rowElement(xml, rowId);
+  if (!row) return null;
+  const index = rowId === 'prompt' ? 0 : choicesIn(xml).indexOf(row) + 1;
+  // Areas and the things to choose are counted apart ("area 1" in a graphic gap match).
+  const same = choicesIn(xml).filter(
+    (c) => c.name.endsWith('hotspot') === row.name.endsWith('hotspot'),
+  );
+  return {
+    kind: 'row',
+    pos,
+    rowId,
+    element: row.name,
+    text: rowText(row),
+    n: rowId === 'prompt' ? 0 : same.indexOf(row) + 1,
     idBase: `alt-q${String(doc.childCount > 0 ? blockIndexOf(doc, pos) + 1 : 1)}-${rowId === 'prompt' ? 'prompt' : `a${String(index)}`}`,
     idref: row.attributes[CATALOG_IDREF] ?? null,
   };
@@ -414,9 +492,10 @@ function blockIndexOf(doc: PMNode, pos: number): number {
 
 const mapRows = (xml: XmlElement, change: (row: XmlElement) => XmlElement): XmlElement => ({
   ...xml,
-  children: xml.children.map((c) =>
-    c.kind === 'element' && (c.name === 'qti-prompt' || c.name.endsWith('choice')) ? change(c) : c,
-  ),
+  children: xml.children.map((c) => {
+    if (c.kind !== 'element') return c;
+    return c.name === 'qti-prompt' || CHOICES.has(c.name) ? change(c) : mapRows(c, change);
+  }),
 });
 
 const setAttrRef = (el: XmlElement, idref: string | null): XmlElement => {
@@ -443,6 +522,14 @@ export function withoutRowRefs(xml: XmlElement, idref: string): { xml: XmlElemen
   return { xml: count > 0 ? next : xml, count };
 }
 
+/** The attributes of a gap word or selectable word with the reference set or taken away. */
+const nodeAttrsWithRef = (node: PMNode, idref: string | null) => {
+  const rest = Object.fromEntries(
+    Object.entries(attrsOf(node)).filter(([k]) => k !== CATALOG_IDREF),
+  );
+  return { ...node.attrs, xmlAttrs: idref === null ? rest : { ...rest, [CATALOG_IDREF]: idref } };
+};
+
 /** Points the row at the catalog. One undo step. */
 export function linkCatalogRow(
   view: EditorView,
@@ -451,13 +538,11 @@ export function linkCatalogRow(
   idref: string | null,
 ): boolean {
   const node = view.state.doc.nodeAt(pos);
-  const xml = node?.attrs['xml'] as XmlElement | undefined;
-  if (!node || !xml || !rowElement(xml, rowId)) return false;
-  const tr = view.state.tr.setNodeMarkup(pos, undefined, {
-    ...node.attrs,
-    xml: withRowRef(xml, rowId, idref),
-  });
-  view.dispatch(closeHistory(tr));
+  if (!node || !catalogRowAt(view.state.doc, pos, rowId)) return false;
+  const attrs = NODE_ROWS[node.type.name]
+    ? nodeAttrsWithRef(node, idref)
+    : { ...node.attrs, xml: withRowRef(node.attrs['xml'] as XmlElement, rowId, idref) };
+  view.dispatch(closeHistory(view.state.tr.setNodeMarkup(pos, undefined, attrs)));
   return true;
 }
 
@@ -470,9 +555,14 @@ export function linkCatalogRow(
 export function catalogUses(doc: PMNode, idref: string): CatalogTarget[] {
   const out: CatalogTarget[] = [];
   doc.descendants((node, pos) => {
+    if (NODE_ROWS[node.type.name] && attrsOf(node)[CATALOG_IDREF] === idref) {
+      const row = catalogRowAt(doc, pos, attrsOf(node)['identifier'] ?? '');
+      if (row) out.push(row);
+    }
     const xml = elementOf(node);
     if (xml) {
-      for (const el of elementsIn(xml)) {
+      const prompt = rowElement(xml, 'prompt');
+      for (const el of [...(prompt ? [prompt] : []), ...choicesIn(xml)]) {
         if (el.attributes[CATALOG_IDREF] !== idref) continue;
         const rowId = el.name === 'qti-prompt' ? 'prompt' : (el.attributes['identifier'] ?? '');
         const row = catalogRowAt(doc, pos, rowId);
@@ -489,7 +579,7 @@ export function catalogUses(doc: PMNode, idref: string): CatalogTarget[] {
       const from = pos + 1 + offset;
       out.push({ kind: 'word', from, to: from + child.nodeSize, text: child.text ?? '', block });
     });
-    return false;
+    return true;
   });
   return out;
 }

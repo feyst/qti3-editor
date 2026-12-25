@@ -1,0 +1,761 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Chưa mở tài liệu nào. Tạo mục mới hoặc mở một mục có sẵn để bắt đầu."
+  },
+  "regions": {
+    "menubar": "Menu chính",
+    "toolbar": "Chỉnh sửa và chèn",
+    "tabs": "Tài liệu đang mở",
+    "package": "Gói",
+    "document": "Tài liệu",
+    "properties": "Thuộc tính",
+    "result": "Kết quả",
+    "problems": "Vấn đề",
+    "statusBar": "Thanh trạng thái"
+  },
+  "common": {
+    "close": "Đóng",
+    "cancel": "Hủy",
+    "ok": "OK",
+    "none": "— không có",
+    "unsavedChanges": "Thay đổi chưa lưu",
+    "closeTab": "Đóng {{title}}",
+    "moreTabs": "Thêm tab",
+    "closeDocument": "Đóng {{title}}",
+    "gotIt": "Đã hiểu"
+  },
+  "menu": {
+    "collapsed": "Menu",
+    "focusMenubar": "Thanh menu",
+    "file": {
+      "title": "Tệp",
+      "new": "Mục mới",
+      "newMenu": {
+        "title": "Mới",
+        "item": "Mục",
+        "multipleChoice": "Trắc nghiệm",
+        "stimulus": "Văn bản dùng chung",
+        "test": "Bài kiểm tra",
+        "emptyPackage": "Gói trống"
+      },
+      "open": "Mở…",
+      "openAny": "Mở tệp hoặc gói…",
+      "openFolder": "Mở thư mục gói…",
+      "openRecent": "Mở gần đây",
+      "noRecent": "Chưa mở gì gần đây",
+      "save": "Lưu",
+      "download": "Tải xuống gói (.zip)",
+      "saveAs": "Lưu thành…",
+      "saveAsFolder": "Lưu thành thư mục…",
+      "saveAsSingle": "Lưu thành một câu hỏi riêng…",
+      "exportDelivery": "Xuất để tổ chức thi…",
+      "exportMenu": {
+        "title": "Xuất",
+        "item": "Mục này dưới dạng .xml…"
+      },
+      "packageProperties": "Thuộc tính gói…",
+      "checkPackage": "Kiểm tra gói",
+      "close": "Đóng tài liệu",
+      "closePackage": "Đóng gói",
+      "newWindow": "Cửa sổ mới",
+      "exit": "Thoát"
+    },
+    "edit": {
+      "title": "Chỉnh sửa",
+      "undo": "Hoàn tác",
+      "undoTyping": "Hoàn tác nhập",
+      "redo": "Làm lại",
+      "redoTyping": "Làm lại nhập",
+      "cut": "Cắt",
+      "copy": "Sao chép",
+      "paste": "Dán",
+      "editXml": "Chỉnh sửa XML của vùng chọn…",
+      "pastePlain": "Dán dưới dạng văn bản thuần",
+      "find": "Tìm…",
+      "findNext": "Tìm tiếp",
+      "findPrevious": "Tìm trước",
+      "replace": "Thay thế…",
+      "findInPackage": "Tìm trong toàn bộ gói…",
+      "settings": "Cài đặt…",
+      "moveUp": "Di chuyển lên",
+      "moveDown": "Di chuyển xuống"
+    },
+    "view": {
+      "title": "Xem",
+      "page": "Trang",
+      "structure": "Cấu trúc",
+      "xml": "XML",
+      "scoring": "Chấm điểm",
+      "preview": "Xem trước",
+      "sharedSheet": "Văn bản dùng chung và công cụ",
+      "packageList": "Danh sách nội dung",
+      "panelsMenu": {
+        "title": "Ngăn",
+        "package": "Gói",
+        "properties": "Thuộc tính",
+        "problems": "Vấn đề"
+      },
+      "nextRegion": "Khu vực tiếp theo",
+      "previousRegion": "Khu vực trước",
+      "showHidden": "Hiện nội dung ẩn",
+      "showQtiNames": "Hiện tên QTI",
+      "whoSees": "Ai thấy gì",
+      "themeMenu": {
+        "title": "Chủ đề",
+        "system": "Giống hệ thống",
+        "light": "Sáng",
+        "dark": "Tối"
+      },
+      "darkPage": "Trang tối",
+      "darkPageWhy": "Chỉ có trong chủ đề tối.",
+      "readAloud": "Đọc to",
+      "outlineMenu": {
+        "title": "Cấu trúc bài kiểm tra",
+        "showAll": "Hiện tất cả",
+        "showHeadings": "Chỉ hiện phần thi và phần",
+        "showSettings": "Hiện cài đặt"
+      },
+      "interfaceLarger": "Cỡ giao diện: lớn hơn",
+      "interfaceSmaller": "Cỡ giao diện: nhỏ hơn",
+      "interfaceReset": "Cỡ giao diện: đặt lại"
+    },
+    "insert": {
+      "title": "Chèn",
+      "picture": "Hình ảnh…",
+      "table": "Bảng…",
+      "equation": "Phương trình",
+      "media": "Âm thanh hoặc video…",
+      "link": "Liên kết…",
+      "glossary": "Thuật ngữ…",
+      "include": "Chèn từ tệp…",
+      "question": {
+        "title": "Câu hỏi",
+        "multipleChoice": "Trắc nghiệm",
+        "shortAnswer": "Trả lời ngắn",
+        "longAnswer": "Trả lời dài",
+        "dropdown": "Danh sách thả xuống trong văn bản",
+        "order": "Sắp xếp thứ tự",
+        "match": "Ghép cặp",
+        "associate": "Nối cặp",
+        "gapMatch": "Kéo từ vào chỗ trống",
+        "hottext": "Chọn từ trong văn bản",
+        "hotspot": "Bấm vào vùng trên hình ảnh",
+        "selectPoint": "Bấm vào một điểm trên hình ảnh",
+        "positionObject": "Đặt một vật lên hình ảnh",
+        "graphicOrder": "Sắp xếp thứ tự các vùng trên hình ảnh",
+        "graphicAssociate": "Nối các vùng trên hình ảnh",
+        "graphicGapMatch": "Kéo hình ảnh lên một hình ảnh",
+        "pci": "Câu hỏi tùy chỉnh",
+        "drawing": "Vẽ lên hình ảnh",
+        "upload": "Tải tệp lên",
+        "slider": "Thanh trượt",
+        "hintButton": "Nút gợi ý",
+        "group": {
+          "choose": "Chọn",
+          "write": "Viết",
+          "orderMatch": "Sắp xếp và ghép",
+          "picture": "Trên hình ảnh",
+          "other": "Khác"
+        },
+        "hint": {
+          "multipleChoice": "Học sinh chọn một hoặc nhiều đáp án bạn đưa ra.",
+          "dropdown": "Một từ trong văn bản trở thành danh sách để chọn.",
+          "hottext": "Học sinh bấm vào những từ trong văn bản phù hợp với câu hỏi.",
+          "slider": "Học sinh kéo thanh trượt đến một số.",
+          "shortAnswer": "Câu trả lời ngắn trong một ô: một từ hoặc một số.",
+          "longAnswer": "Một đoạn văn dài hơn do bạn tự chấm.",
+          "order": "Học sinh sắp xếp các đáp án theo đúng thứ tự.",
+          "match": "Học sinh ghép mỗi mục với một mục từ danh sách khác.",
+          "associate": "Học sinh nối những mục thuộc về nhau.",
+          "gapMatch": "Học sinh kéo từ vào chỗ trống trong văn bản.",
+          "hotspot": "Học sinh bấm vào đúng các vùng trên hình ảnh.",
+          "selectPoint": "Học sinh bấm vào một điểm trên hình ảnh.",
+          "positionObject": "Học sinh đặt một vật vào đúng chỗ trên hình ảnh.",
+          "graphicOrder": "Học sinh sắp xếp thứ tự các vùng trên hình ảnh.",
+          "graphicAssociate": "Học sinh nối các vùng trên hình ảnh.",
+          "graphicGapMatch": "Học sinh kéo hình ảnh vào các vị trí trên một hình ảnh.",
+          "drawing": "Học sinh vẽ lên hình ảnh.",
+          "upload": "Học sinh nộp một tệp.",
+          "pci": "Câu hỏi chạy tập lệnh riêng. Dành cho chuyên gia.",
+          "hintButton": "Nút mà học sinh bấm để xin gợi ý."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Phản hồi",
+        "add": "Thêm phản hồi…",
+        "inline": "Phản hồi trong văn bản",
+        "block": "Khối phản hồi",
+        "modal": "Phản hồi bật lên"
+      },
+      "moreMenu": {
+        "title": "Thêm",
+        "object": "Đối tượng nhúng (cũ)…",
+        "custom": "Câu hỏi tùy chỉnh (không còn dùng)…"
+      },
+      "rubric": "Hướng dẫn cho một vai trò…",
+      "templateMenu": {
+        "title": "Khác nhau theo học sinh",
+        "block": "Văn bản chỉ hiện khi…",
+        "inline": "Từ chỉ hiện khi… (trong một câu)",
+        "printed": "Giá trị được rút…",
+        "printedInTest": "Giá trị của bài kiểm tra…"
+      },
+      "stimulus": "Văn bản dùng chung…",
+      "stimulusMake": "Tạo văn bản dùng chung…",
+      "toolsMenu": {
+        "title": "Công cụ cho học sinh",
+        "calculator": "Máy tính bỏ túi",
+        "ruler": "Thước kẻ",
+        "protractor": "Thước đo góc",
+        "other": "Công cụ khác…"
+      }
+    },
+    "format": {
+      "title": "Định dạng",
+      "bold": "Đậm",
+      "italic": "Nghiêng",
+      "underline": "Gạch dưới",
+      "subscript": "Chỉ số dưới",
+      "superscript": "Chỉ số trên",
+      "styleMenu": {
+        "title": "Kiểu đoạn văn",
+        "normal": "Văn bản thường",
+        "heading": "Đề mục",
+        "bulleted": "Danh sách dấu đầu dòng",
+        "numbered": "Danh sách đánh số",
+        "indent": "Thụt mục vào một cấp",
+        "outdent": "Đưa mục ra một cấp"
+      },
+      "language": "Ngôn ngữ của vùng chọn…",
+      "classes": "Lớp kiểu…",
+      "speechMenu": {
+        "title": "Giọng đọc",
+        "pronounce": "Phát âm thành…",
+        "pause": "Ngắt nghỉ",
+        "emphasis": "Nhấn mạnh"
+      },
+      "screenReaderLabel": "Nhãn cho trình đọc màn hình…",
+      "moreMenu": {
+        "title": "Định dạng khác",
+        "abbr": "Chữ viết tắt",
+        "dfn": "Định nghĩa",
+        "cite": "Trích dẫn (tên tác phẩm)",
+        "q": "Trích dẫn ngắn…",
+        "kbd": "Nhập từ bàn phím",
+        "samp": "Kết quả máy tính",
+        "var": "Tên biến",
+        "bdi": "Tách riêng hướng văn bản",
+        "bdo": "Ghi đè hướng văn bản…",
+        "small": "Chữ nhỏ hơn",
+        "b": "Đậm, không nhấn mạnh",
+        "i": "Nghiêng, không nhấn mạnh",
+        "html_label": "Nhãn của trường",
+        "ruby": "Chú thích ruby…",
+        "collapsible": "Văn bản thu gọn được",
+        "oldMenu": {
+          "title": "HTML cũ",
+          "big": "Chữ lớn hơn",
+          "tt": "Chữ máy đánh chữ",
+          "acronym": "Từ viết tắt"
+        }
+      },
+      "makeGap": "Tạo chỗ trống",
+      "makeDropdown": "Tạo danh sách thả xuống",
+      "makeAnswerBox": "Tạo ô trả lời",
+      "makeSelectable": "Cho phép chọn",
+      "itemStylesheets": "Biểu định kiểu của mục…",
+      "tableMenu": {
+        "title": "Bảng",
+        "rowAbove": "Chèn hàng phía trên",
+        "rowBelow": "Chèn hàng phía dưới",
+        "columnLeft": "Chèn cột bên trái",
+        "columnRight": "Chèn cột bên phải",
+        "deleteRow": "Xóa hàng",
+        "deleteColumn": "Xóa cột",
+        "selectCell": "Chọn ô",
+        "selectRow": "Chọn hàng",
+        "selectColumn": "Chọn cột",
+        "selectTable": "Chọn bảng",
+        "merge": "Phối các ô",
+        "mergeRight": "Phối ô với ô bên phải",
+        "mergeBelow": "Phối ô với ô bên dưới",
+        "split": "Tách ô",
+        "headerColumn": "Bật hoặc tắt cột tiêu đề",
+        "delete": "Xóa bảng"
+      }
+    },
+    "item": {
+      "title": "Mục",
+      "check": "Kiểm tra mục",
+      "tryIt": "Dùng thử",
+      "nextProblem": "Vấn đề tiếp theo",
+      "previousProblem": "Vấn đề trước",
+      "scoring": "Chấm điểm…",
+      "draws": "Lần rút",
+      "drawAgain": "Rút lại",
+      "showDraw": "Hiện các giá trị của một lần rút",
+      "calculateScore": "Tính điểm",
+      "wrapRule": "Đặt quy tắc vào Nếu … nếu không",
+      "readRule": "Đọc quy tắc này",
+      "insertFunction": "Chèn hàm…",
+      "changeType": "Đổi loại câu hỏi…",
+      "feedback": "Phản hồi…",
+      "accessibility": "Trợ năng…",
+      "settings": "Thuộc tính mục…",
+      "metadata": "Siêu dữ liệu…",
+      "markDraft": "Đặt trạng thái nhãn là bản nháp",
+      "advancedMenu": {
+        "title": "Nâng cao",
+        "variables": "Biến",
+        "responseProcessing": "Xử lý câu trả lời",
+        "templateProcessing": "Quy tắc trước câu hỏi",
+        "catalog": "Danh mục",
+        "companion": "Công cụ cho học sinh"
+      }
+    },
+    "help": {
+      "title": "Trợ giúp",
+      "help": "Trợ giúp $t(app.name)",
+      "search": "Tìm lệnh và cài đặt…",
+      "shortcuts": "Phím tắt",
+      "spec": "Đặc tả QTI 3 (mở trang web 1EdTech)",
+      "checkUpdates": "Kiểm tra bản cập nhật…",
+      "about": "Giới thiệu về $t(app.name)"
+    },
+    "contextMenu": "Menu ngữ cảnh"
+  },
+  "toolbar": {
+    "save": "Lưu",
+    "saveText": "Lưu",
+    "download": "Tải xuống gói (.zip)",
+    "downloadText": "Tải xuống",
+    "undo": "Hoàn tác",
+    "undoTyping": "Hoàn tác nhập",
+    "redo": "Làm lại",
+    "redoTyping": "Làm lại nhập",
+    "paragraphStyle": "Kiểu đoạn văn",
+    "bold": "Đậm",
+    "italic": "Nghiêng",
+    "underline": "Gạch dưới",
+    "bulletedList": "Danh sách dấu đầu dòng",
+    "picture": "Hình ảnh",
+    "table": "Bảng",
+    "equation": "Phương trình",
+    "insertQuestion": "Chèn câu hỏi",
+    "check": "Kiểm tra",
+    "preview": "Xem trước"
+  },
+  "context": {
+    "multipleChoice": "Trắc nghiệm",
+    "markCorrect": "Đánh dấu là đúng",
+    "addAnswer": "Thêm đáp án",
+    "moveUp": "Di chuyển lên",
+    "moveDown": "Di chuyển xuống",
+    "fromSelection": "Tạo từ văn bản đã chọn"
+  },
+  "search": {
+    "title": "Tìm lệnh và cài đặt",
+    "placeholder": "Tìm lệnh…",
+    "noResults": "Không tìm thấy gì.",
+    "results_other": "{{count}} kết quả",
+    "kind": {
+      "command": "Lệnh",
+      "property": "Cài đặt",
+      "structure": "Cấu trúc"
+    }
+  },
+  "start": {
+    "title": "Bắt đầu",
+    "new": "Mới",
+    "open": "Mở",
+    "openButton": "Mở tệp hoặc gói…",
+    "recent": "Gần đây",
+    "noRecent": "Chưa mở gì gần đây.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Tệp zip",
+      "folder": "Thư mục",
+      "xml": "Câu hỏi riêng"
+    },
+    "recoveredIn": "{{name}} (trong {{package}})",
+    "recoveredMore": "{{names}} và {{count}} mục khác",
+    "kept": "Lưu giữ trong trình duyệt này",
+    "keptHelp": "Các bản sao này được trình duyệt lưu giữ, không nằm trong thư mục Tải xuống của bạn.",
+    "keptLastChange": "Thay đổi lần cuối {{time}} · mới hơn lần tải xuống gần nhất",
+    "keptNotDownloaded": "Thay đổi lần cuối {{time}} · chưa tải xuống",
+    "recoveryPending": "Công việc chưa lưu từ lúc nãy: {{names}}. Bạn có thể mở sau vài giây.",
+    "recoveredTitle": "Đã khôi phục: {{title}}",
+    "recoveredText": "Công việc này đang mở và chưa được lưu khi trình soạn thảo đóng lần trước. Đã có một bản sao khôi phục.",
+    "openRecovered": "Mở phiên bản đã khôi phục",
+    "discard": "Bỏ",
+    "goodToKnow": "Nên biết",
+    "goodToKnowText": "Công việc của bạn được lưu trong các tệp mà hệ thống kiểm tra khác có thể đọc (QTI 3). Công việc chưa xong luôn có thể lưu; các vấn đề được hiện trong danh sách và chỉ chặn việc xuất.",
+    "tiles": {
+      "item": "Mục",
+      "itemHint": "Trang trống cho một hoặc nhiều câu hỏi",
+      "multipleChoice": "Trắc nghiệm",
+      "shortAnswer": "Trả lời ngắn",
+      "test": "Bài kiểm tra",
+      "stimulus": "Văn bản dùng chung",
+      "emptyPackage": "Gói trống"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Mục chưa đặt tên",
+    "untitledItem": "Mục chưa đặt tên",
+    "placeholder": "Nhập nội dung câu hỏi tại đây.",
+    "paragraphLabel": "Văn bản của mục",
+    "howAnswer": "Học sinh trả lời bằng cách nào?",
+    "answerRow": "Kiểu trả lời",
+    "multipleChoice": "Trắc nghiệm",
+    "shortAnswer": "Trả lời ngắn",
+    "putInOrder": "Sắp xếp thứ tự",
+    "matchPairs": "Ghép cặp",
+    "allTypes": "Tất cả loại câu hỏi…",
+    "prompt": "Câu hỏi",
+    "promptPlaceholder": "Nhập câu hỏi",
+    "answerLabel": "Đáp án {{letter}}",
+    "answerPlaceholder": "Nhập đáp án",
+    "correct": "✓ Đúng",
+    "markCorrect": "Đánh dấu là đúng",
+    "addAnswer": "Thêm đáp án",
+    "structureTitle": "Cấu trúc mục",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Đánh dấu là đúng, đáp án {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Quay lại chỉnh sửa",
+    "startAgain": "Bắt đầu lại",
+    "bar": "Xem trước",
+    "noQuestion": "Chưa có câu hỏi nào để thử.",
+    "submit": "Nộp",
+    "player": {
+      "adjustedContext": "Trình phát này không đọc được giá trị từ bên ngoài. Trong bản xem trước này, trình phát nhận chúng dưới dạng giá trị cố định: {{list}}.",
+      "adjustedUndeclared": "Câu hỏi dùng những tên mà nó không khai báo: {{list}}. Trình phát nhận chúng mà không có giá trị để không bị dừng.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} không có giá trị",
+      "adjustedPicture": "Trình phát này chỉ đặt vùng và vật lên hình ảnh theo một dạng riêng. Trong bản xem trước này, trình phát nhận hình ảnh của câu hỏi ở dạng đó.",
+      "adjustedObject_other": "{{list}} không được hiện trong bản xem trước: chỉ hình ảnh mới hiện được dưới dạng vật.",
+      "adjustedUnchanged": "Bản thân câu hỏi không bị thay đổi.",
+      "logged_other": "Trong phiên này, bản xem trước đã chấm {{count}} lần thử khác với trình soạn thảo. Hãy kiểm tra cách chấm điểm của câu hỏi."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Vùng chọn",
+      "item": "Mục",
+      "test": "Bài kiểm tra",
+      "sharedText": "Văn bản dùng chung",
+      "package": "Gói",
+      "accessibility": "Trợ năng"
+    },
+    "nothing": "Chưa chọn gì.",
+    "itemProperties": "Thuộc tính mục",
+    "breadcrumb": "Vùng chọn",
+    "section": {
+      "general": "Chung",
+      "scoring": "Chấm điểm",
+      "itemAttributes": "Mục",
+      "language": "Ngôn ngữ"
+    },
+    "item": {
+      "title": "Tiêu đề",
+      "label": "Nhãn để bạn tự dùng",
+      "labelHint": "Một số hệ thống hiện nhãn này trong danh sách. Học sinh không thấy nhãn.",
+      "language": "Ngôn ngữ",
+      "adaptive": "Học sinh có thể nộp bài nhiều lần (thích ứng)",
+      "adaptiveHint": "Cách chấm điểm quyết định khi nào câu hỏi kết thúc. Nút gợi ý và việc thử lại cần tùy chọn này.",
+      "tryAgain": "Sau câu trả lời sai, học sinh có thể thử lại",
+      "tryAgainOff": "Tắt: câu trả lời đầu tiên học sinh nộp sẽ kết thúc câu hỏi.",
+      "tryAgainOn": "Phản hồi về câu trả lời chỉ hiện cho lần thử cuối; gợi ý vẫn giữ nguyên. Mục là mục thích ứng.",
+      "tryAgainEndsRight": "Câu hỏi kết thúc khi mọi câu trả lời đều đúng.",
+      "tryAgainEndsLimit_other": "Câu hỏi kết thúc khi mọi câu trả lời đều đúng, hoặc sau {{count}} lần thử.",
+      "tryAgainOwnRules": "Cách chấm điểm có quy tắc riêng nên không thể đặt ở đây. Trước tiên hãy quay lại cách chấm điểm chuẩn trong Chấm điểm.",
+      "tryAgainTurnedOn": "Học sinh có thể thử lại sau câu trả lời sai. Mục giờ là mục thích ứng. Ctrl+Z để hoàn tác.",
+      "tryAgainTurnedOff": "Học sinh lại chỉ nộp bài một lần: câu trả lời đầu tiên kết thúc câu hỏi.",
+      "tryAgainLimit": "Dừng sau",
+      "tryAgainUntilRight": "Không giới hạn: cho đến khi đúng hết",
+      "tryAgainAttempts_other": "{{count}} lần thử",
+      "tryAgainNoLimit": "Nếu không giới hạn, học sinh không bao giờ trả lời đúng sẽ không thể kết thúc câu hỏi.",
+      "timeDependent": "Phụ thuộc thời gian",
+      "toolName": "Tên công cụ",
+      "toolVersion": "Phiên bản công cụ",
+      "titleRequired": "Đặt tiêu đề cho mục để có thể tìm thấy mục trong gói.",
+      "titleHint": "Hiện trong ngăn Gói và trong cấu trúc bài kiểm tra. Nếu để trống, tab và ngăn Gói dùng dòng đầu tiên của câu hỏi."
+    },
+    "choice": {
+      "maxChoices": "Số đáp án tối đa",
+      "maxChoicesHint": "0 cho phép học sinh chọn bao nhiêu tùy ý.",
+      "minChoices": "Số đáp án tối thiểu",
+      "shuffle": "Xáo trộn đáp án",
+      "correctAnswer": "Đáp án đúng",
+      "noCorrect": "— chưa chọn",
+      "points": "Điểm",
+      "answerName": "Tên đáp án"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "Dạng xem XML hiện toàn bộ mục. Quay lại trang để xem thuộc tính của nội dung bạn chọn."
+  },
+  "problems": {
+    "title": "Vấn đề",
+    "close": "Đóng ngăn Vấn đề",
+    "none": "Mục này không có vấn đề nào.",
+    "severity": {
+      "error": "Lỗi",
+      "warning": "Cảnh báo",
+      "note": "Mẹo"
+    },
+    "todo": "Việc cần làm",
+    "noCorrect": "Học sinh không bao giờ có thể đạt điểm này.",
+    "noCorrectPlace": "Trắc nghiệm, chưa có đáp án đúng",
+    "emptyPrompt": "Học sinh sẽ không biết phải trả lời gì.",
+    "emptyPromptPlace": "Trắc nghiệm, câu hỏi",
+    "emptyAnswer": "Không thể phân biệt một đáp án trống với các đáp án khác.",
+    "emptyAnswerPlace": "Trắc nghiệm, đáp án {{letter}}",
+    "titleMissing": "Không có tiêu đề thì khó tìm mục này trong gói.",
+    "titleMissingPlace": "Mục, tiêu đề"
+  },
+  "status": {
+    "more": "Trạng thái",
+    "region": "Thanh trạng thái",
+    "position": "Mục {{n}}/{{total}}",
+    "positionStimulus": "Văn bản dùng chung {{n}}/{{total}}",
+    "positionTest": "Bài kiểm tra {{n}}/{{total}}",
+    "noDocument": "Không có tài liệu",
+    "todo": "{{count}} việc cần làm",
+    "problemsHint": "Hiện chúng trong ngăn Vấn đề",
+    "errors_other": "{{count}} lỗi",
+    "warnings_other": "{{count}} cảnh báo",
+    "tips_other": "{{count}} mẹo",
+    "noProblems": "Không có vấn đề",
+    "views": "Dạng xem",
+    "zoom": "Thu phóng {{percent}}%",
+    "language": "Ngôn ngữ",
+    "save": {
+      "never": "Chưa lưu",
+      "saved": "Đã lưu {{time}}",
+      "dirty": "Thay đổi chưa lưu · được giữ để khôi phục",
+      "dirtyNotKept": "Thay đổi chưa lưu",
+      "otherTabs": "Đã lưu · các tab khác có thay đổi",
+      "partial": "Đã lưu {{time}} · {{count}} thay đổi chưa được lưu: {{reason}}",
+      "savedNoTime": "Đã lưu"
+    },
+    "kept": {
+      "never": "Lưu giữ trong trình duyệt này · chưa tải xuống",
+      "clean": "Lưu giữ trong trình duyệt này · đã tải xuống {{time}}, không thay đổi từ đó",
+      "dirty_other": "Lưu giữ trong trình duyệt này · {{count}} thay đổi từ lần tải xuống gần nhất ({{time}})",
+      "dirtyNever_other": "Lưu giữ trong trình duyệt này · {{count}} thay đổi, chưa tải xuống"
+    },
+    "download": "Tải xuống .zip",
+    "view": {
+      "page": "Trang",
+      "structure": "Cấu trúc",
+      "xml": "XML",
+      "scoring": "Chấm điểm",
+      "preview": "Xem trước"
+    },
+    "pageZoom": "Thu phóng trang {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "Lưu",
+      "name": "Tên",
+      "saveAs": "Lưu thành",
+      "package": "Một tệp (.zip)",
+      "packageHelp": "Mọi thứ trong một tệp mà bạn có thể chia sẻ hoặc mở lại.",
+      "folder": "Thư mục chứa các tệp",
+      "folderHelp": "Một thư mục với các tệp riêng lẻ. Phù hợp nhất cho quản lý phiên bản.",
+      "single": "Chỉ câu hỏi này (.xml)",
+      "singleHelp": "Chỉ câu hỏi này, không kèm gói. Chỉ dùng được khi có một câu hỏi.",
+      "save": "Lưu"
+    },
+    "download": {
+      "title": "Tải xuống gói của bạn",
+      "intro": "Trình duyệt này không thể lưu ngược vào tệp của bạn.",
+      "point1": "Công việc của bạn được lưu giữ trong trình duyệt này khi bạn chỉnh sửa.",
+      "point2": "Tải xuống gói sẽ lưu một bản sao .zip mà bạn có thể giữ, chia sẻ hoặc mở lại.",
+      "fileName": "Tên tệp",
+      "example": "Tải xuống thành: {{name}}",
+      "dontExplain": "Không giải thích lại điều này trên máy tính này",
+      "download": "Tải xuống"
+    },
+    "closeConfirm": {
+      "title": "Lưu thay đổi?",
+      "text": "“{{title}}” có thay đổi chưa được lưu.",
+      "save": "Lưu",
+      "dontSave": "Không lưu",
+      "cancel": "Hủy",
+      "windowText": "Những tài liệu sau có thay đổi chưa được lưu:",
+      "andMore_other": "và {{count}} tài liệu khác"
+    },
+    "closePackage": {
+      "text": "“{{name}}” có thay đổi chưa được lưu."
+    },
+    "closeBrowser": {
+      "title": "Tải xuống trước khi đóng?",
+      "text_other": "{{count}} thay đổi kể từ lần tải xuống gần nhất. Nếu đóng, công việc của bạn vẫn được lưu giữ trong trình duyệt này.",
+      "download": "Tải xuống…",
+      "close": "Đóng, giữ trong trình duyệt",
+      "cancel": "Hủy"
+    },
+    "shortcuts": {
+      "title": "Phím tắt",
+      "command": "Lệnh",
+      "shortcut": "Phím tắt",
+      "none": "Chỉ trong menu"
+    },
+    "about": {
+      "title": "Giới thiệu về $t(app.name)",
+      "text": "Trình soạn thảo giống trình xử lý văn bản dành cho nội dung kiểm tra QTI 3.0.1.",
+      "player": "Xem trước hiển thị câu hỏi bằng trình phát Citolab qti-components. Trình phát khác có thể hiển thị khác."
+    },
+    "updates": {
+      "title": "Kiểm tra bản cập nhật",
+      "checking": "Đang kiểm tra phiên bản mới hơn…",
+      "latest": "Bạn đang dùng phiên bản mới nhất.",
+      "found": "Đã có phiên bản {{version}}.",
+      "notes": "Có gì mới:",
+      "restart": "Hãy lưu công việc trước: $t(app.name) sẽ đóng và khởi động lại để cài đặt bản cập nhật.",
+      "failed": "Không thể kiểm tra bản cập nhật. Kiểm tra kết nối internet và thử lại sau.",
+      "installing": "Đang tải xuống và cài đặt bản cập nhật…",
+      "installFailed": "Không thể cài đặt bản cập nhật. Không có gì thay đổi.",
+      "install": "Cài đặt và khởi động lại",
+      "later": "Để sau"
+    }
+  },
+  "infobar": {
+    "label": "Thông báo",
+    "browserCannotSave": "Trình duyệt này không thể lưu ngược vào tệp của bạn. Công việc của bạn được lưu giữ trong trình duyệt này; Tải xuống gói sẽ lưu một bản sao .zip."
+  },
+  "package": {
+    "title": "Gói",
+    "untitled": "Gói chưa đặt tên",
+    "notSavedYet": "Chưa lưu",
+    "newInPackage": "Mới trong gói này",
+    "filter": "Lọc mục",
+    "filterPlaceholder": "Lọc mục",
+    "count": "{{shown}}/{{total}}",
+    "items": "Mục",
+    "stimuli": "Văn bản dùng chung",
+    "tests": "Bài kiểm tra",
+    "media": "Phương tiện",
+    "properties": "Thuộc tính gói",
+    "draft": "Nháp",
+    "empty": "Chưa mở gì.",
+    "noMatches": "Không có mục nào khớp.",
+    "where": {
+      "browser": "Lưu giữ trong trình duyệt này",
+      "unsaved": "Chưa lưu"
+    },
+    "sampleName": "Bài kiểm tra sinh học"
+  },
+  "structure": {
+    "question": "Câu hỏi {{n}}",
+    "feedbackBlock": "Khối phản hồi",
+    "feedbackInline": "Phản hồi trong văn bản",
+    "node": {
+      "item": "Mục",
+      "variables": "Biến",
+      "itemText": "Văn bản của mục",
+      "responseProcessing": "Xử lý câu trả lời",
+      "templateProcessing": "Quy tắc trước câu hỏi",
+      "feedback": "Phản hồi bật lên",
+      "stylesheets": "Biểu định kiểu",
+      "catalog": "Danh mục",
+      "companion": "Công cụ cho học sinh",
+      "metadata": "Siêu dữ liệu"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "Gói hoặc mục QTI",
+      "zip": "Gói QTI (.zip)",
+      "xml": "Mục QTI (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Mở",
+      "openFolder": "Mở thư mục gói",
+      "savePackage": "Lưu thành",
+      "saveFolder": "Lưu thư mục gói",
+      "exportPackage": "Xuất để tổ chức thi",
+      "saveReport": "Lưu báo cáo"
+    },
+    "appMenu": {
+      "about": "Giới thiệu về {{app}}",
+      "services": "Dịch vụ",
+      "hide": "Ẩn {{app}}",
+      "hideOthers": "Ẩn các ứng dụng khác",
+      "showAll": "Hiện tất cả",
+      "quit": "Thoát {{app}}",
+      "selectAll": "Chọn tất cả",
+      "fullscreen": "Vào chế độ toàn màn hình",
+      "window": "Cửa sổ",
+      "minimize": "Thu nhỏ",
+      "maximize": "Thu phóng"
+    }
+  },
+  "announce": {
+    "checkNone": "Đã kiểm tra xong: không có vấn đề.",
+    "checkDone": "Đã kiểm tra xong: {{summary}}.",
+    "problem": "{{severity}} {{n}} trên {{total}}: {{message}}",
+    "moved": "Đã chuyển đáp án {{letter}} đến vị trí {{n}}/{{total}}."
+  },
+  "documentFailed": {
+    "title": "Không thể hiển thị tài liệu này",
+    "what": "Đã xảy ra lỗi trong trình soạn thảo khi hiển thị tài liệu này. Các tài liệu khác của bạn vẫn hoạt động.",
+    "kept": "Các thay đổi của bạn vẫn được giữ để khôi phục. Bạn có thể xem XML của tài liệu này hoặc đóng nó.",
+    "openXml": "Mở trong dạng xem XML",
+    "close": "Đóng"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Đã xảy ra lỗi",
+      "what": "Trình soạn thảo gặp sự cố và không thể tiếp tục. Tải lại để tiếp tục."
+    },
+    "packageList": {
+      "title": "Không thể hiển thị nội dung của gói",
+      "what": "Đã xảy ra lỗi trong trình soạn thảo khi hiển thị danh sách. Tài liệu đang mở của bạn vẫn hoạt động."
+    },
+    "kept": "Công việc chưa lưu sẽ được đề xuất lại sau khi tải lại.",
+    "reload": "Tải lại"
+  },
+  "shell": {
+    "commands": "Lệnh",
+    "skipDocument": "Chuyển đến tài liệu",
+    "skipPackage": "Chuyển đến gói",
+    "more": "Thêm",
+    "package": "Gói",
+    "properties": "Thuộc tính",
+    "splitterHint": "Kéo để đổi kích thước, hoặc bấm đúp để ngăn rộng nhất hoặc hẹp nhất",
+    "splitter": "Đổi kích thước ngăn"
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "interfaceSize": "Cỡ giao diện",
+    "interfaceSizeHelp": "Thay đổi tỷ lệ toàn bộ chữ và điều khiển của trình soạn thảo. Trang có thu phóng riêng trên thanh trạng thái.",
+    "theme": "Chủ đề",
+    "close": "Đóng",
+    "language": "Ngôn ngữ của ứng dụng",
+    "languageSystem": "Giống hệ thống",
+    "languageSearch": "Tìm ngôn ngữ",
+    "languageNone": "Không tìm thấy ngôn ngữ.",
+    "languageNote": "Áp dụng vào lần sau khi bạn khởi động trình soạn thảo hoặc tải lại trang. Ngôn ngữ của các câu hỏi không thay đổi."
+  },
+  "loadFailed": {
+    "title": "Không thể tải",
+    "text": "Không thể tải phần này của ứng dụng. Kiểm tra kết nối, hoặc tải lại trang nếu đã có phiên bản mới.",
+    "retry": "Thử lại"
+  }
+}

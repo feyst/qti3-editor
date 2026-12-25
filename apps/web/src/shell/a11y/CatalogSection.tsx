@@ -172,7 +172,14 @@ const opener = (
 /** Tab Accessibility › Alternatives (T1): the alternatives of the block; Add opens the dialog. */
 export function AlternativesBody({ sel, doc }: { sel: Selected; doc: Doc }) {
   const parts = useParts(sel, doc);
-  if (!parts) return <p className="qe-hint">{editorT('a11y.tab.alternativesNone')}</p>;
+  const whole = <WholeText doc={doc} />;
+  if (!parts)
+    return (
+      <>
+        <p className="qe-hint">{editorT('a11y.tab.alternativesNone')}</p>
+        {whole}
+      </>
+    );
   const { open, block, blockTarget, blockCatalog } = parts;
   return (
     <div className="qe-a11y-stack" data-a11y-alternatives>
@@ -191,6 +198,39 @@ export function AlternativesBody({ sel, doc }: { sel: Selected; doc: Doc }) {
           blockTarget,
           'catalog.section.addAlternative',
           editorT('a11y.catalog.section.add'),
+        )}
+      </div>
+      {whole}
+    </div>
+  );
+}
+
+/** A shared text: the alternatives of the text as a whole (`qti-stimulus-body`, info§5.137). */
+function WholeText({ doc }: { doc: Doc }) {
+  const host = useCatalogHost(doc);
+  const open = useOpenCatalogDialog(doc);
+  if (doc.view !== 'sharedText' || !host) return null;
+  const item = host.item();
+  const body = item.root.children.find(
+    (c) => c.kind === 'element' && c.name === 'qti-stimulus-body',
+  );
+  const idref = body?.kind === 'element' ? (body.attributes['data-catalog-idref'] ?? null) : null;
+  const target: CatalogTarget = { kind: 'body', idBase: 'alt-text', excerpt: '', idref };
+  const catalog = catalogOf(item, idref);
+  const parts = { host, open, state: host.editor.view.state, popup: undefined } as Parts;
+  return (
+    <div className="qe-a11y-stack" data-a11y-whole-text>
+      <p className="qe-field-label">
+        {editorT('a11y.catalog.section.forBlock', { name: targetName(target) })}
+      </p>
+      <CardList parts={parts} catalog={catalog} target={target} idref={idref} />
+      <div>
+        {opener(
+          open,
+          'alternative',
+          target,
+          'catalog.section.addTextAlternative',
+          editorT('a11y.catalog.section.addText'),
         )}
       </div>
     </div>

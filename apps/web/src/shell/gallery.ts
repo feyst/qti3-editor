@@ -61,6 +61,7 @@ export const GALLERY: Readonly<Record<string, GalleryEntry>> = {
   'format.table.mergeBelow': { command: 'table.mergeBelow' },
   'format.table.split': { command: 'table.split' },
   'format.table.headerColumn': { command: 'table.setHeaderColumn' },
+  'format.table.footerRow': { command: 'table.setFooter' },
   'format.table.delete': { command: 'table.delete' },
   'format.makeGap': { command: 'make.gap' },
   'format.more.abbr': { command: 'mark.abbr' },

@@ -49781,11 +49781,12 @@
       ],
       "attributeCount": 55,
       "specRef": "info§5.13#Data_BaseHTML5Flow",
-      "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
+      "uiLocation": "Insert › Figure with caption: the caption under it (insert.figure); also pasted HTML/Word",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/figureFooter.test.ts::figure with caption > Figure wraps the picture and the caption is typed under it [info§5]"
       ],
       "status": "getest",
       "design": {
@@ -51560,11 +51561,12 @@
       ],
       "attributeCount": 55,
       "specRef": "info§5.54#Data_Figure",
-      "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
+      "uiLocation": "Insert › Figure with caption (insert.figure); also pasted HTML/Word",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/figureFooter.test.ts::figure with caption > Figure wraps the picture and the caption is typed under it [info§5]"
       ],
       "status": "getest",
       "design": {
@@ -71722,7 +71724,7 @@
         "apps/web/src/shell/PageProperties.test.tsx::page properties: UI to XML > image: description, decorative and the not-described state",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/answer-pictures.spec.ts::a teacher puts pictures in a text, in an answer and on a picture to drag"
+        "apps/web/e2e/answer-pictures.spec.ts::a teacher puts a picture in an answer"
       ],
       "status": "getest",
       "design": {
@@ -129181,11 +129183,13 @@
       ],
       "attributeCount": 55,
       "specRef": "info§5.143#Data_TablePart",
-      "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
+      "uiLocation": "Format › Table › Footer row on or off (format.table.footerRow); Properties › Table › Footer row (page.table.footer); also pasted HTML/Word",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/figureFooter.test.ts::table footer row > Footer row moves the last row into tfoot and back [info§5]",
+        "apps/web/src/shell/PageProperties.test.tsx::table properties: UI to XML > [asi-3.0.1:tfoot] footer row on and off"
       ],
       "status": "getest",
       "design": {

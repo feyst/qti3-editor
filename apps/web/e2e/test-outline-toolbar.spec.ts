@@ -200,17 +200,17 @@ test.describe('Test outline toolbar', () => {
     await test.step('a laptop of 1280 px with Properties open', async () => {
       await page.setViewportSize({ width: 1280, height: 720 });
       expect(page.viewportSize()?.width).toBe(1280);
-      for (const name of [
-        'Add test part',
-        'Add section',
-        'Add items…',
-        'Insert from file…',
-        'Jump after this…',
-        'Show settings',
-      ])
+      for (const name of ['Add test part', 'Add section', 'Add items…', 'Show settings'])
         await expect(buttons(name), name).toBeVisible();
       await expect(more(page)).toBeVisible();
       await expect(buttons('Style sheets…')).toHaveCount(0);
+      // What stays is on one line (walkthrough 2026-12-25c, M5; more widths in walkthrough-25c.spec.ts).
+      const tops = await toolbar(page)
+        .locator('button:visible')
+        .evaluateAll(
+          (els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size,
+        );
+      expect(tops).toBe(1);
     });
 
     await test.step('More actions lists what went, in the order of the bar, and works', async () => {

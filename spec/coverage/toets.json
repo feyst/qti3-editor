@@ -255,7 +255,6 @@
       "uiLocation": "Test › Add questions dialog",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -531,7 +530,6 @@
       "uiLocation": "Test › toolbar › Add section",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -983,7 +981,7 @@
       "uiLocation": "File › New test / Start › Test (automatic)",
       "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
+        "apps/web/e2e/test-outline.spec.ts::[info§4.4 | asi-3.0.1] an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -1045,7 +1043,7 @@
       "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [
         "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (asi-3.0.1) > info§4.4.2 qti-assessment-test title",
-        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
+        "apps/web/e2e/test-outline.spec.ts::[info§4.4 | asi-3.0.1] an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
       ],
       "status": "getest",
       "design": {
@@ -1478,7 +1476,6 @@
       "uiLocation": "Test › Properties › Per item (created when a setting is chosen)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -1543,7 +1540,7 @@
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
         "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (asi-3.0.1) > info§7.19.2 qti-item-session-control show-feedback",
-        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
+        "apps/web/e2e/test-outline.spec.ts::[info§4.4 | asi-3.0.1] an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
       ],
       "status": "getest",
       "design": {
@@ -4451,7 +4448,7 @@
       "uiLocation": "Test › toolbar › Add part (new test has one)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
+        "apps/web/e2e/test-outline.spec.ts::[info§4.4 | asi-3.0.1] an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],

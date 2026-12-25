@@ -13,6 +13,7 @@ import {
 } from '@qti3-editor/qti-model';
 import { convertQti2, type ConvertOptions } from './convert';
 import { convertTestDocument } from './convert-test';
+import { integerExpectations } from './score';
 import { convertManifest, readManifest2, type ResourceRole } from './manifest';
 import { decodeXml, withoutApipProfile } from './source';
 import { makeReport, type ConvertResult, type ImportMessage, type ImportReport } from './report';
@@ -183,6 +184,20 @@ function kindOf2x(xml: string): DocumentKind | undefined {
   return root && /imsqti_v2p[12]["']/.test(root[0]) ? ROOT_KINDS[root[1] ?? ''] : undefined;
 }
 
+/** The item outcomes that some test or section of the package needs to be whole numbers. */
+function expectedByTests(input: ReadonlyMap<string, Uint8Array>): Set<string> {
+  const found = new Set<string>();
+  for (const [path, bytes] of input) {
+    if (!/\.xml$/i.test(path)) continue;
+    const xml = decodeXml(bytes);
+    const kind = kindOf2x(xml);
+    if (kind !== 'test' && kind !== 'section') continue;
+    const { output } = convertTestDocument(xml, kind);
+    if (output !== null) for (const id of integerExpectations(parseXml(output).root)) found.add(id);
+  }
+  return found;
+}
+
 /** Converts a package given as a map of package paths to bytes. The manifest is `imsmanifest.xml`. */
 export function convertPackage(
   input: ReadonlyMap<string, Uint8Array>,
@@ -221,11 +236,12 @@ export function convertPackage(
     );
   }
 
+  const itemOptions = { ...options, keepInteger: expectedByTests(input) };
   const convertDocument =
     options.convertDocument ??
     ((xml: string, kind: DocumentKind) =>
       kind === 'item'
-        ? asWrongRoot(convertQti2(xml, options), 'item')
+        ? asWrongRoot(convertQti2(xml, itemOptions), 'item')
         : kind === 'test' || kind === 'section' || kind === 'stimulus'
           ? convertTestDocument(xml, kind, options)
           : undefined);

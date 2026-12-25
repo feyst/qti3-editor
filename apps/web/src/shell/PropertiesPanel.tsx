@@ -22,6 +22,7 @@ import { activeDoc, emptyAttrs, type Doc, type ItemAttributes, type PropsTab } f
 import { TestProperties, TestWhole } from './test/TestProperties'; // ---- 8 test ----
 import { SheetProperties } from './shared/SheetProperties'; // ---- 9 shared ----
 import { FlowFileProperties } from './shared/FlowFileProperties'; // ---- 9 shared (ux P1-2) ----
+import { useIsIncludedFile } from './shared/includedFile';
 import { PackageProperties, PackageWhole } from './package/PackageProperties'; // ---- 10 package ----
 import { readStylesheets } from '@qti3-editor/qti-model';
 import { StylesheetsSection } from './stylesheets/StylesheetsSection';
@@ -45,6 +46,7 @@ export function PropertiesPanel() {
   const { t } = useTranslation();
   const doc = useShellState((s) => activeDoc(s));
   const tab = useShellState((s) => s.propsTab);
+  const includedFile = useIsIncludedFile(doc);
   const { store } = useShell();
   const preview = doc?.view === 'preview';
   // ---- 8 test ---- in the preview of a test the panel holds its Preview settings too
@@ -74,7 +76,7 @@ export function PropertiesPanel() {
         </div>
       ) : doc.view === 'sharedText' ? ( // ---- 9 shared (ux P1-2) ----
         <WholeTabs
-          label={t('props.tabs.sharedText')}
+          label={t(includedFile ? 'props.tabs.includedFile' : 'props.tabs.sharedText')}
           selection={<SelectionProperties doc={doc} />}
           whole={<FlowFileProperties path={doc.id} />}
           accessibility={<PageAccessibility doc={doc} />}

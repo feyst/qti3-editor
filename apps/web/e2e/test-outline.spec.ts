@@ -6,8 +6,8 @@
 // rules myself (info§5.102, outcome processing), Rules › Variables (info§4.4.8) and the style sheets
 // of the test (info§7.36).
 //
-// Three flows a teacher walks (snoeiplan gebied 8): an opened test, a new test from Start, jumps and
-// conditions with Try the test. What each sheet writes (Test score, own rules, Variables, style sheets,
+// Two flows a teacher walks (snoeiplan gebied 8): an opened test, and jumps and conditions with Try
+// the test. A new test from Start is vitest (apps/web/src/shell/teacherFlows.test.tsx, shellFlows). What each sheet writes (Test score, own rules, Variables, style sheets,
 // section files, instructions, item links) is vitest in packages/editor/test/test-outline; axe in the
 // colour modes is the sweep.
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
@@ -102,8 +102,8 @@ const idsInOrder = (page: Page) =>
 const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Outline' });
 
 /**
- * Presses a button of the outline toolbar. On a laptop of 1280 px the bar keeps Add, Jump after
- * this… and Show settings; the rest is in More actions (test-outline-toolbar.spec.ts).
+ * Presses a button of the outline toolbar. On a laptop of 1280 px the bar keeps Add and Show
+ * settings; the rest is in More actions (test-outline-toolbar.spec.ts).
  */
 async function pressTool(page: Page, name: string): Promise<void> {
   const button = toolbar(page).getByRole('button', { name, exact: true });
@@ -199,6 +199,17 @@ test.describe('Test outline', () => {
         'More',
       ],
     );
+    // Calm Properties: Time starts closed and says "in use" only after a change.
+    const time = props(page).locator('section[data-section-id="test-time"] > h3');
+    await expect(time.locator('button')).toHaveAttribute('aria-expanded', 'false');
+    await expect(time).not.toContainText('in use');
+    await openPropsSection(page, 'Time');
+    const minutes = props(page).getByLabel('At most (minutes)', { exact: true });
+    await minutes.fill('30');
+    await press(page, 'Tab');
+    await expect(time).toContainText('in use');
+    await minutes.fill('');
+    await press(page, 'Tab');
     await openPropsSection(page, 'Attempts and review');
     const attempts = props(page).getByLabel('Attempts', { exact: true });
     await expect(attempts.locator('option').first()).toHaveText('Same as above: 2 (from part p1)');
@@ -221,6 +232,8 @@ test.describe('Test outline', () => {
     await wholeTitle.fill('Exam, second round');
     await wholeTitle.press('Enter');
     await expect(rowOf(page, 'section', 'Section A')).toHaveAttribute('aria-selected', 'true');
+    // The test title is the tab title.
+    await expect(page.getByRole('tab', { name: /Exam, second round/ })).toBeVisible();
     await wholeTitle.fill(wholeTitleBefore);
     await wholeTitle.press('Enter');
     await props(page).getByRole('tab', { name: 'Accessibility', exact: true }).click();
@@ -309,6 +322,14 @@ test.describe('Test outline', () => {
     await press(page, 'Control+z');
     await expect(rowOf(page, 'itemRef', 'q5')).toHaveCount(1);
 
+    // A part-level setting and the title of the test, as they go into the file.
+    await focusRowOf(page, 'part', 'p1');
+    // The section opened above stays open; its head now says "in use".
+    await props(page).getByLabel('Show feedback', { exact: true }).selectOption('true');
+    await focusRowOf(page, 'test', 'Exam');
+    await props(page).getByLabel('Title', { exact: true }).fill('Mock exam');
+    await press(page, 'Tab');
+
     // Save: the package is written in place; the test is 3.0.1 and valid in both validators.
     await press(page, 'Control+s');
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
@@ -318,12 +339,19 @@ test.describe('Test outline', () => {
       /<qti-assessment-section identifier="A"[^>]*>\s*<qti-item-session-control max-attempts="3"\/>/,
     );
     expect(xml).toContain('<qti-assessment-item-ref href="../items/q5.xml" identifier="q5"/>');
+    expect(xml).toContain('title="Mock exam"');
+    expect(xml).toMatch(/<qti-item-session-control[^>]* show-feedback="true"/);
     expectXsdValid(xml, 'opened-exam.xml');
 
     await test.step('points and words at 1280 px (desktop walkthrough K2)', async () => {
       await page.setViewportSize({ width: 1280, height: 720 });
       await focusRowOf(page, 'section', 'Section C');
       await page.getByRole('button', { name: 'Add items…' }).click();
+      // Hand test 2026-12-23: the title, and the file name only on a second line.
+      const first = dialog.locator('.qe-to-add-list li').first();
+      const titleBox = await first.locator('span').first().boundingBox();
+      const fileBox = await first.locator('code').boundingBox();
+      expect(titleBox && fileBox && fileBox.y > titleBox.y + titleBox.height - 1).toBe(true);
       await dialog.getByRole('checkbox', { name: /Question 6/ }).check();
       await dialog.getByRole('button', { name: 'Add' }).click();
       await expect(rowOf(page, 'itemRef', 'q6').locator('td').nth(4)).toHaveText('no points set');
@@ -350,82 +378,6 @@ test.describe('Test outline', () => {
     });
   });
 
-  test('a new test from Start: one part and a section, questions added, saved valid', async ({
-    page,
-  }) => {
-    await openPackage(page);
-    await page.getByRole('tab', { name: 'Start' }).click();
-    await page.locator('[data-start-tile="test"]').focus();
-    await press(page, 'Enter');
-    await expect(grid(page)).toBeVisible();
-    await expect(page.getByRole('tab', { name: /New test/ })).toBeVisible();
-    await expect
-      .poll(async () => await idsInOrder(page))
-      .toEqual(['1:New test', '2:part-1', '3:Section A']);
-    await expect.poll(async () => (await active(page)).role).toBe('row');
-
-    await focusRowOf(page, 'section', 'Section A');
-    // Calm Properties: Time starts closed in a new test and says "changed" only after a change.
-    const time = props(page).locator('section[data-section-id="test-time"] > h3');
-    await expect(time.locator('button')).toHaveAttribute('aria-expanded', 'false');
-    await expect(time).not.toContainText('in use');
-    await openPropsSection(page, 'Time');
-    await props(page).getByLabel('At most (minutes)', { exact: true }).fill('30');
-    await press(page, 'Tab');
-    await expect(time).toContainText('in use');
-
-    await focusRowOf(page, 'section', 'Section A');
-    await page.getByRole('button', { name: 'Add items…' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Add items' });
-    // Hand test 2026-12-23: the title, and the file name only on a second line.
-    const first = dialog.locator('.qe-to-add-list li').first();
-    const titleBox = await first.locator('span').first().boundingBox();
-    const fileBox = await first.locator('code').boundingBox();
-    expect(titleBox && fileBox && fileBox.y > titleBox.y + titleBox.height - 1).toBe(true);
-    // Walkthrough K5: the items come in the order they were ticked, not the order of the package.
-    await dialog.getByRole('checkbox', { name: /Question 2/ }).check();
-    await dialog.getByRole('checkbox', { name: /Question 1/ }).check();
-    await dialog.getByRole('button', { name: 'Add' }).click();
-    await expect(dialog).toBeHidden();
-    await expect
-      .poll(async () => await idsInOrder(page))
-      .toEqual(['1:New test', '2:part-1', '3:Section A', '4:q2', '4:q1']);
-    // A part-level setting shows up on the items as inherited.
-    await focusRowOf(page, 'part', 'part-1');
-    await openPropsSection(page, 'Attempts and review');
-    await props(page).getByLabel('Show feedback', { exact: true }).selectOption('true');
-    await focusRowOf(page, 'itemRef', 'q1');
-    await press(page, 'Alt+Shift+s');
-    await expect(rowOf(page, 'itemRef', 'q1').locator('.qe-to-settings')).toHaveText(
-      'Show feedback: yes (from part part-1)',
-    );
-    // Same as above in Properties names the source.
-    await expect(
-      props(page).getByLabel('Show feedback', { exact: true }).locator('option').first(),
-    ).toHaveText('Same as above: yes (from part part-1)');
-    await press(page, 'Alt+Shift+ArrowUp');
-    await expect.poll(async () => (await idsInOrder(page)).slice(3)).toEqual(['4:q1', '4:q2']);
-    // The test title is the tab title.
-    await focusRowOf(page, 'test', 'New test');
-    const title = props(page).getByLabel('Title', { exact: true });
-    await title.fill('Mock exam');
-    await expect(page.getByRole('tab', { name: /Mock exam/ })).toBeVisible();
-
-    // The new test belongs to the open package (ADR 0057, doorloop 4.8): Ctrl+S writes it there
-    // without a "Save package" dialog, next to the test that was there.
-    await focusRowOf(page, 'itemRef', 'q1');
-    await press(page, 'Control+s');
-    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    expect(await savedFile(page, PKG, 'tests/exam.xml')).toContain('qti-assessment-test');
-    // (This package's manifest is a bare <manifest/>: only the file goes in; adoptPackage.test.ts
-    // covers the resource in a readable manifest.)
-    const xml = await savedFile(page, PKG, 'new-test.xml');
-    expect(xml).toContain('title="Mock exam"');
-    expect(xml).toContain('<qti-item-session-control show-feedback="true"/>');
-    expectXsdValid(xml, 'new-test.xml');
-  });
-
   test('jumps and conditions, Try the test and the Rules sheet (slice 2)', async ({ page }) => {
     await openPackage(page);
     await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
@@ -434,7 +386,7 @@ test.describe('Test outline', () => {
 
     // Jump after Section A: the sentence and what it skips are read before OK.
     await focusRowOf(page, 'section', 'Section A');
-    await toolbar(page).getByRole('button', { name: 'Jump after this…' }).click();
+    await pressTool(page, 'Jump after this…');
     const dialog = page.getByRole('dialog', { name: 'Jump after Section A' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByLabel('If')).toHaveValue('SCORE_A');

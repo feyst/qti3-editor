@@ -214,7 +214,8 @@
         "other": "Ander hulpmiddel…"
       },
       "horizontalLine": "Horizontale lijn",
-      "lineBreak": "Regeleinde"
+      "lineBreak": "Regeleinde",
+      "figure": "Figuur met bijschrift"
     },
     "format": {
       "title": "Opmaak",
@@ -292,7 +293,8 @@
         "mergeBelow": "Samenvoegen met de cel eronder",
         "split": "Cel splitsen",
         "headerColumn": "Koptekstkolom aan of uit",
-        "delete": "Tabel verwijderen"
+        "delete": "Tabel verwijderen",
+        "footerRow": "Voetrij aan of uit"
       }
     },
     "item": {
@@ -463,7 +465,8 @@
       "test": "Toets",
       "sharedText": "Gedeelde tekst",
       "package": "Pakket",
-      "accessibility": "Toegankelijkheid"
+      "accessibility": "Toegankelijkheid",
+      "includedFile": "Ingevoegd bestand"
     },
     "nothing": "Niets geselecteerd.",
     "itemProperties": "Itemeigenschappen",
@@ -584,7 +587,8 @@
       "scoring": "Scoring",
       "preview": "Voorbeeld"
     },
-    "pageZoom": "Paginazoom {{percent}}%"
+    "pageZoom": "Paginazoom {{percent}}%",
+    "positionFile": "Ingevoegd bestand"
   },
   "dialog": {
     "save": {

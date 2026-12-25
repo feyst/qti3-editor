@@ -2,7 +2,7 @@ import { inlineKey, startX } from '@qti3-editor/ui';
 import { testOutline } from '@qti3-editor/editor';
 import { useViewHandler, type OutlineCommand } from '../viewHandlers';
 import { isElement, type XmlElement } from '@qti3-editor/qti-model';
-import { OverflowToolbar, PointMenu, type PointMenuItem } from '@qti3-editor/ui';
+import { OverflowToolbar, PointMenu, useRegion, type PointMenuItem } from '@qti3-editor/ui';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { focusSoon } from '../focus';
 import { canPasteIntoList, pasteIntoPackage } from '../package/listClipboard';
@@ -137,6 +137,9 @@ export function TestView({ doc }: { doc: Doc }) {
   /** The row menu (right click, Shift+F10, the ⋯ of a row): the row it is for and where it opens. */
   const [rowMenu, setRowMenu] = useState<{ key: string; x: number; y: number } | null>(null);
   const gridRef = useRef<HTMLTableElement>(null);
+  // F6 stops once at the toolbar of the test, between the bars above the page and the outline (M6).
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  useRegion({ id: 'test-toolbar', order: 3.9 }, toolbarRef);
 
   const collapsed = useMemo(() => new Set(state?.collapsed ?? []), [state?.collapsed]);
   // A section file open as a tab: a test of one section, without its test and part rows (ontwerpvraag 12.2).
@@ -629,11 +632,13 @@ export function TestView({ doc }: { doc: Doc }) {
           </button>
         </p>
       ) : null}
-      <OverflowToolbar
-        label={tt('toolbar')}
-        moreLabel={tt('toolbar.more')}
-        entries={outlineToolbarEntries(toolbarState, toolbarActions)}
-      />
+      <div ref={toolbarRef} data-test-toolbar>
+        <OverflowToolbar
+          label={tt('toolbar')}
+          moreLabel={tt('toolbar.more')}
+          entries={outlineToolbarEntries(toolbarState, toolbarActions)}
+        />
+      </div>
       <OutlineViewHandler
         show={state.show}
         showSettings={state.showSettings}

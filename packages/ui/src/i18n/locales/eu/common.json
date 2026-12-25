@@ -1,0 +1,774 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Ez dago dokumenturik irekita. Sortu item berri bat edo ireki lehendik dagoen bat hasteko."
+  },
+  "regions": {
+    "menubar": "Menu nagusia",
+    "toolbar": "Editatu eta txertatu",
+    "tabs": "Dokumentu irekiak",
+    "package": "Paketea",
+    "document": "Dokumentua",
+    "properties": "Propietateak",
+    "result": "Emaitza",
+    "problems": "Arazoak",
+    "statusBar": "Egoera-barra"
+  },
+  "common": {
+    "close": "Itxi",
+    "cancel": "Utzi",
+    "ok": "Ados",
+    "none": "— bat ere ez",
+    "unsavedChanges": "Gorde gabeko aldaketak",
+    "closeTab": "Itxi: {{title}}",
+    "moreTabs": "Fitxa gehiago",
+    "closeDocument": "Itxi: {{title}}",
+    "gotIt": "Ulertuta"
+  },
+  "menu": {
+    "collapsed": "Menua",
+    "focusMenubar": "Menu-barra",
+    "file": {
+      "title": "Fitxategia",
+      "new": "Item berria",
+      "newMenu": {
+        "title": "Berria",
+        "item": "Itema",
+        "multipleChoice": "Aukera anitzekoa",
+        "stimulus": "Testu partekatua",
+        "test": "Proba",
+        "emptyPackage": "Pakete hutsa"
+      },
+      "open": "Ireki…",
+      "openAny": "Ireki fitxategia edo paketea…",
+      "openFolder": "Ireki pakete-karpeta…",
+      "openRecent": "Ireki azkenak",
+      "noRecent": "Ez da ezer ireki azkenaldian",
+      "save": "Gorde",
+      "download": "Deskargatu paketea (.zip)",
+      "saveAs": "Gorde honela…",
+      "saveAsFolder": "Gorde karpeta gisa…",
+      "saveAsSingle": "Gorde galdera bakar gisa…",
+      "exportDelivery": "Esportatu banatzeko…",
+      "exportMenu": {
+        "title": "Esportatu",
+        "item": "Item hau .xml gisa…"
+      },
+      "packageProperties": "Paketearen propietateak…",
+      "checkPackage": "Egiaztatu paketea",
+      "close": "Itxi dokumentua",
+      "closePackage": "Itxi paketea",
+      "newWindow": "Leiho berria",
+      "exit": "Irten"
+    },
+    "edit": {
+      "title": "Editatu",
+      "undo": "Desegin",
+      "undoTyping": "Desegin idazketa",
+      "redo": "Berregin",
+      "redoTyping": "Berregin idazketa",
+      "cut": "Ebaki",
+      "copy": "Kopiatu",
+      "paste": "Itsatsi",
+      "editXml": "Editatu hautapenaren XMLa…",
+      "pastePlain": "Itsatsi testu arrunt gisa",
+      "find": "Bilatu…",
+      "findNext": "Bilatu hurrengoa",
+      "findPrevious": "Bilatu aurrekoa",
+      "replace": "Ordeztu…",
+      "findInPackage": "Bilatu pakete osoan…",
+      "settings": "Ezarpenak…",
+      "moveUp": "Eraman gora",
+      "moveDown": "Eraman behera"
+    },
+    "view": {
+      "title": "Ikusi",
+      "page": "Orria",
+      "structure": "Egitura",
+      "xml": "XML",
+      "scoring": "Puntuaketa",
+      "preview": "Aurrebista",
+      "sharedSheet": "Testu partekatuak eta tresnak",
+      "packageList": "Edukien zerrenda",
+      "panelsMenu": {
+        "title": "Panelak",
+        "package": "Paketea",
+        "properties": "Propietateak",
+        "problems": "Arazoak"
+      },
+      "nextRegion": "Hurrengo eremua",
+      "previousRegion": "Aurreko eremua",
+      "showHidden": "Erakutsi ezkutukoak",
+      "showQtiNames": "Erakutsi QTI izenak",
+      "whoSees": "Nork zer ikusten du",
+      "themeMenu": {
+        "title": "Gaia",
+        "system": "Sistemaren berdina",
+        "light": "Argia",
+        "dark": "Iluna"
+      },
+      "darkPage": "Orri iluna",
+      "darkPageWhy": "Gai ilunean soilik.",
+      "readAloud": "Ozen irakurri",
+      "outlineMenu": {
+        "title": "Probaren eskema",
+        "showAll": "Erakutsi dena",
+        "showHeadings": "Erakutsi zatiak eta atalak soilik",
+        "showSettings": "Erakutsi ezarpenak"
+      },
+      "interfaceLarger": "Interfazearen tamaina: handiagoa",
+      "interfaceSmaller": "Interfazearen tamaina: txikiagoa",
+      "interfaceReset": "Interfazearen tamaina: berrezarri"
+    },
+    "insert": {
+      "title": "Txertatu",
+      "picture": "Irudia…",
+      "table": "Taula…",
+      "equation": "Ekuazioa",
+      "media": "Audioa edo bideoa…",
+      "link": "Esteka…",
+      "glossary": "Glosarioko terminoa…",
+      "include": "Txertatu fitxategitik…",
+      "question": {
+        "title": "Galdera",
+        "multipleChoice": "Aukera anitzekoa",
+        "shortAnswer": "Erantzun laburra",
+        "longAnswer": "Erantzun luzea",
+        "dropdown": "Goitibeherako zerrenda testuan",
+        "order": "Ordenatu",
+        "match": "Lotu bikoteak",
+        "associate": "Elkartu bikoteak",
+        "gapMatch": "Arrastatu hitzak hutsuneetara",
+        "hottext": "Hautatu hitzak testu batean",
+        "hotspot": "Egin klik irudi bateko eremuetan",
+        "selectPoint": "Egin klik irudi bateko puntu batean",
+        "positionObject": "Kokatu objektu bat irudi batean",
+        "graphicOrder": "Ordenatu irudi bateko eremuak",
+        "graphicAssociate": "Elkartu irudi bateko eremuak",
+        "graphicGapMatch": "Arrastatu irudiak irudi batera",
+        "pci": "Galdera pertsonalizatua",
+        "drawing": "Marraztu irudi batean",
+        "upload": "Fitxategia igotzea",
+        "slider": "Graduatzailea",
+        "hintButton": "Pista-botoia",
+        "group": {
+          "choose": "Aukeratu",
+          "write": "Idatzi",
+          "orderMatch": "Ordenatu eta lotu",
+          "picture": "Irudi batean",
+          "other": "Bestelakoak"
+        },
+        "hint": {
+          "multipleChoice": "Ikasleek zuk emandako erantzunetako bat edo gehiago aukeratzen dituzte.",
+          "dropdown": "Testuko hitz bat aukeratzeko zerrenda bihurtzen da.",
+          "hottext": "Ikasleek galderari dagozkion testuko hitzetan egiten dute klik.",
+          "slider": "Ikasleek graduatzailea zenbaki bateraino mugitzen dute.",
+          "shortAnswer": "Erantzun laburra koadro batean: hitz bat edo zenbaki bat.",
+          "longAnswer": "Testu luzeagoa, zuk zeuk zuzentzen duzuna.",
+          "order": "Ikasleek erantzunak ordena egokian jartzen dituzte.",
+          "match": "Ikasleek elementu bakoitza beste zerrenda bateko batekin lotzen dute.",
+          "associate": "Ikasleek elkarrekin doazen elementuak elkartzen dituzte.",
+          "gapMatch": "Ikasleek hitzak testu bateko hutsuneetara arrastatzen dituzte.",
+          "hotspot": "Ikasleek irudi bateko eremu egokietan egiten dute klik.",
+          "selectPoint": "Ikasleek irudi bateko puntu batean egiten dute klik.",
+          "positionObject": "Ikasleek objektu bat irudi bateko leku egokian kokatzen dute.",
+          "graphicOrder": "Ikasleek irudi bateko eremuak ordenatzen dituzte.",
+          "graphicAssociate": "Ikasleek irudi bateko eremuak elkartzen dituzte.",
+          "graphicGapMatch": "Ikasleek irudiak irudi bateko lekuetara arrastatzen dituzte.",
+          "drawing": "Ikasleek irudi batean marrazten dute.",
+          "upload": "Ikasleek fitxategi bat entregatzen dute.",
+          "pci": "Bere script propioa exekutatzen duen galdera. Adituentzat.",
+          "hintButton": "Ikasleek pista bat eskatzeko sakatzen duten botoia."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Feedbacka",
+        "add": "Gehitu feedbacka…",
+        "inline": "Testuko feedbacka",
+        "block": "Feedback-blokea",
+        "modal": "Feedback-leihoa"
+      },
+      "moreMenu": {
+        "title": "Gehiago",
+        "object": "Objektu kapsulatua (zaharra)…",
+        "custom": "Galdera pertsonalizatua (zaharkitua)…"
+      },
+      "rubric": "Rol baterako jarraibideak…",
+      "templateMenu": {
+        "title": "Ikaslearen arabera aldatzen da",
+        "block": "Baldintza batekin soilik erakusten den testua…",
+        "inline": "Baldintza batekin soilik erakusten diren hitzak… (esaldi barruan)",
+        "printed": "Zozketatutako balioa…",
+        "printedInTest": "Probaren balioa…"
+      },
+      "stimulus": "Testu partekatua…",
+      "stimulusMake": "Sortu testu partekatua…",
+      "toolsMenu": {
+        "title": "Ikasleentzako tresna",
+        "calculator": "Kalkulagailua",
+        "ruler": "Erregela",
+        "protractor": "Garraiagailua",
+        "other": "Beste tresna bat…"
+      }
+    },
+    "format": {
+      "title": "Formatua",
+      "bold": "Lodia",
+      "italic": "Etzana",
+      "underline": "Azpimarratua",
+      "subscript": "Azpiindizea",
+      "superscript": "Goi-indizea",
+      "styleMenu": {
+        "title": "Paragrafo-estiloa",
+        "normal": "Testu arrunta",
+        "heading": "Izenburua",
+        "bulleted": "Buletdun zerrenda",
+        "numbered": "Zenbakidun zerrenda",
+        "indent": "Eraman elementua maila bat barrura",
+        "outdent": "Eraman elementua maila bat kanpora"
+      },
+      "language": "Hautapenaren hizkuntza…",
+      "classes": "Estilo-klaseak…",
+      "speechMenu": {
+        "title": "Ahotsa",
+        "pronounce": "Ahoskatu honela…",
+        "pause": "Etena",
+        "emphasis": "Enfasia"
+      },
+      "screenReaderLabel": "Pantaila-irakurgailuaren etiketa…",
+      "moreMenu": {
+        "title": "Formatu gehiago",
+        "abbr": "Laburdura",
+        "dfn": "Definizioa",
+        "cite": "Aipua (izenburu bat)",
+        "q": "Aipu laburra…",
+        "kbd": "Teklatuko sarrera",
+        "samp": "Ordenagailuaren irteera",
+        "var": "Aldagai-izena",
+        "bdi": "Isolatu testuaren norabidea",
+        "bdo": "Gainidatzi testuaren norabidea…",
+        "small": "Testu txikiagoa",
+        "b": "Lodia, enfasirik gabe",
+        "i": "Etzana, enfasirik gabe",
+        "html_label": "Eremu baten etiketa",
+        "ruby": "Ruby oharpena…",
+        "collapsible": "Testu tolesgarria",
+        "oldMenu": {
+          "title": "HTML zaharra",
+          "big": "Testu handiagoa",
+          "tt": "Idazmakina-testua",
+          "acronym": "Akronimoa"
+        }
+      },
+      "makeGap": "Bihurtu hutsune",
+      "makeDropdown": "Bihurtu goitibeherako zerrenda",
+      "makeAnswerBox": "Bihurtu erantzun-koadro",
+      "makeSelectable": "Bihurtu hautagarri",
+      "itemStylesheets": "Itemaren estilo-orriak…",
+      "tableMenu": {
+        "title": "Taula",
+        "rowAbove": "Txertatu errenkada gainean",
+        "rowBelow": "Txertatu errenkada azpian",
+        "columnLeft": "Txertatu zutabea ezkerrean",
+        "columnRight": "Txertatu zutabea eskuinean",
+        "deleteRow": "Ezabatu errenkada",
+        "deleteColumn": "Ezabatu zutabea",
+        "selectCell": "Hautatu gelaxka",
+        "selectRow": "Hautatu errenkada",
+        "selectColumn": "Hautatu zutabea",
+        "selectTable": "Hautatu taula",
+        "merge": "Batu gelaxkak",
+        "mergeRight": "Batu gelaxka eskuineko gelaxkarekin",
+        "mergeBelow": "Batu gelaxka azpiko gelaxkarekin",
+        "split": "Zatitu gelaxka",
+        "headerColumn": "Goiburu-zutabea aktibatu edo desaktibatu",
+        "delete": "Ezabatu taula"
+      }
+    },
+    "item": {
+      "title": "Itema",
+      "check": "Egiaztatu itema",
+      "tryIt": "Probatu",
+      "nextProblem": "Hurrengo arazoa",
+      "previousProblem": "Aurreko arazoa",
+      "scoring": "Puntuaketa…",
+      "draws": "Zozketak",
+      "drawAgain": "Zozketatu berriro",
+      "showDraw": "Erakutsi zozketa baten balioak",
+      "calculateScore": "Kalkulatu puntuazioa",
+      "wrapRule": "Jarri araua Baldin … bestela barruan",
+      "readRule": "Irakurri arau hau",
+      "insertFunction": "Txertatu funtzioa…",
+      "changeType": "Aldatu galdera mota…",
+      "feedback": "Feedbacka…",
+      "accessibility": "Irisgarritasuna…",
+      "settings": "Itemaren propietateak…",
+      "metadata": "Metadatuak…",
+      "markDraft": "Ezarri etiketaren egoera zirriborro gisa",
+      "advancedMenu": {
+        "title": "Aurreratua",
+        "variables": "Aldagaiak",
+        "responseProcessing": "Erantzunen prozesamendua",
+        "templateProcessing": "Galderaren aurreko arauak",
+        "catalog": "Katalogoa",
+        "companion": "Ikasleentzako tresnak"
+      }
+    },
+    "help": {
+      "title": "Laguntza",
+      "help": "$t(app.name): laguntza",
+      "search": "Bilatu komandoak eta ezarpenak…",
+      "shortcuts": "Lasterbideak",
+      "spec": "QTI 3 zehaztapena (1EdTech webgunea irekitzen du)",
+      "checkUpdates": "Bilatu eguneratzeak…",
+      "about": "Honi buruz: $t(app.name)"
+    },
+    "contextMenu": "Laster-menua"
+  },
+  "toolbar": {
+    "save": "Gorde",
+    "saveText": "Gorde",
+    "download": "Deskargatu paketea (.zip)",
+    "downloadText": "Deskargatu",
+    "undo": "Desegin",
+    "undoTyping": "Desegin idazketa",
+    "redo": "Berregin",
+    "redoTyping": "Berregin idazketa",
+    "paragraphStyle": "Paragrafo-estiloa",
+    "bold": "Lodia",
+    "italic": "Etzana",
+    "underline": "Azpimarratua",
+    "bulletedList": "Buletdun zerrenda",
+    "picture": "Irudia",
+    "table": "Taula",
+    "equation": "Ekuazioa",
+    "insertQuestion": "Txertatu galdera",
+    "check": "Egiaztatu",
+    "preview": "Aurrebista"
+  },
+  "context": {
+    "multipleChoice": "Aukera anitzekoa",
+    "markCorrect": "Markatu zuzen gisa",
+    "addAnswer": "Gehitu erantzuna",
+    "moveUp": "Eraman gora",
+    "moveDown": "Eraman behera",
+    "fromSelection": "Sortu hautatutako testutik"
+  },
+  "search": {
+    "title": "Bilatu komandoak eta ezarpenak",
+    "placeholder": "Bilatu komandoak…",
+    "noResults": "Ez da ezer aurkitu.",
+    "results_one": "{{count}} emaitza",
+    "results_other": "{{count}} emaitza",
+    "kind": {
+      "command": "Komandoa",
+      "property": "Ezarpena",
+      "structure": "Egitura"
+    }
+  },
+  "start": {
+    "title": "Hasiera",
+    "new": "Berria",
+    "open": "Ireki",
+    "openButton": "Ireki fitxategi edo pakete bat…",
+    "recent": "Azkenak",
+    "noRecent": "Ez da ezer ireki azkenaldian.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Zip fitxategia",
+      "folder": "Karpeta",
+      "xml": "Galdera bakarra"
+    },
+    "recoveredIn": "{{name}} (paketea: {{package}})",
+    "recoveredMore": "{{names}} eta beste {{count}}",
+    "kept": "Nabigatzaile honetan gordeta",
+    "keptHelp": "Kopia hauek nabigatzaile honek gordetzen ditu, ez zure Deskargak karpetak.",
+    "keptLastChange": "Azken aldaketa: {{time}} · zure azken deskarga baino berriagoa",
+    "keptNotDownloaded": "Azken aldaketa: {{time}} · oraindik deskargatu gabe",
+    "recoveryPending": "Duela une bat gorde gabeko lana: {{names}}. Segundo batzuk barru ireki ahal izango duzu.",
+    "recoveredTitle": "Berreskuratua: {{title}}",
+    "recoveredText": "Lan hau irekita eta gorde gabe zegoen editorea azken aldiz itxi zenean. Berreskuratutako kopia bat dago eskuragarri.",
+    "openRecovered": "Ireki berreskuratutako bertsioa",
+    "discard": "Baztertu",
+    "goodToKnow": "Jakitea komeni da",
+    "goodToKnowText": "Zure lana beste proba-sistema batzuek irakur ditzaketen fitxategietan gordetzen da (QTI 3). Amaitu gabeko lana beti gorde daiteke; arazoak zerrendan erakusten dira eta esportazioa soilik blokeatzen dute.",
+    "tiles": {
+      "item": "Itema",
+      "itemHint": "Orri zuria galdera baterako edo gehiagorako",
+      "multipleChoice": "Aukera anitzekoa",
+      "shortAnswer": "Erantzun laburra",
+      "test": "Proba",
+      "stimulus": "Testu partekatua",
+      "emptyPackage": "Pakete hutsa"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Izenik gabeko itema",
+    "untitledItem": "Izenik gabeko itema",
+    "placeholder": "Idatzi hemen galderaren testua.",
+    "paragraphLabel": "Itemaren testua",
+    "howAnswer": "Nola erantzun behar dute ikasleek?",
+    "answerRow": "Erantzun motak",
+    "multipleChoice": "Aukera anitzekoa",
+    "shortAnswer": "Erantzun laburra",
+    "putInOrder": "Ordenatu",
+    "matchPairs": "Lotu bikoteak",
+    "allTypes": "Galdera mota guztiak…",
+    "prompt": "Galdera",
+    "promptPlaceholder": "Idatzi galdera",
+    "answerLabel": "Erantzuna: {{letter}}",
+    "answerPlaceholder": "Idatzi erantzun bat",
+    "correct": "✓ Zuzena",
+    "markCorrect": "Markatu zuzen gisa",
+    "addAnswer": "Gehitu erantzuna",
+    "structureTitle": "Itemaren egitura",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Markatu zuzen gisa, erantzuna: {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Itzuli edizioera",
+    "startAgain": "Hasi berriro",
+    "bar": "Aurrebista",
+    "noQuestion": "Oraindik ez dago probatzeko galderarik.",
+    "submit": "Bidali",
+    "player": {
+      "adjustedContext": "Erreproduzigailu honek ezin ditu kanpoko balioak irakurri. Aurrebista honetan balio finko gisa jaso ditu: {{list}}.",
+      "adjustedUndeclared": "Galderak deklaratzen ez dituen izenak erabiltzen ditu: {{list}}. Erreproduzigailuak baliorik gabe jaso ditu, gelditu ez dadin.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} (baliorik gabe)",
+      "adjustedPicture": "Erreproduzigailu honek bere formatu propioa duen irudi batean soilik kokatzen ditu eremuak eta objektuak. Aurrebista honetan galderaren irudia formatu horretan jaso du.",
+      "adjustedObject_one": "Hau ez da aurrebistan erakusten: {{list}}. Irudiak soilik erakus daitezke objektu gisa.",
+      "adjustedObject_other": "Hauek ez dira aurrebistan erakusten: {{list}}. Irudiak soilik erakus daitezke objektu gisa.",
+      "adjustedUnchanged": "Galdera bera ez da aldatzen.",
+      "logged_one": "Saio honetan, aurrebistak editoreak ez bezala puntuatu du saiakera {{count}}. Egiaztatu galderaren puntuaketa.",
+      "logged_other": "Saio honetan, aurrebistak editoreak ez bezala puntuatu ditu {{count}} saiakera. Egiaztatu galderaren puntuaketa."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Hautapena",
+      "item": "Itema",
+      "test": "Proba",
+      "sharedText": "Testu partekatua",
+      "package": "Paketea",
+      "accessibility": "Irisgarritasuna"
+    },
+    "nothing": "Ez dago ezer hautatuta.",
+    "itemProperties": "Itemaren propietateak",
+    "breadcrumb": "Hautapena",
+    "section": {
+      "general": "Orokorra",
+      "scoring": "Puntuaketa",
+      "itemAttributes": "Itema",
+      "language": "Hizkuntza"
+    },
+    "item": {
+      "title": "Izenburua",
+      "label": "Etiketa (zuk erabiltzeko)",
+      "labelHint": "Sistema batzuek zerrendetan erakusten dute. Ikasleek ez dute ikusten.",
+      "language": "Hizkuntza",
+      "adaptive": "Ikasleak behin baino gehiagotan entrega dezake (moldagarria)",
+      "adaptiveHint": "Puntuaketak erabakitzen du noiz amaitzen den galdera. Pista-botoiek eta berriro saiatzeak hau behar dute.",
+      "tryAgain": "Erantzun oker baten ondoren, ikaslea berriro saia daiteke",
+      "tryAgainOff": "Desaktibatuta: ikasleak entregatzen duen lehen erantzunak amaitzen du galdera.",
+      "tryAgainOn": "Erantzunari buruzko feedbacka azken saiakeran soilik erakusten da; pista geratu egiten da. Itema moldagarria da.",
+      "tryAgainEndsRight": "Galdera amaitzen da erantzun guztiak zuzenak direnean.",
+      "tryAgainEndsLimit_one": "Galdera amaitzen da erantzun guztiak zuzenak direnean, edo saiakera {{count}} egin ondoren.",
+      "tryAgainEndsLimit_other": "Galdera amaitzen da erantzun guztiak zuzenak direnean, edo {{count}} saiakera egin ondoren.",
+      "tryAgainOwnRules": "Puntuaketak bere arauak ditu, eta ezin da hemen ezarri. Itzuli lehenik puntuaketa estandarrera Puntuaketa atalean.",
+      "tryAgainTurnedOn": "Ikasleak berriro saia daitezke erantzun oker baten ondoren. Itema moldagarria da orain. Desegiteko, sakatu Ctrl+Z.",
+      "tryAgainTurnedOff": "Ikasleek behin bakarrik entregatzen dute berriz: lehen erantzunak amaitzen du galdera.",
+      "tryAgainLimit": "Gehienez",
+      "tryAgainUntilRight": "Mugarik gabe: dena zuzena izan arte",
+      "tryAgainAttempts_one": "{{count}} saiakera",
+      "tryAgainAttempts_other": "{{count}} saiakera",
+      "tryAgainNoLimit": "Mugarik gabe, inoiz asmatzen ez duen ikasleak ezin du galdera amaitu.",
+      "timeDependent": "Denboraren araberakoa",
+      "toolName": "Tresnaren izena",
+      "toolVersion": "Tresnaren bertsioa",
+      "titleRequired": "Eman izenburu bat itemari, paketean aurkitu ahal izateko.",
+      "titleHint": "Pakete-panelean eta proben eskemetan erakusten da. Hutsik uzten bada, fitxak eta pakete-panelak galderaren lehen lerroa erabiltzen dute."
+    },
+    "choice": {
+      "maxChoices": "Gehieneko erantzunak",
+      "maxChoicesHint": "0 jarrita, ikasleek nahi adina hauta dezakete.",
+      "minChoices": "Gutxieneko erantzunak",
+      "shuffle": "Nahastu erantzunak",
+      "correctAnswer": "Erantzun zuzena",
+      "noCorrect": "— bat ere ez aukeratuta",
+      "points": "Puntuak",
+      "answerName": "Erantzunaren izena"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "XML ikuspegiak item osoa erakusten du. Itzuli orrira hautatzen duzunaren propietateak ikusteko."
+  },
+  "problems": {
+    "title": "Arazoak",
+    "close": "Itxi Arazoak panela",
+    "none": "Ez dago arazorik item honetan.",
+    "severity": {
+      "error": "Errorea",
+      "warning": "Abisua",
+      "note": "Aholkua"
+    },
+    "todo": "Egiteko",
+    "noCorrect": "Ikasleek ezin dute inoiz puntu hau lortu.",
+    "noCorrectPlace": "Aukera anitzekoa, erantzun zuzenik ez",
+    "emptyPrompt": "Ikasleek ez dute jakingo zer erantzun.",
+    "emptyPromptPlace": "Aukera anitzekoa, galdera",
+    "emptyAnswer": "Erantzun huts bat ezin da besteetatik bereizi.",
+    "emptyAnswerPlace": "Aukera anitzekoa, erantzuna: {{letter}}",
+    "titleMissing": "Izenbururik gabe, zaila da item hau paketean aurkitzea.",
+    "titleMissingPlace": "Itema, izenburua"
+  },
+  "status": {
+    "more": "Egoera",
+    "region": "Egoera-barra",
+    "position": "Itema: {{n}} / {{total}}",
+    "positionStimulus": "Testu partekatua: {{n}} / {{total}}",
+    "positionTest": "Proba: {{n}} / {{total}}",
+    "noDocument": "Dokumenturik ez",
+    "todo": "Egiteko: {{count}}",
+    "problemsHint": "Arazoak panelean erakusten ditu",
+    "errors_one": "{{count}} errore",
+    "errors_other": "{{count}} errore",
+    "warnings_one": "{{count}} abisu",
+    "warnings_other": "{{count}} abisu",
+    "tips_one": "{{count}} aholku",
+    "tips_other": "{{count}} aholku",
+    "noProblems": "Arazorik ez",
+    "views": "Ikuspegia",
+    "zoom": "Zooma: %{{percent}}",
+    "language": "Hizkuntza",
+    "save": {
+      "never": "Oraindik gorde gabe",
+      "saved": "Gordeta: {{time}}",
+      "dirty": "Gorde gabeko aldaketak · berreskuratzeko gordeta",
+      "dirtyNotKept": "Gorde gabeko aldaketak",
+      "otherTabs": "Gordeta · beste fitxa batzuek aldaketak dituzte",
+      "partial_one": "Gordeta: {{time}} · aldaketa {{count}} ez da gorde ({{reason}})",
+      "partial": "Gordeta: {{time}} · {{count}} aldaketa ez dira gorde ({{reason}})",
+      "savedNoTime": "Gordeta"
+    },
+    "kept": {
+      "never": "Nabigatzaile honetan gordeta · oraindik deskargatu gabe",
+      "clean": "Nabigatzaile honetan gordeta · deskargatuta: {{time}}, ordutik aldaketarik ez",
+      "dirty_one": "Nabigatzaile honetan gordeta · aldaketa {{count}} azken deskargaz geroztik (ordua: {{time}})",
+      "dirty_other": "Nabigatzaile honetan gordeta · {{count}} aldaketa azken deskargaz geroztik (ordua: {{time}})",
+      "dirtyNever_one": "Nabigatzaile honetan gordeta · aldaketa {{count}}, oraindik deskargatu gabe",
+      "dirtyNever_other": "Nabigatzaile honetan gordeta · {{count}} aldaketa, oraindik deskargatu gabe"
+    },
+    "download": "Deskargatu .zip",
+    "view": {
+      "page": "Orria",
+      "structure": "Egitura",
+      "xml": "XML",
+      "scoring": "Puntuaketa",
+      "preview": "Aurrebista"
+    },
+    "pageZoom": "Orriaren zooma: %{{percent}}"
+  },
+  "dialog": {
+    "save": {
+      "title": "Gorde",
+      "name": "Izena",
+      "saveAs": "Gorde honela",
+      "package": "Fitxategi bakarra (.zip)",
+      "packageHelp": "Dena fitxategi bakarrean, partekatu edo berriro ireki dezakezuna.",
+      "folder": "Fitxategien karpeta",
+      "folderHelp": "Fitxategi bereiziak dituen karpeta. Bertsio-kontrolerako egokiena.",
+      "single": "Galdera hau soilik (.xml)",
+      "singleHelp": "Galdera hau bakarrik, paketerik gabe. Galdera bakarra dagoenean soilik.",
+      "save": "Gorde"
+    },
+    "download": {
+      "title": "Deskargatu zure paketea",
+      "intro": "Nabigatzaile honek ezin du zure fitxategietan gorde.",
+      "point1": "Editatzen duzun bitartean, zure lana nabigatzaile honetan gordetzen da.",
+      "point2": "Deskargatu paketea aukerak .zip kopia bat gordetzen du, gorde, partekatu edo berriro ireki dezakezuna.",
+      "fileName": "Fitxategi-izena",
+      "example": "Honela deskargatuko da: {{name}}",
+      "dontExplain": "Ez azaldu hau berriro ordenagailu honetan",
+      "download": "Deskargatu"
+    },
+    "closeConfirm": {
+      "title": "Aldaketak gorde?",
+      "text": "“{{title}}” dokumentuak gorde gabeko aldaketak ditu.",
+      "save": "Gorde",
+      "dontSave": "Ez gorde",
+      "cancel": "Utzi",
+      "windowText": "Hauek gorde gabeko aldaketak dituzte:",
+      "andMore_one": "eta beste {{count}}",
+      "andMore_other": "eta beste {{count}}"
+    },
+    "closePackage": {
+      "text": "“{{name}}” paketeak gorde gabeko aldaketak ditu."
+    },
+    "closeBrowser": {
+      "title": "Deskargatu itxi aurretik?",
+      "text_one": "Aldaketa {{count}} zure azken deskargaz geroztik. Ixten baduzu, zure lana nabigatzaile honetan gordeta geratuko da.",
+      "text_other": "{{count}} aldaketa zure azken deskargaz geroztik. Ixten baduzu, zure lana nabigatzaile honetan gordeta geratuko da.",
+      "download": "Deskargatu…",
+      "close": "Itxi, gorde nabigatzailean",
+      "cancel": "Utzi"
+    },
+    "shortcuts": {
+      "title": "Lasterbideak",
+      "command": "Komandoa",
+      "shortcut": "Lasterbidea",
+      "none": "Menuan soilik"
+    },
+    "about": {
+      "title": "Honi buruz: $t(app.name)",
+      "text": "QTI 3.0.1 ebaluazio-edukirako editorea, testu-prozesadore baten antzekoa.",
+      "player": "Aurrebistak Citolab qti-components erreproduzigailuarekin erakusten ditu galderak. Beste erreproduzigailu batek beste modu batera erakuts ditzake."
+    },
+    "updates": {
+      "title": "Bilatu eguneratzeak",
+      "checking": "Bertsio berriagorik dagoen egiaztatzen…",
+      "latest": "Azken bertsioa duzu.",
+      "found": "Bertsio berria eskuragarri: {{version}}.",
+      "notes": "Zer dago berri:",
+      "restart": "Gorde lana lehenik: $t(app.name) itxi eta berriro abiatzen da eguneratzea instalatzeko.",
+      "failed": "Ezin izan dira eguneratzeak bilatu. Egiaztatu Interneteko konexioa eta saiatu berriro geroago.",
+      "installing": "Eguneratzea deskargatzen eta instalatzen…",
+      "installFailed": "Ezin izan da eguneratzea instalatu. Ez da ezer aldatu.",
+      "install": "Instalatu eta berrabiarazi",
+      "later": "Geroago"
+    }
+  },
+  "infobar": {
+    "label": "Oharra",
+    "browserCannotSave": "Nabigatzaile honek ezin du zure fitxategietan gorde. Zure lana nabigatzaile honetan gordetzen da; Deskargatu paketea aukerak .zip kopia bat gordetzen du."
+  },
+  "package": {
+    "title": "Paketea",
+    "untitled": "Izenik gabeko paketea",
+    "notSavedYet": "Oraindik gorde gabe",
+    "newInPackage": "Berria pakete honetan",
+    "filter": "Iragazi itemak",
+    "filterPlaceholder": "Iragazi itemak",
+    "count": "{{shown}} / {{total}}",
+    "items": "Itemak",
+    "stimuli": "Testu partekatuak",
+    "tests": "Probak",
+    "media": "Multimedia",
+    "properties": "Paketearen propietateak",
+    "draft": "Zirriborroa",
+    "empty": "Ez dago ezer irekita.",
+    "noMatches": "Ez dago bat datorren itemik.",
+    "where": {
+      "browser": "Nabigatzaile honetan gordeta",
+      "unsaved": "Oraindik gorde gabe"
+    },
+    "sampleName": "Biologia azterketa"
+  },
+  "structure": {
+    "question": "{{n}}. galdera",
+    "feedbackBlock": "Feedback-blokea",
+    "feedbackInline": "Testuko feedbacka",
+    "node": {
+      "item": "Itema",
+      "variables": "Aldagaiak",
+      "itemText": "Itemaren testua",
+      "responseProcessing": "Erantzunen prozesamendua",
+      "templateProcessing": "Galderaren aurreko arauak",
+      "feedback": "Feedback-leihoa",
+      "stylesheets": "Estilo-orriak",
+      "catalog": "Katalogoa",
+      "companion": "Ikasleentzako tresnak",
+      "metadata": "Metadatuak"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI paketea edo itema",
+      "zip": "QTI paketea (.zip)",
+      "xml": "QTI itema (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Ireki",
+      "openFolder": "Ireki pakete-karpeta",
+      "savePackage": "Gorde honela",
+      "saveFolder": "Gorde pakete-karpeta",
+      "exportPackage": "Esportatu banatzeko",
+      "saveReport": "Gorde txostena"
+    },
+    "appMenu": {
+      "about": "Honi buruz: {{app}}",
+      "services": "Zerbitzuak",
+      "hide": "Ezkutatu: {{app}}",
+      "hideOthers": "Ezkutatu besteak",
+      "showAll": "Erakutsi guztiak",
+      "quit": "Irten: {{app}}",
+      "selectAll": "Hautatu guztia",
+      "fullscreen": "Pantaila osoa",
+      "window": "Leihoa",
+      "minimize": "Minimizatu",
+      "maximize": "Zooma"
+    }
+  },
+  "announce": {
+    "checkNone": "Egiaztapena amaituta: arazorik ez.",
+    "checkDone": "Egiaztapena amaituta: {{summary}}.",
+    "problem": "{{severity}} {{n}} / {{total}}: {{message}}",
+    "moved": "Erantzuna ({{letter}}) {{n}}. posiziora eraman da, guztira {{total}}."
+  },
+  "documentFailed": {
+    "title": "Ezin da dokumentu hau erakutsi",
+    "what": "Zerbait gaizki joan da editorean dokumentu hau erakusten ari zela. Zure beste dokumentuek funtzionatzen dute oraindik.",
+    "kept": "Zure aldaketak berreskuratzeko gordeta daude oraindik. Dokumentu honen XMLa ikus dezakezu, edo itxi.",
+    "openXml": "Ireki XML ikuspegian",
+    "close": "Itxi"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Zerbait gaizki joan da",
+      "what": "Editoreak arazo bat izan du eta ezin du jarraitu. Berritu jarraitzeko."
+    },
+    "packageList": {
+      "title": "Ezin da paketearen edukia erakutsi",
+      "what": "Zerbait gaizki joan da editorean zerrenda erakusten ari zela. Irekita duzun dokumentuak funtzionatzen du oraindik."
+    },
+    "kept": "Gorde gabeko lana berriro eskainiko da berritu ondoren.",
+    "reload": "Berritu"
+  },
+  "shell": {
+    "commands": "Komandoak",
+    "skipDocument": "Joan dokumentura",
+    "skipPackage": "Joan paketera",
+    "more": "Gehiago",
+    "package": "Paketea",
+    "properties": "Propietateak",
+    "splitterHint": "Arrastatu tamaina aldatzeko, edo egin klik bikoitza panela zabalena edo estuena izan dadin",
+    "splitter": "Aldatu panelaren tamaina"
+  },
+  "settings": {
+    "title": "Ezarpenak",
+    "interfaceSize": "Interfazearen tamaina",
+    "interfaceSizeHelp": "Editorearen testu eta kontrol guztien eskala aldatzen du. Orriak bere zooma du egoera-barran.",
+    "theme": "Gaia",
+    "close": "Itxi",
+    "language": "Aplikazioaren hizkuntza",
+    "languageSystem": "Sistemaren berdina",
+    "languageSearch": "Bilatu hizkuntzak",
+    "languageNone": "Ez da hizkuntzarik aurkitu.",
+    "languageNote": "Editorea hurrengo aldiz abiatzean edo orria berritzean aplikatuko da. Zure galderen hizkuntza ez da aldatzen."
+  },
+  "loadFailed": {
+    "title": "Ezin izan da kargatu",
+    "text": "Aplikazioaren zati hau ezin izan da kargatu. Egiaztatu konexioa, edo berritu orria bertsio berri bat atera bada.",
+    "retry": "Saiatu berriro"
+  }
+}

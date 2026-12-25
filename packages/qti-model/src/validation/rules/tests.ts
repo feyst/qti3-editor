@@ -100,7 +100,14 @@ export const TEST_09 = defineRule({
 export const TEST_02 = defineRule({
   id: 'TEST-02',
   scopes: TEST_DOCS,
-  messages: ['unknown-target', 'not-forward', 'exit-section-at-top'],
+  messages: [
+    'unknown-target',
+    'part-target',
+    'other-part',
+    'needs-part',
+    'not-forward',
+    'exit-section-at-top',
+  ],
   check(ctx, report) {
     const exits = ['EXIT_SECTION', 'EXIT_TESTPART', 'EXIT_TEST'];
     for (const rule of ctx.elements) {
@@ -125,7 +132,14 @@ export const TEST_02 = defineRule({
           (isPart || scope === ctx.root || ctx.ancestors(e).includes(scope)),
       );
       if (candidates.length === 0) {
-        report(rule, 'unknown-target', { target }, { attribute: 'target' });
+        // The identifier may exist, but be of a kind this rule cannot jump to (info§2.8.3.2).
+        const named = (...kinds: string[]) =>
+          ctx.elements.some((e) => isQ(e, ...kinds) && attr(e, 'identifier') === target);
+        const wrong = isPart
+          ? named(...CHILDREN_OF_SECTION) && 'needs-part'
+          : (named('qti-test-part') && 'part-target') ||
+            (named(...CHILDREN_OF_SECTION) && 'other-part');
+        report(rule, wrong || 'unknown-target', { target }, { attribute: 'target' });
         continue;
       }
       const ownerEnd = (): number => {

@@ -10,6 +10,7 @@ import { activeDoc } from '../store';
 import { createTestRuntime } from '../testing';
 import { IncludeDialog } from './IncludeDialog';
 import { IncludeProperties } from './IncludeProperties';
+import { SharedTextView } from '../shared/SharedTextView';
 
 afterEach(cleanup);
 
@@ -65,6 +66,41 @@ async function setup(body = '<p>Read this.</p>') {
 }
 
 describe('Include from file (ADR 0019)', () => {
+  it('the tab of the included file counts the item that includes it before that item is saved (walkthrough 2026-12-25c, M2)', async () => {
+    const s = await setup();
+    await s.openAndImport();
+    fireEvent.click(screen.getByRole('button', { name: 'Include' }));
+    await waitFor(() => {
+      expect(s.xml()).toContain('href="../fragments/extra.xml"');
+    });
+    cleanup();
+    act(() => {
+      s.runtime.controller.openItem({
+        id: 'fragments/extra.xml',
+        title: 'extra.xml',
+        folder: '',
+        draft: false,
+        kind: 'fragment',
+      });
+    });
+    const doc = activeDoc(s.runtime.store.getState());
+    if (!doc) throw new Error('no doc');
+    render(<SharedTextView doc={doc} />, { wrapper: s.wrapper });
+    expect(document.querySelector('[data-shared-text-used-by]')?.textContent).toBe(
+      'Included in 1 item: q1.',
+    );
+  });
+
+  it('says what the page shows: a line with the file name, the text under What it shows (walkthrough 2026-12-25c, M1)', async () => {
+    const s = await setup();
+    await s.openAndImport();
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).not.toContain('as if it were part of this text');
+    expect(dialog.textContent).toContain(
+      'On the page it is one line with the name of the file; its text is under What it shows, next to the page.',
+    );
+  });
+
   it('[ADR 0062 G5] the include and the imported file are one step: undo takes both, redo brings both', async () => {
     const s = await setup();
     await s.openAndImport();

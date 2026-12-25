@@ -19,7 +19,7 @@ import { ancestor, applyOp } from './textShared';
 import { a11yMenuEntries } from '../../a11y';
 import { voiceEntries } from '../../a11y/speechMargin';
 import { parseXsBoolean } from '@qti3-editor/qti-model';
-import { catalogRowEntries } from '../../a11y/catalogMenu'; // ---- a11y catalog ----
+import { catalogOptionEntries, catalogRowEntries } from '../../a11y/catalogMenu'; // ---- a11y catalog ----
 
 /**
  * The object menu (Shift+F10 / Menu key; vlak.md section 3, interacties.md 1.1, 2.x, 4.1). The
@@ -281,6 +281,7 @@ export function menuEntries(
         );
       }),
       ...pictureEntries,
+      ...catalogRowEntries(view, env, pos, anchor), // ---- a11y catalog ----
       ...reserved('editor.menu.wordProperties'),
     ];
   }
@@ -295,6 +296,7 @@ export function menuEntries(
         openChipAt(view.nodeDOM(pos), kind.firstControl);
       }),
       ...objectEntries(view, env, pos),
+      ...catalogOptionEntries(view, env, pos), // ---- a11y catalog ----
       ...reserved('editor.menu.properties'),
       entry('delete', 'editor.menu.delete', () => {
         view.dispatch(closeHistory(view.state.tr.delete(pos, pos + node.nodeSize)));
@@ -324,7 +326,10 @@ export function menuEntries(
   // is about the block and the accessibility entries follow Properties (ADR 0043).
   const a11y = a11yMenuEntries(view, env, pos);
   const onWords = !view.state.selection.empty && type !== 'interaction';
+  // A word of the word bank of a gap match is a node of its own.
+  const word = type === 'gap_text' || type === 'gap_img';
   return [
+    ...(word ? catalogRowEntries(view, env, pos, null) : []), // ---- a11y catalog ----
     ...(onWords ? a11y : []),
     ...tableEntries(view, env),
     ...blockEntries(view, env, pos, node, firstControl),

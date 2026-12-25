@@ -185,6 +185,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
   const insert: Spec[] = [
     item('insert.picture', 'menu.insert.picture'),
     item('insert.table', 'menu.insert.table'),
+    item('insert.figure', 'menu.insert.figure'),
     item('insert.equation', 'menu.insert.equation'),
     item('insert.media', 'menu.insert.media'),
     item('insert.link', 'menu.insert.link'),
@@ -267,6 +268,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('format.table.mergeBelow', 'menu.format.tableMenu.mergeBelow'),
       item('format.table.split', 'menu.format.tableMenu.split'),
       item('format.table.headerColumn', 'menu.format.tableMenu.headerColumn'),
+      item('format.table.footerRow', 'menu.format.tableMenu.footerRow'),
       sep(),
       item('format.table.delete', 'menu.format.tableMenu.delete'),
     ]),

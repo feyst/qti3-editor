@@ -1,5 +1,6 @@
 import { NodeSelection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
+import type { XmlElement } from '@qti3-editor/qti-model';
 import type { CommandEnv } from '../view/commands';
 import type { MenuEntry } from '../view/interactions/kind';
 import { cardOf, catalogOf } from './catalog';
@@ -92,16 +93,35 @@ export function catalogEntries(view: EditorView, env: CommandEnv, pos: number): 
   return out;
 }
 
-/** The name of a row in texts: `the question` or `answer 2`. */
+/** The word for a row in texts, when it is not an answer. */
+const ROW_WORDS: Record<string, string> = {
+  'qti-gap-text': 'choice',
+  'qti-gap-img': 'choice',
+  'qti-hottext': 'word',
+  'qti-hotspot-choice': 'area',
+  'qti-associable-hotspot': 'area',
+};
+
+/** The name of a row in texts: `the question`, `answer 2`, `area 1`. */
 export function catalogRowName(t: CommandEnv['t'], row: RowTarget): string {
-  return row.rowId === 'prompt'
-    ? t('editor.catalog.row.prompt')
-    : t('editor.catalog.row.answer', { n: row.n });
+  if (row.rowId === 'prompt') return t('editor.catalog.row.prompt');
+  return t(`editor.catalog.row.${ROW_WORDS[row.element] ?? 'answer'}`, { n: row.n });
 }
 
+const rowEntry = (env: CommandEnv, row: RowTarget, id = 'a11y.alternatives'): MenuEntry =>
+  entry(
+    id,
+    'editor.catalog.menu.alternatives',
+    () => {
+      env.callbacks.requestDialog({ kind: 'catalog', mode: 'alternative', target: row });
+    },
+    { params: { name: catalogRowName(env.t, row) } },
+  );
+
 /**
- * Shift+F10 on the prompt or an answer of a question: *Alternatives for answer n…*. The anchor is
- * the row's input; the object menu of the kind calls this for its rows (ADR 0043).
+ * Shift+F10 on the prompt or a choice of a question: *Alternatives for answer n…*. The anchor is
+ * the row's input or line; the object menu of the kind calls this for its rows (ADR 0043). A gap
+ * word or selectable word of the page is its own node and needs no anchor.
  */
 export function catalogRowEntries(
   view: EditorView,
@@ -109,20 +129,27 @@ export function catalogRowEntries(
   pos: number,
   anchor: Element | null,
 ): MenuEntry[] {
+  const node = view.state.doc.nodeAt(pos);
+  const own = (node?.attrs['xmlAttrs'] as Record<string, string> | undefined)?.['identifier'];
   const rowId =
-    anchor?.closest<HTMLElement>('.qe-ix-row')?.dataset['id'] ??
-    (anchor?.matches('[data-ix="prompt"]') ? 'prompt' : undefined);
+    anchor?.closest<HTMLElement>('.qe-ix-row, .qe-gx-row, .qe-gg-piece')?.dataset['id'] ??
+    (anchor?.matches('[data-ix="prompt"]') ? 'prompt' : own);
   if (!rowId) return [];
   const row = catalogRowAt(view.state.doc, pos, rowId);
-  if (!row) return [];
-  return [
-    entry(
-      'a11y.alternatives',
-      'editor.catalog.menu.alternatives',
-      () => {
-        env.callbacks.requestDialog({ kind: 'catalog', mode: 'alternative', target: row });
-      },
-      { params: { name: catalogRowName(env.t, row) } },
-    ),
-  ];
+  return row ? [rowEntry(env, row)] : [];
+}
+
+/**
+ * The menu of a dropdown in the text: one entry per option, as the options themselves are only in
+ * its popover.
+ */
+export function catalogOptionEntries(view: EditorView, env: CommandEnv, pos: number): MenuEntry[] {
+  const xml = view.state.doc.nodeAt(pos)?.attrs['xml'] as XmlElement | undefined;
+  if (xml?.name !== 'qti-inline-choice-interaction') return [];
+  return xml.children.flatMap((c) => {
+    if (c.kind !== 'element' || c.name !== 'qti-inline-choice') return [];
+    const id = c.attributes['identifier'] ?? '';
+    const row = catalogRowAt(view.state.doc, pos, id);
+    return row ? [rowEntry(env, row, `a11y.alternatives.${id}`)] : [];
+  });
 }

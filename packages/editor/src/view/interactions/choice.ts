@@ -606,6 +606,12 @@ function render(host: HTMLElement, ctx: RenderContext): void {
       let button = li.querySelector<HTMLButtonElement>('button[data-ix="mark"]');
       if (!button) {
         button = h('button', 'qe-ix-mark', { type: 'button', 'data-ix': 'mark' });
+        // The tick keeps its room when it is hidden, so the row does not change width when an
+        // answer is marked correct (walkthrough 2026-12-25c, L5).
+        button.append(
+          h('span', 'qe-ix-mark-tick', { 'aria-hidden': 'true' }),
+          h('span', 'qe-ix-mark-text'),
+        );
         li.append(button);
       }
       const on = ctx.key.includes(idOf(c));
@@ -615,10 +621,9 @@ function render(host: HTMLElement, ctx: RenderContext): void {
         t('editor.interaction.choice.markLabel', { letter: letter(i) }),
       );
       setAttr(button, 'aria-pressed', on ? 'true' : 'false');
-      setText(
-        button,
-        on ? `✓ ${t('editor.interaction.choice.mark')}` : t('editor.interaction.choice.mark'),
-      );
+      const [tick, text] = Array.from(button.children);
+      if (tick) setText(tick, '✓');
+      if (text) setText(text, t('editor.interaction.choice.mark'));
     },
   );
 

@@ -77,22 +77,17 @@ describe('outline toolbar (ADR 0046 aanvulling 2026-12-19)', () => {
     );
   });
 
-  it('Show goes into the overflow menu first, then Rules, then Move and Delete; Add, Jump and Show settings never', () => {
+  it('Show goes into the overflow menu first, then Rules, then Move, Delete, Insert from file, Add instructions and Jump; Add and Show settings never', () => {
     const rank = (id: string) => entries().find((e) => e.id === id)?.rank;
     expect(rank('show')).toBe(3);
     expect(['condition', 'styleSheets'].map(rank)).toEqual([2, 2]);
-    expect(['moveUp', 'moveDown', 'moveIn', 'moveOut', 'delete'].map(rank)).toEqual([
-      1, 1, 1, 1, 1,
-    ]);
-    for (const id of [
-      'addPart',
-      'addSection',
-      'addItems',
-      'fromFile',
-      'instructions',
-      'jump',
-      'showSettings',
-    ])
+    // The bar fits on one line at 1100 to 1280 px with both panels open (walkthrough 2026-12-25c, M5).
+    expect(
+      ['moveUp', 'moveDown', 'moveIn', 'moveOut', 'delete', 'fromFile', 'instructions', 'jump'].map(
+        rank,
+      ),
+    ).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
+    for (const id of ['addPart', 'addSection', 'addItems', 'showSettings'])
       expect(rank(id), id).toBe(0);
   });
 

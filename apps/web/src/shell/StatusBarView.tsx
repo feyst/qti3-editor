@@ -69,19 +69,21 @@ export function StatusBarView() {
     position =
       doc.view === 'package'
         ? (pkg?.name ?? '')
-        : inPackage >= 0
-          ? t(
-              kind === 'stimulus'
-                ? 'status.positionStimulus'
-                : kind === 'test'
-                  ? 'status.positionTest'
-                  : 'status.position',
-              {
-                n: inPackage + 1,
-                total: same.length,
-              },
-            )
-          : positionOutsidePackage();
+        : doc.view === 'sharedText' && inPackage < 0
+          ? t('status.positionFile') // an included file is not one of the documents (M2)
+          : inPackage >= 0
+            ? t(
+                kind === 'stimulus'
+                  ? 'status.positionStimulus'
+                  : kind === 'test'
+                    ? 'status.positionTest'
+                    : 'status.position',
+                {
+                  n: inPackage + 1,
+                  total: same.length,
+                },
+              )
+            : positionOutsidePackage();
   }
 
   let saveText = '';

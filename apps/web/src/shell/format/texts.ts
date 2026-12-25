@@ -43,6 +43,8 @@ export const MORE_FORMAT_TEXTS = {
   'page.props.table.header': 'Header row',
   'page.props.table.headerHint':
     'The first row names the columns. A screen reader reads the names with each cell.',
+  'page.props.table.footer': 'Footer row',
+  'page.props.table.footerHint': 'The last row sums up the table, for example with totals.',
   'page.props.table.caption': 'Caption',
   'page.props.table.captionRich':
     'This caption has formatting or more than text. Edit it on the page.',

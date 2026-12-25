@@ -47,6 +47,7 @@ import { ObjectMore, ObjectProperties } from './interactionProps/ObjectPropertie
 import { TableProperties } from './format/TableProperties';
 import { IncludeProperties } from './include/IncludeProperties'; // ---- 5 include (ADR 0019) ----
 import type { Doc } from './store';
+import { useIsIncludedFile } from './shared/includedFile';
 
 /** Page controls of vlak.md sections 9, 11, 12 and 13 (the selected node on the page). */
 
@@ -230,11 +231,22 @@ function caretNode(editor: PageEditor): Selected | null {
 /** Node types that have a language, direction and class of their own. */
 const PLAIN_NO_COMMON = new Set(['text', 'hard_break', 'table_row', 'table_col']);
 
-/** The parents of the selection, top first; the item text stays plain, the others select themselves. */
-function pathOf(sel: Selected): PathStep[] {
+/**
+ * The first step of the path: the text the page is (walkthrough 2026-12-25c, L3). An item, a shared
+ * text or an included file.
+ */
+function useRootLabel(doc: Doc): string {
+  const { t } = useTranslation();
+  const included = useIsIncludedFile(doc);
+  if (doc.view !== 'sharedText') return editorT('page.label');
+  return included ? editorT('include.props.title') : t('props.tabs.sharedText');
+}
+
+/** The parents of the selection, top first; the page's own text stays plain, the others select themselves. */
+function pathOf(sel: Selected, root: string): PathStep[] {
   const { editor } = sel;
   const $pos = editor.view.state.doc.resolve(sel.pos);
-  const steps: PathStep[] = [{ label: editorT('page.label') }];
+  const steps: PathStep[] = [{ label: root }];
   for (let d = 1; d <= $pos.depth; d += 1) {
     const ancestor = $pos.node(d);
     const at = $pos.before(d);
@@ -629,6 +641,7 @@ function NothingSelected() {
  */
 export function PageProperties({ doc }: { doc: Doc }) {
   const sel = useSelected(doc);
+  const root = useRootLabel(doc);
   if (!sel || PLAIN_NO_COMMON.has(sel.node.type.name)) return <NothingSelected />;
   const { node, pos, editor } = sel;
   const type = node.type.name;
@@ -765,7 +778,7 @@ export function PageProperties({ doc }: { doc: Doc }) {
   );
   return (
     <>
-      <KindHeader name={kindName(node)} path={pathOf(sel)} />
+      <KindHeader name={kindName(node)} path={pathOf(sel, root)} />
       {note !== '' ? (
         <div className="qe-page-note">
           <p>{editorT('page.props.pasteNote', { note })}</p>
@@ -805,6 +818,7 @@ export function PageAccessibility({ doc }: { doc: Doc }) {
   const plane = usePopupPlane();
   const popup = plane && doc.view === 'page' ? plane : null;
   const sel = popup ? caretNode(popup.editor) : page;
+  const root = useRootLabel(doc);
   if (!sel || PLAIN_NO_COMMON.has(sel.node.type.name)) {
     return (
       <A11ySectionSet
@@ -842,7 +856,7 @@ export function PageAccessibility({ doc }: { doc: Doc }) {
       className="qe-a11y-tab"
       {...(write ? { onChange: write, onClick: write, onBlur: write, onKeyUp: write } : {})}
     >
-      <KindHeader name={kindName(node)} path={pathOf(sel)} />
+      <KindHeader name={kindName(node)} path={pathOf(sel, root)} />
       <A11ySectionSet
         sections={{
           description:

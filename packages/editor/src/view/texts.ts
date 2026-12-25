@@ -33,6 +33,8 @@ export const VIEW_TEXTS = {
   'editor.page.undo.changedMany_other': '{{head}}: changes in {{count}} places.',
   'editor.page.undo.item': '{{head}}: a change outside the text (settings, scoring or catalog).',
   'editor.page.undo.nothing': '{{head}}.',
+  'editor.page.undo.replace': '{{head}}: Replace.',
+  'editor.page.undo.replaceAll': '{{head}}: Replace all.',
   'editor.page.announce.atomSelected': '{{label}}, selected. Enter to edit.',
   'editor.page.announce.entering': 'Entering: {{label}}.',
   'editor.page.announce.situationAuthor': 'Page shows everything again, with editor labels.',

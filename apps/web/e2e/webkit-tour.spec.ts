@@ -87,6 +87,7 @@ test(
       await expect(status).toHaveText('ice put in Gap 1.');
       await expect(player.getByRole('group', { name: 'Gap 1: ice', exact: true })).toBeAttached();
       const slider = player.locator('qti-slider-interaction');
+      await expect(player.getByRole('slider', { name: 'How sure are you?' })).toBeAttached();
       await slider.focus();
       await press(page, 'ArrowRight', 'ArrowRight', 'PageUp');
       await expect(slider).toHaveAttribute('aria-valuenow', '20');

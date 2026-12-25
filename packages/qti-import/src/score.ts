@@ -139,7 +139,11 @@ function floatScores(root: XmlElement, declarations: readonly XmlElement[]): Out
 }
 
 /** The other mixtures of whole and decimal numbers in what the rules set. */
-function floatResults(root: XmlElement, declarations: readonly XmlElement[]): OutcomeChange[] {
+function floatResults(
+  root: XmlElement,
+  declarations: readonly XmlElement[],
+  keepInteger: ReadonlySet<string>,
+): OutcomeChange[] {
   const numbers = new Map(
     declarations
       .filter((d) => (d.attributes['cardinality'] ?? 'single') === 'single')
@@ -161,7 +165,8 @@ function floatResults(root: XmlElement, declarations: readonly XmlElement[]): Ou
     more = false;
     for (const { id, value } of rules) {
       const d = numbers.get(id);
-      if (!d || isFloat(id) || SCORES.has(id) || typed(value) !== 'float') continue;
+      if (!d || isFloat(id) || SCORES.has(id) || keepInteger.has(id) || typed(value) !== 'float')
+        continue;
       work.retype(d);
       widened.add(id);
       more = true;
@@ -179,8 +184,66 @@ function floatResults(root: XmlElement, declarations: readonly XmlElement[]): Ou
   });
 }
 
-/** Changes the converted tree in place. */
-export function floatOutcomes(root: XmlElement): OutcomeChange[] {
+const baseValue = (type: string): XmlElement => ({
+  kind: 'element',
+  name: 'qti-base-value',
+  prefix: null,
+  ns: QTI_ASI_NAMESPACE,
+  namespaces: {},
+  attributes: { 'base-type': type },
+  children: [{ kind: 'text', value: '1' }],
+});
+
+/** What stands for a reference to an item outcome of type `type`, for the check of the test. */
+function standIn(ref: XmlElement, type: string): XmlElement {
+  // A weighted value is a float whatever the item declares (info§2.11.1.2).
+  const value = baseValue(ref.attributes['weight-identifier'] === undefined ? type : 'float');
+  return ref.name === 'qti-variable'
+    ? value
+    : { ...value, name: 'qti-multiple', attributes: {}, children: [value] };
+}
+
+/**
+ * The item outcomes that a converted test or section of the package needs to be whole numbers: it
+ * picks them by that type, or its rules would be wrong with a float there (info§5.130).
+ */
+export function integerExpectations(root: XmlElement): Set<string> {
+  const found = new Set<string>();
+  const references = new Map<string, { parent: XmlElement; at: number; ref: XmlElement }[]>();
+  for (const parent of all(root))
+    parent.children.forEach((ref, at) => {
+      if (ref.kind !== 'element') return;
+      let id: string | undefined;
+      if (ref.name === 'qti-test-variables') {
+        id = ref.attributes['variable-identifier'];
+        if (ref.attributes['base-type'] === 'integer' && id !== undefined) found.add(id);
+        if (ref.attributes['base-type'] !== undefined) return;
+      } else if (ref.name === 'qti-variable' && idOf(ref).includes('.'))
+        id = idOf(ref).slice(idOf(ref).lastIndexOf('.') + 1);
+      if (id === undefined) return;
+      references.set(id, [...(references.get(id) ?? []), { parent, at, ref }]);
+    });
+  for (const [id, places] of references) {
+    const errorsWith = (type: string) => {
+      for (const { parent, at, ref } of places) parent.children[at] = standIn(ref, type);
+      const result = errors(root);
+      for (const { parent, at, ref } of places) parent.children[at] = ref;
+      return result;
+    };
+    const whole = errorsWith('integer');
+    if ([...errorsWith('float')].some(([key, n]) => n > (whole.get(key) ?? 0))) found.add(id);
+  }
+  return found;
+}
+
+/**
+ * Changes the converted tree in place. The outcomes in `keepInteger` are not declared as floats,
+ * scores apart: those are floats by the specification.
+ */
+export function floatOutcomes(
+  root: XmlElement,
+  keepInteger: ReadonlySet<string> = new Set(),
+): OutcomeChange[] {
   // A filter on integers would no longer see the score of an item.
   for (const el of all(root))
     if (
@@ -191,5 +254,5 @@ export function floatOutcomes(root: XmlElement): OutcomeChange[] {
       delete el.attributes['base-type'];
 
   const declarations = elements(root).filter((c) => c.name === 'qti-outcome-declaration');
-  return [...floatScores(root, declarations), ...floatResults(root, declarations)];
+  return [...floatScores(root, declarations), ...floatResults(root, declarations, keepInteger)];
 }

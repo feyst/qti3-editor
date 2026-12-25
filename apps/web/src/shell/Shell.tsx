@@ -126,17 +126,30 @@ export function Shell() {
   const enterDocument = useMemo(() => () => controller.focusDocument(), [controller]);
   const enterCommands = useMemo(
     () => () => {
+      // The skip links are for the first Tab of the page, not a place F6 goes back to (M4).
       const last = services.regions.lastFocusOf('commands');
       const target =
-        last ??
+        (last?.matches('.qe-skip') ? null : last) ??
+        // The menu first, where it is part of the page (the desktop has a native menu): File.
         commandsRef.current?.querySelector<HTMLElement>(
-          '[role="toolbar"] [tabindex="0"], [role="toolbar"] button:not([disabled])',
+          '[role="menubar"] [tabindex="0"], [role="toolbar"] [tabindex="0"], [role="toolbar"] button:not([disabled])',
         ) ??
         null;
       target?.focus();
       return document.activeElement === target;
     },
     [services],
+  );
+  // F6 to the tabs lands on the tab in front, as the arrow keys there start from it (L9).
+  const enterTabs = useMemo(
+    () => () => {
+      const target = tabsRef.current?.querySelector<HTMLElement>(
+        '[role="tab"][aria-selected="true"]',
+      );
+      target?.focus();
+      return target !== null && target !== undefined && document.activeElement === target;
+    },
+    [],
   );
   const enterProblems = useMemo(
     () => () => {
@@ -190,7 +203,7 @@ export function Shell() {
     },
     packageRef,
   );
-  useRegion({ id: 'tabs', order: 2 }, tabsRef);
+  useRegion({ id: 'tabs', order: 2, enter: enterTabs }, tabsRef);
   useRegion({ id: 'document', order: 4, enter: enterDocument }, docRef);
   useRegion(
     { id: 'problems', order: 5, isActive: () => problemsOpen, enter: enterProblems },

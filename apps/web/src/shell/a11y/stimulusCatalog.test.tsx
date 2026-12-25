@@ -170,4 +170,28 @@ describe('[info§4.3] alternatives of a shared text', () => {
     expect(t.file()).toMatch(/<span data-catalog-idref="[^"]+">river<\/span>/);
     expect(await xsdErrors(t.file())).toEqual([]);
   });
+
+  it('[conf§3.3 | info§5.137 | asi-3.0.1:qti-stimulus-body] alternatives of the text as a whole go on qti-stimulus-body and leave again (I-14), XSD valid', async () => {
+    const t = await openSharedText();
+    t.click('[data-control-id="catalog.section.addTextAlternative"]');
+    t.change('catalog.alt.support', 'simplified-language-portions');
+    t.change('catalog.alt.text', 'About a river.');
+    t.click('[data-button-id="ok"]');
+    expect(t.file()).toMatch(/<qti-stimulus-body data-catalog-idref="alt-text">/);
+    expect(t.file()).toContain('About a river.');
+    expect(await xsdErrors(t.file())).toEqual([]);
+    t.step('undo');
+    expect(t.file()).not.toContain('data-catalog-idref');
+    expect(t.file()).not.toContain('qti-catalog');
+    t.step('redo');
+    expect(t.file()).toMatch(/data-catalog-idref="alt-text"/);
+    // Typing in the text afterwards keeps the reference of the body.
+    act(() => {
+      t.view().dispatch(t.view().state.tr.insertText('Long ', 1));
+    });
+    t.click('[data-a11y-whole-text] [data-control-id="catalog.section.deleteCard"]');
+    expect(t.file()).toContain('Long A river');
+    expect(t.file()).not.toContain('data-catalog-idref');
+    expect(t.file()).not.toContain('qti-catalog');
+  });
 });

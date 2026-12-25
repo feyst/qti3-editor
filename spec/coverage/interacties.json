@@ -15721,7 +15721,7 @@
         "packages/editor/test/graphic/graphicGapMatch.test.ts::adds a label and a picture, removes one, never the last",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/answer-pictures.spec.ts::a teacher puts pictures in a text, in an answer and on a picture to drag",
+        "packages/editor/test/graphic/graphicGapMatch.test.ts::Choose file… for the pictures to drag (ux-jury P1-1) > [info§5.56] the button asks the Picture dialog for a new piece; the result is a qti-gap-img with its description; XSD-valid",
         "packages/editor/test/graphic/graphicGapMatch.test.ts::Change picture for a picture to drag (ux-jury P2) > the button of a picture piece asks the dialog with its file and description; the result keeps the identifier; a label has no button",
         "packages/editor/test/graphic/graphicGapMatch.test.ts::Change picture for a picture to drag (ux-jury P2) > a picture to drag needs a description: an empty one, or Decorative, is refused and nothing changes"
       ],
@@ -58038,7 +58038,7 @@
         "packages/editor/test/interactions/choice.test.ts::adds, removes and moves answers; the key follows",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/answer-pictures.spec.ts::a teacher puts pictures in a text, in an answer and on a picture to drag",
+        "apps/web/e2e/answer-pictures.spec.ts::a teacher puts a picture in an answer",
         "packages/editor/test/interactions/answerPictureUi.test.ts::a picture in an answer (Multiple choice) > the dialog result writes an img in the answer, next to its words; XSD-valid",
         "packages/editor/test/interactions/answerPicture.test.ts::a picture in an answer (ux-jury P1-1; the XSD allows flow content in qti-simple-choice) > puts the picture after the words and before the feedback, and reads it back"
       ],

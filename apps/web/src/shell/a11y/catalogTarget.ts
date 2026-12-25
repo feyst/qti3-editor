@@ -5,5 +5,6 @@ import { editorT } from '../editorTexts';
 export function targetName(target: CatalogTarget): string {
   if (target.kind === 'word') return `“${target.text}”`;
   if (target.kind === 'row') return catalogRowName(editorT, target);
+  if (target.kind === 'body') return editorT('editor.catalog.block.text');
   return catalogBlockName(editorT, target);
 }

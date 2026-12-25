@@ -175,6 +175,7 @@ describe('order and pairs', () => {
       'properties',
       'accessibility',
       'deleteItem',
+      'a11y.alternatives',
     ]);
     expect(byId(entries, 'moveUp').disabled).toBe(true);
     const before = mount.querySelectorAll('.qe-ix-row').length;

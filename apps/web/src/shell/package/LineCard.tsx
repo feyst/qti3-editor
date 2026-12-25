@@ -1,5 +1,6 @@
 import { IconDocument } from '@qti3-editor/ui';
 import { useEffect, useMemo, useState } from 'react';
+import { focusSoon } from '../focus';
 import { useShellState } from '../context';
 import { Label } from './label';
 import type { cp } from '@qti3-editor/qti-model';
@@ -160,6 +161,8 @@ export function LineCard({
             setFolder(line.folder);
             setMoveError('');
             patch({ moving: line.path });
+            // Into the field, as Rename does: typing goes there at once (walkthrough 2026-12-25c, M7).
+            focusSoon(() => document.getElementById(`${id}-folder`));
           }}
         >
           {pk('card.move')}
@@ -241,6 +244,9 @@ export function LineCard({
             aria-describedby={`${id}-move-help`}
             data-control-id="package.file.folder"
             data-autofocus
+            onFocus={(e) => {
+              e.currentTarget.select();
+            }}
             onChange={(e) => {
               setFolder(e.target.value);
               setMoveError('');

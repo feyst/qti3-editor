@@ -128,6 +128,33 @@ export const testCases: RuleCase[] = [
     expect: ['unknown-target', 'not-forward'],
   },
   {
+    rule: 'TEST-02',
+    polarity: 'negative',
+    name: 'a jump from an item to a test part',
+    xml: test(
+      part(sec(itemRef('a', 'a.xml', branch('p2')))) +
+        part(sec(itemRef('b'), 's2'), undefined, 'p2'),
+    ),
+    expect: ['part-target'],
+  },
+  {
+    rule: 'TEST-02',
+    polarity: 'negative',
+    name: 'a jump from an item to an item of another test part',
+    xml: test(
+      part(sec(itemRef('a', 'a.xml', branch('b')))) +
+        part(sec(itemRef('b'), 's2'), undefined, 'p2'),
+    ),
+    expect: ['other-part'],
+  },
+  {
+    rule: 'TEST-02',
+    polarity: 'negative',
+    name: 'a jump from a test part to an item',
+    xml: test(part(branch('a') + sec(itemRef('a', 'a.xml')))),
+    expect: ['needs-part'],
+  },
+  {
     rule: 'TEST-03',
     polarity: 'positive',
     name: 'select 1 of 2 children',

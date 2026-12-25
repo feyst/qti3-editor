@@ -29,3 +29,9 @@
   padding: var(--qe-space-2);
   border: 1px solid var(--qe-rule-strong);
 }
+/* A box for a few lines, not a page: the sheet inside does not take the height of a page
+   (walkthrough 2026-12-25c, L12). */
+.qe-modal-text.qe-sheet-host,
+.qe-modal-text .qe-sheet {
+  min-height: 4.5em;
+}

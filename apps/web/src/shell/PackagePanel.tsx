@@ -412,7 +412,7 @@ export function PackagePanel() {
               }}
             />
             <span className="qe-filter-count" aria-live="polite">
-              {t('package.count', { shown: matches.length, total })}
+              <bdi>{t('package.count', { shown: matches.length, total })}</bdi>
             </span>
           </div>
           <div className="qe-side-body">

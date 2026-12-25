@@ -357,6 +357,8 @@ mod tests {
         }
     }
 
+    // Only the link tests use it, and links are made the Unix way (Windows: clippy dead_code).
+    #[cfg(unix)]
     fn picked(
         dir: &Path,
     ) -> (

@@ -7,6 +7,7 @@ import {
   colgroupsOf,
   gridOf,
   hasHeaderColumn,
+  hasFooterRow,
   hasHeaderRow,
   tableHere,
   withColumnWidth,
@@ -62,6 +63,23 @@ export function TableProperties({ sel }: { sel: Selected }) {
           {editorT(headerCheck.reasonKey)}
         </p>
       )}
+      <Row
+        id="page.table.footer"
+        label={editorT('page.props.table.footer')}
+        extra={{ hint: editorT('page.props.table.footerHint') }}
+      >
+        {(f) => (
+          <input
+            {...f}
+            type="checkbox"
+            className="qe-checkbox"
+            checked={hasFooterRow(here.table)}
+            onChange={(e) => {
+              editor.run('table.setFooter', { on: e.target.checked });
+            }}
+          />
+        )}
+      </Row>
       <Row
         id="page.table.bordered"
         label={editorT('page.props.table.bordered')}

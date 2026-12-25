@@ -97,6 +97,7 @@ export const CATALOG_VIEW_TEXTS = {
   'a11y.catalog.section.none': 'No alternatives yet.',
   'a11y.catalog.section.add': 'Add an alternative…',
   'a11y.catalog.section.addForWord': 'Add one for the word…',
+  'a11y.catalog.section.addText': 'Add one for the whole text…',
   'a11y.catalog.section.glossary': 'Add to the glossary…',
   'a11y.catalog.section.removeGlossary': 'Delete from the glossary',
   'a11y.catalog.section.translate': 'Translate…',

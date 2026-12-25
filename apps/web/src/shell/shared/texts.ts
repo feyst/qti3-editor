@@ -99,7 +99,7 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.materials.madeSame':
     '{{title}} gets the same tools as most. Press Apply to write it.',
   'sharedSheet.materials.files':
-    'Files for students (such as a formula sheet) stay with each item: Accessibility › Tools of that item.',
+    'Files for students (such as a formula sheet) stay with each item: Properties › Item › Tools for students.',
   'sharedSheet.materials.ok': 'Apply to {{count}} items',
   'sharedSheet.materials.ok_one': 'Apply',
   'sharedSheet.materials.done': '{{count}} items now have the same tools.',
@@ -191,6 +191,13 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.view.openedFile': 'Included file “{{title}}” opened.',
   'sharedSheet.view.fileNote':
     '{{path}} is included by other files of the package. It has no settings of its own.',
+  'sharedSheet.view.includedBy':
+    'Included in {{count}} items: {{names}}. A change shows in all of them.',
+  'sharedSheet.view.includedBy_one': 'Included in 1 item: {{names}}.',
+  'sharedSheet.view.includedByNone':
+    'No item includes this file yet. Insert from file… puts it in an item.',
+  'sharedSheet.view.helpFile':
+    'An item that includes this file shows its text where it is inserted.',
   'sharedSheet.view.heading': 'Shared text · {{title}}',
   'sharedSheet.view.label': 'Text of the shared text',
   'sharedSheet.view.usedBy': 'Used by {{count}} items: {{names}}. A change shows in all of them.',

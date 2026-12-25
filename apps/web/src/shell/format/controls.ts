@@ -47,6 +47,11 @@ export const FORMAT_CONTROLS = {
     labelKey: 'page.props.table.header',
     where: 'properties',
   },
+  'page.table.footer': {
+    xsdPath: 'table/tfoot',
+    labelKey: 'page.props.table.footer',
+    where: 'properties',
+  },
   'page.table.bordered': {
     xsdPath: 'table/@class',
     labelKey: 'page.props.table.bordered',

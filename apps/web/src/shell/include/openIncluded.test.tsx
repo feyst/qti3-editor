@@ -12,6 +12,8 @@ import { flowPlane } from '../flowPlane';
 import { SharedTextView } from '../shared/SharedTextView';
 import { createTestRuntime } from '../testing';
 import { IncludeProperties } from './IncludeProperties';
+import { PropertiesPanel } from '../PropertiesPanel';
+import { StatusBarView } from '../StatusBarView';
 
 beforeAll(() => {
   const rect = { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 } as DOMRect;
@@ -119,5 +121,26 @@ describe('[info§2.12] Open the included file', () => {
     expect(root.name).toBe('div');
     expect(root.ns).toBe(NS);
     expect(s.file()).toContain('Second.');
+  });
+
+  it('speaks of an included file, not of a shared text (walkthrough 2026-12-25c, M2 and L3)', async () => {
+    const s = await setup(`<p xmlns="${NS}">Extra text.</p>`);
+    const usedBy = document.querySelector('[data-shared-text-used-by]')!;
+    expect(usedBy.textContent).toBe('Included in 1 item: q.');
+    expect(document.body.textContent).not.toContain('shared text');
+    expect(document.body.textContent).not.toContain('Students read this text next to');
+    render(
+      <>
+        <PropertiesPanel />
+        <StatusBarView />
+      </>,
+      { wrapper: s.wrapper },
+    );
+    expect(screen.getByRole('tab', { name: 'Included file' })).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Shared text' })).toBeNull();
+    // The status bar does not count it among the items.
+    expect(document.body.textContent).not.toMatch(/Item \d+ of \d+/);
+    // The path above the selection starts at the file, not at "Item text".
+    expect(document.body.textContent).not.toContain('Item text');
   });
 });

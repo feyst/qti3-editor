@@ -1,0 +1,774 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Ükski dokument pole avatud. Alustamiseks looge uus ülesanne või avage olemasolev."
+  },
+  "regions": {
+    "menubar": "Peamenüü",
+    "toolbar": "Redigeerimine ja lisamine",
+    "tabs": "Avatud dokumendid",
+    "package": "Pakett",
+    "document": "Dokument",
+    "properties": "Omadused",
+    "result": "Tulemus",
+    "problems": "Probleemid",
+    "statusBar": "Olekuriba"
+  },
+  "common": {
+    "close": "Sule",
+    "cancel": "Loobu",
+    "ok": "OK",
+    "none": "— puudub",
+    "unsavedChanges": "Salvestamata muudatused",
+    "closeTab": "Sule {{title}}",
+    "moreTabs": "Veel vahekaarte",
+    "closeDocument": "Sule {{title}}",
+    "gotIt": "Selge"
+  },
+  "menu": {
+    "collapsed": "Menüü",
+    "focusMenubar": "Menüüriba",
+    "file": {
+      "title": "Fail",
+      "new": "Uus ülesanne",
+      "newMenu": {
+        "title": "Uus",
+        "item": "Ülesanne",
+        "multipleChoice": "Valikvastus",
+        "stimulus": "Ühine tekst",
+        "test": "Test",
+        "emptyPackage": "Tühi pakett"
+      },
+      "open": "Ava…",
+      "openAny": "Ava fail või pakett…",
+      "openFolder": "Ava paketi kaust…",
+      "openRecent": "Ava hiljutine",
+      "noRecent": "Hiljuti pole midagi avatud",
+      "save": "Salvesta",
+      "download": "Laadi pakett alla (.zip)",
+      "saveAs": "Salvesta nimega…",
+      "saveAsFolder": "Salvesta kaustana…",
+      "saveAsSingle": "Salvesta üksiku küsimusena…",
+      "exportDelivery": "Ekspordi läbiviimiseks…",
+      "exportMenu": {
+        "title": "Ekspordi",
+        "item": "See ülesanne .xml-failina…"
+      },
+      "packageProperties": "Paketi omadused…",
+      "checkPackage": "Kontrolli paketti",
+      "close": "Sule dokument",
+      "closePackage": "Sule pakett",
+      "newWindow": "Uus aken",
+      "exit": "Välju"
+    },
+    "edit": {
+      "title": "Redigeeri",
+      "undo": "Võta tagasi",
+      "undoTyping": "Võta tippimine tagasi",
+      "redo": "Tee uuesti",
+      "redoTyping": "Tee tippimine uuesti",
+      "cut": "Lõika",
+      "copy": "Kopeeri",
+      "paste": "Kleebi",
+      "editXml": "Redigeeri valiku XML-i…",
+      "pastePlain": "Kleebi lihttekstina",
+      "find": "Otsi…",
+      "findNext": "Otsi järgmine",
+      "findPrevious": "Otsi eelmine",
+      "replace": "Asenda…",
+      "findInPackage": "Otsi kogu paketist…",
+      "settings": "Sätted…",
+      "moveUp": "Teisalda üles",
+      "moveDown": "Teisalda alla"
+    },
+    "view": {
+      "title": "Vaade",
+      "page": "Lehekülg",
+      "structure": "Struktuur",
+      "xml": "XML",
+      "scoring": "Punktiarvestus",
+      "preview": "Eelvaade",
+      "sharedSheet": "Ühised tekstid ja tööriistad",
+      "packageList": "Sisuloend",
+      "panelsMenu": {
+        "title": "Paanid",
+        "package": "Pakett",
+        "properties": "Omadused",
+        "problems": "Probleemid"
+      },
+      "nextRegion": "Järgmine akna osa",
+      "previousRegion": "Eelmine akna osa",
+      "showHidden": "Kuva peidetud",
+      "showQtiNames": "Kuva QTI nimed",
+      "whoSees": "Kes mida näeb",
+      "themeMenu": {
+        "title": "Kujundus",
+        "system": "Nagu süsteemis",
+        "light": "Hele",
+        "dark": "Tume"
+      },
+      "darkPage": "Tume lehekülg",
+      "darkPageWhy": "Ainult tumeda kujunduse korral.",
+      "readAloud": "Ettelugemine",
+      "outlineMenu": {
+        "title": "Testi liigendus",
+        "showAll": "Kuva kõik",
+        "showHeadings": "Kuva ainult osad ja jaotised",
+        "showSettings": "Kuva sätted"
+      },
+      "interfaceLarger": "Liidese suurus: suurem",
+      "interfaceSmaller": "Liidese suurus: väiksem",
+      "interfaceReset": "Liidese suurus: lähtesta"
+    },
+    "insert": {
+      "title": "Lisa",
+      "picture": "Pilt…",
+      "table": "Tabel…",
+      "equation": "Võrrand",
+      "media": "Heli või video…",
+      "link": "Link…",
+      "glossary": "Sõnastiku termin…",
+      "include": "Lisa failist…",
+      "question": {
+        "title": "Küsimus",
+        "multipleChoice": "Valikvastus",
+        "shortAnswer": "Lühivastus",
+        "longAnswer": "Pikk vastus",
+        "dropdown": "Ripploend tekstis",
+        "order": "Järjesta",
+        "match": "Sobita paarid",
+        "associate": "Moodusta paarid",
+        "gapMatch": "Lohista sõnad lünkadesse",
+        "hottext": "Vali tekstist sõnad",
+        "hotspot": "Klõpsa pildil alasid",
+        "selectPoint": "Klõpsa pildil punkti",
+        "positionObject": "Paiguta objekt pildile",
+        "graphicOrder": "Järjesta pildi alad",
+        "graphicAssociate": "Ühenda pildi alad",
+        "graphicGapMatch": "Lohista pildid pildile",
+        "pci": "Kohandatud küsimus",
+        "drawing": "Joonistamine pildile",
+        "upload": "Faili üleslaadimine",
+        "slider": "Liugur",
+        "hintButton": "Vihjenupp",
+        "group": {
+          "choose": "Valimine",
+          "write": "Kirjutamine",
+          "orderMatch": "Järjestamine ja sobitamine",
+          "picture": "Pildil",
+          "other": "Muu"
+        },
+        "hint": {
+          "multipleChoice": "Õpilased valivad teie antud vastustest ühe või mitu.",
+          "dropdown": "Tekstis olevast sõnast saab loend, millest valida.",
+          "hottext": "Õpilased klõpsavad tekstis sõnu, mis küsimusele sobivad.",
+          "slider": "Õpilased liigutavad liugurit arvuni.",
+          "shortAnswer": "Lühike vastus väljal: sõna või arv.",
+          "longAnswer": "Pikem tekst, mille hindate ise.",
+          "order": "Õpilased panevad vastused õigesse järjekorda.",
+          "match": "Õpilased sobitavad iga elemendi teise loendi elemendiga.",
+          "associate": "Õpilased ühendavad kokkukuuluvad elemendid.",
+          "gapMatch": "Õpilased lohistavad sõnad teksti lünkadesse.",
+          "hotspot": "Õpilased klõpsavad pildil õigeid alasid.",
+          "selectPoint": "Õpilased klõpsavad pildil ühte punkti.",
+          "positionObject": "Õpilased paigutavad objekti pildil õigesse kohta.",
+          "graphicOrder": "Õpilased järjestavad pildi alad.",
+          "graphicAssociate": "Õpilased ühendavad pildi alasid.",
+          "graphicGapMatch": "Õpilased lohistavad pilte pildil olevatesse kohtadesse.",
+          "drawing": "Õpilased joonistavad pildile.",
+          "upload": "Õpilased esitavad faili.",
+          "pci": "Küsimus, mis käitab oma skripti. Asjatundjatele.",
+          "hintButton": "Nupp, mida õpilased vajutavad vihje küsimiseks."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Tagasiside",
+        "add": "Lisa tagasiside…",
+        "inline": "Tagasiside tekstis",
+        "block": "Tagasisideplokk",
+        "modal": "Hüpiktagasiside"
+      },
+      "moreMenu": {
+        "title": "Veel",
+        "object": "Manustatud objekt (vana)…",
+        "custom": "Kohandatud küsimus (aegunud)…"
+      },
+      "rubric": "Juhised rollile…",
+      "templateMenu": {
+        "title": "Erineb õpilaseti",
+        "block": "Tekst, mida kuvatakse ainult siis, kui…",
+        "inline": "Sõnad, mida kuvatakse ainult siis, kui… (lause sees)",
+        "printed": "Loositud väärtus…",
+        "printedInTest": "Testi väärtus…"
+      },
+      "stimulus": "Ühine tekst…",
+      "stimulusMake": "Tee ühine tekst…",
+      "toolsMenu": {
+        "title": "Tööriist õpilastele",
+        "calculator": "Kalkulaator",
+        "ruler": "Joonlaud",
+        "protractor": "Nurgamõõtja",
+        "other": "Muu tööriist…"
+      }
+    },
+    "format": {
+      "title": "Vorming",
+      "bold": "Paks",
+      "italic": "Kursiiv",
+      "underline": "Allakriipsutus",
+      "subscript": "Alaindeks",
+      "superscript": "Ülaindeks",
+      "styleMenu": {
+        "title": "Lõigulaad",
+        "normal": "Tavatekst",
+        "heading": "Pealkiri",
+        "bulleted": "Täpploend",
+        "numbered": "Nummerdus",
+        "indent": "Vii üksus taseme võrra sissepoole",
+        "outdent": "Vii üksus taseme võrra väljapoole"
+      },
+      "language": "Valiku keel…",
+      "classes": "Laadiklassid…",
+      "speechMenu": {
+        "title": "Kõne",
+        "pronounce": "Hääldus…",
+        "pause": "Paus",
+        "emphasis": "Rõhk"
+      },
+      "screenReaderLabel": "Ekraanilugeja nimetus…",
+      "moreMenu": {
+        "title": "Muu vormindus",
+        "abbr": "Lühend",
+        "dfn": "Definitsioon",
+        "cite": "Viide (pealkiri)",
+        "q": "Lühike tsitaat…",
+        "kbd": "Klaviatuurisisestus",
+        "samp": "Arvuti väljund",
+        "var": "Muutuja nimi",
+        "bdi": "Isoleeri teksti suund",
+        "bdo": "Alista teksti suund…",
+        "small": "Väiksem tekst",
+        "b": "Paks, ilma rõhuta",
+        "i": "Kursiiv, ilma rõhuta",
+        "html_label": "Välja nimetus",
+        "ruby": "Ruby-märkus…",
+        "collapsible": "Ahendatav tekst",
+        "oldMenu": {
+          "title": "Vana HTML",
+          "big": "Suurem tekst",
+          "tt": "Kirjutusmasina tekst",
+          "acronym": "Akronüüm"
+        }
+      },
+      "makeGap": "Tee lünk",
+      "makeDropdown": "Tee ripploend",
+      "makeAnswerBox": "Tee vastuseväli",
+      "makeSelectable": "Tee valitavaks",
+      "itemStylesheets": "Ülesande laaditabelid…",
+      "tableMenu": {
+        "title": "Tabel",
+        "rowAbove": "Lisa rida ülespoole",
+        "rowBelow": "Lisa rida allapoole",
+        "columnLeft": "Lisa veerg vasakule",
+        "columnRight": "Lisa veerg paremale",
+        "deleteRow": "Kustuta rida",
+        "deleteColumn": "Kustuta veerg",
+        "selectCell": "Vali lahter",
+        "selectRow": "Vali rida",
+        "selectColumn": "Vali veerg",
+        "selectTable": "Vali tabel",
+        "merge": "Ühenda lahtrid",
+        "mergeRight": "Ühenda lahter parempoolse lahtriga",
+        "mergeBelow": "Ühenda lahter allpool oleva lahtriga",
+        "split": "Tükelda lahter",
+        "headerColumn": "Päiseveerg sisse või välja",
+        "delete": "Kustuta tabel"
+      }
+    },
+    "item": {
+      "title": "Ülesanne",
+      "check": "Kontrolli ülesannet",
+      "tryIt": "Proovi",
+      "nextProblem": "Järgmine probleem",
+      "previousProblem": "Eelmine probleem",
+      "scoring": "Punktiarvestus…",
+      "draws": "Loosimised",
+      "drawAgain": "Loosi uuesti",
+      "showDraw": "Kuva loosimise väärtused",
+      "calculateScore": "Arvuta punktisumma",
+      "wrapRule": "Pane reegel struktuuri Kui … muidu",
+      "readRule": "Loe see reegel ette",
+      "insertFunction": "Lisa funktsioon…",
+      "changeType": "Muuda küsimuse tüüpi…",
+      "feedback": "Tagasiside…",
+      "accessibility": "Ligipääsetavus…",
+      "settings": "Ülesande omadused…",
+      "metadata": "Metaandmed…",
+      "markDraft": "Määra sildi olekuks mustand",
+      "advancedMenu": {
+        "title": "Täpsemalt",
+        "variables": "Muutujad",
+        "responseProcessing": "Vastuste töötlemine",
+        "templateProcessing": "Reeglid enne küsimust",
+        "catalog": "Kataloog",
+        "companion": "Õpilaste tööriistad"
+      }
+    },
+    "help": {
+      "title": "Spikker",
+      "help": "Spikker: $t(app.name)",
+      "search": "Otsi käske ja sätteid…",
+      "shortcuts": "Kiirklahvid",
+      "spec": "QTI 3 spetsifikatsioon (avab 1EdTechi saidi)",
+      "checkUpdates": "Otsi värskendusi…",
+      "about": "Teave rakenduse $t(app.name) kohta"
+    },
+    "contextMenu": "Kontekstimenüü"
+  },
+  "toolbar": {
+    "save": "Salvesta",
+    "saveText": "Salvesta",
+    "download": "Laadi pakett alla (.zip)",
+    "downloadText": "Laadi alla",
+    "undo": "Võta tagasi",
+    "undoTyping": "Võta tippimine tagasi",
+    "redo": "Tee uuesti",
+    "redoTyping": "Tee tippimine uuesti",
+    "paragraphStyle": "Lõigulaad",
+    "bold": "Paks",
+    "italic": "Kursiiv",
+    "underline": "Allakriipsutus",
+    "bulletedList": "Täpploend",
+    "picture": "Pilt",
+    "table": "Tabel",
+    "equation": "Võrrand",
+    "insertQuestion": "Lisa küsimus",
+    "check": "Kontrolli",
+    "preview": "Eelvaade"
+  },
+  "context": {
+    "multipleChoice": "Valikvastus",
+    "markCorrect": "Märgi õigeks",
+    "addAnswer": "Lisa vastus",
+    "moveUp": "Teisalda üles",
+    "moveDown": "Teisalda alla",
+    "fromSelection": "Loo valitud tekstist"
+  },
+  "search": {
+    "title": "Käskude ja sätete otsing",
+    "placeholder": "Otsi käske…",
+    "noResults": "Midagi ei leitud.",
+    "results_one": "{{count}} tulemus",
+    "results_other": "{{count}} tulemust",
+    "kind": {
+      "command": "Käsk",
+      "property": "Säte",
+      "structure": "Struktuur"
+    }
+  },
+  "start": {
+    "title": "Avaleht",
+    "new": "Uus",
+    "open": "Ava",
+    "openButton": "Ava fail või pakett…",
+    "recent": "Hiljutised",
+    "noRecent": "Hiljuti pole midagi avatud.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Zip-fail",
+      "folder": "Kaust",
+      "xml": "Üksik küsimus"
+    },
+    "recoveredIn": "{{name}} (paketis {{package}})",
+    "recoveredMore": "{{names}} ja veel {{count}}",
+    "kept": "Hoitakse selles brauseris",
+    "keptHelp": "Neid koopiaid hoiab see brauser, mitte teie allalaadimiste kaust.",
+    "keptLastChange": "Viimane muudatus: {{time}} · uuem kui teie viimane allalaadimine",
+    "keptNotDownloaded": "Viimane muudatus: {{time}} · pole veel alla laaditud",
+    "recoveryPending": "Hetk tagasi salvestamata jäänud töö: {{names}}. Saate selle avada mõne sekundi pärast.",
+    "recoveredTitle": "Taastatud: {{title}}",
+    "recoveredText": "See töö oli avatud ja salvestamata, kui redaktor viimati suleti. Saadaval on taastatud koopia.",
+    "openRecovered": "Ava taastatud versioon",
+    "discard": "Hülga",
+    "goodToKnow": "Hea teada",
+    "goodToKnowText": "Teie töö salvestatakse failidesse, mida saavad lugeda ka teised testisüsteemid (QTI 3). Pooleliolevat tööd saab alati salvestada; probleeme näidatakse loendis ja need takistavad ainult eksporti.",
+    "tiles": {
+      "item": "Ülesanne",
+      "itemHint": "Tühi lehekülg ühe või mitme küsimuse jaoks",
+      "multipleChoice": "Valikvastus",
+      "shortAnswer": "Lühivastus",
+      "test": "Test",
+      "stimulus": "Ühine tekst",
+      "emptyPackage": "Tühi pakett"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Pealkirjata ülesanne",
+    "untitledItem": "Pealkirjata ülesanne",
+    "placeholder": "Tippige küsimuse tekst siia.",
+    "paragraphLabel": "Ülesande tekst",
+    "howAnswer": "Kuidas peaksid õpilased vastama?",
+    "answerRow": "Vastuse tüübid",
+    "multipleChoice": "Valikvastus",
+    "shortAnswer": "Lühivastus",
+    "putInOrder": "Järjesta",
+    "matchPairs": "Sobita paarid",
+    "allTypes": "Kõik küsimusetüübid…",
+    "prompt": "Küsimus",
+    "promptPlaceholder": "Tippige küsimus",
+    "answerLabel": "Vastus {{letter}}",
+    "answerPlaceholder": "Tippige vastus",
+    "correct": "✓ Õige",
+    "markCorrect": "Märgi õigeks",
+    "addAnswer": "Lisa vastus",
+    "structureTitle": "Ülesande struktuur",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Märgi õigeks, vastus {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Tagasi redigeerimise juurde",
+    "startAgain": "Alusta uuesti",
+    "bar": "Eelvaade",
+    "noQuestion": "Proovimiseks pole veel ühtegi küsimust.",
+    "submit": "Esita",
+    "player": {
+      "adjustedContext": "See esitaja ei oska väliseid väärtusi lugeda. Selles eelvaates said need fikseeritud väärtused: {{list}}.",
+      "adjustedUndeclared": "Küsimus kasutab nimesid, mida see ei deklareeri: {{list}}. Esitaja sai need ilma väärtuseta, et see ei peatuks.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} ilma väärtuseta",
+      "adjustedPicture": "See esitaja paigutab alasid ja objekte ainult omas vormis pildile. Selles eelvaates sai see küsimuse pildi sellisel kujul.",
+      "adjustedObject_one": "Eelvaates ei kuvata: {{list}}. Objektina saab kuvada ainult pilte.",
+      "adjustedObject_other": "Eelvaates ei kuvata: {{list}}. Objektina saab kuvada ainult pilte.",
+      "adjustedUnchanged": "Küsimust ennast ei muudeta.",
+      "logged_one": "Selles seansis andis eelvaade {{count}} katsele teistsugused punktid kui redaktor. Kontrollige küsimuse punktiarvestust.",
+      "logged_other": "Selles seansis andis eelvaade {{count}} katsele teistsugused punktid kui redaktor. Kontrollige küsimuse punktiarvestust."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Valik",
+      "item": "Ülesanne",
+      "test": "Test",
+      "sharedText": "Ühine tekst",
+      "package": "Pakett",
+      "accessibility": "Ligipääsetavus"
+    },
+    "nothing": "Midagi pole valitud.",
+    "itemProperties": "Ülesande omadused",
+    "breadcrumb": "Valik",
+    "section": {
+      "general": "Üldine",
+      "scoring": "Punktiarvestus",
+      "itemAttributes": "Ülesanne",
+      "language": "Keel"
+    },
+    "item": {
+      "title": "Pealkiri",
+      "label": "Silt omaks kasutuseks",
+      "labelHint": "Mõni süsteem näitab seda loendites. Õpilased seda ei näe.",
+      "language": "Keel",
+      "adaptive": "Õpilane saab vastuse esitada mitu korda (adaptiivne)",
+      "adaptiveHint": "Punktiarvestus otsustab, millal küsimus on lõpetatud. Vihjenupud ja uuesti proovimine vajavad seda.",
+      "tryAgain": "Pärast vale vastust saab õpilane uuesti proovida",
+      "tryAgainOff": "Väljas: esimene esitatud vastus lõpetab küsimuse.",
+      "tryAgainOn": "Tagasisidet vastuse kohta näidatakse ainult viimase katse puhul; vihje jääb alles. Ülesanne on adaptiivne.",
+      "tryAgainEndsRight": "Küsimus lõpeb, kui kõik vastused on õiged.",
+      "tryAgainEndsLimit_one": "Küsimus lõpeb, kui kõik vastused on õiged, või pärast {{count}} katset.",
+      "tryAgainEndsLimit_other": "Küsimus lõpeb, kui kõik vastused on õiged, või pärast {{count}} katset.",
+      "tryAgainOwnRules": "Punktiarvestusel on oma reeglid, seega ei saa seda siin määrata. Minge esmalt vaates Punktiarvestus tagasi standardse punktiarvestuse juurde.",
+      "tryAgainTurnedOn": "Õpilased saavad pärast vale vastust uuesti proovida. Ülesanne on nüüd adaptiivne. Ctrl+Z võtab selle tagasi.",
+      "tryAgainTurnedOff": "Õpilased esitavad vastuse taas ühe korra: esimene vastus lõpetab küsimuse.",
+      "tryAgainLimit": "Peata pärast",
+      "tryAgainUntilRight": "Piiranguta: kuni kõik on õige",
+      "tryAgainAttempts_one": "{{count}} katse",
+      "tryAgainAttempts_other": "{{count}} katset",
+      "tryAgainNoLimit": "Piiranguta ei saa õpilane, kes kunagi õigesti ei vasta, küsimust lõpetada.",
+      "timeDependent": "Ajast sõltuv",
+      "toolName": "Tööriista nimi",
+      "toolVersion": "Tööriista versioon",
+      "titleRequired": "Andke ülesandele pealkiri, et selle paketist üles leiaks.",
+      "titleHint": "Kuvatakse paanil Pakett ja testide liigendustes. Kui see jääb tühjaks, kasutavad vahekaart ja paan Pakett küsimuse esimest rida."
+    },
+    "choice": {
+      "maxChoices": "Vastuseid kõige rohkem",
+      "maxChoicesHint": "0 korral saavad õpilased valida nii palju, kui soovivad.",
+      "minChoices": "Vastuseid vähemalt",
+      "shuffle": "Sega vastused",
+      "correctAnswer": "Õige vastus",
+      "noCorrect": "— pole valitud",
+      "points": "Punktid",
+      "answerName": "Vastuse nimi"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "XML-vaade näitab kogu ülesannet. Valitud osa omaduste nägemiseks minge tagasi lehekülje vaatesse."
+  },
+  "problems": {
+    "title": "Probleemid",
+    "close": "Sule paan Probleemid",
+    "none": "Selles ülesandes pole probleeme.",
+    "severity": {
+      "error": "Viga",
+      "warning": "Hoiatus",
+      "note": "Nõuanne"
+    },
+    "todo": "Pooleli",
+    "noCorrect": "Õpilased ei saa seda punkti kunagi kätte.",
+    "noCorrectPlace": "Valikvastus, õige vastus puudub",
+    "emptyPrompt": "Õpilased ei tea, mida vastata.",
+    "emptyPromptPlace": "Valikvastus, küsimus",
+    "emptyAnswer": "Tühja vastust ei saa teistest eristada.",
+    "emptyAnswerPlace": "Valikvastus, vastus {{letter}}",
+    "titleMissing": "Pealkirjata on seda ülesannet paketist raske leida.",
+    "titleMissingPlace": "Ülesanne, pealkiri"
+  },
+  "status": {
+    "more": "Olek",
+    "region": "Olekuriba",
+    "position": "Ülesanne {{n}}/{{total}}",
+    "positionStimulus": "Ühine tekst {{n}}/{{total}}",
+    "positionTest": "Test {{n}}/{{total}}",
+    "noDocument": "Dokument puudub",
+    "todo": "Pooleli: {{count}}",
+    "problemsHint": "Kuvab need paanil Probleemid",
+    "errors_one": "{{count}} viga",
+    "errors_other": "{{count}} viga",
+    "warnings_one": "{{count}} hoiatus",
+    "warnings_other": "{{count}} hoiatust",
+    "tips_one": "{{count}} nõuanne",
+    "tips_other": "{{count}} nõuannet",
+    "noProblems": "Probleeme pole",
+    "views": "Vaade",
+    "zoom": "Suum {{percent}}%",
+    "language": "Keel",
+    "save": {
+      "never": "Pole veel salvestatud",
+      "saved": "Salvestatud: {{time}}",
+      "dirty": "Salvestamata muudatused · hoitakse taastamiseks",
+      "dirtyNotKept": "Salvestamata muudatused",
+      "otherTabs": "Salvestatud · teistel vahekaartidel on muudatusi",
+      "partial_one": "Salvestatud: {{time}} · {{count}} muudatus jäi salvestamata: {{reason}}",
+      "partial": "Salvestatud: {{time}} · {{count}} muudatust jäi salvestamata: {{reason}}",
+      "savedNoTime": "Salvestatud"
+    },
+    "kept": {
+      "never": "Hoitakse selles brauseris · pole veel alla laaditud",
+      "clean": "Hoitakse selles brauseris · alla laaditud: {{time}}, sellest ajast muudatusi pole",
+      "dirty_one": "Hoitakse selles brauseris · {{count}} muudatus pärast viimast allalaadimist ({{time}})",
+      "dirty_other": "Hoitakse selles brauseris · {{count}} muudatust pärast viimast allalaadimist ({{time}})",
+      "dirtyNever_one": "Hoitakse selles brauseris · {{count}} muudatus, pole veel alla laaditud",
+      "dirtyNever_other": "Hoitakse selles brauseris · {{count}} muudatust, pole veel alla laaditud"
+    },
+    "download": "Laadi .zip alla",
+    "view": {
+      "page": "Lehekülg",
+      "structure": "Struktuur",
+      "xml": "XML",
+      "scoring": "Punktiarvestus",
+      "preview": "Eelvaade"
+    },
+    "pageZoom": "Lehekülje suum {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "Salvesta",
+      "name": "Nimi",
+      "saveAs": "Salvesta kujul",
+      "package": "Üks fail (.zip)",
+      "packageHelp": "Kõik ühes failis, mida saate jagada või uuesti avada.",
+      "folder": "Failide kaust",
+      "folderHelp": "Eraldi failidega kaust. Sobib kõige paremini versioonihalduseks.",
+      "single": "Ainult see küsimus (.xml)",
+      "singleHelp": "Ainult see küsimus, ilma paketita. Saadaval ainult ühe küsimuse korral.",
+      "save": "Salvesta"
+    },
+    "download": {
+      "title": "Paketi allalaadimine",
+      "intro": "See brauser ei saa teie failidesse tagasi salvestada.",
+      "point1": "Redigeerimise ajal hoitakse teie tööd selles brauseris.",
+      "point2": "„Laadi pakett alla“ salvestab .zip-koopia, mida saate alles hoida, jagada või uuesti avada.",
+      "fileName": "Faili nimi",
+      "example": "Laaditakse alla nimega: {{name}}",
+      "dontExplain": "Ära selgita seda selles arvutis enam",
+      "download": "Laadi alla"
+    },
+    "closeConfirm": {
+      "title": "Kas salvestada muudatused?",
+      "text": "Dokumendis „{{title}}“ on salvestamata muudatusi.",
+      "save": "Salvesta",
+      "dontSave": "Ära salvesta",
+      "cancel": "Loobu",
+      "windowText": "Neis on salvestamata muudatusi:",
+      "andMore_one": "ja veel {{count}}",
+      "andMore_other": "ja veel {{count}}"
+    },
+    "closePackage": {
+      "text": "Paketis „{{name}}“ on salvestamata muudatusi."
+    },
+    "closeBrowser": {
+      "title": "Kas laadida enne sulgemist alla?",
+      "text_one": "Pärast viimast allalaadimist on {{count}} muudatus. Kui sulgete, jääb teie töö sellesse brauserisse alles.",
+      "text_other": "Pärast viimast allalaadimist on {{count}} muudatust. Kui sulgete, jääb teie töö sellesse brauserisse alles.",
+      "download": "Laadi alla…",
+      "close": "Sule, hoia brauseris",
+      "cancel": "Loobu"
+    },
+    "shortcuts": {
+      "title": "Kiirklahvid",
+      "command": "Käsk",
+      "shortcut": "Kiirklahv",
+      "none": "Ainult menüüs"
+    },
+    "about": {
+      "title": "Teave rakenduse $t(app.name) kohta",
+      "text": "Tekstitöötlusprogrammi sarnane redaktor QTI 3.0.1 testimaterjali jaoks.",
+      "player": "Eelvaade kuvab küsimusi Citolabi esitajaga qti-components. Mõni teine esitaja võib neid kuvada teisiti."
+    },
+    "updates": {
+      "title": "Värskenduste otsimine",
+      "checking": "Uuema versiooni otsimine…",
+      "latest": "Teil on uusim versioon.",
+      "found": "Saadaval on versioon {{version}}.",
+      "notes": "Mis on uut:",
+      "restart": "Salvestage esmalt oma töö: värskenduse installimiseks rakendus $t(app.name) suletakse ja käivitatakse uuesti.",
+      "failed": "Värskendusi ei saanud otsida. Kontrollige internetiühendust ja proovige hiljem uuesti.",
+      "installing": "Värskenduse allalaadimine ja installimine…",
+      "installFailed": "Värskendust ei saanud installida. Midagi ei muutunud.",
+      "install": "Installi ja taaskäivita",
+      "later": "Hiljem"
+    }
+  },
+  "infobar": {
+    "label": "Teade",
+    "browserCannotSave": "See brauser ei saa teie failidesse tagasi salvestada. Teie tööd hoitakse selles brauseris; „Laadi pakett alla“ salvestab .zip-koopia."
+  },
+  "package": {
+    "title": "Pakett",
+    "untitled": "Pealkirjata pakett",
+    "notSavedYet": "Pole veel salvestatud",
+    "newInPackage": "Uus selles paketis",
+    "filter": "Filtreeri ülesandeid",
+    "filterPlaceholder": "Filtreeri ülesandeid",
+    "count": "{{shown}}/{{total}}",
+    "items": "Ülesanded",
+    "stimuli": "Ühised tekstid",
+    "tests": "Testid",
+    "media": "Meedia",
+    "properties": "Paketi omadused",
+    "draft": "Mustand",
+    "empty": "Midagi pole avatud.",
+    "noMatches": "Ükski ülesanne ei sobi.",
+    "where": {
+      "browser": "Hoitakse selles brauseris",
+      "unsaved": "Pole veel salvestatud"
+    },
+    "sampleName": "Bioloogia eksam"
+  },
+  "structure": {
+    "question": "Küsimus {{n}}",
+    "feedbackBlock": "Tagasisideplokk",
+    "feedbackInline": "Tagasiside tekstis",
+    "node": {
+      "item": "Ülesanne",
+      "variables": "Muutujad",
+      "itemText": "Ülesande tekst",
+      "responseProcessing": "Vastuste töötlemine",
+      "templateProcessing": "Reeglid enne küsimust",
+      "feedback": "Hüpiktagasiside",
+      "stylesheets": "Laaditabelid",
+      "catalog": "Kataloog",
+      "companion": "Õpilaste tööriistad",
+      "metadata": "Metaandmed"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI pakett või ülesanne",
+      "zip": "QTI pakett (.zip)",
+      "xml": "QTI ülesanne (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Ava",
+      "openFolder": "Ava paketi kaust",
+      "savePackage": "Salvesta nimega",
+      "saveFolder": "Salvesta paketi kaust",
+      "exportPackage": "Ekspordi läbiviimiseks",
+      "saveReport": "Salvesta aruanne"
+    },
+    "appMenu": {
+      "about": "Teave rakenduse {{app}} kohta",
+      "services": "Teenused",
+      "hide": "Peida {{app}}",
+      "hideOthers": "Peida teised",
+      "showAll": "Kuva kõik",
+      "quit": "Lõpeta {{app}}",
+      "selectAll": "Vali kõik",
+      "fullscreen": "Ava täiskuval",
+      "window": "Aken",
+      "minimize": "Minimeeri",
+      "maximize": "Suumi"
+    }
+  },
+  "announce": {
+    "checkNone": "Kontroll on lõpetatud: probleeme pole.",
+    "checkDone": "Kontroll on lõpetatud: {{summary}}.",
+    "problem": "{{severity}} {{n}}/{{total}}: {{message}}",
+    "moved": "Vastus {{letter}} teisaldati kohale {{n}}/{{total}}."
+  },
+  "documentFailed": {
+    "title": "Seda dokumenti ei saa kuvada",
+    "what": "Redaktoris läks selle dokumendi kuvamisel midagi valesti. Teie teised dokumendid töötavad endiselt.",
+    "kept": "Teie muudatusi hoitakse endiselt taastamiseks. Saate vaadata selle dokumendi XML-i või selle sulgeda.",
+    "openXml": "Ava XML-vaates",
+    "close": "Sule"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Midagi läks valesti",
+      "what": "Redaktoris tekkis probleem ja see ei saa jätkata. Jätkamiseks laadige see uuesti."
+    },
+    "packageList": {
+      "title": "Paketi sisu ei saa kuvada",
+      "what": "Redaktoris läks loendi kuvamisel midagi valesti. Teie avatud dokument töötab endiselt."
+    },
+    "kept": "Salvestamata tööd pakutakse pärast uuesti laadimist uuesti.",
+    "reload": "Laadi uuesti"
+  },
+  "shell": {
+    "commands": "Käsud",
+    "skipDocument": "Mine dokumendi juurde",
+    "skipPackage": "Mine paketi juurde",
+    "more": "Veel",
+    "package": "Pakett",
+    "properties": "Omadused",
+    "splitterHint": "Lohistage suuruse muutmiseks või topeltklõpsake paani kõige laiemaks või kitsamaks muutmiseks",
+    "splitter": "Muuda paani suurust"
+  },
+  "settings": {
+    "title": "Sätted",
+    "interfaceSize": "Liidese suurus",
+    "interfaceSizeHelp": "Muudab redaktori kogu teksti ja juhtelementide suurust. Leheküljel on olekuribal oma suum.",
+    "theme": "Kujundus",
+    "close": "Sule",
+    "language": "Rakenduse keel",
+    "languageSystem": "Nagu süsteemis",
+    "languageSearch": "Otsi keeli",
+    "languageNone": "Keelt ei leitud.",
+    "languageNote": "Rakendub redaktori järgmisel käivitamisel või lehe uuesti laadimisel. Teie küsimuste keel ei muutu."
+  },
+  "loadFailed": {
+    "title": "Ei saanud laadida",
+    "text": "Seda rakenduse osa ei saanud laadida. Kontrollige ühendust või laadige leht uuesti, kui on ilmunud uus versioon.",
+    "retry": "Proovi uuesti"
+  }
+}

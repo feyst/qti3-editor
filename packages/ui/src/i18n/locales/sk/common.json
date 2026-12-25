@@ -1,0 +1,800 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Nie je otvorený žiadny dokument. Ak chcete začať, vytvorte novú úlohu alebo otvorte existujúcu."
+  },
+  "regions": {
+    "menubar": "Hlavná ponuka",
+    "toolbar": "Úpravy a vkladanie",
+    "tabs": "Otvorené dokumenty",
+    "package": "Balík",
+    "document": "Dokument",
+    "properties": "Vlastnosti",
+    "result": "Výsledok",
+    "problems": "Problémy",
+    "statusBar": "Stavový riadok"
+  },
+  "common": {
+    "close": "Zavrieť",
+    "cancel": "Zrušiť",
+    "ok": "OK",
+    "none": "— žiadne",
+    "unsavedChanges": "Neuložené zmeny",
+    "closeTab": "Zavrieť {{title}}",
+    "moreTabs": "Ďalšie karty",
+    "closeDocument": "Zavrieť {{title}}",
+    "gotIt": "Rozumiem"
+  },
+  "menu": {
+    "collapsed": "Ponuka",
+    "focusMenubar": "Panel ponúk",
+    "file": {
+      "title": "Súbor",
+      "new": "Nová úloha",
+      "newMenu": {
+        "title": "Nový",
+        "item": "Úloha",
+        "multipleChoice": "Výber z možností",
+        "stimulus": "Zdieľaný text",
+        "test": "Test",
+        "emptyPackage": "Prázdny balík"
+      },
+      "open": "Otvoriť…",
+      "openAny": "Otvoriť súbor alebo balík…",
+      "openFolder": "Otvoriť priečinok balíka…",
+      "openRecent": "Otvoriť posledné",
+      "noRecent": "V poslednom čase nebolo nič otvorené",
+      "save": "Uložiť",
+      "download": "Stiahnuť balík (.zip)",
+      "saveAs": "Uložiť ako…",
+      "saveAsFolder": "Uložiť ako priečinok…",
+      "saveAsSingle": "Uložiť ako samostatnú otázku…",
+      "exportDelivery": "Exportovať na zadanie…",
+      "exportMenu": {
+        "title": "Export",
+        "item": "Túto úlohu ako .xml…"
+      },
+      "packageProperties": "Vlastnosti balíka…",
+      "checkPackage": "Skontrolovať balík",
+      "close": "Zavrieť dokument",
+      "closePackage": "Zavrieť balík",
+      "newWindow": "Nové okno",
+      "exit": "Ukončiť"
+    },
+    "edit": {
+      "title": "Úpravy",
+      "undo": "Späť",
+      "undoTyping": "Späť písanie",
+      "redo": "Znova",
+      "redoTyping": "Znova písanie",
+      "cut": "Vystrihnúť",
+      "copy": "Kopírovať",
+      "paste": "Prilepiť",
+      "editXml": "Upraviť XML výberu…",
+      "pastePlain": "Prilepiť ako obyčajný text",
+      "find": "Nájsť…",
+      "findNext": "Nájsť ďalšie",
+      "findPrevious": "Nájsť predchádzajúce",
+      "replace": "Nahradiť…",
+      "findInPackage": "Nájsť v celom balíku…",
+      "settings": "Nastavenia…",
+      "moveUp": "Posunúť nahor",
+      "moveDown": "Posunúť nadol"
+    },
+    "view": {
+      "title": "Zobraziť",
+      "page": "Stránka",
+      "structure": "Štruktúra",
+      "xml": "XML",
+      "scoring": "Hodnotenie",
+      "preview": "Náhľad",
+      "sharedSheet": "Zdieľané texty a nástroje",
+      "packageList": "Zoznam obsahu",
+      "panelsMenu": {
+        "title": "Panely",
+        "package": "Balík",
+        "properties": "Vlastnosti",
+        "problems": "Problémy"
+      },
+      "nextRegion": "Ďalšia časť okna",
+      "previousRegion": "Predchádzajúca časť okna",
+      "showHidden": "Zobraziť skryté",
+      "showQtiNames": "Zobraziť názvy QTI",
+      "whoSees": "Kto čo vidí",
+      "themeMenu": {
+        "title": "Motív",
+        "system": "Podľa systému",
+        "light": "Svetlý",
+        "dark": "Tmavý"
+      },
+      "darkPage": "Tmavá stránka",
+      "darkPageWhy": "Iba v tmavom motíve.",
+      "readAloud": "Čítať nahlas",
+      "outlineMenu": {
+        "title": "Osnova testu",
+        "showAll": "Zobraziť všetko",
+        "showHeadings": "Zobraziť iba časti a oddiely",
+        "showSettings": "Zobraziť nastavenia"
+      },
+      "interfaceLarger": "Veľkosť rozhrania: väčšia",
+      "interfaceSmaller": "Veľkosť rozhrania: menšia",
+      "interfaceReset": "Veľkosť rozhrania: obnoviť"
+    },
+    "insert": {
+      "title": "Vložiť",
+      "picture": "Obrázok…",
+      "table": "Tabuľka…",
+      "equation": "Rovnica",
+      "media": "Zvuk alebo video…",
+      "link": "Prepojenie…",
+      "glossary": "Pojem z glosára…",
+      "include": "Vložiť zo súboru…",
+      "question": {
+        "title": "Otázka",
+        "multipleChoice": "Výber z možností",
+        "shortAnswer": "Krátka odpoveď",
+        "longAnswer": "Dlhá odpoveď",
+        "dropdown": "Rozbaľovací zoznam v texte",
+        "order": "Zoradenie",
+        "match": "Priraďovanie dvojíc",
+        "associate": "Spájanie dvojíc",
+        "gapMatch": "Presúvanie slov do medzier",
+        "hottext": "Výber slov v texte",
+        "hotspot": "Klikanie na oblasti obrázka",
+        "selectPoint": "Kliknutie na bod obrázka",
+        "positionObject": "Umiestnenie objektu na obrázok",
+        "graphicOrder": "Zoradenie oblastí obrázka",
+        "graphicAssociate": "Spájanie oblastí obrázka",
+        "graphicGapMatch": "Presúvanie obrázkov na obrázok",
+        "pci": "Vlastná otázka",
+        "drawing": "Kreslenie na obrázok",
+        "upload": "Nahratie súboru",
+        "slider": "Posúvač",
+        "hintButton": "Tlačidlo s radou",
+        "group": {
+          "choose": "Výber",
+          "write": "Písanie",
+          "orderMatch": "Zoradenie a priraďovanie",
+          "picture": "Na obrázku",
+          "other": "Ostatné"
+        },
+        "hint": {
+          "multipleChoice": "Žiaci vyberú jednu alebo viac odpovedí, ktoré zadáte.",
+          "dropdown": "Zo slova v texte sa stane zoznam na výber.",
+          "hottext": "Žiaci klikajú na slová v texte, ktoré zodpovedajú otázke.",
+          "slider": "Žiaci posúvaním nastavia číslo.",
+          "shortAnswer": "Krátka odpoveď do poľa: slovo alebo číslo.",
+          "longAnswer": "Dlhší text, ktorý hodnotíte sami.",
+          "order": "Žiaci zoradia odpovede v správnom poradí.",
+          "match": "Žiaci ku každej položke priradia jednu z iného zoznamu.",
+          "associate": "Žiaci spoja položky, ktoré k sebe patria.",
+          "gapMatch": "Žiaci presúvajú slová do medzier v texte.",
+          "hotspot": "Žiaci klikajú na správne oblasti obrázka.",
+          "selectPoint": "Žiaci kliknú na jeden bod obrázka.",
+          "positionObject": "Žiaci umiestnia objekt na správne miesto obrázka.",
+          "graphicOrder": "Žiaci zoradia oblasti obrázka.",
+          "graphicAssociate": "Žiaci spájajú oblasti obrázka.",
+          "graphicGapMatch": "Žiaci presúvajú obrázky na miesta v obrázku.",
+          "drawing": "Žiaci kreslia na obrázok.",
+          "upload": "Žiaci odovzdajú súbor.",
+          "pci": "Otázka s vlastným skriptom. Pre odborníkov.",
+          "hintButton": "Tlačidlo, ktorým si žiaci vyžiadajú radu."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Spätná väzba",
+        "add": "Pridať spätnú väzbu…",
+        "inline": "Spätná väzba v texte",
+        "block": "Blok spätnej väzby",
+        "modal": "Spätná väzba v okne"
+      },
+      "moreMenu": {
+        "title": "Ďalšie",
+        "object": "Vložený objekt (starý)…",
+        "custom": "Vlastná otázka (zastarané)…"
+      },
+      "rubric": "Pokyny pre rolu…",
+      "templateMenu": {
+        "title": "Líši sa podľa žiaka",
+        "block": "Text zobrazený iba vtedy, keď…",
+        "inline": "Slová zobrazené iba vtedy, keď… (vo vete)",
+        "printed": "Vylosovaná hodnota…",
+        "printedInTest": "Hodnota testu…"
+      },
+      "stimulus": "Zdieľaný text…",
+      "stimulusMake": "Vytvoriť zdieľaný text…",
+      "toolsMenu": {
+        "title": "Nástroj pre žiakov",
+        "calculator": "Kalkulačka",
+        "ruler": "Pravítko",
+        "protractor": "Uhlomer",
+        "other": "Iný nástroj…"
+      }
+    },
+    "format": {
+      "title": "Formát",
+      "bold": "Tučné",
+      "italic": "Kurzíva",
+      "underline": "Podčiarknuté",
+      "subscript": "Dolný index",
+      "superscript": "Horný index",
+      "styleMenu": {
+        "title": "Štýl odseku",
+        "normal": "Normálny text",
+        "heading": "Nadpis",
+        "bulleted": "Zoznam s odrážkami",
+        "numbered": "Číslovaný zoznam",
+        "indent": "Posunúť položku o úroveň nižšie",
+        "outdent": "Posunúť položku o úroveň vyššie"
+      },
+      "language": "Jazyk výberu…",
+      "classes": "Triedy štýlu…",
+      "speechMenu": {
+        "title": "Reč",
+        "pronounce": "Vyslovovať ako…",
+        "pause": "Pauza",
+        "emphasis": "Dôraz"
+      },
+      "screenReaderLabel": "Popis pre čítačku obrazovky…",
+      "moreMenu": {
+        "title": "Ďalšie formátovanie",
+        "abbr": "Skratka",
+        "dfn": "Definícia",
+        "cite": "Citácia (názov diela)",
+        "q": "Krátky citát…",
+        "kbd": "Vstup z klávesnice",
+        "samp": "Výstup počítača",
+        "var": "Názov premennej",
+        "bdi": "Izolovať smer textu",
+        "bdo": "Vynútiť smer textu…",
+        "small": "Menší text",
+        "b": "Tučné, bez dôrazu",
+        "i": "Kurzíva, bez dôrazu",
+        "html_label": "Popis poľa",
+        "ruby": "Anotácia ruby…",
+        "collapsible": "Zbaliteľný text",
+        "oldMenu": {
+          "title": "Staré HTML",
+          "big": "Väčší text",
+          "tt": "Text písacieho stroja",
+          "acronym": "Akronym"
+        }
+      },
+      "makeGap": "Vytvoriť medzeru",
+      "makeDropdown": "Vytvoriť rozbaľovací zoznam",
+      "makeAnswerBox": "Vytvoriť pole na odpoveď",
+      "makeSelectable": "Umožniť výber",
+      "itemStylesheets": "Súbory štýlov úlohy…",
+      "tableMenu": {
+        "title": "Tabuľka",
+        "rowAbove": "Vložiť riadok nad",
+        "rowBelow": "Vložiť riadok pod",
+        "columnLeft": "Vložiť stĺpec vľavo",
+        "columnRight": "Vložiť stĺpec vpravo",
+        "deleteRow": "Odstrániť riadok",
+        "deleteColumn": "Odstrániť stĺpec",
+        "selectCell": "Vybrať bunku",
+        "selectRow": "Vybrať riadok",
+        "selectColumn": "Vybrať stĺpec",
+        "selectTable": "Vybrať tabuľku",
+        "merge": "Zlúčiť bunky",
+        "mergeRight": "Zlúčiť bunku s bunkou vpravo",
+        "mergeBelow": "Zlúčiť bunku s bunkou pod ňou",
+        "split": "Rozdeliť bunku",
+        "headerColumn": "Stĺpec hlavičky zapnúť alebo vypnúť",
+        "delete": "Odstrániť tabuľku"
+      }
+    },
+    "item": {
+      "title": "Úloha",
+      "check": "Skontrolovať úlohu",
+      "tryIt": "Vyskúšať",
+      "nextProblem": "Ďalší problém",
+      "previousProblem": "Predchádzajúci problém",
+      "scoring": "Hodnotenie…",
+      "draws": "Losovania",
+      "drawAgain": "Losovať znova",
+      "showDraw": "Zobraziť hodnoty losovania",
+      "calculateScore": "Vypočítať skóre",
+      "wrapRule": "Vložiť pravidlo do Ak … inak",
+      "readRule": "Prečítať toto pravidlo",
+      "insertFunction": "Vložiť funkciu…",
+      "changeType": "Zmeniť typ otázky…",
+      "feedback": "Spätná väzba…",
+      "accessibility": "Prístupnosť…",
+      "settings": "Vlastnosti úlohy…",
+      "metadata": "Metadáta…",
+      "markDraft": "Nastaviť stav štítka na koncept",
+      "advancedMenu": {
+        "title": "Rozšírené",
+        "variables": "Premenné",
+        "responseProcessing": "Spracovanie odpovedí",
+        "templateProcessing": "Pravidlá pred otázkou",
+        "catalog": "Katalóg",
+        "companion": "Nástroje pre žiakov"
+      }
+    },
+    "help": {
+      "title": "Pomocník",
+      "help": "Pomocník pre $t(app.name)",
+      "search": "Hľadať príkazy a nastavenia…",
+      "shortcuts": "Klávesové skratky",
+      "spec": "Špecifikácia QTI 3 (otvorí lokalitu 1EdTech)",
+      "checkUpdates": "Vyhľadať aktualizácie…",
+      "about": "O aplikácii $t(app.name)"
+    },
+    "contextMenu": "Kontextová ponuka"
+  },
+  "toolbar": {
+    "save": "Uložiť",
+    "saveText": "Uložiť",
+    "download": "Stiahnuť balík (.zip)",
+    "downloadText": "Stiahnuť",
+    "undo": "Späť",
+    "undoTyping": "Späť písanie",
+    "redo": "Znova",
+    "redoTyping": "Znova písanie",
+    "paragraphStyle": "Štýl odseku",
+    "bold": "Tučné",
+    "italic": "Kurzíva",
+    "underline": "Podčiarknuté",
+    "bulletedList": "Zoznam s odrážkami",
+    "picture": "Obrázok",
+    "table": "Tabuľka",
+    "equation": "Rovnica",
+    "insertQuestion": "Vložiť otázku",
+    "check": "Kontrola",
+    "preview": "Náhľad"
+  },
+  "context": {
+    "multipleChoice": "Výber z možností",
+    "markCorrect": "Označiť ako správnu",
+    "addAnswer": "Pridať odpoveď",
+    "moveUp": "Posunúť nahor",
+    "moveDown": "Posunúť nadol",
+    "fromSelection": "Vytvoriť z vybratého textu"
+  },
+  "search": {
+    "title": "Hľadať príkazy a nastavenia",
+    "placeholder": "Hľadať príkazy…",
+    "noResults": "Nič sa nenašlo.",
+    "results_one": "{{count}} výsledok",
+    "results_few": "{{count}} výsledky",
+    "results_many": "{{count}} výsledku",
+    "results_other": "{{count}} výsledkov",
+    "kind": {
+      "command": "Príkaz",
+      "property": "Nastavenie",
+      "structure": "Štruktúra"
+    }
+  },
+  "start": {
+    "title": "Úvod",
+    "new": "Nový",
+    "open": "Otvoriť",
+    "openButton": "Otvoriť súbor alebo balík…",
+    "recent": "Posledné",
+    "noRecent": "V poslednom čase nebolo nič otvorené.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Súbor ZIP",
+      "folder": "Priečinok",
+      "xml": "Samostatná otázka"
+    },
+    "recoveredIn": "{{name}} (v balíku {{package}})",
+    "recoveredMore": "{{names}} a ďalšie ({{count}})",
+    "kept": "Uchované v tomto prehliadači",
+    "keptHelp": "Tieto kópie uchováva tento prehliadač, nie sú v priečinku Stiahnuté súbory.",
+    "keptLastChange": "Posledná zmena {{time}} · novšie ako vaše posledné stiahnutie",
+    "keptNotDownloaded": "Posledná zmena {{time}} · zatiaľ nestiahnuté",
+    "recoveryPending": "Neuložená práca spred chvíle: {{names}}. Otvoriť ju budete môcť o niekoľko sekúnd.",
+    "recoveredTitle": "Obnovené: {{title}}",
+    "recoveredText": "Táto práca bola otvorená a neuložená, keď bol editor naposledy zatvorený. K dispozícii je obnovená kópia.",
+    "openRecovered": "Otvoriť obnovenú verziu",
+    "discard": "Zahodiť",
+    "goodToKnow": "Dobré vedieť",
+    "goodToKnowText": "Vaša práca sa ukladá do súborov, ktoré dokážu čítať aj iné testovacie systémy (QTI 3). Nedokončenú prácu môžete uložiť vždy; problémy sa zobrazujú v zozname a blokujú iba export.",
+    "tiles": {
+      "item": "Úloha",
+      "itemHint": "Prázdna stránka pre jednu alebo viac otázok",
+      "multipleChoice": "Výber z možností",
+      "shortAnswer": "Krátka odpoveď",
+      "test": "Test",
+      "stimulus": "Zdieľaný text",
+      "emptyPackage": "Prázdny balík"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Úloha bez názvu",
+    "untitledItem": "Úloha bez názvu",
+    "placeholder": "Sem napíšte text otázky.",
+    "paragraphLabel": "Text úlohy",
+    "howAnswer": "Ako majú žiaci odpovedať?",
+    "answerRow": "Typy odpovedí",
+    "multipleChoice": "Výber z možností",
+    "shortAnswer": "Krátka odpoveď",
+    "putInOrder": "Zoradenie",
+    "matchPairs": "Priraďovanie dvojíc",
+    "allTypes": "Všetky typy otázok…",
+    "prompt": "Otázka",
+    "promptPlaceholder": "Napíšte otázku",
+    "answerLabel": "Odpoveď {{letter}}",
+    "answerPlaceholder": "Napíšte odpoveď",
+    "correct": "✓ Správne",
+    "markCorrect": "Označiť ako správnu",
+    "addAnswer": "Pridať odpoveď",
+    "structureTitle": "Štruktúra úlohy",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Označiť ako správnu, odpoveď {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Späť na úpravy",
+    "startAgain": "Začať znova",
+    "bar": "Náhľad",
+    "noQuestion": "Zatiaľ tu nie je žiadna otázka na vyskúšanie.",
+    "submit": "Odoslať",
+    "player": {
+      "adjustedContext": "Tento prehrávač nevie čítať hodnoty zvonka. V tomto náhľade ich dostal ako pevné hodnoty: {{list}}.",
+      "adjustedUndeclared": "Otázka používa názvy, ktoré nedeklaruje: {{list}}. Prehrávač ich dostal bez hodnoty, aby sa nezastavil.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} bez hodnoty",
+      "adjustedPicture": "Tento prehrávač umiestňuje oblasti a objekty iba na obrázok vo vlastnom formáte. V tomto náhľade dostal obrázok otázky v tomto formáte.",
+      "adjustedObject_one": "{{list}} sa v náhľade nezobrazuje: ako objekt možno zobraziť iba obrázky.",
+      "adjustedObject_few": "{{list}} sa v náhľade nezobrazujú: ako objekt možno zobraziť iba obrázky.",
+      "adjustedObject_many": "{{list}} sa v náhľade nezobrazujú: ako objekt možno zobraziť iba obrázky.",
+      "adjustedObject_other": "{{list}} sa v náhľade nezobrazujú: ako objekt možno zobraziť iba obrázky.",
+      "adjustedUnchanged": "Samotná otázka sa nemení.",
+      "logged_one": "V tejto relácii náhľad ohodnotil {{count}} pokus inak ako editor. Skontrolujte hodnotenie otázky.",
+      "logged_few": "V tejto relácii náhľad ohodnotil {{count}} pokusy inak ako editor. Skontrolujte hodnotenie otázky.",
+      "logged_many": "V tejto relácii náhľad ohodnotil {{count}} pokusu inak ako editor. Skontrolujte hodnotenie otázky.",
+      "logged_other": "V tejto relácii náhľad ohodnotil {{count}} pokusov inak ako editor. Skontrolujte hodnotenie otázky."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Výber",
+      "item": "Úloha",
+      "test": "Test",
+      "sharedText": "Zdieľaný text",
+      "package": "Balík",
+      "accessibility": "Prístupnosť"
+    },
+    "nothing": "Nič nie je vybraté.",
+    "itemProperties": "Vlastnosti úlohy",
+    "breadcrumb": "Výber",
+    "section": {
+      "general": "Všeobecné",
+      "scoring": "Hodnotenie",
+      "itemAttributes": "Úloha",
+      "language": "Jazyk"
+    },
+    "item": {
+      "title": "Názov",
+      "label": "Štítok na vlastné použitie",
+      "labelHint": "Niektoré systémy ho zobrazujú v zoznamoch. Žiaci ho nevidia.",
+      "language": "Jazyk",
+      "adaptive": "Žiak môže odovzdať viackrát (adaptívna úloha)",
+      "adaptiveHint": "Hodnotenie rozhoduje, kedy je otázka dokončená. Vyžadujú to tlačidlá s radou a opakované pokusy.",
+      "tryAgain": "Po nesprávnej odpovedi môže žiak skúsiť znova",
+      "tryAgainOff": "Vypnuté: prvá odpoveď, ktorú žiak odovzdá, otázku ukončí.",
+      "tryAgainOn": "Spätná väzba k odpovedi sa zobrazuje iba pri poslednom pokuse; rada zostáva. Úloha je adaptívna.",
+      "tryAgainEndsRight": "Otázka sa skončí, keď sú všetky odpovede správne.",
+      "tryAgainEndsLimit_one": "Otázka sa skončí, keď sú všetky odpovede správne, alebo po {{count}} pokuse.",
+      "tryAgainEndsLimit_few": "Otázka sa skončí, keď sú všetky odpovede správne, alebo po {{count}} pokusoch.",
+      "tryAgainEndsLimit_many": "Otázka sa skončí, keď sú všetky odpovede správne, alebo po {{count}} pokusu.",
+      "tryAgainEndsLimit_other": "Otázka sa skončí, keď sú všetky odpovede správne, alebo po {{count}} pokusoch.",
+      "tryAgainOwnRules": "Hodnotenie má vlastné pravidlá, preto sa to tu nedá nastaviť. Najprv sa v Hodnotení vráťte k štandardnému hodnoteniu.",
+      "tryAgainTurnedOn": "Žiaci môžu po nesprávnej odpovedi skúsiť znova. Úloha je teraz adaptívna. Ctrl+Z to vráti späť.",
+      "tryAgainTurnedOff": "Žiaci opäť odovzdávajú iba raz: prvá odpoveď otázku ukončí.",
+      "tryAgainLimit": "Zastaviť po",
+      "tryAgainUntilRight": "Bez obmedzenia: kým nie je všetko správne",
+      "tryAgainAttempts_one": "{{count}} pokus",
+      "tryAgainAttempts_few": "{{count}} pokusy",
+      "tryAgainAttempts_many": "{{count}} pokusu",
+      "tryAgainAttempts_other": "{{count}} pokusov",
+      "tryAgainNoLimit": "Bez obmedzenia nemôže žiak, ktorý nikdy neodpovie správne, otázku dokončiť.",
+      "timeDependent": "Závislé od času",
+      "toolName": "Názov nástroja",
+      "toolVersion": "Verzia nástroja",
+      "titleRequired": "Zadajte názov úlohy, aby sa dala v balíku nájsť.",
+      "titleHint": "Zobrazuje sa v paneli balíka a v osnovách testov. Ak zostane prázdny, karta a panel balíka použijú prvý riadok otázky."
+    },
+    "choice": {
+      "maxChoices": "Maximálny počet odpovedí",
+      "maxChoicesHint": "0 umožní žiakom vybrať ľubovoľný počet.",
+      "minChoices": "Minimálny počet odpovedí",
+      "shuffle": "Zamiešať odpovede",
+      "correctAnswer": "Správna odpoveď",
+      "noCorrect": "— žiadna nie je vybratá",
+      "points": "Body",
+      "answerName": "Názov odpovede"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "Zobrazenie XML ukazuje celú úlohu. Ak chcete vidieť vlastnosti toho, čo vyberiete, vráťte sa na stránku."
+  },
+  "problems": {
+    "title": "Problémy",
+    "close": "Zavrieť panel Problémy",
+    "none": "V tejto úlohe nie sú žiadne problémy.",
+    "severity": {
+      "error": "Chyba",
+      "warning": "Upozornenie",
+      "note": "Tip"
+    },
+    "todo": "Na dokončenie",
+    "noCorrect": "Žiaci tento bod nikdy nemôžu získať.",
+    "noCorrectPlace": "Výber z možností, žiadna správna odpoveď",
+    "emptyPrompt": "Žiaci nebudú vedieť, čo majú odpovedať.",
+    "emptyPromptPlace": "Výber z možností, otázka",
+    "emptyAnswer": "Prázdnu odpoveď nemožno odlíšiť od ostatných.",
+    "emptyAnswerPlace": "Výber z možností, odpoveď {{letter}}",
+    "titleMissing": "Bez názvu sa táto úloha v balíku ťažko hľadá.",
+    "titleMissingPlace": "Úloha, názov"
+  },
+  "status": {
+    "more": "Stav",
+    "region": "Stavový riadok",
+    "position": "Úloha {{n}} z {{total}}",
+    "positionStimulus": "Zdieľaný text {{n}} z {{total}}",
+    "positionTest": "Test {{n}} z {{total}}",
+    "noDocument": "Žiadny dokument",
+    "todo": "Na dokončenie: {{count}}",
+    "problemsHint": "Zobrazí ich v paneli Problémy",
+    "errors_one": "{{count}} chyba",
+    "errors_few": "{{count}} chyby",
+    "errors_many": "{{count}} chyby",
+    "errors_other": "{{count}} chýb",
+    "warnings_one": "{{count}} upozornenie",
+    "warnings_few": "{{count}} upozornenia",
+    "warnings_many": "{{count}} upozornenia",
+    "warnings_other": "{{count}} upozornení",
+    "tips_one": "{{count}} tip",
+    "tips_few": "{{count}} tipy",
+    "tips_many": "{{count}} tipu",
+    "tips_other": "{{count}} tipov",
+    "noProblems": "Žiadne problémy",
+    "views": "Zobrazenie",
+    "zoom": "Lupa {{percent}} %",
+    "language": "Jazyk",
+    "save": {
+      "never": "Zatiaľ neuložené",
+      "saved": "Uložené {{time}}",
+      "dirty": "Neuložené zmeny · uchované na obnovenie",
+      "dirtyNotKept": "Neuložené zmeny",
+      "otherTabs": "Uložené · iné karty majú zmeny",
+      "partial_one": "Uložené {{time}} · {{count}} zmena nie je uložená: {{reason}}",
+      "partial_few": "Uložené {{time}} · {{count}} zmeny nie sú uložené: {{reason}}",
+      "partial_many": "Uložené {{time}} · neuložené zmeny: {{count}} ({{reason}})",
+      "partial": "Uložené {{time}} · {{count}} zmien nie je uložených: {{reason}}",
+      "savedNoTime": "Uložené"
+    },
+    "kept": {
+      "never": "Uchované v tomto prehliadači · zatiaľ nestiahnuté",
+      "clean": "Uchované v tomto prehliadači · stiahnuté {{time}}, odvtedy bez zmien",
+      "dirty_one": "Uchované v tomto prehliadači · {{count}} zmena od posledného stiahnutia ({{time}})",
+      "dirty_few": "Uchované v tomto prehliadači · {{count}} zmeny od posledného stiahnutia ({{time}})",
+      "dirty_many": "Uchované v tomto prehliadači · {{count}} zmeny od posledného stiahnutia ({{time}})",
+      "dirty_other": "Uchované v tomto prehliadači · {{count}} zmien od posledného stiahnutia ({{time}})",
+      "dirtyNever_one": "Uchované v tomto prehliadači · {{count}} zmena, zatiaľ nestiahnuté",
+      "dirtyNever_few": "Uchované v tomto prehliadači · {{count}} zmeny, zatiaľ nestiahnuté",
+      "dirtyNever_many": "Uchované v tomto prehliadači · {{count}} zmeny, zatiaľ nestiahnuté",
+      "dirtyNever_other": "Uchované v tomto prehliadači · {{count}} zmien, zatiaľ nestiahnuté"
+    },
+    "download": "Stiahnuť .zip",
+    "view": {
+      "page": "Stránka",
+      "structure": "Štruktúra",
+      "xml": "XML",
+      "scoring": "Hodnotenie",
+      "preview": "Náhľad"
+    },
+    "pageZoom": "Lupa stránky {{percent}} %"
+  },
+  "dialog": {
+    "save": {
+      "title": "Uložiť",
+      "name": "Názov",
+      "saveAs": "Uložiť ako",
+      "package": "Jeden súbor (.zip)",
+      "packageHelp": "Všetko v jednom súbore, ktorý môžete zdieľať alebo znova otvoriť.",
+      "folder": "Priečinok so súbormi",
+      "folderHelp": "Priečinok so samostatnými súbormi. Najvhodnejšie pre správu verzií.",
+      "single": "Iba táto otázka (.xml)",
+      "singleHelp": "Iba táto otázka, bez balíka. K dispozícii len pri jednej otázke.",
+      "save": "Uložiť"
+    },
+    "download": {
+      "title": "Stiahnutie balíka",
+      "intro": "Tento prehliadač nedokáže ukladať späť do vašich súborov.",
+      "point1": "Počas úprav sa vaša práca uchováva v tomto prehliadači.",
+      "point2": "Príkaz Stiahnuť balík uloží kópiu .zip, ktorú si môžete ponechať, zdieľať alebo znova otvoriť.",
+      "fileName": "Názov súboru",
+      "example": "Stiahne sa ako: {{name}}",
+      "dontExplain": "Na tomto počítači to už nevysvetľovať",
+      "download": "Stiahnuť"
+    },
+    "closeConfirm": {
+      "title": "Uložiť zmeny?",
+      "text": "„{{title}}“ obsahuje neuložené zmeny.",
+      "save": "Uložiť",
+      "dontSave": "Neukladať",
+      "cancel": "Zrušiť",
+      "windowText": "Tieto dokumenty obsahujú neuložené zmeny:",
+      "andMore_one": "a ešte {{count}}",
+      "andMore_few": "a ešte {{count}}",
+      "andMore_many": "a ešte {{count}}",
+      "andMore_other": "a ešte {{count}}"
+    },
+    "closePackage": {
+      "text": "„{{name}}“ obsahuje neuložené zmeny."
+    },
+    "closeBrowser": {
+      "title": "Stiahnuť pred zatvorením?",
+      "text_one": "Od vášho posledného stiahnutia je {{count}} zmena. Ak zavriete, vaša práca zostane uchovaná v tomto prehliadači.",
+      "text_few": "Od vášho posledného stiahnutia sú {{count}} zmeny. Ak zavriete, vaša práca zostane uchovaná v tomto prehliadači.",
+      "text_many": "Od vášho posledného stiahnutia je {{count}} zmeny. Ak zavriete, vaša práca zostane uchovaná v tomto prehliadači.",
+      "text_other": "Od vášho posledného stiahnutia je {{count}} zmien. Ak zavriete, vaša práca zostane uchovaná v tomto prehliadači.",
+      "download": "Stiahnuť…",
+      "close": "Zavrieť, ponechať v prehliadači",
+      "cancel": "Zrušiť"
+    },
+    "shortcuts": {
+      "title": "Klávesové skratky",
+      "command": "Príkaz",
+      "shortcut": "Skratka",
+      "none": "Iba v ponuke"
+    },
+    "about": {
+      "title": "O aplikácii $t(app.name)",
+      "text": "Editor podobný textovému procesoru pre testový obsah QTI 3.0.1.",
+      "player": "Náhľad zobrazuje otázky pomocou prehrávača Citolab qti-components. Iný prehrávač ich môže zobraziť inak."
+    },
+    "updates": {
+      "title": "Vyhľadať aktualizácie",
+      "checking": "Hľadá sa novšia verzia…",
+      "latest": "Máte najnovšiu verziu.",
+      "found": "K dispozícii je verzia {{version}}.",
+      "notes": "Novinky:",
+      "restart": "Najprv uložte prácu: $t(app.name) sa zavrie a znova spustí, aby nainštaloval aktualizáciu.",
+      "failed": "Aktualizácie sa nepodarilo vyhľadať. Skontrolujte internetové pripojenie a skúste to znova neskôr.",
+      "installing": "Aktualizácia sa sťahuje a inštaluje…",
+      "installFailed": "Aktualizáciu sa nepodarilo nainštalovať. Nič sa nezmenilo.",
+      "install": "Nainštalovať a reštartovať",
+      "later": "Neskôr"
+    }
+  },
+  "infobar": {
+    "label": "Oznámenie",
+    "browserCannotSave": "Tento prehliadač nedokáže ukladať späť do vašich súborov. Vaša práca sa uchováva v tomto prehliadači; príkaz Stiahnuť balík uloží kópiu .zip."
+  },
+  "package": {
+    "title": "Balík",
+    "untitled": "Balík bez názvu",
+    "notSavedYet": "Zatiaľ neuložené",
+    "newInPackage": "Nové v tomto balíku",
+    "filter": "Filtrovať úlohy",
+    "filterPlaceholder": "Filtrovať úlohy",
+    "count": "{{shown}} z {{total}}",
+    "items": "Úlohy",
+    "stimuli": "Zdieľané texty",
+    "tests": "Testy",
+    "media": "Médiá",
+    "properties": "Vlastnosti balíka",
+    "draft": "Koncept",
+    "empty": "Nič nie je otvorené.",
+    "noMatches": "Žiadne úlohy nevyhovujú.",
+    "where": {
+      "browser": "Uchované v tomto prehliadači",
+      "unsaved": "Zatiaľ neuložené"
+    },
+    "sampleName": "Skúška z biológie"
+  },
+  "structure": {
+    "question": "Otázka {{n}}",
+    "feedbackBlock": "Blok spätnej väzby",
+    "feedbackInline": "Spätná väzba v texte",
+    "node": {
+      "item": "Úloha",
+      "variables": "Premenné",
+      "itemText": "Text úlohy",
+      "responseProcessing": "Spracovanie odpovedí",
+      "templateProcessing": "Pravidlá pred otázkou",
+      "feedback": "Spätná väzba v okne",
+      "stylesheets": "Súbory štýlov",
+      "catalog": "Katalóg",
+      "companion": "Nástroje pre žiakov",
+      "metadata": "Metadáta"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "Balík alebo úloha QTI",
+      "zip": "Balík QTI (.zip)",
+      "xml": "Úloha QTI (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Otvoriť",
+      "openFolder": "Otvoriť priečinok balíka",
+      "savePackage": "Uložiť ako",
+      "saveFolder": "Uložiť priečinok balíka",
+      "exportPackage": "Exportovať na zadanie",
+      "saveReport": "Uložiť správu"
+    },
+    "appMenu": {
+      "about": "O aplikácii {{app}}",
+      "services": "Služby",
+      "hide": "Skryť {{app}}",
+      "hideOthers": "Skryť ostatné",
+      "showAll": "Zobraziť všetko",
+      "quit": "Ukončiť {{app}}",
+      "selectAll": "Vybrať všetko",
+      "fullscreen": "Zapnúť režim celej obrazovky",
+      "window": "Okno",
+      "minimize": "Minimalizovať",
+      "maximize": "Zväčšiť"
+    }
+  },
+  "announce": {
+    "checkNone": "Kontrola dokončená: žiadne problémy.",
+    "checkDone": "Kontrola dokončená: {{summary}}.",
+    "problem": "{{severity}} {{n}} z {{total}}: {{message}}",
+    "moved": "Odpoveď {{letter}} sa presunula na pozíciu {{n}} z {{total}}."
+  },
+  "documentFailed": {
+    "title": "Tento dokument nemožno zobraziť",
+    "what": "Pri zobrazovaní tohto dokumentu sa v editore niečo pokazilo. Vaše ostatné dokumenty naďalej fungujú.",
+    "kept": "Vaše zmeny sú stále uchované na obnovenie. Môžete si pozrieť XML tohto dokumentu alebo ho zavrieť.",
+    "openXml": "Otvoriť v zobrazení XML",
+    "close": "Zavrieť"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Niečo sa pokazilo",
+      "what": "V editore nastal problém a nemôže pokračovať. Ak chcete pokračovať, načítajte ho znova."
+    },
+    "packageList": {
+      "title": "Obsah balíka nemožno zobraziť",
+      "what": "Pri zobrazovaní zoznamu sa v editore niečo pokazilo. Váš otvorený dokument naďalej funguje."
+    },
+    "kept": "Neuložená práca sa po opätovnom načítaní ponúkne znova.",
+    "reload": "Znova načítať"
+  },
+  "shell": {
+    "commands": "Príkazy",
+    "skipDocument": "Preskočiť na dokument",
+    "skipPackage": "Preskočiť na balík",
+    "more": "Ďalšie",
+    "package": "Balík",
+    "properties": "Vlastnosti",
+    "splitterHint": "Potiahnutím zmeníte veľkosť, dvojitým kliknutím nastavíte najširší alebo najužší panel",
+    "splitter": "Zmeniť veľkosť panela"
+  },
+  "settings": {
+    "title": "Nastavenia",
+    "interfaceSize": "Veľkosť rozhrania",
+    "interfaceSizeHelp": "Zmení veľkosť všetkého textu a ovládacích prvkov editora. Stránka má vlastnú lupu v stavovom riadku.",
+    "theme": "Motív",
+    "close": "Zavrieť",
+    "language": "Jazyk aplikácie",
+    "languageSystem": "Podľa systému",
+    "languageSearch": "Hľadať jazyky",
+    "languageNone": "Nenašiel sa žiadny jazyk.",
+    "languageNote": "Prejaví sa pri ďalšom spustení editora alebo opätovnom načítaní stránky. Jazyk vašich otázok sa nemení."
+  },
+  "loadFailed": {
+    "title": "Nepodarilo sa načítať",
+    "text": "Túto časť aplikácie sa nepodarilo načítať. Skontrolujte pripojenie alebo stránku načítajte znova, ak vyšla nová verzia.",
+    "retry": "Skúsiť znova"
+  }
+}

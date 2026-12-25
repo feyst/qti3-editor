@@ -1,8 +1,9 @@
-// The item of docs/testen.md as a teacher makes it, step by step (steps 1 to 3, 5 to 8, 11 and 12): a new
-// item, a multiple choice question with a key, the other kinds of question, a picture from a file, a table
-// with a header row, feedback, Scoring, save as a package, open it again after a new start and try it with
-// one attempt. Aimed at regressions between the parts, not at one part: each part has its own tests in
-// vitest. The XML of the item is XSD-valid before and after the save (ASI 3.0.1). Replace all with undo
+// The item of docs/testen.md as a teacher makes it, step by step (steps 1 to 3, 5, 8, 11 and 12): a new
+// item, a multiple choice question with a key, a picture from a file, save as a
+// package, open it again after a new start and try it with one attempt. Aimed at regressions between the
+// parts, not at one part: each part has its own tests (the other kinds of question in interaction-*.spec.ts,
+// their identifiers in responseIdentifiers.test.ts). The saved item is XSD-valid (ASI 3.0.1); tables are in
+// table*.spec.ts and vitest. Replace all with undo
 // (steps 16-17) is find-replace.spec.ts, the crash (step 20) recovery-package.spec.ts, axe a11y-sweep.spec.ts.
 import { unzipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
@@ -15,29 +16,13 @@ const PNG = Buffer.from(
   'base64',
 );
 
-/** Reads the item as XML from the XML view (Ctrl+Shift+3) and goes back to the page (Ctrl+Shift+1). */
-async function xml(page: Page): Promise<string> {
-  await press(page, 'Control+Shift+3');
-  const text = await page.locator('[data-xml-view]').inputValue();
-  await press(page, 'Control+Shift+1');
-  await expect(sheet(page)).toBeVisible();
-  return text;
-}
-
-/** Puts the caret in a new paragraph after the last object, ready for the next question. */
-async function nextParagraph(page: Page): Promise<void> {
-  await sheet(page).focus();
-  await page.keyboard.press('Control+End');
-  await page.keyboard.press('Enter');
-}
-
 const objects = (page: Page) => page.locator('.qe-sheet [data-qe-object]');
 const labels = (page: Page) =>
   objects(page).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? e.tagName));
 const choiceFrame = (page: Page) =>
   page.locator('.qe-sheet [data-qe-object="interaction"]').first();
 
-test('a teacher makes the item of testen.md: every kind of question, picture, table, key, package, reopen, one attempt', async ({
+test('a teacher makes the item of testen.md: a question with a key, a picture, package, reopen, one attempt', async ({
   page,
 }) => {
   await openApp(page);
@@ -61,43 +46,6 @@ test('a teacher makes the item of testen.md: every kind of question, picture, ta
     await expect(choiceFrame(page)).toContainText('1 correct');
   });
 
-  await test.step('the other kinds, each in its own paragraph, and feedback', async () => {
-    for (const command of ['Put in order', 'Match', 'Short answer', 'Feedback block']) {
-      await nextParagraph(page);
-      await runCommand(page, command);
-      await page.keyboard.press('Escape');
-    }
-    await expect.poll(() => objects(page).count()).toBeGreaterThanOrEqual(5);
-  });
-
-  await test.step('the kinds that open a dialog: drawing, upload, custom question (PCI)', async () => {
-    await nextParagraph(page);
-    await page.getByRole('button', { name: 'Insert question' }).click();
-    await page.getByRole('menuitem', { name: 'Drawing on a picture' }).click();
-    const drawing = page.getByRole('dialog', { name: 'Drawing on a picture' });
-    await drawing.getByLabel('Picture file or address').fill('images/map.png');
-    await drawing
-      .getByLabel('Description for people who cannot see the picture')
-      .fill('A map to draw on.');
-    await drawing.getByRole('button', { name: 'Insert' }).click();
-    await expect(drawing).toBeHidden();
-    await page.keyboard.press('Escape');
-    await nextParagraph(page);
-    await page.getByRole('button', { name: 'Insert question' }).click();
-    await page.getByRole('menuitem', { name: 'File upload' }).click();
-    await page.keyboard.press('Escape');
-    await nextParagraph(page);
-    await page.getByRole('button', { name: 'Insert question' }).click();
-    await page.getByRole('menuitem', { name: 'Custom question' }).click();
-    const pci = page.getByRole('dialog');
-    await pci.locator('[data-ix="pci-insert-module"]').fill('myModule');
-    await pci.locator('[data-ix="pci-insert-type"]').fill('urn:example.com:pci:thing');
-    await press(page, 'Enter');
-    await expect(pci).toBeHidden();
-    await page.keyboard.press('Escape');
-    await expect.poll(() => objects(page).count()).toBeGreaterThanOrEqual(8);
-  });
-
   await test.step('testen 5: a picture chosen as a file', async () => {
     await sheet(page).locator('p').first().click();
     await page.getByRole('toolbar').getByRole('button', { name: 'Picture' }).click();
@@ -111,51 +59,11 @@ test('a teacher makes the item of testen.md: every kind of question, picture, ta
     await expect(
       sheet(page).getByRole('img', { name: 'Picture: A map of the rivers' }),
     ).toBeVisible();
+    // A picture in a paragraph sits in the middle of the line.
+    await expect(sheet(page).locator('.qe-image')).toHaveCSS('vertical-align', 'middle');
   });
 
-  await test.step('testen 6: a table whose first row names the columns', async () => {
-    await page.getByRole('toolbar').getByRole('button', { name: 'Table' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Table' });
-    await dialog.getByRole('checkbox', { name: 'The first row names the columns' }).check();
-    await dialog.getByRole('button', { name: 'OK' }).click();
-    await expect(dialog).toBeHidden();
-    // The table of the page, not the tables inside a question (Match draws one).
-    const headers = sheet(page).locator('table:not([data-qe-object] *) th');
-    await expect(headers).toHaveCount(3);
-    for (const [i, name] of ['River', 'Length', 'Sea'].entries()) {
-      await headers.nth(i).click();
-      await page.keyboard.type(name);
-    }
-  });
-
-  await test.step('selected words last: its text is editable, the caret cannot leave it below', async () => {
-    await nextParagraph(page);
-    await runCommand(page, 'Select words');
-    await page.keyboard.press('Escape');
-  });
-
-  await test.step('testen 7: Scoring says how the item is scored', async () => {
-    await page.getByRole('button', { name: 'Scoring' }).last().click();
-    // One row per question; with more than one the sentence names the rules the editor writes.
-    const scoring = page.locator('#qe-doc-panel');
-    await expect(scoring).toContainText('Standard scoring:');
-    await expect(scoring).toContainText(/Question 1\s*Multiple choice/);
-    await expect(scoring).toContainText(/Question \d+\s*Select words/);
-    await press(page, 'Control+Shift+1');
-    await expect(sheet(page)).toBeVisible();
-  });
-
-  const before =
-    await test.step('the XML: one response identifier per question, XSD-valid', async () => {
-      const text = await xml(page);
-      // One response identifier per interaction (ASI 3.0.1): the XSD cannot see this.
-      const used = [
-        ...text.matchAll(/<qti-[a-z-]*interaction\b[^>]*?\bresponse-identifier="([^"]+)"/g),
-      ].map((m) => m[1]);
-      expect(new Set(used).size, used.join(', ')).toBe(used.length);
-      expectXsdValid(text, 'item');
-      return labels(page);
-    });
+  const before = await labels(page);
 
   const saved =
     await test.step('testen 11: Save writes one package with the item and its picture', async () => {

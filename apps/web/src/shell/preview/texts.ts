@@ -31,7 +31,7 @@ export const TRY_VIEW_TEXTS = {
   'tryView.access.inOrder': '{name}, number {n} in your order',
   'tryView.access.joined': '{name}, joined to {m}',
   'tryView.access.dragHint':
-    'Press Space or Enter to pick up an answer, the arrow keys to choose a place, Space or Enter to put it there, Escape to cancel.',
+    'Press Space or Enter to pick up an answer, the arrow keys to choose a place, Space, Enter or Tab to put it there, Escape to cancel.',
   'tryView.access.joinHint':
     'Press Enter on two areas to join them. Delete removes the lines of an area.',
   'tryView.access.pickedUp': 'Picked up {name}.',
@@ -126,7 +126,7 @@ export const TRY_VIEW_TEXTS = {
   'tryView.happened.notShown':
     'Not shown, because it is for {{views}} and this preview is a student: {{what}}',
   'tryView.happened.notShownNobody':
-    'Not shown, because its Show as names no one, so no player shows it: {{what}}',
+    'Not shown, because its “Shown to” names no one, so no player shows it: {{what}}',
   'tryView.happened.blockNoText': 'a block without text',
   'tryView.happened.view.author': 'authors',
   'tryView.happened.view.candidate': 'students',

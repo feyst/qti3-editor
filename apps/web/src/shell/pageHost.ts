@@ -2,6 +2,7 @@ import {
   ItemPartsStep,
   withTheText,
   JournalMarkStep,
+  UndoNameStep,
   journalMarks,
   stepIsTyping,
   applyItemStep,
@@ -721,8 +722,11 @@ export function createPageHost(deps: PageHostDeps) {
     docId: string,
     edit: (item: ItemDocument) => ItemDocument | null,
     changeKey: string,
-    /** `markId`: the step carries this journal mark, for files the same action changed (§2c). */
-    options: { markId?: string } = {},
+    /**
+     * `markId`: the step carries this journal mark, for files the same action changed (§2c).
+     * `undoName`: the text key Undo and Redo of the step say (`editor.page.undo.replaceAll`).
+     */
+    options: { markId?: string; undoName?: string } = {},
   ): boolean {
     const session = sessions.get(docId);
     const before = currentItem(docId);
@@ -754,6 +758,7 @@ export function createPageHost(deps: PageHostDeps) {
     if (bodyChanged) replaceDiff(tr, pmNext);
     if (hunks.length > 0) tr.step(new ItemPartsStep(hunks));
     if (options.markId !== undefined) tr.step(new JournalMarkStep(options.markId));
+    if (options.undoName !== undefined) tr.step(new UndoNameStep(options.undoName));
     dispatchPage(docId, tr);
     refresh(docId);
     store.getState().update(docId, () => undefined, changeKey);

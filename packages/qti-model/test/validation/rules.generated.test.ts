@@ -698,6 +698,15 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.23#Data_BranchRule] TEST-02 negative: branch to an unknown target and backwards', () => {
     runCase('TEST-02 negative: branch to an unknown target and backwards');
   });
+  it('[info§5.23#Data_BranchRule] TEST-02 negative: a jump from an item to a test part', () => {
+    runCase('TEST-02 negative: a jump from an item to a test part');
+  });
+  it('[info§5.23#Data_BranchRule] TEST-02 negative: a jump from an item to an item of another test part', () => {
+    runCase('TEST-02 negative: a jump from an item to an item of another test part');
+  });
+  it('[info§5.23#Data_BranchRule] TEST-02 negative: a jump from a test part to an item', () => {
+    runCase('TEST-02 negative: a jump from a test part to an item');
+  });
   it('[info§5.129#Data_Selection | info§4.2.2#RootCharacteristic_AssessmentSection.Attr_required] TEST-03 positive: select 1 of 2 children', () => {
     runCase('TEST-03 positive: select 1 of 2 children');
   });

@@ -214,7 +214,8 @@
         "other": "Anderes Hilfsmittel…"
       },
       "horizontalLine": "Horizontale Linie",
-      "lineBreak": "Zeilenumbruch"
+      "lineBreak": "Zeilenumbruch",
+      "figure": "Abbildung mit Beschriftung"
     },
     "format": {
       "title": "Format",
@@ -292,7 +293,8 @@
         "mergeBelow": "Zelle mit der Zelle darunter verbinden",
         "split": "Zelle teilen",
         "headerColumn": "Kopfspalte ein oder aus",
-        "delete": "Tabelle löschen"
+        "delete": "Tabelle löschen",
+        "footerRow": "Fußzeile ein oder aus"
       }
     },
     "item": {
@@ -463,7 +465,8 @@
       "test": "Test",
       "sharedText": "Gemeinsamer Text",
       "package": "Paket",
-      "accessibility": "Barrierefreiheit"
+      "accessibility": "Barrierefreiheit",
+      "includedFile": "Eingebundene Datei"
     },
     "nothing": "Nichts ausgewählt.",
     "itemProperties": "Eigenschaften der Aufgabe",
@@ -584,7 +587,8 @@
       "scoring": "Bewertung",
       "preview": "Vorschau"
     },
-    "pageZoom": "Seitenzoom {{percent}} %"
+    "pageZoom": "Seitenzoom {{percent}} %",
+    "positionFile": "Eingebundene Datei"
   },
   "dialog": {
     "save": {

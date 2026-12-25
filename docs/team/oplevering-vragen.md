@@ -1,7 +1,8 @@
 # Besluiten bij de oplevering
 
 Stand: 25 december 2026, main 8dc7e35a, samen met de klaargezette landing 72fafcff (updater en
-AppImage achter een vlag, `docs/release.md`).
+AppImage achter een vlag, `docs/release.md`). Bijgewerkt op 25 december 2026 (avond) door spec-analist:
+main f6789730 met batch 49 en 50 en de geleverde patches op f6789730.
 
 Hieronder staan acht besluiten die alleen de opdrachtgever kan nemen. Per besluit staat:
 - wat er te beslissen is;
@@ -16,11 +17,28 @@ eigen bronnen. Controleer ze bij de leverancier voordat u beslist.
 
 De besluiten hangen van elkaar af: **1 bepaalt 2, 3 en 4.** Begin dus bij 1.
 
+## Stand per punt
+
+*Gedaan* is besloten of gebouwd. *Loopt* is werk dat een teamlid nu doet. *Open* wacht op een besluit of handeling van
+de opdrachtgever.
+
+| Punt | Stand | Toelichting |
+|---|---|---|
+| 1. Repository | **gedaan**; CI **loopt** (conformance-tester, architect) | Openbaar op GitHub (gecontroleerd 25-12). De eerste CI-run (30 min) en de eerste release-run zijn mislukt: conformance-tester zoekt de CI uit, architect de release-build op Windows en macOS. |
+| 2. Ondertekening | **open** | Niets ingesteld; `release.yml` heeft alleen de lege slots. Door de openbare repo is SignPath nu een optie voor Windows. |
+| 3. XSD-licentie (vraag 15) | **gedaan**: besloten op 25-12 | De opdrachtgever vindt openbaar goed: `schema.ts` is een abstractie van de XSD. `schema.ts`, `mathml.ts` en de matrix blijven in de repo en in de app. |
+| 3. Knop "Check against the official XSD" | **open** (advies: niet bouwen) | |
+| 4. Updater | knop **gedaan**; besluit **open** | Help › Check for updates is gebouwd (commit 0ffe04fb) en verschijnt alleen in een build met de updater. Er is een rooktest voor de updater (commit 4a436a8f). Sleutel, endpoint en `QTI3_UPDATER` ontbreken nog. |
+| 5. AppImage | vlag **gedaan**; besluit **open** | `QTI3_APPIMAGE` staat in `release.yml` op main. |
+| 6. Schermlezer- en gebruikerstest | **open** | Ook de klembordopnames uit Word en Google Docs zijn open. |
+| 7. Nalezen de/fr/es | **open**; vertalen van de overige talen **loopt** (lead, vertaalgolf) | Geen moedertaalspreker heeft de, fr of es gelezen. De vertaalgolf voor de andere talen is in golf 3 en nog niet geland. |
+| 8. Externe meldingen | **open**; de base-16-melding **loopt** (ontwerper-a, lead) | Niets ingediend. Sinds de lijst hieronder is C8 klaargezet (toegankelijke naam van interacties; in het artifact). Ook nieuw: base 16 bij `qti-extended-text-interaction` en `qti-text-entry-interaction` ("Cannot convert ff"; 9.6.2 en next.106). Die gaat het artifact in. C12 is in next.106 opgelost en wordt niet ingediend. Citolab stond op 25-12 nog op latest 9.6.2 en next 10.0.0-next.106. |
+
 ---
 
 ## 1. GitHub-repository privé of openbaar
 
-**Wat.** De code staat nog lokaal. Er moet een GitHub-repository komen, onder andere voor CI en
+**Wat.** *(Stand 25-12: gedaan, de repo is openbaar; zie de tabel bovenaan.)* Er moest een GitHub-repository komen, onder andere voor CI en
 releases (ADR 0001: GitHub en GitHub Actions). Status, "Openstaand bij de opdrachtgever": pushen
 naar een (privé) repo voor CI.
 
@@ -30,7 +48,7 @@ naar een (privé) repo voor CI.
 - **Openbaar.** Runners zijn gratis, ook die voor ARM64-Linux (ADR 0004, aanvulling 2026-12-25).
 
 **Advies.** Eerst privé, voor CI en de eerste releases. Openbaar zodra vraag 15 (punt 3) is
-beantwoord.
+beantwoord. *(Achterhaald: vraag 15 is op 25-12 beslist en de repo is openbaar.)*
 
 **Gevolg.**
 - **GPL.** De verspreide app valt onder GPL-3.0 (ADR 0003). Wie de installers of de webapp
@@ -40,7 +58,7 @@ beantwoord.
 - **Updater.** Met de updater via GitHub Releases (punt 4) moet de repo openbaar zijn. Anders is er
   een eigen server nodig (`docs/release.md`, stap 4).
 - **Ondertekening.** SignPath voor open source (punt 2) kan alleen bij een openbare repo.
-- **XSD.** Vóór openbaar maken moet vraag 15 beantwoord zijn (punt 3).
+- **XSD.** Vraag 15 is op 25-12 beslist: openbaar is goed (punt 3).
 
 ## 2. Ondertekening van de installers
 
@@ -79,6 +97,11 @@ drempel voor adoptie.
   als mogelijk nodig voor updates zonder Gatekeeper-melding.
 
 ## 3. XSD-licentie (vraag 15) en de knop "Check against the official XSD"
+
+**Besluit vraag 15 (25-12-2026, opdrachtgever).** Openbaar is goed. De opdrachtgever: "Het is ook een abstractie ervan,
+dus dat is geen probleem." `schema.ts`, `mathml.ts` en de dekkingsmatrix blijven in de repo en in de app. De
+1EdTech-voorbeelden in CI vallen ook onder het besluit: ze worden opgehaald en niet meegeleverd, dus daar is niets
+voor nodig. Alleen de knop is nog open.
 
 **Wat.** De XSD's, specdocumenten en voorbeelden van 1EdTech zitten niet in de repo; `spec/fetch.sh`
 haalt ze op. Open is of de volgende afgeleiden mogen:
@@ -119,13 +142,19 @@ Over de knop:
   levering aan derden.
 
 **Advies.**
-- **Vraag 15:** optie 1, vóór de repo openbaar wordt. Zolang er geen antwoord is, de repo privé
-  houden en de app alleen beperkt verspreiden.
+- **Vraag 15:** beslist op 25-12; zie het besluit hierboven.
 - **Knop:** (a). CI bewijst al dat de eigen uitvoer XSD-geldig is. De knop helpt vooral bij
   ingelezen materiaal en bij *Edit XML*, en die gaten worden met tabellen gedicht.
 
+**Licentiefeiten** (spec-analist; geen juridisch advies):
+- De 1EdTech-XSD's zijn "All Rights Reserved". De specificatielicentie is "nontransferable" en
+  "nonsublicenseable" (§3) en geeft geen recht op "derivatives" (§4).
+- De W3C MathML 3-XSD valt onder de W3C Software and Document License, en die is GPL-compatibel.
+  `mathml.ts` kan dus mee, met de W3C-vermelding.
+- `schema.ts` is afgeleid van de 1EdTech-XSD: namen, typen, enumeraties en patronen. Of dat een "derivative" is, is
+  niet vastgesteld. GPL-3.0 §7 en §10 staan geen extra beperkingen toe.
+
 **Gevolg.**
-- Antwoordt 1EdTech nee op `schema.ts`, dan is optie 3 een flinke klus voor model-dev en architect.
 - Kiest u (b), dan zijn er nodig: een CSP-uitzondering (`connect-src`) voor web en desktop, een
   proef met CORS en een worker met xmllint-wasm (760 KiB).
 
@@ -139,8 +168,8 @@ repository-variabele `QTI3_UPDATER=on`. Dan zijn nodig:
 - twee secrets: `TAURI_SIGNING_PRIVATE_KEY` en `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`;
 - een endpoint voor `latest.json`.
 
-Er is nog geen knop in de app. *Check for updates* en *Install and restart* zijn een kleine klus
-voor frontend.
+In de app staat *Help › Check for updates…* klaar (`apps/web/src/shell/UpdatesDialog.tsx`). Dat menu-item verschijnt
+alleen in een build met de updater.
 
 **Opties.**
 - **Uit.** Gebruikers installeren elke nieuwe versie met de hand.

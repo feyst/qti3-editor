@@ -1,0 +1,761 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Tiada dokumen dibuka. Cipta item baharu atau buka item sedia ada untuk bermula."
+  },
+  "regions": {
+    "menubar": "Menu utama",
+    "toolbar": "Edit dan sisip",
+    "tabs": "Dokumen terbuka",
+    "package": "Pakej",
+    "document": "Dokumen",
+    "properties": "Sifat",
+    "result": "Hasil",
+    "problems": "Masalah",
+    "statusBar": "Bar status"
+  },
+  "common": {
+    "close": "Tutup",
+    "cancel": "Batal",
+    "ok": "OK",
+    "none": "— tiada",
+    "unsavedChanges": "Perubahan belum disimpan",
+    "closeTab": "Tutup {{title}}",
+    "moreTabs": "Lagi tab",
+    "closeDocument": "Tutup {{title}}",
+    "gotIt": "Faham"
+  },
+  "menu": {
+    "collapsed": "Menu",
+    "focusMenubar": "Bar menu",
+    "file": {
+      "title": "Fail",
+      "new": "Item baharu",
+      "newMenu": {
+        "title": "Baharu",
+        "item": "Item",
+        "multipleChoice": "Aneka pilihan",
+        "stimulus": "Teks kongsi",
+        "test": "Ujian",
+        "emptyPackage": "Pakej kosong"
+      },
+      "open": "Buka…",
+      "openAny": "Buka fail atau pakej…",
+      "openFolder": "Buka folder pakej…",
+      "openRecent": "Buka terkini",
+      "noRecent": "Tiada yang dibuka baru-baru ini",
+      "save": "Simpan",
+      "download": "Muat turun pakej (.zip)",
+      "saveAs": "Simpan sebagai…",
+      "saveAsFolder": "Simpan sebagai folder…",
+      "saveAsSingle": "Simpan sebagai soalan tunggal…",
+      "exportDelivery": "Eksport untuk pentadbiran…",
+      "exportMenu": {
+        "title": "Eksport",
+        "item": "Item ini sebagai .xml…"
+      },
+      "packageProperties": "Sifat pakej…",
+      "checkPackage": "Semak pakej",
+      "close": "Tutup dokumen",
+      "closePackage": "Tutup pakej",
+      "newWindow": "Tetingkap baharu",
+      "exit": "Keluar"
+    },
+    "edit": {
+      "title": "Edit",
+      "undo": "Buat asal",
+      "undoTyping": "Buat asal penaipan",
+      "redo": "Buat semula",
+      "redoTyping": "Buat semula penaipan",
+      "cut": "Potong",
+      "copy": "Salin",
+      "paste": "Tampal",
+      "editXml": "Edit XML pilihan…",
+      "pastePlain": "Tampal sebagai teks biasa",
+      "find": "Cari…",
+      "findNext": "Cari seterusnya",
+      "findPrevious": "Cari sebelumnya",
+      "replace": "Ganti…",
+      "findInPackage": "Cari dalam seluruh pakej…",
+      "settings": "Tetapan…",
+      "moveUp": "Alih ke atas",
+      "moveDown": "Alih ke bawah"
+    },
+    "view": {
+      "title": "Paparan",
+      "page": "Halaman",
+      "structure": "Struktur",
+      "xml": "XML",
+      "scoring": "Pemarkahan",
+      "preview": "Pratonton",
+      "sharedSheet": "Teks kongsi dan alat",
+      "packageList": "Senarai kandungan pakej",
+      "panelsMenu": {
+        "title": "Panel",
+        "package": "Pakej",
+        "properties": "Sifat",
+        "problems": "Masalah"
+      },
+      "nextRegion": "Bahagian skrin seterusnya",
+      "previousRegion": "Bahagian skrin sebelumnya",
+      "showHidden": "Tunjukkan yang tersembunyi",
+      "showQtiNames": "Tunjukkan nama QTI",
+      "whoSees": "Siapa melihat apa",
+      "themeMenu": {
+        "title": "Tema",
+        "system": "Sama seperti sistem",
+        "light": "Cerah",
+        "dark": "Gelap"
+      },
+      "darkPage": "Halaman gelap",
+      "darkPageWhy": "Hanya dalam tema gelap.",
+      "readAloud": "Baca dengan kuat",
+      "outlineMenu": {
+        "title": "Rangka ujian",
+        "showAll": "Tunjukkan semua",
+        "showHeadings": "Tunjukkan bahagian dan seksyen sahaja",
+        "showSettings": "Tunjukkan tetapan"
+      },
+      "interfaceLarger": "Saiz antara muka: lebih besar",
+      "interfaceSmaller": "Saiz antara muka: lebih kecil",
+      "interfaceReset": "Saiz antara muka: set semula"
+    },
+    "insert": {
+      "title": "Sisip",
+      "picture": "Gambar…",
+      "table": "Jadual…",
+      "equation": "Persamaan",
+      "media": "Audio atau video…",
+      "link": "Pautan…",
+      "glossary": "Istilah glosari…",
+      "include": "Sisip daripada fail…",
+      "question": {
+        "title": "Soalan",
+        "multipleChoice": "Aneka pilihan",
+        "shortAnswer": "Jawapan pendek",
+        "longAnswer": "Jawapan panjang",
+        "dropdown": "Senarai juntai bawah dalam teks",
+        "order": "Susun mengikut urutan",
+        "match": "Padankan pasangan",
+        "associate": "Sambungkan pasangan",
+        "gapMatch": "Seret perkataan ke ruang kosong",
+        "hottext": "Pilih perkataan dalam teks",
+        "hotspot": "Klik kawasan pada gambar",
+        "selectPoint": "Klik satu titik pada gambar",
+        "positionObject": "Letakkan objek pada gambar",
+        "graphicOrder": "Susun kawasan gambar mengikut urutan",
+        "graphicAssociate": "Sambungkan kawasan gambar",
+        "graphicGapMatch": "Seret gambar ke atas gambar",
+        "pci": "Soalan tersuai",
+        "drawing": "Melukis pada gambar",
+        "upload": "Muat naik fail",
+        "slider": "Penggelangsar",
+        "hintButton": "Butang petunjuk",
+        "group": {
+          "choose": "Pilih",
+          "write": "Tulis",
+          "orderMatch": "Susun dan padan",
+          "picture": "Pada gambar",
+          "other": "Lain-lain"
+        },
+        "hint": {
+          "multipleChoice": "Pelajar memilih satu atau lebih jawapan yang anda berikan.",
+          "dropdown": "Satu perkataan dalam teks menjadi senarai untuk dipilih.",
+          "hottext": "Pelajar mengklik perkataan dalam teks yang sesuai dengan soalan.",
+          "slider": "Pelajar menggelangsar ke satu nombor.",
+          "shortAnswer": "Jawapan pendek dalam kotak: satu perkataan atau nombor.",
+          "longAnswer": "Teks yang lebih panjang yang anda tanda sendiri.",
+          "order": "Pelajar menyusun jawapan mengikut urutan yang betul.",
+          "match": "Pelajar memadankan setiap perkara dengan satu daripada senarai lain.",
+          "associate": "Pelajar menyambungkan perkara yang berkaitan.",
+          "gapMatch": "Pelajar menyeret perkataan ke ruang kosong dalam teks.",
+          "hotspot": "Pelajar mengklik kawasan gambar yang betul.",
+          "selectPoint": "Pelajar mengklik satu titik pada gambar.",
+          "positionObject": "Pelajar meletakkan objek di tempat yang betul pada gambar.",
+          "graphicOrder": "Pelajar menyusun kawasan gambar mengikut urutan.",
+          "graphicAssociate": "Pelajar menyambungkan kawasan gambar.",
+          "graphicGapMatch": "Pelajar menyeret gambar ke tempat pada gambar.",
+          "drawing": "Pelajar melukis pada gambar.",
+          "upload": "Pelajar menyerahkan fail.",
+          "pci": "Soalan yang menjalankan skripnya sendiri. Untuk pakar.",
+          "hintButton": "Butang yang ditekan oleh pelajar untuk meminta petunjuk."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Maklum balas",
+        "add": "Tambah maklum balas…",
+        "inline": "Maklum balas dalam teks",
+        "block": "Blok maklum balas",
+        "modal": "Maklum balas timbul"
+      },
+      "moreMenu": {
+        "title": "Lagi",
+        "object": "Objek terbenam (lama)…",
+        "custom": "Soalan tersuai (tidak digunakan lagi)…"
+      },
+      "rubric": "Arahan untuk peranan…",
+      "templateMenu": {
+        "title": "Berbeza bagi setiap pelajar",
+        "block": "Teks yang ditunjukkan hanya apabila…",
+        "inline": "Perkataan yang ditunjukkan hanya apabila… (dalam ayat)",
+        "printed": "Nilai cabutan…",
+        "printedInTest": "Nilai ujian…"
+      },
+      "stimulus": "Teks kongsi…",
+      "stimulusMake": "Jadikan teks kongsi…",
+      "toolsMenu": {
+        "title": "Alat untuk pelajar",
+        "calculator": "Kalkulator",
+        "ruler": "Pembaris",
+        "protractor": "Protraktor",
+        "other": "Alat lain…"
+      }
+    },
+    "format": {
+      "title": "Format",
+      "bold": "Tebal",
+      "italic": "Condong",
+      "underline": "Garis bawah",
+      "subscript": "Subskrip",
+      "superscript": "Superskrip",
+      "styleMenu": {
+        "title": "Gaya perenggan",
+        "normal": "Teks biasa",
+        "heading": "Tajuk",
+        "bulleted": "Senarai berbulet",
+        "numbered": "Senarai bernombor",
+        "indent": "Alih perkara ke dalam satu aras",
+        "outdent": "Alih perkara ke luar satu aras"
+      },
+      "language": "Bahasa pilihan…",
+      "classes": "Kelas gaya…",
+      "speechMenu": {
+        "title": "Pertuturan",
+        "pronounce": "Sebut sebagai…",
+        "pause": "Jeda",
+        "emphasis": "Penekanan"
+      },
+      "screenReaderLabel": "Label pembaca skrin…",
+      "moreMenu": {
+        "title": "Lagi pemformatan",
+        "abbr": "Singkatan",
+        "dfn": "Definisi",
+        "cite": "Petikan (tajuk karya)",
+        "q": "Petikan pendek…",
+        "kbd": "Input papan kekunci",
+        "samp": "Output komputer",
+        "var": "Nama pemboleh ubah",
+        "bdi": "Asingkan arah teks",
+        "bdo": "Tindih arah teks…",
+        "small": "Teks lebih kecil",
+        "b": "Tebal, tanpa penekanan",
+        "i": "Condong, tanpa penekanan",
+        "html_label": "Label medan",
+        "ruby": "Anotasi ruby…",
+        "collapsible": "Teks boleh runtuh",
+        "oldMenu": {
+          "title": "HTML lama",
+          "big": "Teks lebih besar",
+          "tt": "Teks mesin taip",
+          "acronym": "Akronim"
+        }
+      },
+      "makeGap": "Jadikan ruang kosong",
+      "makeDropdown": "Jadikan senarai juntai bawah",
+      "makeAnswerBox": "Jadikan kotak jawapan",
+      "makeSelectable": "Jadikan boleh dipilih",
+      "itemStylesheets": "Helaian gaya item…",
+      "tableMenu": {
+        "title": "Jadual",
+        "rowAbove": "Sisip baris di atas",
+        "rowBelow": "Sisip baris di bawah",
+        "columnLeft": "Sisip lajur di kiri",
+        "columnRight": "Sisip lajur di kanan",
+        "deleteRow": "Padam baris",
+        "deleteColumn": "Padam lajur",
+        "selectCell": "Pilih sel",
+        "selectRow": "Pilih baris",
+        "selectColumn": "Pilih lajur",
+        "selectTable": "Pilih jadual",
+        "merge": "Cantum sel",
+        "mergeRight": "Cantum sel dengan sel di sebelah kanan",
+        "mergeBelow": "Cantum sel dengan sel di bawah",
+        "split": "Pisah sel",
+        "headerColumn": "Lajur pengepala hidup atau mati",
+        "delete": "Padam jadual"
+      }
+    },
+    "item": {
+      "title": "Item",
+      "check": "Semak item",
+      "tryIt": "Cuba",
+      "nextProblem": "Masalah seterusnya",
+      "previousProblem": "Masalah sebelumnya",
+      "scoring": "Pemarkahan…",
+      "draws": "Cabutan",
+      "drawAgain": "Cabut semula",
+      "showDraw": "Tunjukkan nilai cabutan",
+      "calculateScore": "Kira skor",
+      "wrapRule": "Letakkan peraturan dalam Jika … jika tidak",
+      "readRule": "Baca peraturan ini",
+      "insertFunction": "Sisip fungsi…",
+      "changeType": "Tukar jenis soalan…",
+      "feedback": "Maklum balas…",
+      "accessibility": "Kebolehcapaian…",
+      "settings": "Sifat item…",
+      "metadata": "Metadata…",
+      "markDraft": "Tetapkan status label kepada draf",
+      "advancedMenu": {
+        "title": "Lanjutan",
+        "variables": "Pemboleh ubah",
+        "responseProcessing": "Pemprosesan jawapan",
+        "templateProcessing": "Peraturan sebelum soalan",
+        "catalog": "Katalog",
+        "companion": "Alat untuk pelajar"
+      }
+    },
+    "help": {
+      "title": "Bantuan",
+      "help": "Bantuan $t(app.name)",
+      "search": "Cari arahan dan tetapan…",
+      "shortcuts": "Pintasan papan kekunci",
+      "spec": "Spesifikasi QTI 3 (membuka laman 1EdTech)",
+      "checkUpdates": "Semak kemas kini…",
+      "about": "Perihal $t(app.name)"
+    },
+    "contextMenu": "Menu konteks"
+  },
+  "toolbar": {
+    "save": "Simpan",
+    "saveText": "Simpan",
+    "download": "Muat turun pakej (.zip)",
+    "downloadText": "Muat turun",
+    "undo": "Buat asal",
+    "undoTyping": "Buat asal penaipan",
+    "redo": "Buat semula",
+    "redoTyping": "Buat semula penaipan",
+    "paragraphStyle": "Gaya perenggan",
+    "bold": "Tebal",
+    "italic": "Condong",
+    "underline": "Garis bawah",
+    "bulletedList": "Senarai berbulet",
+    "picture": "Gambar",
+    "table": "Jadual",
+    "equation": "Persamaan",
+    "insertQuestion": "Sisip soalan",
+    "check": "Semak",
+    "preview": "Pratonton"
+  },
+  "context": {
+    "multipleChoice": "Aneka pilihan",
+    "markCorrect": "Tandakan betul",
+    "addAnswer": "Tambah jawapan",
+    "moveUp": "Alih ke atas",
+    "moveDown": "Alih ke bawah",
+    "fromSelection": "Buat daripada teks yang dipilih"
+  },
+  "search": {
+    "title": "Cari arahan dan tetapan",
+    "placeholder": "Cari arahan…",
+    "noResults": "Tiada apa-apa ditemui.",
+    "results_other": "{{count}} hasil",
+    "kind": {
+      "command": "Arahan",
+      "property": "Tetapan",
+      "structure": "Struktur"
+    }
+  },
+  "start": {
+    "title": "Mula",
+    "new": "Baharu",
+    "open": "Buka",
+    "openButton": "Buka fail atau pakej…",
+    "recent": "Terkini",
+    "noRecent": "Tiada yang dibuka baru-baru ini.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Fail zip",
+      "folder": "Folder",
+      "xml": "Soalan tunggal"
+    },
+    "recoveredIn": "{{name}} (dalam {{package}})",
+    "recoveredMore": "{{names}} dan {{count}} lagi",
+    "kept": "Disimpan dalam pelayar ini",
+    "keptHelp": "Salinan ini disimpan oleh pelayar ini, bukan dalam folder Muat Turun anda.",
+    "keptLastChange": "Perubahan terakhir {{time}} · lebih baharu daripada muat turun terakhir anda",
+    "keptNotDownloaded": "Perubahan terakhir {{time}} · belum dimuat turun",
+    "recoveryPending": "Kerja yang belum disimpan sebentar tadi: {{names}}. Anda boleh membukanya dalam beberapa saat.",
+    "recoveredTitle": "Dipulihkan: {{title}}",
+    "recoveredText": "Kerja ini terbuka dan belum disimpan semasa editor terakhir kali ditutup. Salinan yang dipulihkan tersedia.",
+    "openRecovered": "Buka versi yang dipulihkan",
+    "discard": "Buang",
+    "goodToKnow": "Untuk makluman",
+    "goodToKnowText": "Kerja anda disimpan dalam fail yang boleh dibaca oleh sistem ujian lain (QTI 3). Kerja yang belum siap sentiasa boleh disimpan; masalah ditunjukkan dalam senarai dan hanya menghalang eksport.",
+    "tiles": {
+      "item": "Item",
+      "itemHint": "Halaman kosong untuk satu atau lebih soalan",
+      "multipleChoice": "Aneka pilihan",
+      "shortAnswer": "Jawapan pendek",
+      "test": "Ujian",
+      "stimulus": "Teks kongsi",
+      "emptyPackage": "Pakej kosong"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Item tanpa tajuk",
+    "untitledItem": "Item tanpa tajuk",
+    "placeholder": "Taip teks soalan anda di sini.",
+    "paragraphLabel": "Teks item",
+    "howAnswer": "Bagaimanakah pelajar harus menjawab?",
+    "answerRow": "Jenis jawapan",
+    "multipleChoice": "Aneka pilihan",
+    "shortAnswer": "Jawapan pendek",
+    "putInOrder": "Susun mengikut urutan",
+    "matchPairs": "Padankan pasangan",
+    "allTypes": "Semua jenis soalan…",
+    "prompt": "Soalan",
+    "promptPlaceholder": "Taip soalan",
+    "answerLabel": "Jawapan {{letter}}",
+    "answerPlaceholder": "Taip jawapan",
+    "correct": "✓ Betul",
+    "markCorrect": "Tandakan betul",
+    "addAnswer": "Tambah jawapan",
+    "structureTitle": "Struktur item",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Tandakan betul, jawapan {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Kembali mengedit",
+    "startAgain": "Mula semula",
+    "bar": "Pratonton",
+    "noQuestion": "Belum ada soalan untuk dicuba.",
+    "submit": "Hantar",
+    "player": {
+      "adjustedContext": "Pemain ini tidak dapat membaca nilai dari luar. Dalam pratonton ini nilai itu diberikan sebagai nilai tetap: {{list}}.",
+      "adjustedUndeclared": "Soalan menggunakan nama yang tidak diisytiharkannya: {{list}}. Pemain menerimanya tanpa nilai supaya tidak berhenti.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} tanpa nilai",
+      "adjustedPicture": "Pemain ini meletakkan kawasan dan objek hanya pada gambar dalam bentuknya sendiri. Dalam pratonton ini pemain menerima gambar soalan dalam bentuk itu.",
+      "adjustedObject_other": "{{list}} tidak ditunjukkan dalam pratonton: hanya gambar boleh ditunjukkan sebagai objek.",
+      "adjustedUnchanged": "Soalan itu sendiri tidak diubah.",
+      "logged_other": "Dalam sesi ini pratonton memberi markah {{count}} cubaan secara berbeza daripada editor. Semak pemarkahan soalan."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Pilihan",
+      "item": "Item",
+      "test": "Ujian",
+      "sharedText": "Teks kongsi",
+      "package": "Pakej",
+      "accessibility": "Kebolehcapaian"
+    },
+    "nothing": "Tiada apa-apa dipilih.",
+    "itemProperties": "Sifat item",
+    "breadcrumb": "Pilihan",
+    "section": {
+      "general": "Umum",
+      "scoring": "Pemarkahan",
+      "itemAttributes": "Item",
+      "language": "Bahasa"
+    },
+    "item": {
+      "title": "Tajuk",
+      "label": "Label untuk kegunaan anda sendiri",
+      "labelHint": "Sesetengah sistem menunjukkannya dalam senarai. Pelajar tidak melihatnya.",
+      "language": "Bahasa",
+      "adaptive": "Pelajar boleh menyerahkan lebih daripada sekali (adaptif)",
+      "adaptiveHint": "Pemarkahan menentukan bila soalan selesai. Butang petunjuk dan cuba lagi memerlukan ini.",
+      "tryAgain": "Selepas jawapan salah, pelajar boleh cuba lagi",
+      "tryAgainOff": "Mati: jawapan pertama yang diserahkan oleh pelajar menamatkan soalan.",
+      "tryAgainOn": "Maklum balas tentang jawapan ditunjukkan untuk cubaan terakhir sahaja; petunjuk kekal. Item ini adaptif.",
+      "tryAgainEndsRight": "Soalan tamat apabila setiap jawapan betul.",
+      "tryAgainEndsLimit_other": "Soalan tamat apabila setiap jawapan betul, atau selepas {{count}} cubaan.",
+      "tryAgainOwnRules": "Pemarkahan mempunyai peraturannya sendiri, jadi ini tidak boleh ditetapkan di sini. Kembali dahulu ke pemarkahan standard dalam Pemarkahan.",
+      "tryAgainTurnedOn": "Pelajar boleh cuba lagi selepas jawapan salah. Item ini kini adaptif. Ctrl+Z membuat asal.",
+      "tryAgainTurnedOff": "Pelajar kembali menyerahkan sekali sahaja: jawapan pertama menamatkan soalan.",
+      "tryAgainLimit": "Berhenti selepas",
+      "tryAgainUntilRight": "Tiada had: sehingga semuanya betul",
+      "tryAgainAttempts_other": "{{count}} cubaan",
+      "tryAgainNoLimit": "Tanpa had, pelajar yang tidak pernah menjawab dengan betul tidak dapat menamatkan soalan.",
+      "timeDependent": "Bergantung pada masa",
+      "toolName": "Nama alat",
+      "toolVersion": "Versi alat",
+      "titleRequired": "Beri item tajuk supaya ia boleh ditemui dalam pakej.",
+      "titleHint": "Ditunjukkan dalam panel pakej dan dalam rangka ujian. Jika dibiarkan kosong, tab dan panel pakej menggunakan baris pertama soalan."
+    },
+    "choice": {
+      "maxChoices": "Bilangan jawapan maksimum",
+      "maxChoicesHint": "0 membolehkan pelajar memilih seberapa banyak yang mereka mahu.",
+      "minChoices": "Bilangan jawapan minimum",
+      "shuffle": "Kocok jawapan",
+      "correctAnswer": "Jawapan betul",
+      "noCorrect": "— tiada dipilih",
+      "points": "Mata",
+      "answerName": "Nama jawapan"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "Paparan XML menunjukkan seluruh item. Kembali ke halaman untuk melihat sifat perkara yang anda pilih."
+  },
+  "problems": {
+    "title": "Masalah",
+    "close": "Tutup panel Masalah",
+    "none": "Tiada masalah dalam item ini.",
+    "severity": {
+      "error": "Ralat",
+      "warning": "Amaran",
+      "note": "Petua"
+    },
+    "todo": "Perlu dibuat",
+    "noCorrect": "Pelajar tidak akan dapat memperoleh mata ini.",
+    "noCorrectPlace": "Aneka pilihan, tiada jawapan betul",
+    "emptyPrompt": "Pelajar tidak akan tahu apa yang perlu dijawab.",
+    "emptyPromptPlace": "Aneka pilihan, soalan",
+    "emptyAnswer": "Jawapan kosong tidak dapat dibezakan daripada yang lain.",
+    "emptyAnswerPlace": "Aneka pilihan, jawapan {{letter}}",
+    "titleMissing": "Tanpa tajuk, item ini sukar ditemui dalam pakej.",
+    "titleMissingPlace": "Item, tajuk"
+  },
+  "status": {
+    "more": "Status",
+    "region": "Bar status",
+    "position": "Item {{n}} daripada {{total}}",
+    "positionStimulus": "Teks kongsi {{n}} daripada {{total}}",
+    "positionTest": "Ujian {{n}} daripada {{total}}",
+    "noDocument": "Tiada dokumen",
+    "todo": "{{count}} perlu dibuat",
+    "problemsHint": "Menunjukkannya dalam panel Masalah",
+    "errors_other": "{{count}} ralat",
+    "warnings_other": "{{count}} amaran",
+    "tips_other": "{{count}} petua",
+    "noProblems": "Tiada masalah",
+    "views": "Paparan",
+    "zoom": "Zum {{percent}}%",
+    "language": "Bahasa",
+    "save": {
+      "never": "Belum disimpan",
+      "saved": "Disimpan {{time}}",
+      "dirty": "Perubahan belum disimpan · disimpan untuk pemulihan",
+      "dirtyNotKept": "Perubahan belum disimpan",
+      "otherTabs": "Disimpan · tab lain mempunyai perubahan",
+      "partial": "Disimpan {{time}} · {{count}} perubahan tidak disimpan: {{reason}}",
+      "savedNoTime": "Disimpan"
+    },
+    "kept": {
+      "never": "Disimpan dalam pelayar ini · belum dimuat turun",
+      "clean": "Disimpan dalam pelayar ini · dimuat turun {{time}}, tiada perubahan sejak itu",
+      "dirty_other": "Disimpan dalam pelayar ini · {{count}} perubahan sejak muat turun terakhir ({{time}})",
+      "dirtyNever_other": "Disimpan dalam pelayar ini · {{count}} perubahan, belum dimuat turun"
+    },
+    "download": "Muat turun .zip",
+    "view": {
+      "page": "Halaman",
+      "structure": "Struktur",
+      "xml": "XML",
+      "scoring": "Pemarkahan",
+      "preview": "Pratonton"
+    },
+    "pageZoom": "Zum halaman {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "Simpan",
+      "name": "Nama",
+      "saveAs": "Simpan sebagai",
+      "package": "Satu fail (.zip)",
+      "packageHelp": "Semua dalam satu fail yang boleh anda kongsi atau buka semula.",
+      "folder": "Folder fail",
+      "folderHelp": "Folder dengan fail berasingan. Terbaik untuk kawalan versi.",
+      "single": "Soalan ini sahaja (.xml)",
+      "singleHelp": "Hanya soalan ini, tanpa pakej. Hanya tersedia jika terdapat satu soalan.",
+      "save": "Simpan"
+    },
+    "download": {
+      "title": "Muat turun pakej anda",
+      "intro": "Pelayar ini tidak dapat menyimpan semula ke fail anda.",
+      "point1": "Kerja anda disimpan dalam pelayar ini semasa anda mengedit.",
+      "point2": "Muat turun pakej menyimpan salinan .zip yang boleh anda simpan, kongsi atau buka semula.",
+      "fileName": "Nama fail",
+      "example": "Dimuat turun sebagai: {{name}}",
+      "dontExplain": "Jangan terangkan ini lagi pada komputer ini",
+      "download": "Muat turun"
+    },
+    "closeConfirm": {
+      "title": "Simpan perubahan?",
+      "text": "“{{title}}” mempunyai perubahan yang belum disimpan.",
+      "save": "Simpan",
+      "dontSave": "Jangan simpan",
+      "cancel": "Batal",
+      "windowText": "Yang berikut mempunyai perubahan yang belum disimpan:",
+      "andMore_other": "dan {{count}} lagi"
+    },
+    "closePackage": {
+      "text": "“{{name}}” mempunyai perubahan yang belum disimpan."
+    },
+    "closeBrowser": {
+      "title": "Muat turun sebelum menutup?",
+      "text_other": "{{count}} perubahan sejak muat turun terakhir anda. Jika anda menutup, kerja anda kekal disimpan dalam pelayar ini.",
+      "download": "Muat turun…",
+      "close": "Tutup, simpan dalam pelayar",
+      "cancel": "Batal"
+    },
+    "shortcuts": {
+      "title": "Pintasan papan kekunci",
+      "command": "Arahan",
+      "shortcut": "Pintasan",
+      "none": "Menu sahaja"
+    },
+    "about": {
+      "title": "Perihal $t(app.name)",
+      "text": "Editor seperti pemproses perkataan untuk kandungan pentaksiran QTI 3.0.1.",
+      "player": "Pratonton menunjukkan soalan dengan pemain qti-components Citolab. Pemain lain mungkin menunjukkannya secara berbeza."
+    },
+    "updates": {
+      "title": "Semak kemas kini",
+      "checking": "Menyemak versi yang lebih baharu…",
+      "latest": "Anda mempunyai versi terkini.",
+      "found": "Versi {{version}} tersedia.",
+      "notes": "Apa yang baharu:",
+      "restart": "Simpan kerja anda dahulu: $t(app.name) akan ditutup dan dimulakan semula untuk memasang kemas kini.",
+      "failed": "Tidak dapat menyemak kemas kini. Semak sambungan internet dan cuba lagi kemudian.",
+      "installing": "Memuat turun dan memasang kemas kini…",
+      "installFailed": "Kemas kini tidak dapat dipasang. Tiada apa-apa yang berubah.",
+      "install": "Pasang dan mula semula",
+      "later": "Kemudian"
+    }
+  },
+  "infobar": {
+    "label": "Notis",
+    "browserCannotSave": "Pelayar ini tidak dapat menyimpan semula ke fail anda. Kerja anda disimpan dalam pelayar ini; Muat turun pakej menyimpan salinan .zip."
+  },
+  "package": {
+    "title": "Pakej",
+    "untitled": "Pakej tanpa tajuk",
+    "notSavedYet": "Belum disimpan",
+    "newInPackage": "Baharu dalam pakej ini",
+    "filter": "Tapis item",
+    "filterPlaceholder": "Tapis item",
+    "count": "{{shown}} daripada {{total}}",
+    "items": "Item",
+    "stimuli": "Teks kongsi",
+    "tests": "Ujian",
+    "media": "Media",
+    "properties": "Sifat pakej",
+    "draft": "Draf",
+    "empty": "Tiada apa-apa dibuka.",
+    "noMatches": "Tiada item yang sepadan.",
+    "where": {
+      "browser": "Disimpan dalam pelayar ini",
+      "unsaved": "Belum disimpan"
+    },
+    "sampleName": "Peperiksaan biologi"
+  },
+  "structure": {
+    "question": "Soalan {{n}}",
+    "feedbackBlock": "Blok maklum balas",
+    "feedbackInline": "Maklum balas dalam teks",
+    "node": {
+      "item": "Item",
+      "variables": "Pemboleh ubah",
+      "itemText": "Teks item",
+      "responseProcessing": "Pemprosesan jawapan",
+      "templateProcessing": "Peraturan sebelum soalan",
+      "feedback": "Maklum balas timbul",
+      "stylesheets": "Helaian gaya",
+      "catalog": "Katalog",
+      "companion": "Alat untuk pelajar",
+      "metadata": "Metadata"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "Pakej atau item QTI",
+      "zip": "Pakej QTI (.zip)",
+      "xml": "Item QTI (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Buka",
+      "openFolder": "Buka folder pakej",
+      "savePackage": "Simpan sebagai",
+      "saveFolder": "Simpan folder pakej",
+      "exportPackage": "Eksport untuk pentadbiran",
+      "saveReport": "Simpan laporan"
+    },
+    "appMenu": {
+      "about": "Perihal {{app}}",
+      "services": "Perkhidmatan",
+      "hide": "Sembunyikan {{app}}",
+      "hideOthers": "Sembunyikan yang lain",
+      "showAll": "Tunjukkan semua",
+      "quit": "Keluar dari {{app}}",
+      "selectAll": "Pilih semua",
+      "fullscreen": "Masuk skrin penuh",
+      "window": "Tetingkap",
+      "minimize": "Minimumkan",
+      "maximize": "Zum"
+    }
+  },
+  "announce": {
+    "checkNone": "Semakan selesai: tiada masalah.",
+    "checkDone": "Semakan selesai: {{summary}}.",
+    "problem": "{{severity}} {{n}} daripada {{total}}: {{message}}",
+    "moved": "Jawapan {{letter}} dialihkan ke kedudukan {{n}} daripada {{total}}."
+  },
+  "documentFailed": {
+    "title": "Dokumen ini tidak dapat ditunjukkan",
+    "what": "Berlaku masalah dalam editor semasa menunjukkan dokumen ini. Dokumen anda yang lain masih berfungsi.",
+    "kept": "Perubahan anda masih disimpan untuk pemulihan. Anda boleh melihat XML dokumen ini, atau menutupnya.",
+    "openXml": "Buka dalam paparan XML",
+    "close": "Tutup"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Berlaku masalah",
+      "what": "Editor menghadapi masalah dan tidak dapat diteruskan. Muat semula untuk meneruskan."
+    },
+    "packageList": {
+      "title": "Kandungan pakej tidak dapat ditunjukkan",
+      "what": "Berlaku masalah dalam editor semasa menunjukkan senarai. Dokumen anda yang terbuka masih berfungsi."
+    },
+    "kept": "Kerja yang belum disimpan akan ditawarkan semula selepas dimuat semula.",
+    "reload": "Muat semula"
+  },
+  "shell": {
+    "commands": "Arahan",
+    "skipDocument": "Langkau ke dokumen",
+    "skipPackage": "Langkau ke pakej",
+    "more": "Lagi",
+    "package": "Pakej",
+    "properties": "Sifat",
+    "splitterHint": "Seret untuk mengubah saiz, atau klik dua kali untuk panel paling lebar atau paling sempit",
+    "splitter": "Ubah saiz panel"
+  },
+  "settings": {
+    "title": "Tetapan",
+    "interfaceSize": "Saiz antara muka",
+    "interfaceSizeHelp": "Menskalakan semua teks dan kawalan editor. Halaman mempunyai zumnya sendiri dalam bar status.",
+    "theme": "Tema",
+    "close": "Tutup",
+    "language": "Bahasa aplikasi",
+    "languageSystem": "Sama seperti sistem",
+    "languageSearch": "Cari bahasa",
+    "languageNone": "Tiada bahasa ditemui.",
+    "languageNote": "Berkuat kuasa apabila anda memulakan editor atau memuat semula halaman pada kali seterusnya. Bahasa soalan anda tidak berubah."
+  },
+  "loadFailed": {
+    "title": "Tidak dapat dimuatkan",
+    "text": "Bahagian aplikasi ini tidak dapat dimuatkan. Semak sambungan, atau muat semula halaman jika versi baharu telah dikeluarkan.",
+    "retry": "Cuba lagi"
+  }
+}

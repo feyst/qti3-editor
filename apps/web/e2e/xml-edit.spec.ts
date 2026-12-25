@@ -1,6 +1,7 @@
-// View › XML is an editor (ADR 0059): a draft with a mistake stays a draft, also through a crash;
-// a right draft is one step of the page; Edit XML of selection works on one element. Applying,
-// undo and the checks on the XML are tested in apps/web and packages/conformance.
+// View › XML is an editor (ADR 0059): it loads again after a failed load; a draft with a mistake
+// stays a draft; a right draft is one step of the page; Edit XML of selection works on one element.
+// A draft through a crash is recovery-package.spec.ts; applying, undo and the checks on the XML are
+// tested in apps/web and packages/conformance.
 import { expect, test, type Page } from './fixtures';
 import { insertChoice, newItem, openApp, press } from './helpers';
 
@@ -19,10 +20,29 @@ test(
   '[conf§4.2] XML is edited, kept while it is wrong and applied as one step',
   { tag: '@webkit' },
   async ({ page }) => {
+    // The editor is a chunk of its own (shell/xml/load.ts). Blocked, the browser must really ask
+    // for it again: a dynamic import() that failed may not be kept as failed (WebKit too, the
+    // browsers differ here).
+    let blocked = true;
+    let asked = 0;
+    await page.route(/\/assets\/xml-[^/]+\.js$/, async (route) => {
+      asked += 1;
+      if (blocked) await route.abort();
+      else await route.continue();
+    });
     await openApp(page);
     await newItem(page);
     await page.keyboard.type('Hello');
     await press(page, 'Control+Shift+3');
+
+    await test.step('a failed load is tried again, and Try again loads it', async () => {
+      await expect(page.locator('[data-load-failed]')).toContainText('could not be loaded');
+      expect(asked).toBeGreaterThanOrEqual(2);
+      blocked = false;
+      await page.locator('[data-load-failed]').getByRole('button', { name: 'Try again' }).click();
+      await expect(editor(page)).toBeVisible();
+      await expect(page.locator('[data-load-failed]')).toHaveCount(0);
+    });
     const before = await model(page);
 
     await test.step('the editor has a name and does not trap the Tab key', async () => {
@@ -45,20 +65,6 @@ test(
       await press(page, 'F8');
       await expect(page.locator('.qe-xml-cursor')).toContainText(/Line [2-9]/);
       await expect(page.locator('[data-xml-pending]')).toHaveText('XML changes not applied');
-    });
-
-    await test.step('after a crash the draft comes back when the author says so', async () => {
-      await page.evaluate(() => {
-        window.__qti3?.controller.goToBackground();
-      });
-      await page.evaluate(() => {
-        window.__qti3?.crashAndRestart();
-      });
-      await page.getByRole('button', { name: /Open recovered version/ }).click();
-      await expect(text(page)).toContainText('Hello');
-      await press(page, 'Control+Shift+3');
-      await page.locator('[data-xml-kept]').getByRole('button', { name: 'Restore XML' }).click();
-      await expect(editor(page)).toContainText('</q>');
     });
 
     await test.step('Ctrl+Z in the editor undoes the typing in the editor only', async () => {
@@ -97,31 +103,5 @@ test(
       await press(page, 'Control+Shift+3');
       await expect.poll(() => model(page)).toMatch(/<qti-choice-interaction[^>]* class="mine"/);
     });
-  },
-);
-
-test(
-  'a failed load of the XML editor is tried again, and Try again loads it',
-  // WebKit too: the macOS and Linux apps run in WebKit, and browsers differ in keeping failed imports.
-  { tag: '@webkit' },
-  async ({ page }) => {
-    // The editor is a chunk of its own (shell/xml/load.ts). Blocked, the browser must really ask
-    // for it again: a dynamic import() that failed may not be kept as failed.
-    let blocked = true;
-    let asked = 0;
-    await page.route(/\/assets\/xml-[^/]+\.js$/, async (route) => {
-      asked += 1;
-      if (blocked) await route.abort();
-      else await route.continue();
-    });
-    await openApp(page);
-    await newItem(page);
-    await press(page, 'Control+Shift+3');
-    await expect(page.locator('[data-load-failed]')).toContainText('could not be loaded');
-    expect(asked).toBeGreaterThanOrEqual(2);
-    blocked = false;
-    await page.locator('[data-load-failed]').getByRole('button', { name: 'Try again' }).click();
-    await expect(editor(page)).toBeVisible();
-    await expect(page.locator('[data-load-failed]')).toHaveCount(0);
   },
 );

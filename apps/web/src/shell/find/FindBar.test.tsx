@@ -44,7 +44,7 @@ function setup() {
     return el;
   };
   const said = () => runtime.store.getState().find.said;
-  return { find, at, said, container: view.container };
+  return { runtime, find, at, said, container: view.container };
 }
 
 describe('Find and Replace with the keyboard', () => {
@@ -68,5 +68,32 @@ describe('Find and Replace with the keyboard', () => {
       t.find.replace(true);
     });
     expect(t.said()).toBe('2 deleted. Ctrl+Z restores them.');
+  });
+
+  it('Undo and Redo of the page name a Replace as Replace, wherever they are pressed (walkthrough 2026-12-25b, L6)', () => {
+    const t = setup();
+    act(() => {
+      t.find.setReplacement('wasp');
+    });
+    act(() => {
+      t.find.replace(true);
+    });
+    const announced = () => t.runtime.store.getState().announcement.text;
+    act(() => {
+      t.runtime.controller.undoRedo('undo');
+    });
+    expect(announced()).toBe('Undone: Replace all.');
+    act(() => {
+      t.runtime.controller.undoRedo('redo');
+    });
+    expect(announced()).toBe('Redone: Replace all.');
+    act(() => {
+      t.runtime.controller.undoRedo('undo');
+      t.find.replace(false);
+    });
+    act(() => {
+      t.runtime.controller.undoRedo('undo');
+    });
+    expect(announced()).toBe('Undone: Replace.');
   });
 });

@@ -110,7 +110,12 @@ test('a teacher makes a test with a shared text, feedback per score band and a s
 
   // The rubric for the teacher: instructions in the section, for scorers only
   await outline('section', 'Section A').click();
-  await page.getByRole('button', { name: 'Add instructions', exact: true }).click();
+  // From the row menu: on a laptop the button is behind More actions (walkthrough 2026-12-25c, M5).
+  await press(page, 'Shift+F10');
+  await page
+    .getByRole('menu', { name: 'Row actions' })
+    .getByRole('menuitem', { name: /^Add instructions/ })
+    .click();
   await shot(page, 'instructions-added');
   await press(page, 'Enter');
   await page.keyboard.type('Give one point for each right answer; half a point is not allowed.');

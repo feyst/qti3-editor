@@ -88,6 +88,8 @@ export const IMPORT_TEXTS = {
   'importReport.refused': '{{name}} cannot be opened: {{reason}}',
   'importReport.refused.unsupported':
     'only QTI 2.1 and 2.2 are converted, and this file is of another kind.',
+  'importReport.refused.notQti':
+    'it is not a QTI item, test, shared text or package. A part that an item includes is opened from that item, with Open the included file.',
   'importReport.suffix': '{{name}}-qti3',
   'importReport.drop.title': 'Drop the file to open it',
   'importReport.drop.hint': 'A QTI item or package, also from QTI 2.1 or 2.2.',

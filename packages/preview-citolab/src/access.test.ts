@@ -126,6 +126,10 @@ describe('keys and names the player does not give', () => {
       'winter',
     ]);
     expect(one(host, 'qti-gap').getAttribute('aria-label')).toBe('Gap 1, empty');
+    // The player puts a held answer down on Tab too: the hint says so (walkthrough 2026-12-25c, M8).
+    expect(one(host, 'qti-gap-match-interaction').getAttribute('aria-description')).toContain(
+      'Space, Enter or Tab to put it there',
+    );
     stops.splice(0).forEach((stop) => {
       stop();
     });

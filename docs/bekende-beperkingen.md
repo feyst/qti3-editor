@@ -10,8 +10,9 @@ Voor alles hieronder geldt:
 - **De uitvoer blijft geldig.** Elk opgeslagen document is XSD-geldig. De controle in de app geeft dezelfde uitkomst als libxml2 met de
   officiële XSD's (`packages/conformance/src/xsd-parity.test.ts`), op het randgeval met CJK-tekens in punt 6 na.
 
-Opgesteld door spec-analist op 25 december 2026 (main efb214ac), naar aanleiding van de spec-balans
-(`docs/team/spec-balans-2026-12-25.md`).
+Opgesteld door spec-analist op 25 december 2026, naar aanleiding van de spec-balans
+(`docs/team/spec-balans-2026-12-25.md`). Nagelopen op main f6789730 met batch 49 en 50 en de geleverde patches op
+f6789730 (25 december 2026).
 
 ## 1. Fouten en onduidelijkheden in de spec zelf
 
@@ -40,13 +41,16 @@ De meldingen bij 1EdTech liggen klaar; de opdrachtgever dient ze in (`docs/specs
 Dit staat in [ADR 0074](besluiten/0074-dekkingsuitzonderingen-tabel-g.md) als (b) en in de spec-balans als top 3–5.
 Zodra een punt gebouwd is, verdwijnt het hier.
 
-- Catalog (`data-catalog-idref`) op keuzes anders dan `qti-simple-choice`, en op `qti-stimulus-body`.
-- De ARIA-subset (aria-label, aria-labelledby, aria-describedby, aria-hidden) op keuzes, op `qti-stimulus-body`, op
-  `qti-position-object-interaction` en op een span om woorden.
-- Vocab-klassen en `data-qti-suppress-tts` op keuzes en woorden.
-- HTML-elementen die nu alleen via plakken ontstaan: `br`, `blockquote`, `pre`, `hr`, `dl`/`dt`/`dd`, `figure`, `address`,
-  `tfoot` en inline `code`. De sectie-elementen (`section`, `article`, `aside`, `header`, `footer`, `nav`, `div`) blijven
-  bewust alleen gelezen en bewaard.
+| Wat | Wie |
+|---|---|
+| Catalog (`data-catalog-idref`) op keuzes anders dan `qti-simple-choice`, en op `qti-stimulus-body` | toegankelijkheid |
+| De ARIA-subset (aria-label, aria-labelledby, aria-describedby, aria-hidden) op keuzes, op `qti-stimulus-body` en op `qti-position-object-interaction` | frontend-properties |
+| De ARIA-subset en vocab-klassen op een span om woorden | frontend-editor |
+| Vocab-klassen en `data-qti-suppress-tts` op keuzes | frontend-properties, met toegankelijkheid |
+| Een invoegpad voor `figure`, `address`, `tfoot` en inline `code`; nu ontstaan ze alleen door plakken | frontend-overig |
+
+De sectie-elementen (`section`, `article`, `aside`, `header`, `footer`, `nav`, `div`) blijven bewust alleen gelezen en
+bewaard.
 
 ## 4. Import van QTI 2.x
 

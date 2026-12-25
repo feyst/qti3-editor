@@ -54,7 +54,7 @@ export const DEFAULT_ACCESS_WORDS: AccessWords = {
   inOrder: '{name}, number {n} in your order',
   joined: '{name}, joined to {m}',
   dragHint:
-    'Press Space or Enter to pick up an answer, the arrow keys to choose a place, Space or Enter to put it there, Escape to cancel.',
+    'Press Space or Enter to pick up an answer, the arrow keys to choose a place, Space, Enter or Tab to put it there, Escape to cancel.',
   joinHint: 'Press Enter on two areas to join them. Delete removes the lines of an area.',
   pickedUp: 'Picked up {name}.',
   over: 'Over {name}.',

@@ -55,7 +55,7 @@ export const ENDATTEMPT_TEXTS = {
     'Hint button inserted in the text, with a feedback block below it. The item is now adaptive, so students can answer again after the hint. The other questions in this item now behave adaptively too: students can answer them again until they hand in without the button. Ctrl+Z undoes all of it.',
   'editor.ix.endAttempt.removed': 'Hint button deleted, with its feedback block.',
   'editor.ix.endAttempt.lastGone':
-    'Last hint button deleted, with its feedback block. The item is still adaptive: turn off Adaptive in the Item properties to go back to the plain scoring.',
+    'Last hint button deleted, with its feedback block. The item is still adaptive: turn off “Student can hand in more than once” in Item properties to go back to the plain scoring.',
   'editor.ix.endAttempt.becameHint':
     'The button shows a hint again; its feedback block is back below the paragraph. Pressing it does not count as an attempt.',
   'editor.ix.endAttempt.becameFinish':
@@ -86,5 +86,5 @@ export const ENDATTEMPT_TEXTS = {
   'editor.scoring.notice.hintsRemoved':
     'The item is no longer adaptive, so the hint rules were taken out of its scoring.',
   'editor.scoring.notice.hintsLastGone':
-    'The last hint button is gone, but the item is still adaptive. Turn off Adaptive in the Item properties to go back to the plain scoring.',
+    'The last hint button is gone, but the item is still adaptive. Turn off “Student can hand in more than once” in Item properties to go back to the plain scoring.',
 } as const satisfies Record<string, string>;
