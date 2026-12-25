@@ -1,0 +1,227 @@
+name: Store packages
+
+# The packages for the Microsoft Store (MSIX) and the Mac App Store (sandboxed pkg), ADR 0074.
+# release.yml calls this. Each store has a switch, a repository variable: QTI3_MSSTORE and
+# QTI3_APPSTORE; not "on" means that store is skipped. On a v* tag the package goes to the store; a
+# manual run of the Release workflow only builds it. What to set up: docs/release.md.
+#
+# A pull request that touches the packaging makes trial packages without secrets, and starts the app
+# from them on Windows and macOS. Nothing is uploaded to a store then.
+on:
+  workflow_call:
+  pull_request:
+    paths:
+      - .github/workflows/store.yml
+      - apps/desktop/store/**
+      - apps/desktop/src-tauri/tauri.conf.json
+      - apps/desktop/src-tauri/Cargo.toml
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  # Building runs all dependencies of the app, so the build jobs get no secrets; the publish jobs do.
+  msix:
+    name: MSIX
+    if: github.event_name == 'pull_request' || vars.QTI3_MSSTORE == 'on'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      TRIAL: ${{ github.event_name == 'pull_request' && '--trial' || '' }}
+      MSSTORE_IDENTITY_NAME: ${{ vars.MSSTORE_IDENTITY_NAME }}
+      MSSTORE_PUBLISHER: ${{ vars.MSSTORE_PUBLISHER }}
+      MSSTORE_PUBLISHER_DISPLAY_NAME: ${{ vars.MSSTORE_PUBLISHER_DISPLAY_NAME }}
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - run: pnpm tauri build --no-bundle
+      - name: Pack the MSIX
+        shell: bash
+        run: |
+          pnpm tauri icon src-tauri/app-icon.png -o "$RUNNER_TEMP/icons"
+          node store/msix-layout.mjs $TRIAL --exe src-tauri/target/release/qti3-editor-desktop.exe \
+            --icons "$RUNNER_TEMP/icons" --out "$RUNNER_TEMP/layout"
+          makeappx=$(ls -d "/c/Program Files (x86)/Windows Kits/10/bin/"10.*/x64/makeappx.exe | sort -V | tail -1)
+          mkdir -p "$RUNNER_TEMP/msix"
+          MSYS2_ARG_CONV_EXCL='/d;/p;/o' "$makeappx" pack /o /d "$(cygpath -w "$RUNNER_TEMP/layout")" \
+            /p "$(cygpath -w "$RUNNER_TEMP/msix/qti3-editor.msix")"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: store-msix
+          path: ${{ runner.temp }}/msix/qti3-editor.msix
+          if-no-files-found: error
+      # The Store signs the package itself; to install it here it needs a throwaway certificate.
+      - name: Install the trial package and start the app
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $msix = "$env:RUNNER_TEMP\msix\qti3-editor.msix"
+          $cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=QTI3 Editor Trial' -KeyUsage DigitalSignature `
+            -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
+          Export-Certificate -Cert $cert -FilePath "$env:RUNNER_TEMP\trial.cer" | Out-Null
+          Import-Certificate -FilePath "$env:RUNNER_TEMP\trial.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          $signtool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\signtool.exe' |
+            Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
+          & $signtool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $msix
+          if ($LASTEXITCODE) { throw 'signtool failed' }
+          Add-AppxPackage $msix
+          $package = Get-AppxPackage QTI3Editor.Trial
+          Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!App"
+          Start-Sleep 20
+          $process = Get-Process qti3-editor-desktop
+          "Running from $($process.Path)"
+          if ($process.Path -notlike '*WindowsApps*') { throw 'The app does not run from the package' }
+
+  msix-publish:
+    name: Submit to the Microsoft Store
+    needs: msix
+    if: github.ref_type == 'tag' && vars.QTI3_MSSTORE == 'on'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    # Secrets can live in this environment; add a required reviewer to it for a stop before each submission.
+    environment: microsoft-store
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: store-msix
+      - uses: microsoft/microsoft-store-apppublisher@v1.1
+      - name: Submit the package
+        shell: pwsh
+        env:
+          TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+          CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+          APP_ID: ${{ vars.MSSTORE_APP_ID }}
+        run: |
+          msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
+          if ($LASTEXITCODE) { throw 'Could not sign in to Partner Center' }
+          msstore publish "$PWD\qti3-editor.msix" -id $env:APP_ID
+          if ($LASTEXITCODE) { throw 'The submission failed' }
+
+  mac-app:
+    name: Mac app
+    if: github.event_name == 'pull_request' || vars.QTI3_APPSTORE == 'on'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - run: pnpm tauri build --target universal-apple-darwin --bundles app
+      - name: Prepare the app for the store
+        run: |
+          mkdir "$RUNNER_TEMP/mac"
+          cp -R "src-tauri/target/universal-apple-darwin/release/bundle/macos/QTI 3 Editor.app" "$RUNNER_TEMP/mac/"
+          cp store/entitlements.plist "$RUNNER_TEMP/mac/"
+          cd "$RUNNER_TEMP/mac"
+          info="QTI 3 Editor.app/Contents/Info.plist"
+          # Every upload needs a higher build number than the one before, also for the same version.
+          plutil -replace CFBundleVersion -string "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" "$info"
+          # The app itself encrypts nothing: no export questions for every build.
+          plutil -replace ITSAppUsesNonExemptEncryption -bool NO "$info"
+          xattr -cr "QTI 3 Editor.app"
+          # A tar keeps the executable bit, an artifact does not.
+          tar -czf "$RUNNER_TEMP/mac-app.tar.gz" .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: store-mac-app
+          path: ${{ runner.temp }}/mac-app.tar.gz
+          if-no-files-found: error
+      # Ad-hoc signed with the entitlements of the store build: does the app start in the sandbox?
+      - name: Start the app in the sandbox
+        if: github.event_name == 'pull_request'
+        run: |
+          app="$RUNNER_TEMP/mac/QTI 3 Editor.app"
+          codesign --force --sign - --entitlements store/entitlements.plist "$app"
+          codesign --display --entitlements - "$app"
+          open "$app"
+          sleep 20
+          pgrep -fl qti3-editor-desktop
+          test -d "$HOME/Library/Containers/org.qti3editor.desktop/Data"
+
+  mac-publish:
+    name: Upload to App Store Connect
+    needs: mac-app
+    if: github.ref_type == 'tag' && vars.QTI3_APPSTORE == 'on'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    environment: mac-app-store
+    env:
+      KEYCHAIN: store.keychain-db
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: store-mac-app
+      - name: Sign, package and upload
+        env:
+          CERTIFICATES: ${{ secrets.APPSTORE_CERTIFICATES }}
+          CERTIFICATES_PASSWORD: ${{ secrets.APPSTORE_CERTIFICATES_PASSWORD }}
+          PROVISIONING_PROFILE: ${{ secrets.APPSTORE_PROVISIONING_PROFILE }}
+          API_KEY: ${{ secrets.APPSTORE_API_KEY }}
+          API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPSTORE_API_ISSUER }}
+        run: |
+          set -euo pipefail
+          tar -xzf mac-app.tar.gz
+          app="QTI 3 Editor.app"
+
+          password=$(uuidgen)
+          security create-keychain -p "$password" "$KEYCHAIN"
+          security set-keychain-settings -t 3600 "$KEYCHAIN"
+          security unlock-keychain -p "$password" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+          printf %s "$CERTIFICATES" | base64 --decode > certificates.p12
+          security import certificates.p12 -k "$KEYCHAIN" -P "$CERTIFICATES_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/productbuild
+          rm certificates.p12
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$KEYCHAIN" > /dev/null
+          # The names Apple gives them: the new and the older kind.
+          identity() { security find-identity -v "$KEYCHAIN" | sed -nE "s/.*\"(($1): .*)\"/\1/p" | head -1; }
+          application=$(identity 'Apple Distribution|3rd Party Mac Developer Application')
+          installer=$(identity '3rd Party Mac Developer Installer|Mac Installer Distribution')
+          if [ -z "$application" ] || [ -z "$installer" ]; then
+            echo "::error::APPSTORE_CERTIFICATES needs both an Apple Distribution and a Mac Installer Distribution certificate"
+            exit 1
+          fi
+
+          printf %s "$PROVISIONING_PROFILE" | base64 --decode > "$app/Contents/embedded.provisionprofile"
+          security cms -D -i "$app/Contents/embedded.provisionprofile" > profile.plist
+          team=$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' profile.plist)
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")
+          /usr/libexec/PlistBuddy -c "Add :com.apple.application-identifier string $team.$bundle" \
+            -c "Add :com.apple.developer.team-identifier string $team" entitlements.plist
+
+          codesign --force --timestamp --sign "$application" --entitlements entitlements.plist "$app"
+          codesign --verify --strict --verbose=2 "$app"
+          productbuild --component "$app" /Applications --sign "$installer" qti3-editor.pkg
+
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf %s "$API_KEY" > ~/.appstoreconnect/private_keys/"AuthKey_$API_KEY_ID.p8"
+          for step in --validate-app --upload-app; do
+            xcrun altool "$step" --file qti3-editor.pkg --type macos --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER"
+          done
+      - name: Remove the keys
+        if: always()
+        run: |
+          security delete-keychain "$KEYCHAIN" || true
+          rm -rf ~/.appstoreconnect/private_keys

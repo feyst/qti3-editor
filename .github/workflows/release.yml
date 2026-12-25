@@ -7,14 +7,14 @@ name: Release
 # The version comes from apps/desktop/src-tauri/tauri.conf.json, the same source as the tool name
 # the app writes into imported QTI (appTool); the tag must match it.
 #
-# Nothing is signed and no secrets are used except the automatic GITHUB_TOKEN. For signing and
-# notarisation later, add these repository secrets and pass them as env of the tauri-action step:
-#   macOS:   APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
-#            APPLE_ID, APPLE_PASSWORD (app-specific password), APPLE_TEAM_ID (notarisation);
-#            then replace bundle.macOS.signingIdentity "-" in tauri.conf.json.
-#   Windows: a code-signing certificate (WINDOWS_CERTIFICATE base64 .pfx and
-#            WINDOWS_CERTIFICATE_PASSWORD) or an Azure Trusted Signing / signCommand setup, and
-#            bundle.windows.certificateThumbprint or signCommand in tauri.conf.json.
+# Nothing is signed and no secrets are used except the automatic GITHUB_TOKEN, until one of these
+# repository variables is "on" (docs/release.md, ADR 0074):
+#   QTI3_MACOS_SIGN: the dmg gets a Developer ID signature and is notarised. Secrets:
+#            APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+#            APPLE_ID, APPLE_PASSWORD (app-specific password), APPLE_TEAM_ID.
+#   QTI3_MSSTORE, QTI3_APPSTORE: store.yml makes the packages for the Microsoft Store and the Mac App
+#            Store, and on a tag submits them.
+#   Windows installers outside the Store are not signed: that needs a certificate of its own.
 #   Updater: off. To turn it on (docs/release.md): fill in the public key and the endpoint in
 #            apps/desktop/src-tauri/tauri.updater.conf.json, add the secrets TAURI_SIGNING_PRIVATE_KEY
 #            and TAURI_SIGNING_PRIVATE_KEY_PASSWORD, and set the repository variable QTI3_UPDATER to
@@ -35,6 +35,13 @@ jobs:
     uses: ./.github/workflows/tauri-check.yml
     with:
       platforms: '["ubuntu-22.04","windows-latest","macos-latest"]'
+
+  # The packages for the two stores, next to the installers below; one failing does not stop the other.
+  stores:
+    needs: tauri-check
+    if: vars.QTI3_MSSTORE == 'on' || vars.QTI3_APPSTORE == 'on'
+    uses: ./.github/workflows/store.yml
+    secrets: inherit
 
   publish:
     needs: tauri-check
@@ -98,11 +105,26 @@ jobs:
         shell: bash
         working-directory: apps/desktop/src-tauri
         run: cargo about generate --features updater about.hbs > THIRD-PARTY-NOTICES-RUST.txt
+      # Tauri signs and notarises when it finds these; APPLE_SIGNING_IDENTITY wins from the ad-hoc "-"
+      # in tauri.conf.json. Only set when on: an empty certificate would stop the build.
+      - name: Sign and notarise the dmg
+        if: matrix.platform == 'macos-latest' && vars.QTI3_MACOS_SIGN == 'on'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then echo "::error::Secret $name is missing"; exit 1; fi
+            { echo "$name<<END_OF_SECRET"; echo "${!name}"; echo END_OF_SECRET; } >> "$GITHUB_ENV"
+          done
       - uses: tauri-apps/tauri-action@v1
         id: tauri
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Code signing comes later (ADR 0004): see the secrets listed at the top of this file.
           # The updater key signs the update bundles; empty (and unused) while QTI3_UPDATER is not "on".
           TAURI_SIGNING_PRIVATE_KEY: ${{ vars.QTI3_UPDATER == 'on' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ vars.QTI3_UPDATER == 'on' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
@@ -112,8 +134,8 @@ jobs:
           tagName: v__VERSION__
           releaseName: QTI 3 Editor v__VERSION__
           releaseBody: >-
-            Unsigned builds. Windows: choose "More info" and "Run anyway" in SmartScreen.
-            macOS: open the app once, then allow it under System Settings > Privacy & Security.
+            The Windows installers are not signed: choose "More info" and "Run anyway" in SmartScreen.
+            ${{ vars.QTI3_MACOS_SIGN == 'on' && ' ' || 'The macOS app is not notarised: open it once, then allow it under System Settings > Privacy & Security.' }}
             Check a download against SHA256SUMS.txt (sha256sum -c SHA256SUMS.txt --ignore-missing).
             Builds are licensed GPL-3.0-only as a whole; see LICENSING.md.
           releaseDraft: true

@@ -73,19 +73,66 @@ pub fn write_atomic(target: &Path, bytes: &[u8]) -> io::Result<()> {
             "the target is a folder",
         ));
     }
-    let tmp = temp_sibling(target);
+    let written = write_through(&temp_sibling(target), target, bytes);
+    match (written, sandbox_temp_dir()) {
+        (Err(error), Some(dir)) if error.kind() == io::ErrorKind::PermissionDenied => {
+            write_from_elsewhere(&dir, target, bytes)
+        }
+        (result, _) => result,
+    }
+}
+
+/// Writes `bytes` to `tmp`, flushes them and renames `tmp` over `target`; `tmp` is gone afterwards.
+fn write_through(tmp: &Path, target: &Path, bytes: &[u8]) -> io::Result<()> {
     let result = (|| {
-        let mut file = fs::File::create(&tmp)?;
+        let mut file = fs::File::create(tmp)?;
         file.write_all(bytes)?;
         // Flushed before the rename: after a crash the new name never points at an empty file.
         file.sync_all()?;
         drop(file);
-        fs::rename(&tmp, target)
+        fs::rename(tmp, target)
     })();
     if result.is_err() {
-        let _ = fs::remove_file(&tmp);
+        let _ = fs::remove_file(tmp);
     }
     result
+}
+
+/// The app's own temporary folder when it runs in the App Sandbox of macOS (the Mac App Store build,
+/// ADR 0074), else `None`. There the file the user picked is granted, but no new name next to it.
+fn sandbox_temp_dir() -> Option<PathBuf> {
+    (cfg!(target_os = "macos") && std::env::var_os("APP_SANDBOX_CONTAINER_ID").is_some())
+        .then(std::env::temp_dir)
+}
+
+/// For a target without room for a temporary file next to it: the temporary file goes in `dir`. If
+/// it cannot be renamed over the target (another volume), the target is overwritten in place.
+fn write_from_elsewhere(dir: &Path, target: &Path, bytes: &[u8]) -> io::Result<()> {
+    let sibling = temp_sibling(target);
+    let tmp = dir.join(sibling.file_name().unwrap_or_default());
+    write_through(&tmp, target, bytes).or_else(|_| write_in_place(target, bytes))
+}
+
+/// Not atomic: a crash halfway leaves a broken file (the recovery copy in app-data still has the
+/// work). When the write itself fails, the old bytes are put back.
+fn write_in_place(target: &Path, bytes: &[u8]) -> io::Result<()> {
+    let old = match fs::read(target) {
+        Ok(old) => Some(old),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+        // An existing file that cannot be read cannot be put back: leave it alone.
+        Err(error) => return Err(error),
+    };
+    let write = |content: &[u8]| {
+        let mut file = fs::File::create(target)?;
+        file.write_all(content)?;
+        file.sync_all()
+    };
+    write(bytes).inspect_err(|_| {
+        let _ = match &old {
+            Some(old) => write(old),
+            None => fs::remove_file(target),
+        };
+    })
 }
 
 /// The process id in a name made by {@link temp_sibling}: `.<name>.<pid>-<counter>.tmp`.
@@ -464,6 +511,25 @@ mod tests {
 
     // The fs scope matches a path that does not exist yet by its text, `..` included: `/picked/dir/../x` matches
     // `/picked/dir/**` and then names a file outside the folder. The command refuses every path with a `..`.
+    // The Mac App Store build (ADR 0074): the sandbox allows no temporary file next to the target.
+    #[test]
+    fn the_sandbox_way_creates_and_replaces_a_file_and_leaves_nothing_behind() {
+        let dir = scratch("sandbox-target");
+        let temp = scratch("sandbox-temp");
+        let target = dir.join("exam.zip");
+        write_from_elsewhere(&temp, &target, b"one").unwrap();
+        assert_eq!(fs::read(&target).unwrap(), b"one");
+        write_from_elsewhere(&temp, &target, b"two").unwrap();
+        assert_eq!(fs::read(&target).unwrap(), b"two");
+        // no temporary folder to write in: overwritten in place
+        write_from_elsewhere(&temp.join("missing"), &target, b"3").unwrap();
+        assert_eq!(fs::read(&target).unwrap(), b"3");
+        assert_eq!(names(&dir), ["exam.zip"]);
+        assert!(names(&temp).is_empty());
+        let _ = fs::remove_dir_all(&dir);
+        let _ = fs::remove_dir_all(&temp);
+    }
+
     #[test]
     fn refuses_a_path_that_climbs_out_with_dot_dot() {
         let dir = scratch("dotdot");

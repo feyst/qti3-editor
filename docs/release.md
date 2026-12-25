@@ -16,8 +16,86 @@ staan in ADR 0004 (platformen en builds).
 4. De installers komen in een **concept-release** (draft), met `SHA256SUMS.txt` erbij.
 5. Controleer de concept-release en publiceer hem met de hand.
 
-Nergens zit een handtekening op. Wat de gebruiker daardoor ziet, staat in ADR 0004 onder
-"Ondertekening".
+Standaard zit er nergens een handtekening op. Wat de gebruiker daardoor ziet, staat in ADR 0004
+onder "Ondertekening". Met de schakelaars hieronder gaat dezelfde tag ook naar de stores.
+
+## De stores en ondertekening
+
+**Stand: klaargezet, niet aan.** Het besluit staat in
+[ADR 0074](besluiten/0074-storepakketten.md). Er zijn drie repositoryvariabelen (*Settings → Secrets
+and variables → Actions → Variables*). Alleen de waarde `on` zet iets aan.
+
+| Variabele | Wat een `v*`-tag dan ook doet |
+|---|---|
+| `QTI3_MSSTORE` | MSIX maken en indienen bij de Microsoft Store |
+| `QTI3_APPSTORE` | app voor de Mac App Store maken, ondertekenen en uploaden naar App Store Connect |
+| `QTI3_MACOS_SIGN` | de dmg op GitHub ondertekenen (Developer ID) en laten notariseren |
+
+Start je de workflow *Release* met de hand (*Run workflow*), dan maakt hij de storepakketten wel,
+maar dient hij niets in. De pakketten staan dan als artifact bij de run.
+
+Zet alle secrets in dezelfde schermen. Die voor de stores mogen ook in de GitHub-environments
+`microsoft-store` en `mac-app-store`. Stel daar een *required reviewer* in als je elke indiening
+eerst wilt goedkeuren.
+
+### Microsoft Store
+
+De Store ondertekent de MSIX zelf; een eigen certificaat is niet nodig.
+
+1. Maak een ontwikkelaarsaccount in Partner Center en reserveer de naam *QTI 3 Editor*.
+2. Neem bij *Product identity* drie waarden over als variabelen:
+   - `MSSTORE_IDENTITY_NAME` (Package/Identity/Name);
+   - `MSSTORE_PUBLISHER` (Package/Identity/Publisher, begint met `CN=`);
+   - `MSSTORE_PUBLISHER_DISPLAY_NAME`.
+   Zet ook de Store ID als `MSSTORE_APP_ID`.
+3. Zet `version` in `tauri.conf.json` en `apps/desktop/package.json` op `1.0.0` of hoger. De Store
+   weigert versies die met 0 beginnen.
+4. Zet `QTI3_MSSTORE` op `on`, start *Release* met de hand en download het artifact `store-msix`.
+5. Dien die **eerste versie zelf in** via Partner Center, met de teksten, schermafbeeldingen en de
+   leeftijdsvragenlijst. Microsoft laat de eerste indiening niet automatisch doen. Wacht tot de app
+   in de Store staat.
+6. Koppel een Microsoft Entra-tenant aan het account, registreer daarin een app en geef die in
+   Partner Center de rol *Manager*. Maak de secrets `MSSTORE_TENANT_ID`, `MSSTORE_SELLER_ID`,
+   `MSSTORE_CLIENT_ID` en `MSSTORE_CLIENT_SECRET`.
+
+Vanaf dan gaat elke tag vanzelf naar de certificering. Dit werkt alleen voor een gratis app.
+
+### Mac App Store
+
+**Zet dit pas aan als Citolab toestemming geeft** (ADR 0074): de app bevat GPL-3.0-code van Citolab,
+en de voorwaarden van de App Store staan daar volgens de FSF haaks op.
+
+1. Word lid van het Apple Developer Program.
+2. Registreer de bundle-id `org.qti3editor.desktop` en maak de app aan in App Store Connect.
+3. Maak twee certificaten, *Apple Distribution* en *Mac Installer Distribution*, en exporteer ze samen
+   als een `.p12`. Maak ook een provisioning profile van het type *Mac App Store Connect*.
+4. Maak in App Store Connect een API-sleutel met de rol *App Manager*.
+5. Maak de secrets:
+   - `APPSTORE_CERTIFICATES`: de `.p12`, base64;
+   - `APPSTORE_CERTIFICATES_PASSWORD`;
+   - `APPSTORE_PROVISIONING_PROFILE`: het profiel, base64;
+   - `APPSTORE_API_KEY` (inhoud van de `.p8`), `APPSTORE_API_KEY_ID` en `APPSTORE_API_ISSUER`.
+6. Zet `QTI3_APPSTORE` op `on`.
+
+Een tag zet de build in App Store Connect en TestFlight. **Indienen voor beoordeling doe je daar met
+de hand.**
+
+Probeer de eerste build in TestFlight, vooral opslaan over een bestaand bestand, een pakketmap
+opslaan en *Recent* na een herstart. De sandbox geeft na een herstart geen toegang meer tot eerder
+gekozen bestanden; de app hoort dan om het bestand te vragen.
+
+### De dmg buiten de App Store
+
+Hiervoor is hetzelfde Apple-account genoeg, en de licentie is geen bezwaar.
+
+1. Maak een certificaat *Developer ID Application* en exporteer het als `.p12`.
+2. Maak de secrets `APPLE_CERTIFICATE` (base64), `APPLE_CERTIFICATE_PASSWORD`,
+   `APPLE_SIGNING_IDENTITY` (de volledige naam van het certificaat), `APPLE_ID`, `APPLE_PASSWORD` (een
+   app-specifiek wachtwoord) en `APPLE_TEAM_ID`.
+3. Zet `QTI3_MACOS_SIGN` op `on`.
+
+De Windows-installers op GitHub (NSIS en MSI) blijven ongetekend. Daarvoor is een eigen certificaat
+nodig.
 
 ## De updater
 
