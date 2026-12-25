@@ -312,6 +312,8 @@ export interface AttributeInfo {
   /** Inclusive limits of a numeric attribute (\`minInclusive\`, \`maxInclusive\`, positiveInteger = 1, ...). */
   readonly min?: number;
   readonly max?: number;
+  /** XSD patterns of the items of a list attribute: each item must match one of them. */
+  readonly itemPattern?: readonly string[];
   /** XSD patterns of a string attribute: the value must match one of them (anchored). */
   readonly pattern?: readonly string[];
   /** xs:ID (unique in the file), xs:IDREF or xs:IDREFS (must match an ID in the file). */
@@ -483,6 +485,7 @@ for (const name of typeNames) {
     if (a.type.base === 'list' && a.type.list) {
       info.itemKind = attrKind(a.type.list);
       if (a.type.list.enum) info.itemValues = a.type.list.enum;
+      if (a.type.list.pattern?.length) info.itemPattern = a.type.list.pattern;
     }
     if (a.type.base === 'union' && a.type.union)
       info.members = a.type.union.map((m) => ({

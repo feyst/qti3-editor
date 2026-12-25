@@ -14,6 +14,7 @@ import {
   decisionOf,
   decisionText,
   kindText,
+  namedText,
   linksSummaryOf,
   plainTitle,
   ruleSentence,
@@ -787,7 +788,7 @@ export function TestView({ doc }: { doc: Doc }) {
                       aria-selected={isSel}
                       aria-label={
                         info
-                          ? [tt('rowLabel', { kind: kindText(row.kind), title }), sub].join('. ')
+                          ? [namedText(row.kind, title), sub].join('. ')
                           : tt('feedbackRowLabel', { count: row.feedback ?? 0, owner })
                       }
                       tabIndex={isSel ? 0 : -1}
@@ -847,7 +848,7 @@ export function TestView({ doc }: { doc: Doc }) {
                   ? tt('rowStimulus', { titles: stimuli.map((t) => `“${t}”`).join(', ') })
                   : '';
                 const label = [
-                  tt('rowLabel', { kind: kindText(row.kind), title: shownTitle(row) }),
+                  namedText(row.kind, shownTitle(row)),
                   row.kind === 'itemRef' && showQtiNames ? row.identifier : '',
                   selText,
                   att

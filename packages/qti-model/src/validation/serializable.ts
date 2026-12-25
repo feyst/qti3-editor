@@ -46,9 +46,9 @@ function mergedAttributes(typeName: string): {
   for (const t of [...chain].reverse()) {
     for (const [name, info] of Object.entries(t.attributes)) attrs.set(name, info);
     if (t.anyAttribute) {
+      // An extension adds its wildcard to that of the base: `##other` only when every one is.
+      anyOther = (!any || anyOther) && t.anyAttributeOther === true;
       any = true;
-      // The most derived wildcard counts.
-      anyOther = t.anyAttributeOther === true;
     }
   }
   for (const t of chain) {
@@ -120,6 +120,9 @@ function checkAttributeValue(info: AttributeInfo, value: string): string | undef
       const allowed = info.itemValues;
       if (allowed && !v.split(/\s+/).every((t) => t === '' || allowed.includes(t)))
         return 'invalid-enum-value';
+      const pattern = info.itemPattern;
+      if (pattern && !v.split(/\s+/).every((t) => t === '' || matchesPattern(pattern, t)))
+        return 'invalid-pattern';
       if (info.integrity !== 'idrefs') return undefined;
       return v.split(/\s+/).every((t) => NCNAME.test(t)) ? undefined : 'invalid-identifier';
     }

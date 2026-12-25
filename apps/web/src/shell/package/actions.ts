@@ -4,7 +4,7 @@ import { editorT } from '../editorTexts';
 import type { Line, PackageIndex } from './lines';
 import { baseName } from './lines';
 import { applyFix, addFiles, moveFile, removeWithReferences, type NewFile } from './fixes';
-import type { Fix } from './attention';
+import type { Attention, Fix } from './attention';
 import { packageChangeKey, usePackageStore } from './state';
 import { pk, type PackageTextKey } from './texts';
 import { usePackageEdit } from './usePackageEdit';
@@ -104,6 +104,16 @@ export function usePackageActions(index: PackageIndex | null, pkg: cp.QtiPackage
     });
   };
 
+  /**
+   * *Show in XML view* of a report in "Not right yet": the file it sits in opens, with its XML and
+   * the caret on the element (ADR 0059).
+   */
+  const showInXml = (entry: Attention): void => {
+    if (!entry.source || entry.inXmlOf === undefined) return;
+    openDoc(entry.inXmlOf);
+    controller.showInXml(entry.source);
+  };
+
   /** A line that was open stays open under its new path. */
   const followOpen = (from: string, to: string): Record<string, boolean> => {
     const open = { ...usePackageStore.getState().list.open };
@@ -195,5 +205,17 @@ export function usePackageActions(index: PackageIndex | null, pkg: cp.QtiPackage
     return changed;
   };
 
-  return { fix, useFile, setLanguages, openDoc, rename, move, remove, add, replace, say };
+  return {
+    fix,
+    useFile,
+    setLanguages,
+    openDoc,
+    showInXml,
+    rename,
+    move,
+    remove,
+    add,
+    replace,
+    say,
+  };
 }

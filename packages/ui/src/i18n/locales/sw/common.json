@@ -1,0 +1,774 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Hakuna hati iliyofunguliwa. Unda kipengee kipya au fungua kilichopo ili kuanza."
+  },
+  "regions": {
+    "menubar": "Menyu kuu",
+    "toolbar": "Hariri na chomeka",
+    "tabs": "Hati zilizofunguliwa",
+    "package": "Kifurushi",
+    "document": "Hati",
+    "properties": "Sifa",
+    "result": "Matokeo",
+    "problems": "Matatizo",
+    "statusBar": "Upau wa hali"
+  },
+  "common": {
+    "close": "Funga",
+    "cancel": "Ghairi",
+    "ok": "Sawa",
+    "none": "— hakuna",
+    "unsavedChanges": "Mabadiliko ambayo hayajahifadhiwa",
+    "closeTab": "Funga {{title}}",
+    "moreTabs": "Vichupo zaidi",
+    "closeDocument": "Funga {{title}}",
+    "gotIt": "Nimeelewa"
+  },
+  "menu": {
+    "collapsed": "Menyu",
+    "focusMenubar": "Upau wa menyu",
+    "file": {
+      "title": "Faili",
+      "new": "Kipengee kipya",
+      "newMenu": {
+        "title": "Mpya",
+        "item": "Kipengee",
+        "multipleChoice": "Chaguo nyingi",
+        "stimulus": "Maandishi ya pamoja",
+        "test": "Mtihani",
+        "emptyPackage": "Kifurushi tupu"
+      },
+      "open": "Fungua…",
+      "openAny": "Fungua faili au kifurushi…",
+      "openFolder": "Fungua folda ya kifurushi…",
+      "openRecent": "Fungua za hivi karibuni",
+      "noRecent": "Hakuna kilichofunguliwa hivi karibuni",
+      "save": "Hifadhi",
+      "download": "Pakua kifurushi (.zip)",
+      "saveAs": "Hifadhi kama…",
+      "saveAsFolder": "Hifadhi kama folda…",
+      "saveAsSingle": "Hifadhi kama swali moja…",
+      "exportDelivery": "Hamisha kwa ajili ya mtihani…",
+      "exportMenu": {
+        "title": "Hamisha",
+        "item": "Kipengee hiki kama .xml…"
+      },
+      "packageProperties": "Sifa za kifurushi…",
+      "checkPackage": "Kagua kifurushi",
+      "close": "Funga hati",
+      "closePackage": "Funga kifurushi",
+      "newWindow": "Dirisha jipya",
+      "exit": "Toka"
+    },
+    "edit": {
+      "title": "Hariri",
+      "undo": "Tendua",
+      "undoTyping": "Tendua uandishi",
+      "redo": "Rudia",
+      "redoTyping": "Rudia uandishi",
+      "cut": "Kata",
+      "copy": "Nakili",
+      "paste": "Bandika",
+      "editXml": "Hariri XML ya uteuzi…",
+      "pastePlain": "Bandika kama maandishi matupu",
+      "find": "Tafuta…",
+      "findNext": "Tafuta inayofuata",
+      "findPrevious": "Tafuta iliyotangulia",
+      "replace": "Badilisha…",
+      "findInPackage": "Tafuta katika kifurushi kizima…",
+      "settings": "Mipangilio…",
+      "moveUp": "Sogeza juu",
+      "moveDown": "Sogeza chini"
+    },
+    "view": {
+      "title": "Mwonekano",
+      "page": "Ukurasa",
+      "structure": "Muundo",
+      "xml": "XML",
+      "scoring": "Usahihishaji",
+      "preview": "Hakiki",
+      "sharedSheet": "Maandishi ya pamoja na zana",
+      "packageList": "Orodha ya yaliyomo kifurushi",
+      "panelsMenu": {
+        "title": "Vidirisha",
+        "package": "Kifurushi",
+        "properties": "Sifa",
+        "problems": "Matatizo"
+      },
+      "nextRegion": "Sehemu ya skrini inayofuata",
+      "previousRegion": "Sehemu ya skrini iliyotangulia",
+      "showHidden": "Onyesha vilivyofichwa",
+      "showQtiNames": "Onyesha majina ya QTI",
+      "whoSees": "Nani anaona nini",
+      "themeMenu": {
+        "title": "Mandhari",
+        "system": "Sawa na mfumo",
+        "light": "Angavu",
+        "dark": "Giza"
+      },
+      "darkPage": "Ukurasa wa giza",
+      "darkPageWhy": "Katika mandhari ya giza pekee.",
+      "readAloud": "Soma kwa sauti",
+      "outlineMenu": {
+        "title": "Muhtasari wa mtihani",
+        "showAll": "Onyesha kila kitu",
+        "showHeadings": "Onyesha sehemu na vifungu pekee",
+        "showSettings": "Onyesha mipangilio"
+      },
+      "interfaceLarger": "Ukubwa wa kiolesura: kubwa zaidi",
+      "interfaceSmaller": "Ukubwa wa kiolesura: ndogo zaidi",
+      "interfaceReset": "Ukubwa wa kiolesura: weka upya"
+    },
+    "insert": {
+      "title": "Chomeka",
+      "picture": "Picha…",
+      "table": "Jedwali…",
+      "equation": "Mlinganyo",
+      "media": "Sauti au video…",
+      "link": "Kiungo…",
+      "glossary": "Neno la faharasa…",
+      "include": "Chomeka kutoka faili…",
+      "question": {
+        "title": "Swali",
+        "multipleChoice": "Chaguo nyingi",
+        "shortAnswer": "Jibu fupi",
+        "longAnswer": "Jibu refu",
+        "dropdown": "Orodha kunjuzi ndani ya maandishi",
+        "order": "Panga kwa mpangilio",
+        "match": "Linganisha jozi",
+        "associate": "Unganisha jozi",
+        "gapMatch": "Buruta maneno kwenye mapengo",
+        "hottext": "Chagua maneno katika maandishi",
+        "hotspot": "Bofya maeneo kwenye picha",
+        "selectPoint": "Bofya nukta kwenye picha",
+        "positionObject": "Weka kitu kwenye picha",
+        "graphicOrder": "Panga maeneo ya picha kwa mpangilio",
+        "graphicAssociate": "Unganisha maeneo ya picha",
+        "graphicGapMatch": "Buruta picha kwenye picha",
+        "pci": "Swali maalum",
+        "drawing": "Kuchora kwenye picha",
+        "upload": "Kupakia faili",
+        "slider": "Kitelezi",
+        "hintButton": "Kitufe cha kidokezo",
+        "group": {
+          "choose": "Chagua",
+          "write": "Andika",
+          "orderMatch": "Panga na linganisha",
+          "picture": "Kwenye picha",
+          "other": "Nyingine"
+        },
+        "hint": {
+          "multipleChoice": "Wanafunzi huchagua jibu moja au zaidi kati ya unayotoa.",
+          "dropdown": "Neno katika maandishi linakuwa orodha ya kuchagua.",
+          "hottext": "Wanafunzi hubofya maneno katika maandishi yanayolingana na swali.",
+          "slider": "Wanafunzi hutelezesha hadi namba.",
+          "shortAnswer": "Jibu fupi ndani ya kisanduku: neno au namba.",
+          "longAnswer": "Maandishi marefu zaidi unayosahihisha mwenyewe.",
+          "order": "Wanafunzi hupanga majibu kwa mpangilio sahihi.",
+          "match": "Wanafunzi hulinganisha kila kimoja na kimoja cha orodha nyingine.",
+          "associate": "Wanafunzi huunganisha vitu vinavyoendana.",
+          "gapMatch": "Wanafunzi huburuta maneno kwenye mapengo ya maandishi.",
+          "hotspot": "Wanafunzi hubofya maeneo sahihi ya picha.",
+          "selectPoint": "Wanafunzi hubofya nukta moja kwenye picha.",
+          "positionObject": "Wanafunzi huweka kitu mahali sahihi kwenye picha.",
+          "graphicOrder": "Wanafunzi hupanga maeneo ya picha kwa mpangilio.",
+          "graphicAssociate": "Wanafunzi huunganisha maeneo ya picha.",
+          "graphicGapMatch": "Wanafunzi huburuta picha hadi mahali kwenye picha.",
+          "drawing": "Wanafunzi huchora kwenye picha.",
+          "upload": "Wanafunzi huwasilisha faili.",
+          "pci": "Swali linaloendesha hati yake mwenyewe. Kwa wataalamu.",
+          "hintButton": "Kitufe ambacho wanafunzi hubonyeza kuomba kidokezo."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Mrejesho",
+        "add": "Ongeza mrejesho…",
+        "inline": "Mrejesho ndani ya maandishi",
+        "block": "Kipande cha mrejesho",
+        "modal": "Mrejesho ibukizi"
+      },
+      "moreMenu": {
+        "title": "Zaidi",
+        "object": "Kitu kilichopachikwa (cha zamani)…",
+        "custom": "Swali maalum (limeachwa)…"
+      },
+      "rubric": "Maelekezo kwa jukumu…",
+      "templateMenu": {
+        "title": "Hutofautiana kwa kila mwanafunzi",
+        "block": "Maandishi yanayoonyeshwa tu ikiwa…",
+        "inline": "Maneno yanayoonyeshwa tu ikiwa… (ndani ya sentensi)",
+        "printed": "Thamani iliyoteuliwa…",
+        "printedInTest": "Thamani ya mtihani…"
+      },
+      "stimulus": "Maandishi ya pamoja…",
+      "stimulusMake": "Fanya maandishi ya pamoja…",
+      "toolsMenu": {
+        "title": "Zana kwa wanafunzi",
+        "calculator": "Kikokotoo",
+        "ruler": "Rula",
+        "protractor": "Protrakta",
+        "other": "Zana nyingine…"
+      }
+    },
+    "format": {
+      "title": "Umbizo",
+      "bold": "Herufi nzito",
+      "italic": "Italiki",
+      "underline": "Pigia mstari",
+      "subscript": "Hati-chini",
+      "superscript": "Hati-juu",
+      "styleMenu": {
+        "title": "Mtindo wa aya",
+        "normal": "Maandishi ya kawaida",
+        "heading": "Kichwa",
+        "bulleted": "Orodha ya vitone",
+        "numbered": "Orodha ya namba",
+        "indent": "Sogeza kipengee ngazi moja ndani",
+        "outdent": "Sogeza kipengee ngazi moja nje"
+      },
+      "language": "Lugha ya uteuzi…",
+      "classes": "Madarasa ya mtindo…",
+      "speechMenu": {
+        "title": "Usemaji",
+        "pronounce": "Tamka kama…",
+        "pause": "Kituo",
+        "emphasis": "Msisitizo"
+      },
+      "screenReaderLabel": "Lebo ya kisoma skrini…",
+      "moreMenu": {
+        "title": "Umbizo zaidi",
+        "abbr": "Kifupisho",
+        "dfn": "Fasili",
+        "cite": "Rejeo (jina la kazi)",
+        "q": "Nukuu fupi…",
+        "kbd": "Ingizo la kibodi",
+        "samp": "Matokeo ya kompyuta",
+        "var": "Jina la kigeu",
+        "bdi": "Tenga mwelekeo wa maandishi",
+        "bdo": "Lazimisha mwelekeo wa maandishi…",
+        "small": "Maandishi madogo zaidi",
+        "b": "Herufi nzito, bila msisitizo",
+        "i": "Italiki, bila msisitizo",
+        "html_label": "Lebo ya sehemu ya kujaza",
+        "ruby": "Maelezo ya ruby…",
+        "collapsible": "Maandishi yanayokunjika",
+        "oldMenu": {
+          "title": "HTML ya zamani",
+          "big": "Maandishi makubwa zaidi",
+          "tt": "Maandishi ya taipureta",
+          "acronym": "Akronimu"
+        }
+      },
+      "makeGap": "Fanya pengo",
+      "makeDropdown": "Fanya orodha kunjuzi",
+      "makeAnswerBox": "Fanya kisanduku cha jibu",
+      "makeSelectable": "Fanya kiweze kuchaguliwa",
+      "itemStylesheets": "Laha za mtindo za kipengee…",
+      "tableMenu": {
+        "title": "Jedwali",
+        "rowAbove": "Chomeka safu mlalo juu",
+        "rowBelow": "Chomeka safu mlalo chini",
+        "columnLeft": "Chomeka safu wima kushoto",
+        "columnRight": "Chomeka safu wima kulia",
+        "deleteRow": "Futa safu mlalo",
+        "deleteColumn": "Futa safu wima",
+        "selectCell": "Chagua kisanduku",
+        "selectRow": "Chagua safu mlalo",
+        "selectColumn": "Chagua safu wima",
+        "selectTable": "Chagua jedwali",
+        "merge": "Unganisha visanduku",
+        "mergeRight": "Unganisha kisanduku na kisanduku cha kulia",
+        "mergeBelow": "Unganisha kisanduku na kisanduku cha chini",
+        "split": "Gawanya kisanduku",
+        "headerColumn": "Safu wima ya kichwa: washa au zima",
+        "delete": "Futa jedwali"
+      }
+    },
+    "item": {
+      "title": "Kipengee",
+      "check": "Kagua kipengee",
+      "tryIt": "Jaribu",
+      "nextProblem": "Tatizo linalofuata",
+      "previousProblem": "Tatizo lililotangulia",
+      "scoring": "Usahihishaji…",
+      "draws": "Teuzi nasibu",
+      "drawAgain": "Teua upya",
+      "showDraw": "Onyesha thamani za uteuzi nasibu",
+      "calculateScore": "Kokotoa alama",
+      "wrapRule": "Weka kanuni ndani ya Ikiwa … vinginevyo",
+      "readRule": "Soma kanuni hii",
+      "insertFunction": "Chomeka kitendakazi…",
+      "changeType": "Badilisha aina ya swali…",
+      "feedback": "Mrejesho…",
+      "accessibility": "Ufikivu…",
+      "settings": "Sifa za kipengee…",
+      "metadata": "Metadata…",
+      "markDraft": "Weka hali ya lebo kuwa rasimu",
+      "advancedMenu": {
+        "title": "Mahiri",
+        "variables": "Vigeu",
+        "responseProcessing": "Uchakataji wa majibu",
+        "templateProcessing": "Kanuni kabla ya swali",
+        "catalog": "Katalogi",
+        "companion": "Zana za wanafunzi"
+      }
+    },
+    "help": {
+      "title": "Usaidizi",
+      "help": "Usaidizi wa $t(app.name)",
+      "search": "Tafuta amri na mipangilio…",
+      "shortcuts": "Njia za mkato za kibodi",
+      "spec": "Vipimo vya QTI 3 (hufungua tovuti ya 1EdTech)",
+      "checkUpdates": "Angalia masasisho…",
+      "about": "Kuhusu $t(app.name)"
+    },
+    "contextMenu": "Menyu ya muktadha"
+  },
+  "toolbar": {
+    "save": "Hifadhi",
+    "saveText": "Hifadhi",
+    "download": "Pakua kifurushi (.zip)",
+    "downloadText": "Pakua",
+    "undo": "Tendua",
+    "undoTyping": "Tendua uandishi",
+    "redo": "Rudia",
+    "redoTyping": "Rudia uandishi",
+    "paragraphStyle": "Mtindo wa aya",
+    "bold": "Herufi nzito",
+    "italic": "Italiki",
+    "underline": "Pigia mstari",
+    "bulletedList": "Orodha ya vitone",
+    "picture": "Picha",
+    "table": "Jedwali",
+    "equation": "Mlinganyo",
+    "insertQuestion": "Chomeka swali",
+    "check": "Kagua",
+    "preview": "Hakiki"
+  },
+  "context": {
+    "multipleChoice": "Chaguo nyingi",
+    "markCorrect": "Weka kuwa sahihi",
+    "addAnswer": "Ongeza jibu",
+    "moveUp": "Sogeza juu",
+    "moveDown": "Sogeza chini",
+    "fromSelection": "Unda kutoka maandishi yaliyochaguliwa"
+  },
+  "search": {
+    "title": "Tafuta amri na mipangilio",
+    "placeholder": "Tafuta amri…",
+    "noResults": "Hakuna kilichopatikana.",
+    "results_one": "tokeo {{count}}",
+    "results_other": "matokeo {{count}}",
+    "kind": {
+      "command": "Amri",
+      "property": "Mpangilio",
+      "structure": "Muundo"
+    }
+  },
+  "start": {
+    "title": "Anza",
+    "new": "Mpya",
+    "open": "Fungua",
+    "openButton": "Fungua faili au kifurushi…",
+    "recent": "Za hivi karibuni",
+    "noRecent": "Hakuna kilichofunguliwa hivi karibuni.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Faili ya zip",
+      "folder": "Folda",
+      "xml": "Swali moja"
+    },
+    "recoveredIn": "{{name}} (katika {{package}})",
+    "recoveredMore": "{{names}} na {{count}} zaidi",
+    "kept": "Imehifadhiwa katika kivinjari hiki",
+    "keptHelp": "Nakala hizi zimehifadhiwa na kivinjari hiki, si katika folda yako ya Vipakuliwa.",
+    "keptLastChange": "Badiliko la mwisho {{time}} · jipya kuliko upakuaji wako wa mwisho",
+    "keptNotDownloaded": "Badiliko la mwisho {{time}} · bado halijapakuliwa",
+    "recoveryPending": "Kazi ambayo haikuhifadhiwa muda mfupi uliopita: {{names}}. Unaweza kuifungua baada ya sekunde chache.",
+    "recoveredTitle": "Imerejeshwa: {{title}}",
+    "recoveredText": "Kazi hii ilikuwa wazi na haikuhifadhiwa wakati kihariri kilipofungwa mara ya mwisho. Nakala iliyorejeshwa inapatikana.",
+    "openRecovered": "Fungua toleo lililorejeshwa",
+    "discard": "Tupa",
+    "goodToKnow": "Vizuri kujua",
+    "goodToKnowText": "Kazi yako inahifadhiwa katika faili ambazo mifumo mingine ya mitihani inaweza kusoma (QTI 3). Kazi ambayo haijakamilika inaweza kuhifadhiwa wakati wote; matatizo yanaonyeshwa katika orodha na huzuia uhamishaji pekee.",
+    "tiles": {
+      "item": "Kipengee",
+      "itemHint": "Ukurasa tupu kwa swali moja au zaidi",
+      "multipleChoice": "Chaguo nyingi",
+      "shortAnswer": "Jibu fupi",
+      "test": "Mtihani",
+      "stimulus": "Maandishi ya pamoja",
+      "emptyPackage": "Kifurushi tupu"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Kipengee kisicho na jina",
+    "untitledItem": "Kipengee kisicho na jina",
+    "placeholder": "Andika maandishi ya swali lako hapa.",
+    "paragraphLabel": "Maandishi ya kipengee",
+    "howAnswer": "Wanafunzi wajibu vipi?",
+    "answerRow": "Aina za majibu",
+    "multipleChoice": "Chaguo nyingi",
+    "shortAnswer": "Jibu fupi",
+    "putInOrder": "Panga kwa mpangilio",
+    "matchPairs": "Linganisha jozi",
+    "allTypes": "Aina zote za maswali…",
+    "prompt": "Swali",
+    "promptPlaceholder": "Andika swali",
+    "answerLabel": "Jibu {{letter}}",
+    "answerPlaceholder": "Andika jibu",
+    "correct": "✓ Sahihi",
+    "markCorrect": "Weka kuwa sahihi",
+    "addAnswer": "Ongeza jibu",
+    "structureTitle": "Muundo wa kipengee",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Weka kuwa sahihi, jibu {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Rudi kwenye uhariri",
+    "startAgain": "Anza upya",
+    "bar": "Hakiki",
+    "noQuestion": "Bado hakuna swali la kujaribu.",
+    "submit": "Tuma",
+    "player": {
+      "adjustedContext": "Kicheza hiki hakiwezi kusoma thamani kutoka nje. Katika uhakiki huu kimezipata kama thamani zisizobadilika: {{list}}.",
+      "adjustedUndeclared": "Swali linatumia majina ambayo halijayatangaza: {{list}}. Kicheza kimeyapata bila thamani, ili kisisimame.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} bila thamani",
+      "adjustedPicture": "Kicheza hiki huweka maeneo na vitu kwenye picha katika muundo wake pekee. Katika uhakiki huu kimepata picha ya swali katika muundo huo.",
+      "adjustedObject_one": "{{list}} haionyeshwi katika uhakiki: picha pekee ndizo zinazoweza kuonyeshwa kama kitu.",
+      "adjustedObject_other": "{{list}} hazionyeshwi katika uhakiki: picha pekee ndizo zinazoweza kuonyeshwa kama kitu.",
+      "adjustedUnchanged": "Swali lenyewe halijabadilishwa.",
+      "logged_one": "Katika kipindi hiki uhakiki umesahihisha jaribio {{count}} tofauti na kihariri. Kagua usahihishaji wa swali.",
+      "logged_other": "Katika kipindi hiki uhakiki umesahihisha majaribio {{count}} tofauti na kihariri. Kagua usahihishaji wa swali."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Uteuzi",
+      "item": "Kipengee",
+      "test": "Mtihani",
+      "sharedText": "Maandishi ya pamoja",
+      "package": "Kifurushi",
+      "accessibility": "Ufikivu"
+    },
+    "nothing": "Hakuna kilichochaguliwa.",
+    "itemProperties": "Sifa za kipengee",
+    "breadcrumb": "Uteuzi",
+    "section": {
+      "general": "Jumla",
+      "scoring": "Usahihishaji",
+      "itemAttributes": "Kipengee",
+      "language": "Lugha"
+    },
+    "item": {
+      "title": "Jina",
+      "label": "Lebo kwa matumizi yako mwenyewe",
+      "labelHint": "Baadhi ya mifumo huionyesha katika orodha. Wanafunzi hawaioni.",
+      "language": "Lugha",
+      "adaptive": "Mwanafunzi anaweza kuwasilisha zaidi ya mara moja (adaptive)",
+      "adaptiveHint": "Usahihishaji huamua swali linapokamilika. Vitufe vya kidokezo na kujaribu tena vinahitaji hili.",
+      "tryAgain": "Baada ya jibu lisilo sahihi, mwanafunzi anaweza kujaribu tena",
+      "tryAgainOff": "Imezimwa: jibu la kwanza ambalo mwanafunzi anawasilisha hukamilisha swali.",
+      "tryAgainOn": "Mrejesho kuhusu jibu huonyeshwa kwa jaribio la mwisho pekee; kidokezo hubaki. Kipengee kinabadilika (adaptive).",
+      "tryAgainEndsRight": "Swali huisha wakati kila jibu ni sahihi.",
+      "tryAgainEndsLimit_one": "Swali huisha wakati kila jibu ni sahihi, au baada ya jaribio {{count}}.",
+      "tryAgainEndsLimit_other": "Swali huisha wakati kila jibu ni sahihi, au baada ya majaribio {{count}}.",
+      "tryAgainOwnRules": "Usahihishaji una kanuni zake wenyewe, kwa hivyo hili haliwezi kuwekwa hapa. Kwanza rudi kwenye usahihishaji wa kawaida katika Usahihishaji.",
+      "tryAgainTurnedOn": "Wanafunzi wanaweza kujaribu tena baada ya jibu lisilo sahihi. Sasa kipengee kinabadilika (adaptive). Ctrl+Z hutendua hili.",
+      "tryAgainTurnedOff": "Wanafunzi wanawasilisha mara moja tena: jibu la kwanza hukamilisha swali.",
+      "tryAgainLimit": "Simama baada ya",
+      "tryAgainUntilRight": "Bila kikomo: hadi yote yawe sahihi",
+      "tryAgainAttempts_one": "jaribio {{count}}",
+      "tryAgainAttempts_other": "majaribio {{count}}",
+      "tryAgainNoLimit": "Bila kikomo, mwanafunzi ambaye hapati jibu sahihi kamwe hawezi kukamilisha swali.",
+      "timeDependent": "Hutegemea muda",
+      "toolName": "Jina la zana",
+      "toolVersion": "Toleo la zana",
+      "titleRequired": "Kipe kipengee jina ili kiweze kupatikana katika kifurushi.",
+      "titleHint": "Huonyeshwa katika kidirisha cha kifurushi na katika muhtasari wa mitihani. Likiachwa tupu, kichupo na kidirisha cha kifurushi hutumia mstari wa kwanza wa swali."
+    },
+    "choice": {
+      "maxChoices": "Idadi ya juu ya majibu",
+      "maxChoicesHint": "0 huruhusu wanafunzi kuchagua majibu mengi kadiri wanavyotaka.",
+      "minChoices": "Idadi ya chini ya majibu",
+      "shuffle": "Changanya majibu",
+      "correctAnswer": "Jibu sahihi",
+      "noCorrect": "— hakuna lililochaguliwa",
+      "points": "Pointi",
+      "answerName": "Jina la jibu"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "Mwonekano wa XML unaonyesha kipengee kizima. Rudi kwenye ukurasa ili kuona sifa za unachochagua."
+  },
+  "problems": {
+    "title": "Matatizo",
+    "close": "Funga kidirisha cha Matatizo",
+    "none": "Hakuna matatizo katika kipengee hiki.",
+    "severity": {
+      "error": "Hitilafu",
+      "warning": "Onyo",
+      "note": "Ushauri"
+    },
+    "todo": "La kufanya",
+    "noCorrect": "Wanafunzi hawawezi kamwe kupata pointi hii.",
+    "noCorrectPlace": "Chaguo nyingi, hakuna jibu sahihi",
+    "emptyPrompt": "Wanafunzi hawatajua cha kujibu.",
+    "emptyPromptPlace": "Chaguo nyingi, swali",
+    "emptyAnswer": "Jibu tupu haliwezi kutofautishwa na mengine.",
+    "emptyAnswerPlace": "Chaguo nyingi, jibu {{letter}}",
+    "titleMissing": "Bila jina, kipengee hiki ni vigumu kupatikana katika kifurushi.",
+    "titleMissingPlace": "Kipengee, jina"
+  },
+  "status": {
+    "more": "Hali",
+    "region": "Upau wa hali",
+    "position": "Kipengee {{n}} kati ya {{total}}",
+    "positionStimulus": "Maandishi ya pamoja {{n}} kati ya {{total}}",
+    "positionTest": "Mtihani {{n}} kati ya {{total}}",
+    "noDocument": "Hakuna hati",
+    "todo": "ya kufanya {{count}}",
+    "problemsHint": "Huyaonyesha katika kidirisha cha Matatizo",
+    "errors_one": "hitilafu {{count}}",
+    "errors_other": "hitilafu {{count}}",
+    "warnings_one": "onyo {{count}}",
+    "warnings_other": "maonyo {{count}}",
+    "tips_one": "ushauri {{count}}",
+    "tips_other": "ushauri {{count}}",
+    "noProblems": "Hakuna matatizo",
+    "views": "Mwonekano",
+    "zoom": "Kuza {{percent}}%",
+    "language": "Lugha",
+    "save": {
+      "never": "Bado haijahifadhiwa",
+      "saved": "Imehifadhiwa {{time}}",
+      "dirty": "Mabadiliko ambayo hayajahifadhiwa · yamehifadhiwa kwa urejeshaji",
+      "dirtyNotKept": "Mabadiliko ambayo hayajahifadhiwa",
+      "otherTabs": "Imehifadhiwa · vichupo vingine vina mabadiliko",
+      "partial_one": "Imehifadhiwa {{time}} · badiliko {{count}} halijahifadhiwa: {{reason}}",
+      "partial": "Imehifadhiwa {{time}} · mabadiliko {{count}} hayajahifadhiwa: {{reason}}",
+      "savedNoTime": "Imehifadhiwa"
+    },
+    "kept": {
+      "never": "Imehifadhiwa katika kivinjari hiki · bado haijapakuliwa",
+      "clean": "Imehifadhiwa katika kivinjari hiki · imepakuliwa {{time}}, hakuna mabadiliko tangu hapo",
+      "dirty_one": "Imehifadhiwa katika kivinjari hiki · badiliko {{count}} tangu upakuaji wa mwisho ({{time}})",
+      "dirty_other": "Imehifadhiwa katika kivinjari hiki · mabadiliko {{count}} tangu upakuaji wa mwisho ({{time}})",
+      "dirtyNever_one": "Imehifadhiwa katika kivinjari hiki · badiliko {{count}}, bado halijapakuliwa",
+      "dirtyNever_other": "Imehifadhiwa katika kivinjari hiki · mabadiliko {{count}}, bado hayajapakuliwa"
+    },
+    "download": "Pakua .zip",
+    "view": {
+      "page": "Ukurasa",
+      "structure": "Muundo",
+      "xml": "XML",
+      "scoring": "Usahihishaji",
+      "preview": "Hakiki"
+    },
+    "pageZoom": "Kuza ukurasa {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "Hifadhi",
+      "name": "Jina",
+      "saveAs": "Hifadhi kama",
+      "package": "Faili moja (.zip)",
+      "packageHelp": "Kila kitu katika faili moja ambalo unaweza kushiriki au kufungua tena.",
+      "folder": "Folda ya faili",
+      "folderHelp": "Folda yenye faili tofauti. Bora kwa udhibiti wa matoleo.",
+      "single": "Swali hili pekee (.xml)",
+      "singleHelp": "Swali hili tu, bila kifurushi. Linapatikana tu kukiwa na swali moja.",
+      "save": "Hifadhi"
+    },
+    "download": {
+      "title": "Pakua kifurushi chako",
+      "intro": "Kivinjari hiki hakiwezi kuhifadhi moja kwa moja kwenye faili zako.",
+      "point1": "Kazi yako inahifadhiwa katika kivinjari hiki unapohariri.",
+      "point2": "Pakua kifurushi huhifadhi nakala ya .zip ambayo unaweza kuitunza, kuishiriki au kuifungua tena.",
+      "fileName": "Jina la faili",
+      "example": "Itapakuliwa kama: {{name}}",
+      "dontExplain": "Usieleze hili tena kwenye kompyuta hii",
+      "download": "Pakua"
+    },
+    "closeConfirm": {
+      "title": "Hifadhi mabadiliko?",
+      "text": "“{{title}}” ina mabadiliko ambayo hayajahifadhiwa.",
+      "save": "Hifadhi",
+      "dontSave": "Usihifadhi",
+      "cancel": "Ghairi",
+      "windowText": "Hizi zina mabadiliko ambayo hayajahifadhiwa:",
+      "andMore_one": "na {{count}} zaidi",
+      "andMore_other": "na {{count}} zaidi"
+    },
+    "closePackage": {
+      "text": "“{{name}}” ina mabadiliko ambayo hayajahifadhiwa."
+    },
+    "closeBrowser": {
+      "title": "Pakua kabla ya kufunga?",
+      "text_one": "Badiliko {{count}} tangu upakuaji wako wa mwisho. Ukifunga, kazi yako itabaki imehifadhiwa katika kivinjari hiki.",
+      "text_other": "Mabadiliko {{count}} tangu upakuaji wako wa mwisho. Ukifunga, kazi yako itabaki imehifadhiwa katika kivinjari hiki.",
+      "download": "Pakua…",
+      "close": "Funga, hifadhi katika kivinjari",
+      "cancel": "Ghairi"
+    },
+    "shortcuts": {
+      "title": "Njia za mkato za kibodi",
+      "command": "Amri",
+      "shortcut": "Njia ya mkato",
+      "none": "Menyu pekee"
+    },
+    "about": {
+      "title": "Kuhusu $t(app.name)",
+      "text": "Kihariri kama programu ya kuchakata maneno kwa maudhui ya tathmini ya QTI 3.0.1.",
+      "player": "Hakiki huonyesha maswali kwa kicheza qti-components cha Citolab. Kicheza kingine kinaweza kuyaonyesha kwa namna tofauti."
+    },
+    "updates": {
+      "title": "Angalia masasisho",
+      "checking": "Inatafuta toleo jipya zaidi…",
+      "latest": "Una toleo jipya zaidi.",
+      "found": "Toleo {{version}} linapatikana.",
+      "notes": "Kipi kipya:",
+      "restart": "Hifadhi kazi yako kwanza: $t(app.name) hufungwa na kuanza tena ili kusakinisha sasisho.",
+      "failed": "Haikuweza kuangalia masasisho. Kagua muunganisho wa intaneti na ujaribu tena baadaye.",
+      "installing": "Inapakua na kusakinisha sasisho…",
+      "installFailed": "Sasisho halikuweza kusakinishwa. Hakuna kilichobadilika.",
+      "install": "Sakinisha na uanzishe upya",
+      "later": "Baadaye"
+    }
+  },
+  "infobar": {
+    "label": "Ilani",
+    "browserCannotSave": "Kivinjari hiki hakiwezi kuhifadhi moja kwa moja kwenye faili zako. Kazi yako inahifadhiwa katika kivinjari hiki; Pakua kifurushi huhifadhi nakala ya .zip."
+  },
+  "package": {
+    "title": "Kifurushi",
+    "untitled": "Kifurushi kisicho na jina",
+    "notSavedYet": "Bado hakijahifadhiwa",
+    "newInPackage": "Mpya katika kifurushi hiki",
+    "filter": "Chuja vipengee",
+    "filterPlaceholder": "Chuja vipengee",
+    "count": "{{shown}} kati ya {{total}}",
+    "items": "Vipengee",
+    "stimuli": "Maandishi ya pamoja",
+    "tests": "Mitihani",
+    "media": "Midia",
+    "properties": "Sifa za kifurushi",
+    "draft": "Rasimu",
+    "empty": "Hakuna kilichofunguliwa.",
+    "noMatches": "Hakuna vipengee vinavyolingana.",
+    "where": {
+      "browser": "Imehifadhiwa katika kivinjari hiki",
+      "unsaved": "Bado hakijahifadhiwa"
+    },
+    "sampleName": "Mtihani wa biolojia"
+  },
+  "structure": {
+    "question": "Swali {{n}}",
+    "feedbackBlock": "Kipande cha mrejesho",
+    "feedbackInline": "Mrejesho ndani ya maandishi",
+    "node": {
+      "item": "Kipengee",
+      "variables": "Vigeu",
+      "itemText": "Maandishi ya kipengee",
+      "responseProcessing": "Uchakataji wa majibu",
+      "templateProcessing": "Kanuni kabla ya swali",
+      "feedback": "Mrejesho ibukizi",
+      "stylesheets": "Laha za mtindo",
+      "catalog": "Katalogi",
+      "companion": "Zana za wanafunzi",
+      "metadata": "Metadata"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "Kifurushi au kipengee cha QTI",
+      "zip": "Kifurushi cha QTI (.zip)",
+      "xml": "Kipengee cha QTI (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Fungua",
+      "openFolder": "Fungua folda ya kifurushi",
+      "savePackage": "Hifadhi kama",
+      "saveFolder": "Hifadhi folda ya kifurushi",
+      "exportPackage": "Hamisha kwa ajili ya mtihani",
+      "saveReport": "Hifadhi ripoti"
+    },
+    "appMenu": {
+      "about": "Kuhusu {{app}}",
+      "services": "Huduma",
+      "hide": "Ficha {{app}}",
+      "hideOthers": "Ficha nyingine",
+      "showAll": "Onyesha zote",
+      "quit": "Acha {{app}}",
+      "selectAll": "Chagua zote",
+      "fullscreen": "Ingia skrini nzima",
+      "window": "Dirisha",
+      "minimize": "Punguza",
+      "maximize": "Kuza"
+    }
+  },
+  "announce": {
+    "checkNone": "Ukaguzi umekamilika: hakuna matatizo.",
+    "checkDone": "Ukaguzi umekamilika: {{summary}}.",
+    "problem": "{{severity}} {{n}} kati ya {{total}}: {{message}}",
+    "moved": "Jibu {{letter}} limesogezwa hadi nafasi {{n}} kati ya {{total}}."
+  },
+  "documentFailed": {
+    "title": "Hati hii haiwezi kuonyeshwa",
+    "what": "Kuna hitilafu iliyotokea katika kihariri kilipokuwa kikionyesha hati hii. Hati zako nyingine bado zinafanya kazi.",
+    "kept": "Mabadiliko yako bado yamehifadhiwa kwa urejeshaji. Unaweza kuangalia XML ya hati hii, au kuifunga.",
+    "openXml": "Fungua katika mwonekano wa XML",
+    "close": "Funga"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Kuna hitilafu iliyotokea",
+      "what": "Kihariri kimekumbana na tatizo na hakiwezi kuendelea. Kipakie upya ili kuendelea."
+    },
+    "packageList": {
+      "title": "Yaliyomo kifurushi hayawezi kuonyeshwa",
+      "what": "Kuna hitilafu iliyotokea katika kihariri kilipokuwa kikionyesha orodha. Hati yako iliyofunguliwa bado inafanya kazi."
+    },
+    "kept": "Kazi ambayo haikuhifadhiwa itatolewa tena baada ya kupakia upya.",
+    "reload": "Pakia upya"
+  },
+  "shell": {
+    "commands": "Amri",
+    "skipDocument": "Ruka hadi hati",
+    "skipPackage": "Ruka hadi kifurushi",
+    "more": "Zaidi",
+    "package": "Kifurushi",
+    "properties": "Sifa",
+    "splitterHint": "Buruta ili kubadilisha ukubwa, au bofya mara mbili kwa kidirisha kipana zaidi au chembamba zaidi",
+    "splitter": "Badilisha ukubwa wa kidirisha"
+  },
+  "settings": {
+    "title": "Mipangilio",
+    "interfaceSize": "Ukubwa wa kiolesura",
+    "interfaceSizeHelp": "Hubadilisha ukubwa wa maandishi na vidhibiti vyote vya kihariri. Ukurasa una ukuzaji wake katika upau wa hali.",
+    "theme": "Mandhari",
+    "close": "Funga",
+    "language": "Lugha ya programu",
+    "languageSystem": "Sawa na mfumo",
+    "languageSearch": "Tafuta lugha",
+    "languageNone": "Hakuna lugha iliyopatikana.",
+    "languageNote": "Hutumika utakapoanzisha kihariri tena au kupakia ukurasa upya. Lugha ya maswali yako haibadiliki."
+  },
+  "loadFailed": {
+    "title": "Haikuweza kupakia",
+    "text": "Sehemu hii ya programu haikuweza kupakiwa. Kagua muunganisho, au pakia ukurasa upya ikiwa toleo jipya limetoka.",
+    "retry": "Jaribu tena"
+  }
+}

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { undo } from '@tiptap/pm/history';
 import { catalogWordTarget, type PageEditor } from '@qti3-editor/editor';
-import { serializeItem, type ItemDocument } from '@qti3-editor/qti-model';
+import { serializeItem, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
 import { TextSelection } from '@tiptap/pm/state';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -14,7 +14,7 @@ import { PageDialogs } from '../PageDialogs';
 import { activeDoc } from '../store';
 import { createTestRuntime } from '../testing';
 import { CATALOG_VIEW_TEXTS } from './catalogTexts';
-import { CatalogSection } from './CatalogSection';
+import { AlternativesBody, CatalogSection } from './CatalogSection';
 import { MaterialsLine } from './MaterialsLine';
 
 // Validating against the ASI schema compiles it in WebAssembly the first time.
@@ -970,5 +970,65 @@ describe('the catalog dialogs load on demand (lazyViews.tsx), the way they do be
     await waitFor(() => {
       expect(document.querySelector('[data-dialog-id="materials"]')).not.toBeNull();
     });
+  });
+});
+
+describe(`Tab Accessibility › Alternatives of another element (conf§3.3, I-14; ${CAT})`, () => {
+  it('[conf§3.3 | info§5.26] a selected line has its own alternatives section (I-14)', () => {
+    const t = setup();
+    const { state } = t.editor.view;
+    const pos = state.doc.content.size;
+    const rule = state.schema.nodes['horizontal_rule'];
+    if (!rule) throw new Error('no horizontal_rule');
+    t.editor.view.dispatch(state.tr.insert(pos, rule.create()));
+    const node = t.editor.view.state.doc.nodeAt(pos);
+    if (!node) throw new Error('no node');
+    t.view(<CatalogSection sel={{ editor: t.editor, node, pos }} />);
+    expect(document.querySelector('[data-a11y-alternatives]')?.textContent).toContain('line 1');
+    expect(t.control('catalog.section.addAlternative')).toBeTruthy();
+  });
+});
+
+describe(`Properties › Accessibility › Alternatives of the label of a dropdown (conf§3.3, I-14; ${CAT})`, () => {
+  it('[conf§3.3 | info§5.26 | asi-3.0.1] qti-label: an alternative added there is referenced by the label; XSD-valid (I-14)', async () => {
+    const t = setup('Season: ');
+    t.view(<Dialogs />);
+    t.select(9);
+    expect(t.editor.run('insert.interaction', { kind: 'inline-choice' }).ok).toBe(true);
+    let pos = -1;
+    t.editor.view.state.doc.descendants((n, at) => {
+      if (n.type.name === 'interaction_inline') pos = at;
+      return true;
+    });
+    const { state } = t.editor.view;
+    const old = state.doc.nodeAt(pos);
+    if (!old) throw new Error('no dropdown');
+    const xml = old.attrs['xml'] as XmlElement;
+    const label = {
+      kind: 'element',
+      name: 'qti-label',
+      ns: xml.ns,
+      attributes: {},
+      children: [{ kind: 'text', value: 'Season' }],
+    };
+    t.editor.view.dispatch(
+      state.tr.setNodeMarkup(pos, undefined, {
+        ...old.attrs,
+        xml: { ...xml, children: [label, ...xml.children] },
+      }),
+    );
+    const node = t.editor.view.state.doc.nodeAt(pos);
+    if (!node) throw new Error('no dropdown');
+    const doc = activeDoc(t.runtime.store.getState());
+    if (!doc) throw new Error('no document');
+    t.view(<AlternativesBody sel={{ editor: t.editor, node, pos }} doc={doc} />);
+    expect(document.querySelector('[data-a11y-label]')?.textContent).toContain('the label');
+    fireEvent.click(t.control('catalog.section.addAlternative'));
+    t.change('catalog.alt.support', 'simplified-language-portions');
+    t.change('catalog.alt.text', 'Time of year');
+    t.press('ok');
+    const out = t.xml();
+    expect(out).toMatch(/<qti-label data-catalog-idref="[^"]+">Season</);
+    expect(await xsdErrors(out)).toEqual([]);
   });
 });

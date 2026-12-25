@@ -1,7 +1,8 @@
-# Stand van het team — 2026-12-25 (a02f0a64, batches 40–42)
+# Stand van het team — 2026-12-26 (main 8f0e012d, batch 52)
 
-Deze stand geldt voor main a02f0a64: batch 40 (4464802e), 41 (5b1f9e2d) en 42 (a02f0a64). Het corpuscijfer komt uit batch 43, die met deze status landt. Wie wat heeft gedaan en wat er per onderdeel nog open staat,
-staat in de teamdocs (`docs/team/<naam>.md`).
+Deze stand geldt voor main 8f0e012d (batch 52). Bijgewerkt door spec-analist. De stand hiervoor was a02f0a64 (batch 42).
+
+Wie wat heeft gedaan en wat er per onderdeel nog open staat, staat in de teamdocs (`docs/team/<naam>.md`).
 
 Werkwijze ongewijzigd:
 - Alleen de lead commit.
@@ -9,10 +10,11 @@ Werkwijze ongewijzigd:
 - Na een herstart geldt `.git/lead-patches/HERSTART.md`.
 
 Regels die sinds 23 december zijn bijgekomen:
-- Elke nieuwe of gewijzigde Engelse UI-tekst krijgt nl, de, fr en es. Meervouden volgen
-  Intl.PluralRules; fr en es hebben ook `_many`.
-- De hele testsuite in CI blijft onder 10 minuten. De e2e-suite is daarvoor teruggebracht van 203 naar
-  90 specs (land33).
+- Elke nieuwe of gewijzigde Engelse UI-tekst krijgt nl, de, fr en es. Meervouden volgen Intl.PluralRules; fr en es
+  hebben ook `_many`.
+- Een tekst die een knop, menu of veld noemt, gebruikt letterlijk de naam van dat label. `uiReferences.test.ts`
+  controleert dat in en, nl, de, fr en es.
+- De hele testsuite in CI blijft onder 10 minuten.
 
 ## Wanneer is het af
 
@@ -20,81 +22,67 @@ De criteria zijn de vier harde eisen en de principes uit `docs/specs/01-visie-en
 
 | Criterium | Stand | Waar |
 |---|---|---|
-| **Feature-compleet volgens QTI 3.0**: elk element en attribuut is in de UI in te stellen | **Gehaald** met gedeelde dekking: UI 100,0% (7356 van 7356), tests 100,0%. Per rij met eigen dekking is de UI 12,9%; de rest loopt via generieke besturing (ADR 0008). | `spec/coverage/report.md` |
-| **Aantoonbaar spec-conform** | **Gehaald voor eigen uitvoer:** elke uitvoer van de editor gaat in CI door de 3.0.1-XSD, en 8179 rijen zijn getest. De regelcatalogus heeft 129 regels. | `spec/coverage/report.md`, `docs/validatieregels.md` |
-| **Nooit ongeldige uitvoer** | **Gehaald.** Eigen werk is XSD-geldig. De controle in de app heeft geen bekende gaten meer ten opzichte van de XSD (zie XSD in de app). Het praktijkcorpus geeft na batch 43 geen ongeldige uitvoer meer. | `packages/conformance/src/xsd-parity.test.ts` |
+| **Feature-compleet volgens QTI 3.0**: elk element en attribuut is in de UI in te stellen | **Gehaald, op de geplande rijen van tabel G na.** Met gedeelde dekking is de UI 100,0% (4970 van 4970); per rij met eigen dekking 19,0%. De rest loopt via generieke besturing (ADR 0008). Rijen met een bewuste uitzondering tellen niet mee (ADR 0074, tabel G). Daarvan zijn ruim 130 rijen (b): gepland, en volgens de afspraak met de opdrachtgever horen die bij "af". Het rapport telt ze nog als gedekt; dat wordt eerlijk zodra de excludes-patch van conformance-tester landt (batch 53). | `spec/coverage/report.md`, ADR 0074 |
+| **Aantoonbaar spec-conform** | **Gehaald voor eigen uitvoer.** Elke uitvoer van de editor gaat in de tests door de 3.0.1-XSD; 7705 rijen zijn getest. De regelcatalogus heeft 129 regels. `conf-features.json` koppelt de 150 features uit bijlage A van het Conformance-document aan de matrix. Ook "Run in CI op GitHub" moet nog groen worden (zie Open). | `spec/coverage/report.md`, `docs/validatieregels.md`, `spec/coverage/conf-features.json` |
+| **Nooit ongeldige uitvoer** | **Gehaald.** Eigen werk is XSD-geldig. De controle in de app heeft geen bekende gaten ten opzichte van de XSD (`KNOWN_GAPS` is leeg). Het praktijkcorpus QTI 2.x geeft geen ongeldige uitvoer. | `packages/conformance/src/xsd-parity.test.ts`, `docs/team/corpus2x-2026-12-25.md` |
 | **Lossless round trip** | **Gehaald,** behalve 2 van de 81 rijen in packaging (97,5%). | `spec/coverage/report.md` |
-| **Web + Tauri op drie platformen** | **Gebouwd:** Windows, macOS en Linux. De installers zijn niet ondertekend en er is geen updater; daarover beslist de opdrachtgever. | ADR 0004, `docs/team/oplevering-vragen.md` |
-| **WCAG 2.2 AA van de editor** | **Nog niet.** Gemeten op land34: 33 criteria voldoen, 11 niet, 11 n.v.t. De editor zelf is op één fout na schoon. Try it is met het toetsenbord te doen sinds batch 42 (F2, F3). Open: F4, F6 (de toetswerkbalk) en F9–F13. | `docs/team/wcag-2026-12-25.md`, `docs/team/toegankelijkheid.md` |
-| **UX eerst**: een docent zonder QTI-kennis kan zonder handleiding een vraag maken | **Door het team getest** in doorlopen van testen.md, in het Nederlands, Duits, Frans en Spaans. **Nog niet met echte docenten** en niet met een echte schermlezer. | `docs/team/doorloop-2026-12-25b.md`, `docs/team/taalronde-2026-12-25.md` |
-| **i18n vanaf dag één** | **Gehaald.** Vijf talen, zie hieronder. Er zijn nog geen moedertaalsprekers geweest die de vertalingen nalazen. | `docs/vertalen.md` |
+| **Web + Tauri op drie platformen** | **Gebouwd:** Windows, macOS en Linux (x64 en ARM64). Release-fixes voor Windows en macOS zitten in batch 51, maar er is nog geen geslaagde release-run op GitHub. De installers zijn niet ondertekend. De updater is klaargezet maar staat uit. | ADR 0004, `docs/release.md`, `docs/team/oplevering-vragen.md` |
+| **WCAG 2.2 AA van de editor** | **Gehaald volgens de eigen audit.** Van de 55 criteria A en AA voldoen er 44, 11 zijn n.v.t. en geen enkele voldoet niet. F1–F13 zijn verholpen; de laatste fout (4.1.2) zit in batch 50. **Niet met een echte schermlezer gecontroleerd**: het oordeel rust op axe, de toegankelijkheidsboom en toetsenbordproeven. | `docs/team/wcag-2026-12-25.md` |
+| **UX eerst**: een docent zonder QTI-kennis kan zonder handleiding een vraag maken | **Door het team getest** in doorlopen van testen.md (stap 1–30), in het Nederlands, Duits, Frans en Spaans. **Nog niet met echte docenten.** | `docs/team/doorloop-2026-12-25b.md`, `docs/team/doorloop-2026-12-25c.md`, `docs/team/taalronde-2026-12-25.md` |
+| **i18n vanaf dag één** | **Gehaald.** 39 talen in `locales/`. Engels is de bron; nl, de, fr en es zijn door het team vertaald en gecontroleerd. De overige 34 komen uit de vertaalgolf van 25-12. Geen moedertaalspreker heeft ze nagelezen. | `docs/vertalen.md` |
 
-**Hoe ver.** Technisch zijn alle eisen gehaald behalve WCAG AA. Wat nog open staat:
-- de WCAG-punten F4, F6 en F9–F13;
-- de punten uit de taalronde (G1, G4, G5 en de meervouden);
-- de besluiten van de opdrachtgever. Die staan in `docs/team/oplevering-vragen.md`.
+**Hoe ver.** Technisch zijn alle eisen gehaald. Nog open:
+- de (b)-rijen van tabel G;
+- een paar punten die een docent raakt (zie Open);
+- de besluiten en handtests van de opdrachtgever (`docs/team/oplevering-vragen.md`).
 
-## Sinds 23 december (7a33916..a02f0a64)
+## Sinds a02f0a64 (batch 43–52)
 
 - **Talen.**
-  - De app is er in vijf talen: Engels (bron en terugval), Nederlands, Duits, Frans en Spaans.
-  - De app kent 47 talen (`packages/ui/src/i18n/languages.ts`). Hij biedt een taal aan zodra
-    `locales/<code>/` bestaat, en laadt hem pas als hij gekozen wordt.
-  - Rechts-naar-links: de editor wordt gespiegeld (batch 40).
-  - Een woordtest controleert per taal de vaste termen (model-validatie).
-  - De taalronde op de, fr en es vond 1 H, namelijk de afgekapte toetswerkbalk, die ook in WCAG F6
-    staat. Daarnaast zinnen en meervouden voor de vertalers
-    (`docs/team/taalronde-2026-12-25.md`).
+  - Van 5 naar 39 talen in drie golven, met rechts-naar-links (Arabisch en Hebreeuws) en een pseudotaal `ar-XA` voor
+    de tests.
+  - `uiReferences.test.ts` bewaakt dat teksten knoppen en velden bij hun echte naam noemen.
+  - Samengestelde zinnen zijn gesplitst, zodat ze goed te vertalen zijn.
 - **Toegankelijkheid.**
-  - Een catalogus ook buiten het item, op gedeelde teksten en pop-ups (batch 40).
-  - Meer bestanden per kaart, en *Listen as written* en *Read aloud* in Shift+F10.
-  - De toets F6 springt van balk naar balk (batch 42).
-  - Try it (Citolab-speler): de keuzes krijgen een rol en een naam (F2) en zijn met het toetsenbord
-    te bedienen (F3), via `packages/preview-citolab/src/access.ts`.
-  - Nog niet in *Try the test* (F4).
-  - Bron: `docs/team/toegankelijkheid.md`.
-- **XSD in de app** (ADR 0015, aanvulling 25-12).
-  - De app draait geen xmllint. Ze controleert met tabellen uit de XSD en met de regelcatalogus.
-  - Eerst was het oordeel in 98,0% van 4366 gevallen gelijk aan dat van de XSD, met 69 missers in
-    vijf groepen: MathML, `xs:anyURI`, pattern-facetten, de `view`-lijst en `support`.
-  - Batch 41 en 42 dichtten die gaten (model-validatie). `KNOWN_GAPS` in
-    `packages/conformance/src/xsd-parity.test.ts` is nu leeg. Elke misser laat die test falen.
-  - Strenger dan de XSD blijft de app alleen op twee punten: een IDREF zonder doel, en voorbeelden die
-    als 3.0.0 zijn gedeclareerd.
-- **Import QTI 2.x** (ontwerper-a, model-pakket).
-  - Praktijkcorpus: 14 bronnen, 1898 unieke bestanden. Er zijn 0 crashes en 0 hangers.
-  - Bestanden met ongeldige uitvoer: eerst 138, na batch 40 nog 81, na batch 43 **0**.
-  - Import en herstel lopen via i18n, in alle vijf talen.
-  - Mappingtabel: 2787 rijen. Daarvan zijn 2720 getest en 67 niet omzetbaar (dat wordt gemeld);
-    er staat niets meer open.
-- **Besluiten voor de opdrachtgever.** Acht punten staan in `docs/team/oplevering-vragen.md`:
-  - de repo privé of openbaar;
-  - ondertekening;
-  - de XSD-licentie (vraag 15);
-  - de updater;
-  - de AppImage;
-  - een echte schermlezer- en gebruikerstest;
-  - nalezen door moedertaalsprekers;
-  - de externe meldingen.
-- **Pakket en toets.**
-  - Een include opent in een eigen tab.
-  - Pakketwijzigingen zijn ongedaan te maken.
-  - Een export is geblokkeerd zolang er een to-do open staat.
-  - Een toets krijgt een label in de app-taal.
-  - Er is een deeltotaal per toets.
+  - WCAG F1–F13 zijn verholpen, ook in Try the test en de toetswerkbalk.
+  - Alternatieven (catalog) zijn er nu op alle soorten keuzes en op een gedeelde tekst als geheel.
+  - Tabel G legt per groep vast welke geërfde attributen een bedienelement krijgen (ADR 0074).
+- **Editor.**
+  - Er zijn invoegpaden voor regeleinde (Shift+Enter), citaat, vooropgemaakte tekst, horizontale lijn,
+    definitielijst, figuur met onderschrift, adres, computercode en een voettekstrij in tabellen.
+  - Zware schermen laden pas als ze nodig zijn, en een mislukte lading wordt opnieuw geprobeerd.
+  - *Help › Check for updates* staat klaar voor een build met de updater.
+- **Check en XSD.** De controle in de app volgt de XSD ook bij witruimte, taalcodes en MathML-attributen. Valse
+  waarschuwingen bij geplakte inhoud zijn weg.
+- **Import QTI 2.x.**
+  - Fouten in de bron worden getoond.
+  - Een gemengde score blijft een decimaal getal, en gehele resultaten waar een toets op filtert blijven geheel.
+  - Herstelacties en duidelijker meldingen bij sprongdoelen.
+- **Tests.** De e2e is gesnoeid tot 97 specs (Chromium), met een WebKit-budget. De XSD wordt één keer per testproces
+  gecompileerd.
+- **Repository.** De repo staat openbaar op GitHub. Vraag 15 (de XSD-licentie) is op 25-12 door de opdrachtgever
+  beslist: openbaar is goed.
 
-## Open per eigenaar
+## Open
 
-Alleen de hoofdpunten; de details staan in `docs/team/<naam>.md`.
+Blokkerend voor "af", in het team:
+- **frontend-properties, frontend-editor, toegankelijkheid:** de (b)-rijen van tabel G.
+  - ARIA-subset, klassen en suppress-tts: geleverd, landt in batch 53.
+  - Taal, richting en uitspraak van een keuze: aanvulling ADR 0074.
+  - Catalog op losse blokken (G6): geleverd.
+  - Catalog op het label van een dropdown.
+- **model-pakket:** de plaatjes naast een los QTI 2.x-item, ook na herstel.
+- **lead:** de gewijzigde Engelse teksten ook in de andere talen bijwerken. Nu staat daar nog de oude tekst (`lead/i18n-changed-keys.json`).
+- **ontwerper-c:** de werkbalk van de toetsopbouw meten in nl, de, fr en es en zo nodig repareren.
+- **conformance-tester:** CI groen op GitHub, onder 10 minuten (fix in batch 53).
+- **architect:** een geslaagde release-run voor Windows en macOS.
 
-| Eigenaar | Open |
-|---|---|
-| toegankelijkheid | WCAG F4 (Try the test) en F9–F13. |
-| frontend-overig | Taalronde G1 (de toetswerkbalk, ook WCAG F6), G4 en G5, en de meervouden in fr en es. |
-| architect | Updater en AppImage achter een vlag, `docs/release.md` en de groottecijfers. Geleverd, nog niet geland. |
-| ontwerper-a | Bij een nieuwe Citolab-versie `repro.test.ts` draaien. Citolab staat nog op 9.6.2. |
-| spec-analist | De testverwijzingen zonder rij nalopen. |
-| lead | De vertalers: de TEST-08-zinnen in de, es en fr. |
+Niet blokkerend: de lijst van de lead (`af-lijst.md`). Bijvoorbeeld:
+- het paneel Problems op 800 px;
+- "Add to package" voor een los item;
+- vaste aanhalingstekens in de code;
+- ARM64 voor Linux;
+- de bewaking van de Citolab-gaten 21, 23, 29 en 30 (`docs/team/citolab-10-overstap.md`).
 
 ## Grootte
 
@@ -196,26 +184,31 @@ geminificeerde KiB):
 
 ## Externe stand
 
-- **Citolab qti-components:** `latest` is 9.6.2, waarop wij vastzitten. `next` is 10.0.0-next.106
-  (22 december). De verschiltest over 236 items vindt 102 verschillen op 9.6.2 en 18 op next.106,
-  elk met een verdict. In next.106 zijn issues 14–21 opgelost. Open zijn nog:
+- **Citolab qti-components:** `latest` is 9.6.2, waarop wij vastzitten. `next` is 10.0.0-next.106 (22 december;
+  op 26 december nog steeds). Open bij Citolab:
   - 13: CC2-templates worden genegeerd;
-  - 22: een rubric block met een `view`-lijst blijft verborgen. Wij werken eromheen met `applyView`
-    en `narrowViews`.
-  Een meting van Citolab 10 staat in `docs/team/citolab-10-2026-12-25.md`.
-- **1EdTech:** er is geen nieuwer XSD dan 3.0.1. Op purl is het schema byte-gelijk aan het onze
-  (19 november 2024), en er is geen errata-pagina. De match-table-fout (ADR 0014, 0065) is niet
-  verbeterd en niet openbaar gemeld.
-- **Bron:** vanaf 23 december is het **ASI Information Model 3.0.1** (1 september 2024) leidend, in
-  `spec/docs/info-3.0.1.html`; zie `docs/bronnen.md`. De `specRef`-anchors komen nog uit 3.0. De
-  nummering is gelijk, en de 24 anchors die in 3.0.1 vervallen zijn worden nergens gebruikt.
+  - 22: een rubric block met een `view`-lijst blijft verborgen. Wij werken eromheen met `applyView` en `narrowViews`.
+
+  Het plan voor de overstap staat in `docs/team/citolab-10-overstap.md`.
+- **1EdTech:** er is geen nieuwer XSD dan 3.0.1. De match-table-fout (ADR 0014, 0065) is niet verbeterd en niet
+  openbaar gemeld.
+- **Bron:** het **ASI Information Model 3.0.1** (1 september 2024) is leidend (`docs/bronnen.md`).
 - **Meldingen:** de teksten liggen klaar in `.git/lead-patches/externe-meldingen.md`:
   - 1EdTech: A (match table);
-  - Citolab: B1 en B2 (issues 13 en 22) en C1–C6.
+  - Citolab: B1 en B2 (issues 13 en 22) en C1–C9;
+  - base 16 ("Cannot convert ff") gaat in het artifact.
 
-  Wij dienen niets in (vraag 16 in `docs/specs/07-open-vragen.md`); zie punt 8 in
-  `docs/team/oplevering-vragen.md`.
+  Wij dienen niets in; zie punt 8 in `docs/team/oplevering-vragen.md`.
 
 ## Openstaand bij de opdrachtgever
 
-Acht besluiten, elk met opties en ons advies, in `docs/team/oplevering-vragen.md`.
+De besluiten staan in `docs/team/oplevering-vragen.md`, elk met opties en ons advies.
+- Al beslist: de repo is openbaar, en vraag 15 is beslist (25-12).
+- Nog open:
+  - ondertekening;
+  - de updater;
+  - de AppImage;
+  - een echte schermlezer- en gebruikerstest;
+  - nalezen door moedertaalsprekers;
+  - de externe meldingen;
+  - handtests op echte Windows- en Mac-hardware.

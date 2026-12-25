@@ -154,4 +154,20 @@ describe('Position object Properties set the XML', () => {
     expect(t.xml()).toMatch(/<qti-position-object-interaction[^>]* label="The pot"/);
     expect(t.xml()).not.toMatch(/<qti-position-object-stage[^>]* id="obj-1"/);
   });
+
+  it('[conf§3.3] the position object takes the ARIA subset (ADR 0074 G5)', () => {
+    const t = setup();
+    const own = '[data-attributes-of="qti-position-object-interaction"]';
+    const values = {
+      'aria-label': 'The pot',
+      'aria-labelledby': 'heading',
+      'aria-describedby': 'note',
+      'aria-hidden': 'false',
+      'aria-live': 'polite',
+      role: 'group',
+    };
+    for (const [name, value] of Object.entries(values)) t.change(`page.attr.${name}`, value, own);
+    const tag = /<qti-position-object-interaction [^>]*>/.exec(t.xml())?.[0] ?? '';
+    for (const [name, value] of Object.entries(values)) expect(tag).toContain(`${name}="${value}"`);
+  });
 });

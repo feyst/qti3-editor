@@ -660,3 +660,67 @@ interface Baseline {
 
 const BASELINE_COMMENT =
   'Tests about QTI (a qti- name or XSD in the test name or a describe around it) that name no spec paragraph. exceptions: tests of our tooling, not of spec behaviour, each with its reason; they stay. tests: debt from before the check; the list only gets shorter. Add the paragraph to the test or its describe and remove the line, or run UPDATE_SPEC_REF_BASELINE=1. See spec-refs.ts.';
+
+describe('exceptions and excluded elements (ADR 0008, ADR 0074)', () => {
+  const coverage = {
+    declaredIn: 'ARIA',
+    attribute: 'role',
+    uiLocation: 'panel.aria',
+    tests: ['t-aria'],
+    excludes: ['em'],
+  };
+  const matrix = (exception: MatrixRow['exception']): Matrix => ({
+    ...synthetic,
+    shared: [coverage],
+    rows: [
+      row({ id: 'p', element: 'p', declaredIn: 'ARIA', attribute: 'role' }),
+      row({
+        id: 'em',
+        element: 'em',
+        declaredIn: 'ARIA',
+        attribute: 'role',
+        exception: exception ?? null,
+      }),
+    ],
+  });
+  const pending = { adr: '0074', scope: 'ui', reason: 'later', pending: true } as const;
+
+  it('an excluded element gets no UI location or test from the shared coverage', () => {
+    const r = computeCoverage(matrix(null), []);
+    expect(r.overall).toMatchObject({ total: 2, uiExempt: 0, withUi: 1, withTests: 1 });
+    expect(thresholdViolations(r, { minUi: 100, minTests: 100 })).not.toEqual([]);
+  });
+
+  it('a pending row is not counted, does not fail and is listed as open', () => {
+    const r = computeCoverage(matrix(pending), refs(['em', 't-round-trip']));
+    expect(r.overall).toMatchObject({ total: 2, uiExempt: 1, withUi: 1, withTests: 2 });
+    expect(thresholdViolations(r, { minUi: 100, minTests: 100 })).toEqual([]);
+    expect(r.pending).toEqual([{ element: 'em', attributes: ['role'] }]);
+    expect(renderReport(r)).toContain('- ADR 0074, scope ui, still to be built: 1 row(s). later');
+    expect(renderReport(r)).toContain('**UI 50.0% (1/2)**; 1 rows have an exception');
+  });
+
+  it('the real matrix: `excludes` and the ADR 0074 rows agree', () => {
+    const real = loadMatrix();
+    const excluded = new Map(
+      real.shared.map((s) => [`${s.declaredIn}|${s.attribute}`, new Set(s.excludes)]),
+    );
+    const isExcluded = (r: MatrixRow): boolean =>
+      excluded.get(`${r.declaredIn ?? ''}|${r.attribute ?? ''}`)?.has(r.element ?? '') ?? false;
+    const has0074 = (r: MatrixRow): boolean => r.exception?.adr === '0074';
+    expect(real.rows.filter((r) => has0074(r) && !isExcluded(r)).map((r) => r.id)).toEqual([]);
+    // No double bookkeeping: once a row is built, its element leaves `excludes`.
+    const excepted = new Set(
+      real.rows
+        .filter(has0074)
+        .map((r) => `${r.declaredIn ?? ''}|${r.attribute ?? ''}|${r.element ?? ''}`),
+    );
+    expect(
+      real.shared.flatMap((s) =>
+        (s.excludes ?? [])
+          .map((element) => `${s.declaredIn}|${s.attribute}|${element}`)
+          .filter((key) => !excepted.has(key)),
+      ),
+    ).toEqual([]);
+  });
+});

@@ -13,6 +13,7 @@ import {
   decisionOf,
   decisionText,
   kindText,
+  namedText,
   linksSummary,
   minutes,
   ruleFormula,
@@ -1052,7 +1053,7 @@ function RuleProperties({ doc, rule }: { doc: Doc; rule: testOutline.RuleInfo })
           <code>{ruleFormula(rule)}</code>
         </p>
         <p className="qe-to-note">
-          {tt('props.ruleOwner')}: {kindText(rule.ownerKind)} {ownerTitle}
+          {tt('props.ruleOwner')}: {namedText(rule.ownerKind, ownerTitle)}
         </p>
         {run ? (
           <p>{tt('rule.lastTry', { result: decisionText(rule.kind, decisionOf(run, rule)) })}</p>

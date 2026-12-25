@@ -44,7 +44,10 @@ export function labelOf(xml: XmlElement): { text: string; simple: boolean } {
 export function setLabel(xml: XmlElement, text: string): XmlElement {
   const rest = xml.children.filter((c) => !(c.kind === 'element' && c.name === 'qti-label'));
   if (text.trim() === '') return withChildren(xml, rest);
-  const label = withText(createElement('qti-label' as 'qti-inline-choice', {} as never, []), text);
+  // What the label already says about itself (its alternatives, its language) stays.
+  const old = elementsOf(xml, 'qti-label')[0];
+  const fresh = createElement('qti-label' as 'qti-inline-choice', {} as never, []);
+  const label = withText({ ...fresh, attributes: { ...old?.attributes } }, text);
   return withChildren(xml, [label, ...rest]);
 }
 

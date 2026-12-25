@@ -110,3 +110,24 @@ describe('[asi-3.0.1:qti-item-body] lexical types of attributes: whitespace and 
     expect(found('<p><img src="http://u:p@h:2147483647/a.png" alt="a"/></p>')).toEqual([]);
   });
 });
+
+describe('[asi-3.0.1:qti-upload-interaction] the items of a list attribute have their pattern', () => {
+  const upload = (type: string): string[] =>
+    found(`<qti-upload-interaction response-identifier="RESPONSE" type="${type}"/>`);
+
+  it.each(['pdf', 'application/pdf image', 'é/pdf', 'a/b;q=1'])('not a media type: %s', (type) => {
+    expect(upload(type)).toEqual(['invalid-pattern']);
+  });
+  it.each(['application/pdf', 'application/pdf  image/svg+xml'])('media types: %s', (type) => {
+    expect(upload(type)).toEqual([]);
+  });
+});
+
+// An extension adds its wildcard to that of its base (XML Schema Part 1, §3.4.2).
+describe('[asi-3.0.1:qti-custom-interaction] unknown attributes follow both wildcards', () => {
+  it('takes a data attribute: the base type admits any namespace', () => {
+    expect(
+      found('<qti-custom-interaction response-identifier="RESPONSE" data-x="1"/>', ''),
+    ).not.toContain('unknown-attribute');
+  });
+});

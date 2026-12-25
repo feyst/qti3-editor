@@ -13,7 +13,7 @@ import {
 } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { PropertySection } from '@qti3-editor/ui';
-import type { Node as PMNode } from '@tiptap/pm/model';
+import type { Mark, Node as PMNode } from '@tiptap/pm/model';
 import { useState, type ReactNode } from 'react';
 import type { ControlId } from '../controls';
 import { editorT } from '../editorTexts';
@@ -482,7 +482,7 @@ const labelOfNode = (node: PMNode): string => {
 };
 
 /** The rows of one object; a new object (another `key`) starts with no errors. */
-function AttributeRows({
+export function AttributeRows({
   object,
   write,
   covered,
@@ -723,6 +723,26 @@ export function OwnAttributesOf({
   );
 }
 
+/** Writes a change of the mark at the cursor on the whole stretch of the paragraph that has it. */
+export function writeMark(editor: PageEditor, mark: Mark, patch: Record<string, unknown>): void {
+  const here = editor.view.state.selection.$from;
+  const start = here.start();
+  // The pieces of text with this mark that touch each other (other marks cut the stretch up).
+  const runs: { from: number; to: number }[] = [];
+  here.parent.forEach((child, offset) => {
+    if (!mark.isInSet(child.marks)) return;
+    const from = start + offset;
+    const last = runs.at(-1);
+    if (last?.to === from) last.to += child.nodeSize;
+    else runs.push({ from, to: from + child.nodeSize });
+  });
+  const run = runs.find((r) => r.from <= here.pos && r.to >= here.pos);
+  if (!run) return;
+  const tr = editor.view.state.tr.removeMark(run.from, run.to, mark.type);
+  tr.addMark(run.from, run.to, mark.type.create({ ...mark.attrs, ...patch }));
+  editor.view.dispatch(tr);
+}
+
 const DIRECTION_MARKS: ReadonlySet<string> = new Set(['bdi', 'bdo']);
 
 /**
@@ -753,23 +773,7 @@ export function MarkAttributes({ editor }: { editor: PageEditor }) {
         ownOnly={!withDirection}
         covered={(name) => name !== 'dir'}
         write={(patch) => {
-          const here = editor.view.state.selection.$from;
-          const parent = here.parent;
-          const start = here.start();
-          // The stretch of the paragraph that has this mark, around the caret.
-          let from = here.pos;
-          let to = here.pos;
-          parent.forEach((child, offset) => {
-            const a = start + offset;
-            const b = a + child.nodeSize;
-            if (mark.isInSet(child.marks) && a <= here.pos && b >= here.pos) {
-              from = a;
-              to = b;
-            }
-          });
-          const tr = editor.view.state.tr.removeMark(from, to, mark.type);
-          tr.addMark(from, to, mark.type.create({ ...mark.attrs, ...patch }));
-          editor.view.dispatch(tr);
+          writeMark(editor, mark, patch);
         }}
       />
     </PropertySection>

@@ -32,6 +32,8 @@ export interface AttributeInfo {
   /** Inclusive limits of a numeric attribute (`minInclusive`, `maxInclusive`, positiveInteger = 1, ...). */
   readonly min?: number;
   readonly max?: number;
+  /** XSD patterns of the items of a list attribute: each item must match one of them. */
+  readonly itemPattern?: readonly string[];
   /** XSD patterns of a string attribute: the value must match one of them (anchored). */
   readonly pattern?: readonly string[];
   /** xs:ID (unique in the file), xs:IDREF or xs:IDREFS (must match an ID in the file). */
@@ -6366,7 +6368,15 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
   UploadInteractionDType: {
     base: 'BasePromptInteractionDType',
     mixed: false,
-    attributes: { type: { kind: 'list', itemKind: 'string' } },
+    attributes: {
+      type: {
+        kind: 'list',
+        itemKind: 'string',
+        itemPattern: [
+          '[\\p{IsBasicLatin}-[()<>@,;:\\\\"/\\[\\]?=]]+/[\\p{IsBasicLatin}-[()<>@,;:\\\\"/\\[\\]?=]]+',
+        ],
+      },
+    },
     content: 'p166',
     anyAttribute: true,
   },

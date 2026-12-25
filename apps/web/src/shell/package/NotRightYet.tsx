@@ -2,6 +2,7 @@ import { IconCheck, IconError, IconNote, IconWarning } from '@qti3-editor/ui';
 import { cp } from '@qti3-editor/qti-model';
 import { useMemo, useState } from 'react';
 import { useShellState } from '../context';
+import { editorT } from '../editorTexts';
 import type { Attention, AttentionGroup, AttentionList, Fix } from './attention';
 import { baseName, extOf, isMediaFile, isPictureFile, type PackageIndex } from './lines';
 import { usePackageStore } from './state';
@@ -172,6 +173,7 @@ function Entry({
   onFix,
   onUseFile,
   onSetLanguages,
+  onShowInXml,
 }: {
   entry: Attention;
   pkg: cp.QtiPackage;
@@ -180,6 +182,7 @@ function Entry({
   onFix: (fix: Fix) => void;
   onUseFile: (fix: Extract<Fix, { id: 'useFile' }>, target: string) => void;
   onSetLanguages: (fix: SetLanguagesFix, language: string) => void;
+  onShowInXml?: ((entry: Attention) => void) | undefined;
 }) {
   const current = usePackageStore((s) => s.list.cursor === entry.key);
   const qn = useShellState((s) => s.showQtiNames);
@@ -290,6 +293,18 @@ function Entry({
         {entry.fixes.some((f) => f.id === 'keepStray') ? (
           <span className="qe-to-note">{pk('fix.keepStray.note')}</span>
         ) : null}
+        {onShowInXml && showsInXml(entry, index) ? (
+          <button
+            type="button"
+            className="qe-btn"
+            data-show-xml={entry.rule}
+            onClick={() => {
+              onShowInXml(entry);
+            }}
+          >
+            {editorT('marginView.showInXml')}
+          </button>
+        ) : null}
       </span>
     </li>
   );
@@ -336,6 +351,16 @@ function languageNote(pkg: cp.QtiPackage, entry: Attention): string {
   });
 }
 
+/**
+ * Whether a report has *Show in XML view*: it sits in a question, a test or a shared text, the files
+ * that open from this list with an XML view (ADR 0059). A report in the manifest has none.
+ */
+export function showsInXml(entry: Attention, index: PackageIndex): boolean {
+  if (!entry.source || entry.inXmlOf === undefined) return false;
+  const kind = index.byPath.get(entry.inXmlOf)?.kind;
+  return kind === 'item' || kind === 'test' || kind === 'stimulus';
+}
+
 function Group({
   group,
   pkg,
@@ -344,6 +369,7 @@ function Group({
   onUseFile,
   onSetLanguages,
   onOpen,
+  onShowInXml,
 }: {
   group: AttentionGroup;
   pkg: cp.QtiPackage;
@@ -352,6 +378,7 @@ function Group({
   onUseFile: (fix: Extract<Fix, { id: 'useFile' }>, target: string) => void;
   onSetLanguages: (fix: SetLanguagesFix, language: string) => void;
   onOpen: (path: string) => void;
+  onShowInXml?: ((entry: Attention) => void) | undefined;
 }) {
   const doc = group.path ? index.byPath.get(group.path) : undefined;
   const openable = doc?.kind === 'item' || doc?.kind === 'test';
@@ -391,6 +418,7 @@ function Group({
             onFix={onFix}
             onUseFile={onUseFile}
             onSetLanguages={onSetLanguages}
+            onShowInXml={onShowInXml}
           />
         ))}
       </ul>
@@ -410,6 +438,7 @@ export function NotRightYet({
   onUseFile,
   onSetLanguages,
   onOpen,
+  onShowInXml,
 }: {
   list: AttentionList;
   pkg: cp.QtiPackage;
@@ -418,6 +447,8 @@ export function NotRightYet({
   onUseFile: (fix: Extract<Fix, { id: 'useFile' }>, target: string) => void;
   onSetLanguages: (fix: SetLanguagesFix, language: string) => void;
   onOpen: (path: string) => void;
+  /** *Show in XML view* of a report in a question, test or shared text. */
+  onShowInXml?: (entry: Attention) => void;
 }) {
   // Every line of the list below counts, a note and a to-do too.
   const n = list.flat.length;
@@ -450,6 +481,7 @@ export function NotRightYet({
                 onUseFile={onUseFile}
                 onSetLanguages={onSetLanguages}
                 onOpen={onOpen}
+                onShowInXml={onShowInXml}
               />
             ))}
           </ul>

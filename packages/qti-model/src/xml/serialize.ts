@@ -204,7 +204,8 @@ function writeChild(
       writeElement(c, scope, out, indent, depth, pretty, extra);
       break;
     case 'text':
-      if (c.cdata && !c.value.includes(']]>')) out.push(`<![CDATA[${c.value}]]>`);
+      // A CDATA section cannot write a carriage return: it reads back as a line feed (XML 1.0, 2.11).
+      if (c.cdata && !/]]>|\r/.test(c.value)) out.push(`<![CDATA[${c.value}]]>`);
       else out.push(escapeText(c.value));
       break;
     default:

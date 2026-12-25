@@ -21,6 +21,19 @@ export interface BesideFiles {
 const MAX_FILES = 200;
 
 /**
+ * The same, for a recovery copy of a loose `.xml`: the copy says which of its files were next to it
+ * and which were not there. They come from the copy, so they are there even when the disk changed.
+ */
+export function restoredBeside(restored: OpenedPackage): BesideFiles | null {
+  const { beside = [], missing = [] } = restored.tabs ?? {};
+  if (beside.length === 0 && missing.length === 0) return null;
+  const found = new Map<string, Uint8Array>();
+  for (const file of restored.data.files)
+    if (beside.includes(file.path)) found.set(file.path, file.bytes);
+  return { found, missing: new Set(missing) };
+}
+
+/**
  * What is next to the one `.xml` of `opened`: `null` when it is not one `.xml` (a package, a
  * folder). Without a platform reader the sets are empty: nothing is known.
  */

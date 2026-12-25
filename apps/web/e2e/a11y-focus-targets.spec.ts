@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { insertChoice, newItem, openApp, press, sheet } from './helpers';
+import { axeOn, insertChoice, newItem, openApp, press, sheet } from './helpers';
 
 const regionOf = (page: import('@playwright/test').Page) =>
   page.evaluate(() => {
@@ -57,6 +57,55 @@ test('2.4.3 Focus Order, 2.1.2 No Keyboard Trap, 2.4.2 Page Titled and 2.5.8 Tar
           }),
       )
       .toBe(true);
+  });
+  await test.step('a large picture scrolls in the element that has the focus (2.1.1)', async () => {
+    await page.getByRole('button', { name: 'Insert question' }).click();
+    await page.getByRole('menuitem', { name: 'Click areas on a picture' }).click();
+    const dialog = page.getByRole('dialog');
+    const picture = '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200"/>';
+    await page
+      .locator('[data-control-id="graphic.dialog.file"]')
+      .setInputFiles({ name: 'map.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(picture) });
+    await expect(page.locator('[data-control-id="graphic.dialog.src"]')).toHaveValue(/^images\//);
+    await page.locator('[data-control-id="graphic.dialog.alt"]').fill('A map');
+    await page.locator('[data-control-id="graphic.dialog.width"]').fill('1600');
+    await page.locator('[data-control-id="graphic.dialog.height"]').fill('1200');
+    await dialog.getByRole('button', { name: 'Insert' }).click();
+    const stage = page.locator('[data-canvas-stage]');
+    await expect(stage.locator('svg')).toBeVisible();
+    const axe = await axeOn(page).withRules(['scrollable-region-focusable']).analyze();
+    expect(axe.violations).toEqual([]);
+    expect(await stage.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+  });
+  await test.step('the resize bars do not lie over a panel (2.5.8)', async () => {
+    const covered = await page.evaluate(() =>
+      [...document.querySelectorAll('.qe-splitter')].flatMap((bar) => {
+        const b = bar.getBoundingClientRect();
+        const panel = bar.parentElement as HTMLElement;
+        return [...panel.querySelectorAll('button, input, select, textarea, a, [role="tab"]')]
+          .filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.width > 0 && r.left < b.right - 0.5 && r.right > b.left + 0.5;
+          })
+          .map((e) => e.outerHTML.slice(0, 80));
+      }),
+    );
+    expect(covered).toEqual([]);
+    // Nothing of the panel reaches under the bar, also not text or a scrollbar.
+    const gaps = await page.evaluate(() =>
+      [...document.querySelectorAll('.qe-splitter')].map((bar) => {
+        const b = bar.getBoundingClientRect();
+        const panel = bar.parentElement as HTMLElement;
+        const style = getComputedStyle(panel);
+        const r = panel.getBoundingClientRect();
+        const content = {
+          left: r.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
+          right: r.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight),
+        };
+        return Math.min(b.right, content.right) - Math.max(b.left, content.left);
+      }),
+    );
+    for (const overlap of gaps) expect(overlap).toBeLessThanOrEqual(1);
   });
   await test.step('the window title names the item and the view', async () => {
     await expect(page).toHaveTitle(/^.+ - Page - QTI 3 Editor$/);

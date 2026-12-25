@@ -50,7 +50,8 @@ Save of an unsaved document and File > Save as folder… open the native dialog 
 hook (that exists only in the memory platform of the e2e build). The dialogs are therefore driven like a
 user does it: `xdotool` focuses the GTK file chooser, Ctrl+L, the path, Return. The folder chooser starts in
 "Recent", where it cannot enter a typed folder, so the test clicks "Home" in its sidebar first. Set
-`QTI3_SMOKE_ONLY=name,name` to run some scenarios.
+`QTI3_SMOKE_ONLY=name,name` to run some scenarios, or `QTI3_SMOKE_SHARD=k/n` to run part `k` of `n` (CI runs
+three parts as jobs side by side).
 
 ## Run it locally
 
@@ -64,7 +65,7 @@ export QTI3_SMOKE_TOOLS=/some/folder          # default: apps/desktop/smoke/.too
 # the app (debug build, no installer)
 pnpm --filter @qti3-editor/desktop exec tauri build --debug --no-bundle
 
-# the test (about 8 minutes)
+# the test (about 12 minutes; about 5 per shard of three)
 xvfb-run -a pnpm --filter @qti3-editor/desktop smoke
 ```
 

@@ -306,3 +306,42 @@ XML bewerken werkt ook buiten een vraag (info§4.3 gedeelde tekst, info§7 toets
 - **Eén undo-stap.** Toets: één `commit` in de geschiedenis van de toets. Gedeelde tekst: één
   stap van haar pagina met een journaalmarkering (ADR 0062 §2c), zodat Ctrl+Z ook het bestand
   (titel, taal en wat niet in de tekst staat) terugzet.
+
+## Aanvulling 2026-12-26: *Show in XML view* bij een pakketmelding
+
+**Context.** Een regel van "Not right yet" op de pakbon had geen knop naar de XML. In de
+Problems-lijst van een toets (`TestProblems`) en in de kantlijn van een vraag is die knop er wel.
+De lead vroeg om die knop bij de pakketmeldingen (PKG-03, PKG-05). Daarbij spelen twee dingen.
+Een pakketregel meldt soms in het manifest en soms in een vraag of toets. Bij PKG-03 hangt de
+melding van een ontbrekende dependency aan het `img` van de vraag, maar die van een
+`identifierref` naar niets hangt aan het manifest. Beide staan op de pakbon onder dezelfde
+vraag. Verder kent de XML-check van de view (`checkXmlEdit`) de pakketregels niet: hij vindt de
+plek dus niet in zijn eigen lijst.
+
+**Opties.**
+
+1. De knop in `PackageProblemsNote` (het Problems-paneel bij de pakbon), met een eigen lijst van
+   de meldingen.
+2. De knop op de regel zelf in "Not right yet".
+3. Ook het manifest een XML-view geven.
+
+**Keuze: 2.**
+
+- De meldingen staan al in "Not right yet". Een tweede lijst in het paneel zou dezelfde
+  meldingen herhalen. `PackageProblemsNote` blijft daarom het aantal en de knop naar de pakbon.
+- Een regel krijgt de knop alleen als de melding in een vraag, toets of gedeelde tekst zit. Dat
+  zegt `Attention.inXmlOf`, dat uit `CheckupProblem.documentPath` komt; bij het manifest is het
+  leeg. Het manifest krijgt geen XML-view: rij 7 hierboven blijft staan (pakketniveau, ADR 0051).
+- De knop opent het bestand en zet de cursor op het element of attribuut. Daarvoor krijgt
+  `checkXmlEdit` de optie `locate` (een `ModelPath`) en geeft het `located` terug. Dat is
+  dezelfde plaatsbepaling die de check voor zijn eigen problemen gebruikt.
+- PKG-05 (een onveilig pad, een tweede manifest) gaat over bestanden die niet zijn ingelezen.
+  Daar is geen XML, dus ook geen knop. PKG-05 `doctype` zit in een vraag en krijgt de knop wel.
+
+**Getest.**
+- `apps/web/src/shell/package/showInXml.test.tsx`: een melding in een vraag heeft de knop, een
+  melding in het manifest niet.
+- `packages/qti-model/test/validation/xml-edit.test.ts`: `locate` op een attribuut, op een
+  element en op een plek die er niet is.
+- `apps/web/e2e/package-list.spec.ts`: een klik opent q3 in de XML-view, met de cursor op de
+  regel met het plaatje.

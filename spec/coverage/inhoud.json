@@ -1821,16 +1821,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -4025,16 +4021,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -6161,16 +6153,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -15719,16 +15707,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -22047,16 +22031,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -29878,16 +29858,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -32020,16 +31996,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -41774,16 +41746,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -43865,16 +43833,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.8#DataCharacteristic_BaseSequenceXBase.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 inside the element › Alternatives",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-elements.test.ts::alternatives on other elements of the page (conf§3.3, I-14) > [conf§3.3 | info§5.26] %s: the reference is written on the element, XSD-valid, counted and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G6: catalog op dit blok, zoals op de andere blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -49346,16 +49310,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -69398,16 +69358,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.8#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Selected element: Shift+F10 › Alternatives",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-elements.test.ts::alternatives on other elements of the page (conf§3.3, I-14) > [conf§3.3 | info§5.26] %s: the reference is written on the element, XSD-valid, counted and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G6: catalog op dit blok, zoals op de andere blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -71294,16 +71250,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -75377,16 +75329,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -90789,16 +90737,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.8#DataCharacteristic_BaseSequenceXBase.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Selected element: Shift+F10 › Alternatives",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-elements.test.ts::alternatives on other elements of the page (conf§3.3, I-14) > [conf§3.3 | info§5.26] %s: the reference is written on the element, XSD-valid, counted and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G6: catalog op dit blok, zoals op de andere blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -92711,16 +92655,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -107032,16 +106972,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -110981,16 +110917,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -113631,16 +113563,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.1#DataCharacteristic_ARIABase.Attr_role",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › role",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [conf§3.3] a span takes the ARIA subset"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: de A-2a-subset op een span om woorden, via de woordingang (Shift+F10).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -113694,16 +113622,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [conf§3.3] a span takes the ARIA subset"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: de A-2a-subset op een span om woorden, via de woordingang (Shift+F10).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -113757,16 +113681,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [conf§3.3] a span takes the ARIA subset"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: de A-2a-subset op een span om woorden, via de woordingang (Shift+F10).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -113789,16 +113709,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [conf§3.3] a span takes the ARIA subset"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: de A-2a-subset op een span om woorden, via de woordingang (Shift+F10).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -113861,16 +113777,12 @@
       "default": "off",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.8#DataCharacteristic_ARIABase.Attr_aria-live",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › aria-live",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [conf§3.3] a span takes the ARIA subset"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: de A-2a-subset op een span om woorden, via de woordingang (Shift+F10).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -113959,16 +113871,12 @@
       "default": "false",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [conf§3.3] a span takes the ARIA subset"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: de A-2a-subset op een span om woorden, via de woordingang (Shift+F10).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -115208,16 +115116,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -117331,16 +117235,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -119473,16 +119373,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -123321,16 +123217,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -140113,16 +140005,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"
@@ -144021,16 +143909,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes of the formatting › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/MarkShared.test.tsx::[info§2.3] the attributes of inline formatting: UI to XML > [vocab§1.1.6.1] a style name on %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G1: vocab-klassen (qti-visually-hidden, qti-hidden) op woorden; Format › Style classes werkt nu alleen op blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0019"

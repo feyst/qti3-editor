@@ -148,3 +148,14 @@ describe('the Spanish words for a teacher (walkthrough 2026-12-25)', () => {
     expect(es['page.props.table.borderedHint']).not.toMatch(/qti-|clase|vocabulario/i);
   });
 });
+
+// The name of a question has no article in these languages, so it stands behind a colon.
+describe('the name of the points table of a question', () => {
+  it.each(['nl', 'de', 'fr', 'es'])(
+    '[asi-3.0.1:qti-mapping] %s puts the question behind a colon, not in the middle of the sentence',
+    (code) => {
+      const text = translations.get(code)?.get('editor')?.['scoringView.points.howOf'];
+      expect(text).toMatch(/: \{\{q\}\}$/);
+    },
+  );
+});

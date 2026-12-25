@@ -82,7 +82,7 @@ export function EditXmlDialog({ docId, path }: { docId: string; path?: ModelPath
   }, [controller, store]);
 
   const check = useCallback(
-    (text: string) => {
+    (text: string, locate?: validation.ModelPath) => {
       const from = source();
       const current = from?.current();
       if (!current) return null;
@@ -90,6 +90,7 @@ export function EditXmlDialog({ docId, path }: { docId: string; path?: ModelPath
       return validation.checkXmlEdit(current, text, {
         ...(path ? { target: path } : {}),
         ...(baseline ? { baseline } : {}),
+        ...(locate ? { locate } : {}),
       });
     },
     [source, path],
@@ -187,7 +188,7 @@ export function EditXmlDialog({ docId, path }: { docId: string; path?: ModelPath
         editor.current = created;
         setActiveXmlEditor(created);
         created.focus();
-        showPendingReveal(docId, created, () => check(start));
+        showPendingReveal(docId, created, (locate) => check(start, locate));
       },
       () => {
         if (!cancelled) setFailed(true);

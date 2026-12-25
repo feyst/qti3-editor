@@ -6889,16 +6889,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.8#DataCharacteristic_BaseSequenceXBase.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 inside the element › Alternatives",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-elements.test.ts::alternatives on other elements of the page (conf§3.3, I-14) > [conf§3.3 | info§5.26] %s: the reference is written on the element, XSD-valid, counted and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G6: catalog op dit blok, zoals op de andere blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0045",
@@ -8873,16 +8869,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.8#DataCharacteristic_BaseSequenceXBase.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 inside the element › Alternatives",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-elements.test.ts::alternatives on other elements of the page (conf§3.3, I-14) > [conf§3.3 | info§5.26] %s: the reference is written on the element, XSD-valid, counted and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G6: catalog op dit blok, zoals op de andere blokken.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0045",

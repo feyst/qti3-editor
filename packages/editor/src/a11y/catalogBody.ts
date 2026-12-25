@@ -1,9 +1,12 @@
 import { closeHistory } from '@tiptap/pm/history';
-import type { Node as PMNode } from '@tiptap/pm/model';
+import type { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
 import { NodeSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import type { XmlElement, XmlNode } from '@qti3-editor/qti-model';
 import { elementOf, markType } from '../page/schemaAccess';
+
+/** The node of a gap match question (`view/interactions/gapMatch`, not imported: it imports us). */
+const GAP_MATCH = 'gap_match_interaction';
 
 /**
  * The body side of the catalog (ADR 0043): which words and blocks point at a catalog
@@ -69,11 +72,27 @@ export interface BlockTarget {
   idref: string | null;
 }
 
-const ID_PREFIX: Record<string, string> = { paragraph: 'p', heading: 'h' };
+const ID_PREFIX: Record<string, string> = {
+  paragraph: 'p',
+  heading: 'h',
+  code_block: 'code',
+  section_block: 'section',
+  horizontal_rule: 'line',
+  feedback_inline: 'fb',
+  template_inline: 'tpl',
+};
 
-/** Textblocks that can hold alternatives (they have the common attributes). */
+/** Elements around or inside text that can have alternatives as a whole (info§5.26). */
+const ELEMENT_HOSTS = new Set([
+  'section_block',
+  'horizontal_rule',
+  'feedback_inline',
+  'template_inline',
+]);
+
+/** Textblocks and those elements: they have the common attributes. */
 const hostsAlternatives = (node: PMNode): boolean =>
-  node.isTextblock && 'data' in node.attrs && node.type.name !== 'pre';
+  'data' in node.attrs && (node.isTextblock || ELEMENT_HOSTS.has(node.type.name));
 
 const dataOf = (node: { attrs: Record<string, unknown> }): Record<string, string> =>
   (node.attrs['data'] as Record<string, string> | undefined) ?? {};
@@ -86,7 +105,7 @@ const withRef = (node: { attrs: Record<string, unknown> }, idref: string | null)
   return idref === null ? rest : { ...rest, [CATALOG_IDREF]: idref };
 };
 
-/** The block target of the textblock at `pos`, or `null` when this block cannot hold alternatives. */
+/** The block target of the node at `pos`, or `null` when it cannot hold alternatives. */
 export function catalogBlockAt(doc: PMNode, pos: number): BlockTarget | null {
   const node = doc.nodeAt(pos);
   if (!node || !hostsAlternatives(node)) return null;
@@ -123,8 +142,10 @@ interface Flat {
 function flatten(block: PMNode, blockPos: number): Flat {
   const text: string[] = [];
   const at: number[] = [];
-  block.forEach((child, offset) => {
+  block.descendants((child, offset) => {
     const start = blockPos + 1 + offset;
+    // Inline feedback and template text are part of the sentence: their words count.
+    if (child.inlineContent) return true;
     if (child.isText) {
       const value = child.text ?? '';
       for (let i = 0; i < value.length; i += 1) {
@@ -135,11 +156,31 @@ function flatten(block: PMNode, blockPos: number): Flat {
       text.push(child.type.name === 'hard_break' ? '\n' : ATOM);
       at.push(start);
     }
+    return false;
   });
   return { text: text.join(''), at };
 }
 
 const posAfter = (flat: Flat, index: number): number => (flat.at[index] ?? 0) + 1;
+
+/** The depth of the textblock around a position (inside inline feedback: its paragraph), or 0. */
+export function textblockDepth($pos: ResolvedPos): number {
+  let d = $pos.depth;
+  while (d > 0 && !$pos.node(d).isTextblock) d -= 1;
+  return d;
+}
+
+/** The elements around the cursor that can have alternatives besides its textblock, inner first. */
+export function catalogAroundTargets(state: EditorState): BlockTarget[] {
+  const { $from } = state.selection;
+  const out: BlockTarget[] = [];
+  for (let d = $from.depth; d > 0; d -= 1) {
+    if (!ELEMENT_HOSTS.has($from.node(d).type.name)) continue;
+    const target = catalogBlockAt(state.doc, $from.before(d));
+    if (target) out.push(target);
+  }
+  return out;
+}
 
 /**
  * The word the menu works on: the selected words (inside one textblock, without a picture or
@@ -150,10 +191,15 @@ export function catalogWordTarget(state: EditorState): WordTarget | null {
   const sel = state.selection;
   if (sel instanceof NodeSelection) return null;
   const { $from, $to } = sel;
-  if (!$from.parent.isTextblock || !$from.sameParent($to)) return null;
-  const block = catalogBlockAt(state.doc, $from.before());
+  const depth = textblockDepth($from);
+  if (depth === 0 || textblockDepth($to) !== depth || $from.start(depth) !== $to.start(depth))
+    return null;
+  const textblock = $from.node(depth);
+  // Preformatted text carries no span: its words cannot point at a catalog.
+  if (textblock.type.spec.code) return null;
+  const block = catalogBlockAt(state.doc, $from.before(depth));
   if (!block) return null;
-  const flat = flatten($from.parent, $from.before());
+  const flat = flatten(textblock, $from.before(depth));
   const toIndex = (pos: number): number => {
     let i = flat.at.findIndex((p) => p >= pos);
     if (i < 0) i = flat.text.length;
@@ -220,7 +266,7 @@ export function wordOccurrences(doc: PMNode, text: string): Occurrence[] {
   const out: Occurrence[] = [];
   doc.descendants((node, pos) => {
     if (!node.isTextblock) return true;
-    if (!hostsAlternatives(node)) return false;
+    if (!hostsAlternatives(node) || node.type.spec.code) return false;
     const flat = flatten(node, pos);
     for (const m of flat.text.matchAll(re)) {
       const a = m.index;
@@ -315,12 +361,12 @@ export function unlinkCatalog(view: EditorView, idref: string): number {
   const tr = view.state.tr;
   let n = 0;
   view.state.doc.descendants((node, pos) => {
+    if (!node.isText && dataOf(node)[CATALOG_IDREF] === idref) {
+      tr.setNodeMarkup(pos, undefined, { ...node.attrs, data: withRef(node, null) });
+      n += 1;
+    }
     if (node.isTextblock) {
-      if (dataOf(node)[CATALOG_IDREF] === idref) {
-        tr.setNodeMarkup(pos, undefined, { ...node.attrs, data: withRef(node, null) });
-        n += 1;
-      }
-      node.forEach((child, offset) => {
+      node.descendants((child, offset) => {
         if (!child.isText) return;
         const start = pos + 1 + offset;
         if (child.marks.some((m) => dataOf(m)[CATALOG_IDREF] === idref)) {
@@ -360,9 +406,9 @@ export function catalogRefCount(doc: PMNode, idref: string): number {
       n += withoutRowRefs(xml, idref).count;
       return false;
     }
+    if (!node.isText && dataOf(node)[CATALOG_IDREF] === idref) n += 1;
     if (node.isTextblock) {
-      if (dataOf(node)[CATALOG_IDREF] === idref) n += 1;
-      node.forEach((child) => {
+      node.descendants((child) => {
         if (child.isText && child.marks.some((m) => dataOf(m)[CATALOG_IDREF] === idref)) n += 1;
       });
     }
@@ -408,6 +454,7 @@ const NODE_ROWS: Record<string, string> = {
   gap_text: 'qti-gap-text',
   gap_img: 'qti-gap-img',
   hottext: 'qti-hottext',
+  gap: 'qti-gap',
 };
 
 const attrsOf = (node: PMNode): Record<string, string | undefined> =>
@@ -417,9 +464,16 @@ const attrsOf = (node: PMNode): Record<string, string | undefined> =>
 const choicesIn = (el: XmlElement): XmlElement[] =>
   elementsIn(el).flatMap((c) => (CHOICES.has(c.name) ? [c] : choicesIn(c)));
 
-/** The prompt (`prompt`) or the choice with this identifier, as an element of the interaction xml. */
+/** The rows of an interaction that are not a choice, by their `rowId`. */
+const OWN_ROWS: Record<string, string> = { prompt: 'qti-prompt', 'qti-label': 'qti-label' };
+
+/**
+ * The prompt (`prompt`), the label of a dropdown (`qti-label`) or the choice with this identifier,
+ * as an element of the interaction xml.
+ */
 export function rowElement(xml: XmlElement, rowId: string): XmlElement | undefined {
-  if (rowId === 'prompt') return elementsIn(xml).find((c) => c.name === 'qti-prompt');
+  const own = OWN_ROWS[rowId];
+  if (own) return elementsIn(xml).find((c) => c.name === own);
   return choicesIn(xml).find((c) => c.attributes['identifier'] === rowId);
 }
 
@@ -436,9 +490,21 @@ const rowText = (el: XmlElement): string =>
 function nodeRowAt(doc: PMNode, pos: number, node: PMNode, rowId: string): RowTarget | null {
   const element = NODE_ROWS[node.type.name];
   if (!element || attrsOf(node)['identifier'] !== rowId) return null;
+  // Gaps are numbered within their question, as the sheet names them; choices and words apart.
+  const gap = element === 'qti-gap';
+  const $pos = doc.resolve(pos);
+  let from = 0;
+  let scope = doc;
+  for (let d = gap ? $pos.depth : 0; d > 0; d -= 1) {
+    if ($pos.node(d).type.name !== GAP_MATCH) continue;
+    scope = $pos.node(d);
+    from = $pos.start(d);
+    break;
+  }
   let n = 0;
-  doc.descendants((child, at) => {
-    if (NODE_ROWS[child.type.name] && at <= pos) n += 1;
+  scope.descendants((child, at) => {
+    if (NODE_ROWS[child.type.name] && (child.type.name === 'gap') === gap && from + at <= pos)
+      n += 1;
     return true;
   });
   // A gap text holds text; a gap picture and a selectable word keep their content as xml.
@@ -465,7 +531,8 @@ export function catalogRowAt(doc: PMNode, pos: number, rowId: string): RowTarget
   if (!xml) return null;
   const row = rowElement(xml, rowId);
   if (!row) return null;
-  const index = rowId === 'prompt' ? 0 : choicesIn(xml).indexOf(row) + 1;
+  const isChoice = !OWN_ROWS[rowId];
+  const index = choicesIn(xml).indexOf(row) + 1;
   // Areas and the things to choose are counted apart ("area 1" in a graphic gap match).
   const same = choicesIn(xml).filter(
     (c) => c.name.endsWith('hotspot') === row.name.endsWith('hotspot'),
@@ -476,8 +543,8 @@ export function catalogRowAt(doc: PMNode, pos: number, rowId: string): RowTarget
     rowId,
     element: row.name,
     text: rowText(row),
-    n: rowId === 'prompt' ? 0 : same.indexOf(row) + 1,
-    idBase: `alt-q${String(doc.childCount > 0 ? blockIndexOf(doc, pos) + 1 : 1)}-${rowId === 'prompt' ? 'prompt' : `a${String(index)}`}`,
+    n: isChoice ? same.indexOf(row) + 1 : 0,
+    idBase: `alt-q${String(doc.childCount > 0 ? blockIndexOf(doc, pos) + 1 : 1)}-${isChoice ? `a${String(index)}` : rowId.replace('qti-', '')}`,
     idref: row.attributes[CATALOG_IDREF] ?? null,
   };
 }
@@ -494,7 +561,8 @@ const mapRows = (xml: XmlElement, change: (row: XmlElement) => XmlElement): XmlE
   ...xml,
   children: xml.children.map((c) => {
     if (c.kind !== 'element') return c;
-    return c.name === 'qti-prompt' || CHOICES.has(c.name) ? change(c) : mapRows(c, change);
+    const isRow = c.name === 'qti-prompt' || c.name === 'qti-label' || CHOICES.has(c.name);
+    return isRow ? change(c) : mapRows(c, change);
   }),
 });
 
@@ -561,19 +629,20 @@ export function catalogUses(doc: PMNode, idref: string): CatalogTarget[] {
     }
     const xml = elementOf(node);
     if (xml) {
-      const prompt = rowElement(xml, 'prompt');
-      for (const el of [...(prompt ? [prompt] : []), ...choicesIn(xml)]) {
+      const own = Object.keys(OWN_ROWS).flatMap((id) => rowElement(xml, id) ?? []);
+      for (const el of [...own, ...choicesIn(xml)]) {
         if (el.attributes[CATALOG_IDREF] !== idref) continue;
-        const rowId = el.name === 'qti-prompt' ? 'prompt' : (el.attributes['identifier'] ?? '');
+        const ownId = Object.keys(OWN_ROWS).find((id) => OWN_ROWS[id] === el.name);
+        const rowId = ownId ?? el.attributes['identifier'] ?? '';
         const row = catalogRowAt(doc, pos, rowId);
         if (row) out.push(row);
       }
       return false;
     }
-    if (!node.isTextblock) return true;
     const block = catalogBlockAt(doc, pos);
     if (block?.idref === idref) out.push({ kind: 'block', ...block });
-    node.forEach((child, offset) => {
+    if (!node.isTextblock) return true;
+    node.descendants((child, offset) => {
       if (!child.isText || !block) return;
       if (!child.marks.some((m) => dataOf(m)[CATALOG_IDREF] === idref)) return;
       const from = pos + 1 + offset;

@@ -11,6 +11,7 @@ import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, type PackageData } from '@qti3-editor/platform';
 import { indexPackage } from '../package/lines';
 import { appTool } from '../appTool';
+import { packageDataWithMedia } from '../media';
 import { plainOf } from './report';
 
 const firstPlain = (messages: readonly ImportMessage[]): string => {
@@ -63,19 +64,25 @@ const atRoot = (data: PackageData): PackageData => {
 /**
  * Converts a QTI 2.1/2.2 file or package (ADR 0063). `null` when the file is not QTI 2.x at all: the
  * caller opens it as it always did. The result is a package in memory that has never been saved.
+ * `beside` are the files next to a single item file: those its item names go into the package.
  */
 export function prepareImport(
   opened: PackageData,
   markerText: (message: ImportMessage) => string,
+  beside: ReadonlyMap<string, Uint8Array> = new Map(),
 ): Prepared | null {
   // `IMSMANIFEST.XML`, or a package zipped with its folder, is read as the editor reads a 3.0 package
   const data = atRoot(opened);
   if (!isQti2(data)) return null;
   const hasManifest = data.files.some((f) => f.path === cp.MANIFEST_PATH);
-  return hasManifest ? preparePackage(data, markerText) : prepareItem(data, markerText);
+  return hasManifest ? preparePackage(data, markerText) : prepareItem(data, markerText, beside);
 }
 
-function prepareItem(data: PackageData, markerText: (message: ImportMessage) => string): Prepared {
+function prepareItem(
+  data: PackageData,
+  markerText: (message: ImportMessage) => string,
+  beside: ReadonlyMap<string, Uint8Array>,
+): Prepared {
   const file = data.files[0];
   if (!file) return { kind: 'refused', reason: '' };
   const result = convertQti2(decodeXml(file.bytes), { markerText, ...toolOption() });
@@ -88,7 +95,7 @@ function prepareItem(data: PackageData, markerText: (message: ImportMessage) => 
   const out = cp.toPackageData(pkg).data;
   return {
     kind: 'item',
-    data: createPackageData(out.files),
+    data: packageDataWithMedia(createPackageData(out.files), path, beside).data,
     version: result.report.version,
     reports: { [path]: result.report },
     manifest: null,

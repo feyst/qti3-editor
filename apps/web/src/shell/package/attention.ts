@@ -90,6 +90,11 @@ export interface Attention {
   readonly at?: { readonly kind: string; readonly identifier: string };
   /** The problem of the validation layer it comes from, for *Show in XML view*. */
   readonly source?: validation.Problem;
+  /**
+   * The package path of the file whose XML holds the report, for *Show in XML view*; absent for a
+   * report in the manifest, which has no XML view of its own (ADR 0059 row 7).
+   */
+  readonly inXmlOf?: string;
   /** Work not done yet: shown as "To do", severity `note`. */
   readonly todo?: true;
   /** Set on every to-do: it stops the export for delivery until it is done (ADR 0013). */
@@ -328,6 +333,7 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
       fixes: fixesOf(pkg, index, e, kind),
       path: e.file,
       source: e.problem,
+      ...(e.documentPath !== cp.MANIFEST_PATH ? { inXmlOf: e.documentPath } : {}),
       ...(at ? { at } : {}),
     };
     made.set(e, a);

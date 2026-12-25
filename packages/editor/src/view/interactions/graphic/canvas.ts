@@ -173,17 +173,16 @@ export function createAreaCanvas(host: HTMLElement, options: CanvasOptions): Are
 
   // ---- DOM, made once ---------------------------------------------------------------------------
   const root = h('div', 'qe-canvas');
-  const stage = h('div', 'qe-canvas-stage', {
+  // The picture scrolls in the element that has the focus, so the keyboard can reach it (2.1.1).
+  const stage = h('div', 'qe-canvas-stage qe-canvas-scroll', {
     role: 'application',
     tabindex: '0',
     'aria-roledescription': t('editor.graphic.canvas.roledescription'),
     'aria-describedby': `${uid}-pen`,
     'data-canvas-stage': '',
   });
-  const scroll = h('div', 'qe-canvas-scroll');
   const svg = s('svg', { 'aria-hidden': 'true', focusable: 'false' }, 'qe-canvas-svg');
-  scroll.append(svg);
-  stage.append(scroll);
+  stage.append(svg);
   const penLine = h('div', 'qe-canvas-penline', { id: `${uid}-pen`, role: 'group' });
   setAttr(penLine, 'aria-label', t('editor.graphic.canvas.penLine'));
   const posText = h('span', 'qe-canvas-pos');
@@ -348,12 +347,12 @@ export function createAreaCanvas(host: HTMLElement, options: CanvasOptions): Are
     const margin = 24;
     const left = p.x * k;
     const top = p.y * k;
-    if (left < scroll.scrollLeft + margin) scroll.scrollLeft = Math.max(0, left - margin);
-    else if (left > scroll.scrollLeft + scroll.clientWidth - margin && scroll.clientWidth > 0)
-      scroll.scrollLeft = left - scroll.clientWidth + margin;
-    if (top < scroll.scrollTop + margin) scroll.scrollTop = Math.max(0, top - margin);
-    else if (top > scroll.scrollTop + scroll.clientHeight - margin && scroll.clientHeight > 0)
-      scroll.scrollTop = top - scroll.clientHeight + margin;
+    if (left < stage.scrollLeft + margin) stage.scrollLeft = Math.max(0, left - margin);
+    else if (left > stage.scrollLeft + stage.clientWidth - margin && stage.clientWidth > 0)
+      stage.scrollLeft = left - stage.clientWidth + margin;
+    if (top < stage.scrollTop + margin) stage.scrollTop = Math.max(0, top - margin);
+    else if (top > stage.scrollTop + stage.clientHeight - margin && stage.clientHeight > 0)
+      stage.scrollTop = top - stage.clientHeight + margin;
   }
 
   // ---- drawing ----------------------------------------------------------------------------------

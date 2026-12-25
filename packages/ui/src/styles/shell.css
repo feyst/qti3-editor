@@ -1532,6 +1532,19 @@ footer:focus-visible {
   position: relative;
 }
 
+/* The resize bar reaches 12 px into its panel: the panel leaves that strip free. */
+.qe-side-left {
+  padding-inline-end: 12px;
+}
+
+.qe-side-right {
+  padding-inline-start: 12px;
+}
+
+.qe-shell[data-narrow='true'] .qe-side {
+  padding-inline: 0;
+}
+
 .qe-splitter-left {
   position: absolute;
   top: 0;

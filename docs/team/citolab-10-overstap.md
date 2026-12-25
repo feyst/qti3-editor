@@ -15,15 +15,20 @@ het oude document dan uit die patch.
 5. Wat de gebruiker merkt: bijna niets. In Try the test blijven de kolommen van Citolab en de onze gelijk; de kolom Citolab geeft geen foutmelding meer bij een NULL-operand of `qti-not` (de verschillen van 17-21 verdwijnen). Nog steeds "This player does not show it" bij feedback na `qti-outcome-maximum` (issue 12), CC2-templates (13) en een rubric met meerdere weergaven (22), tot Citolab ze oplost. Controleer die teksten.
 6. Ook: haal de omwegen uit "Wat er bij de overstap weg kan" hieronder weg, elk met een test. De concepten C1-C4, C6 en C8 staan in `externe-meldingen.md`; de gebruiker beslist over indienen.
 
-> **Bijgewerkt 25 december 2026 (spec-analist, op main fa43f51c).** Bij het snoeien van de e2e
-> (`.git/lead-patches/e2e-snoeiplan.md`) zijn zes specs uit deze tabellen verdwenen:
-> `test-preview-calm`, `test-default-score`, `test-preview-leave-part`, `preview-graphic-object`,
-> `preview-rubric-view` en `interaction-endattempt`. De kolom "Bewaakt door" noemt nu wat ze dekt.
-> Drie plekken zijn een **gat**:
-> - de rubric-blokken in de toets (21, 30);
-> - de kolom Citolab van een toets (23, 24, 29; alleen unit);
-> - de tekst bij tijdslimieten zonder max-time (28).
-> Draai bij de overstap stap 4 met deze lijst, en vul de gaten voordat je de omwegen 21 en 23 aanpast.
+> **Bijgewerkt 26 december 2026 (spec-analist, op main 8f0e012d).** Na het snoeien van de e2e op 24-12
+> (`.git/lead-patches/e2e-snoeiplan.md`) waren er drie gaten in de bewaking. Nagelopen op 8f0e012d:
+> - **28, tijdslimieten zonder max-time: gedicht.** `test-preview.spec.ts` controleert dat er dan geen notitie
+>   komt, en `playersDiffer.test.tsx` dekt de tekst.
+> - **21 en 30, de rubric-blokken in de toets: nog een gat in e2e.** Alleen vitest dekt ze, met een nagebootste
+>   `qti-test` (`preview-citolab/src/test.test.ts`).
+> - **23 en 29, de kolom Citolab van een toets: kleiner gat.** `test-preview-time-up` toont de kolom met de echte
+>   speler, maar controleert geen waarde. De waarden dekt alleen vitest (`compat.test.ts`, `outcomesColumn.test.tsx`,
+>   `test.test.ts`).
+>
+> Voorstel: één stap in `test-preview.spec.ts` die een toets met een rubric-blok (`view="candidate"`) en een
+> `qti-outcome-processing` opent. Die stap leest het blok in de speler en één waarde in de kolom Citolab. Dat dicht
+> beide gaten met de echte speler. Doe dat vóór je de omwegen 21 en 23 aanpast. Eigenaar: model-dev of ontwerper-a.
+> Schatting: S tot M. Draai bij de overstap stap 4 met deze lijst.
 
 ## Hoe getest
 
@@ -74,22 +79,22 @@ De nummers in de eerste kolom zijn de nummers van deze lijst. Een citolab-issue 
 | 17 | `index.ts` `listenForTemplateProcessing` | Wacht op `qti-template-processing-complete` voordat de waarden gelezen worden. | **Blijft werken**: het event komt nog, in beide versies (`repro25`). | `citolab-preview` "a question that draws its values …" |
 | 18 | `index.ts`: `updateComplete` van elke interactie | Meldt een interactie die bij het renderen een fout gooit, in plaats van een lege vraag te tonen. | **Blijft** als vangnet. Voor issue 23 gooit next.106 geen fout meer, maar dit vangt ook andere fouten. | `citolab-preview` "a player that breaks while it renders" |
 | 19 | `view.ts` `applyView` | Markeert blokken voor `candidate` met `show`, omdat de itempreview geen `qti-item` heeft. | **Blijft**: dit is ons ontwerp (geen `qti-item`) en geen fout van Citolab. Met een `qti-item` eromheen (zie 6) kan het opnieuw bekeken worden. | `workarounds.internals.test.ts` ("Take your time." zichtbaar, scorer-blok verborgen); `view.test.ts` |
-| 20 | `view.ts` `narrowViews` | Laat in de kopie `view="candidate tutor"` alleen `candidate` noemen (issue 22). | **Blijft.** next.106 vergelijkt het hele attribuut nog. | item: `workarounds.internals.test.ts` (`view="candidate tutor"`); toets: **gat**, geen e2e meer (zie 30); `view.test.ts`, watch 22 |
+| 20 | `view.ts` `narrowViews` | Laat in de kopie `view="candidate tutor"` alleen `candidate` noemen (issue 22). | **Blijft.** next.106 vergelijkt het hele attribuut nog. | item: `workarounds.internals.test.ts` (`view="candidate tutor"`); toets: `test-preview` "the rubric blocks and the outcome processing …" (zie 30); `view.test.ts`, watch 22 |
 
 ### De toets (`test.ts`, `compat.ts`, `apps/web/src/shell/test/`, `qti-model` `rp/player-test.ts`)
 
 | # | Omweg (waar) | Wat hij doet | next.106 | Bewaakt door (e2e; unit) |
 |---|---|---|---|---|
-| 21 | `test.ts` `postLoadTransformCallback` | Bewerkt elke itemkopie in de toets (omwegen 1–4, 8, 20 en het weghalen van stimulus-refs). | **API weg** in 10: wordt `qc-item-transform` (model-dev; zijn patch luistert naar beide). Zonder die fix vielen de rubric-blokken in de toets om. | `test-preview` (de kopie in de speler). **Gat:** `preview-rubric-view` (toets) is gesnoeid; geen test meer die de bewerking per itemkopie in de toets controleert. |
+| 21 | `test.ts` `postLoadTransformCallback` | Bewerkt elke itemkopie in de toets (omwegen 1–4, 8, 20 en het weghalen van stimulus-refs). | **API weg** in 10: wordt `qc-item-transform` (model-dev; zijn patch luistert naar beide). Zonder die fix vielen de rubric-blokken in de toets om. | `test-preview` (de kopie in de speler). `test-preview` "the rubric blocks and the outcome processing …" (een rubric in een item van de toets). |
 | 22 | `compat.ts` `listenToTest` (`cito-test-*` en `qc-test-*`) | Luistert naar beide eventfamilies. | **De 9.x-familie kan weg**: next.106 stuurt alleen `qc-test-*` (`repro25`; model-dev). | alle `test-preview*`; `compat.test.ts` |
-| 23 | `compat.ts` `readTestOutcomes` (`testContext` en `getOutcome`) | Leest de uitkomsten van de toets. | **De `testContext`-tak kan weg** (model-dev). | `compat.test.ts` ("reads the test outcomes from testContext (9.x)" en "… getOutcome() … (10.0)"). **Gat in e2e:** `test-preview-calm` en `test-default-score` zijn gesnoeid; geen e2e leest meer de kolom Citolab van een toets. |
+| 23 | `compat.ts` `readTestOutcomes` (`testContext` en `getOutcome`) | Leest de uitkomsten van de toets. | **De `testContext`-tak kan weg** (model-dev). | `compat.test.ts` ("reads the test outcomes from testContext (9.x)" en "… getOutcome() … (10.0)"). e2e: `test-preview` "the rubric blocks and the outcome processing …" (de kolom Citolab). |
 | 24 | `compat.ts` `guardOutcomeProcessing`, `unknownInOutcomeProcessing` | Vangt de fout in de outcome processing van de player op en noemt het element dat hij niet kent (issue 12). | **Blijft.** next.106 gooit nog "i.calculate is not a function" bij `qti-outcome-maximum` en kent het element niet; `MAX` blijft NULL (`repro25`). 10 draait de outcome processing na elk item zelf, dus het vangnet is daar nog nodiger. | `compat.test.ts` ("catches an error of outcome processing the player runs itself …", `unknownInOutcomeProcessing`), `newTestScore.test.ts` (onze kant), watch 12. **Gat in e2e:** `test-default-score` is gesnoeid. |
 | 25 | `test.ts` `next()` via `navigateTo` | Gaat met `navigateTo` naar het volgende item, ook over de grens van een test part (issue 9). | **Blijft.** Met niet-lineaire delen gaat Next in 9.6.2 en next.106 binnen een part verder, maar niet over de grens van een part (model-dev, watch-geval 9, Chromium en WebKit). De meting in `repro25` bewees dat niet: in een lineair deel met individuele inlevering staat `test-next` uit tot de vraag is ingeleverd, ook midden in een sectie. | `test-preview-time-up` ("clocks, leaving a part, …"; nam `test-preview-leave-part` op) |
 | 26 | `adapt.ts` `dropRulesOfNonlinearParts` | Haalt pre-conditions en branch rules binnen een niet-lineair part uit de kopie, behalve die van het part zelf (issue 24, info§2.8.3). | **Overbodig.** next.106 negeert ze zelf (`repro24`). Ook de kaart `preview.differFreeRules` ("this player would follow them") kan dan weg. | `test-preview-rules` "… a free part without its condition"; `adapt.test.ts` |
 | 27 | `rp.resolvedTestForPlayer` + `playerTestXml` | Schrijft het plan van onze sessie uit: `qti-selection` en `qti-ordering` opgelost, section-refs ingevoegd, herhalingen hernoemd, `href` als `blob:`. | **Blijft.** Volgens de release-notes kent 10 `qti-selection` (issue 7), maar dan trekt de player zijn eigen plan en lopen marge en player uit elkaar. Section-refs en `href` uit het pakket kan de player niet laden. | `test-preview` "a question drawn twice …"; `player-test` unit |
-| 28 | Klok van de editor (`TestPreview`, `preview.differTimeLimits`) | De editor houdt de tijd bij, sluit vragen en gaat verder; de player volgt (issue 8). | **Blijft.** next.106 stuurt na afloop `qc-test-time-up` en sluit volgens zijn documentatie de itemsessies (`test-time-up`: "those close their items, and the candidate goes on"); verdergaan laat hij aan de host. In de kale pagina stond x er na 3,5 s nog, zonder `disabled` (`repro25`). De tekst "The player does not keep time limits" klopt dan niet meer: pas hem aan bij de overstap, en gebruik het event als controle op onze klok. | `test-preview-time-up` (1 test, nam `test-preview-leave-part` op). **Gat:** de tekst bij tijdslimieten zonder max-time (`preview.differTimeLimits`, voorheen `preview-graphic-object`) heeft geen test meer. |
-| 29 | Outcome processing op verzoek (`outcomes()`) | Roept de outcome processing van de player zelf aan voor de kolom Citolab (issue 11). | **Kan blijven**: in 10 draait de player hem na elk item zelf; een extra aanroep op het eind is onschadelijk. Niet apart getest in een kale pagina; met next.106 waren de e2e van model-dev groen. | **Gat in e2e** (zie 23); unit: `compat.test.ts` |
-| 30 | `test.ts`: `narrowViews` op de toets zelf | Zie 20, nu voor de blokken van de toets. | **Blijft** (issue 22). | **Gat** (zie 21); unit: `view.test.ts` (`narrowViews`) |
+| 28 | Klok van de editor (`TestPreview`, `preview.differTimeLimits`) | De editor houdt de tijd bij, sluit vragen en gaat verder; de player volgt (issue 8). | **Blijft.** next.106 stuurt na afloop `qc-test-time-up` en sluit volgens zijn documentatie de itemsessies (`test-time-up`: "those close their items, and the candidate goes on"); verdergaan laat hij aan de host. In de kale pagina stond x er na 3,5 s nog, zonder `disabled` (`repro25`). De tekst "The player does not keep time limits" klopt dan niet meer: pas hem aan bij de overstap, en gebruik het event als controle op onze klok. | `test-preview-time-up` (1 test, nam `test-preview-leave-part` op). De tekst bij tijdslimieten zonder max-time: e2e `test-preview.spec.ts` ("no note about them", info§7.40) en `playersDiffer.test.tsx`. Gedicht. |
+| 29 | Outcome processing op verzoek (`outcomes()`) | Roept de outcome processing van de player zelf aan voor de kolom Citolab (issue 11). | **Kan blijven**: in 10 draait de player hem na elk item zelf; een extra aanroep op het eind is onschadelijk. Niet apart getest in een kale pagina; met next.106 waren de e2e van model-dev groen. | `test-preview` "the rubric blocks and the outcome processing …"; unit: `compat.test.ts` |
+| 30 | `test.ts`: `narrowViews` op de toets zelf | Zie 20, nu voor de blokken van de toets. | **Blijft** (issue 22). | `test-preview` "the rubric blocks and the outcome processing …" (rood zonder de omweg); unit: `view.test.ts` (`narrowViews`) |
 
 ### De app (`apps/web`)
 
@@ -143,6 +148,9 @@ Na het snoeien van de e2e (24-12) zitten drie omwegen in vitest:
 - 23, 24 en 29 (kolom Citolab van een toets): hetzelfde bestand, en
   `apps/web/src/shell/test/outcomesColumn.test.tsx`.
 - 28 (tekst bij tijdslimieten zonder `max-time`): `apps/web/src/shell/test/playersDiffer.test.tsx`.
+
+Sinds 26-12 draait `test-preview` "the rubric blocks and the outcome processing …" 20, 21, 23, 29 en 30 ook
+weer met de echte player (Chromium). 24 en 28 hebben alleen vitest.
 
 Deze draaien niet met de echte player: bij de overstap bewaken `test-preview*` en de watch dat.
 

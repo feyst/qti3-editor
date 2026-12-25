@@ -14,6 +14,14 @@ type Row = testOutline.OutlineRow;
 export const kindText = (kind: testOutline.OutlineRowKind): string =>
   tt(`kind.${kind}` as TestTextKey);
 
+/** A title that starts with its kind is enough: "Section A" stays, not "Section Section A". */
+const saysKind = (kind: testOutline.OutlineRowKind, title: string): boolean =>
+  title.toLowerCase().startsWith(`${kindText(kind).toLowerCase()} `);
+
+/** "Section Fractions": an element by its kind and its title. */
+export const namedText = (kind: testOutline.OutlineRowKind, title: string): string =>
+  saysKind(kind, title) ? title : tt('rowLabel', { kind: kindText(kind), title });
+
 /** "from section Section A", or "default". */
 export function sourceText(setting: testOutline.EffectiveSetting): string {
   if (!setting.source) return tt('fromDefault');
@@ -125,9 +133,7 @@ export function conditionText(
 export function targetText(doc: TestDocument, target: string, itemTitle?: ItemTitle): string {
   if (target.startsWith('EXIT_')) return tt(`rule.target.${target}` as TestTextKey);
   const node = testOutline.namedNode(doc, target, itemTitle);
-  const kind = kindText(node.kind === 'exit' ? 'section' : node.kind);
-  // "Section A" stays "Section A", not "Section Section A".
-  if (node.title.toLowerCase().startsWith(`${kind.toLowerCase()} `)) return node.title;
+  if (saysKind(node.kind === 'exit' ? 'section' : node.kind, node.title)) return node.title;
   const named = node.kind === 'exit' ? 'section' : node.kind;
   return tt(`rule.target.${named}`, { title: node.title });
 }
@@ -163,7 +169,7 @@ export function skipsText(skips: testOutline.Skips): string {
   const names: string[] = [];
   for (const g of skips.groups) {
     const title =
-      g.node.kind === 'sectionRef' ? `${kindText('sectionRef')} ${g.node.title}` : g.node.title;
+      g.node.kind === 'sectionRef' ? namedText('sectionRef', g.node.title) : g.node.title;
     if (g.node.kind === 'itemRef') {
       if (named.includes(g)) names.push(title);
     } else if (g.items === null) names.push(title);

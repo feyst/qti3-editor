@@ -227,6 +227,16 @@ test('the packing list of a package that was brought in: the report, Not right y
       page.locator('[data-attn][data-rule="PKG-01"]', { hasText: /Moon\.png/ }),
     ).toHaveCount(1);
   });
+  await test.step('a report in a question opens that question in its XML (ADR 0059)', async () => {
+    await showList(page);
+    const missing = page.locator('[data-attn][data-rule="PKG-01"]', { hasText: /Moon\.png/ });
+    await missing.getByRole('button', { name: 'Show in XML view' }).click();
+    await expect(page.locator('[data-xml-editor] .cm-content')).toBeFocused();
+    const text = await page.locator('[data-xml-view]').inputValue();
+    expect(text).toContain('identifier="q3"');
+    const at = text.slice(0, text.indexOf('Moon.png')).split('\n').length;
+    await expect(page.locator('.qe-xmledit')).toContainText(`Line ${String(at)}, column`);
+  });
 });
 
 test('Contents by keyboard: groups, Find, F2, move, delete with Ctrl+Z, Add files…, and a bank of 200 questions', async ({

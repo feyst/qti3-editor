@@ -26,15 +26,15 @@ export const SENTENCE_TEXTS = {
   'cp.resource-type-mismatch.usage-data':
     'The file "{{path}}" of resource "{{resource}}" is a QTI usage data file, but its type is now "{{type}}".',
   'validation.Q-01.quote-outside.before':
-    'Quotation marks before a quotation (q) are added by the browser; leave them out.',
+    'The browser adds quotation marks before a quotation itself. Leave them out.',
   'validation.Q-01.quote-outside.after':
-    'Quotation marks after a quotation (q) are added by the browser; leave them out.',
+    'The browser adds quotation marks after a quotation itself. Leave them out.',
   'validation.Q-01.quote-inside.start':
-    'Quotation marks at the start of a quotation (q) are added by the browser; leave them out.',
+    'The browser adds quotation marks at the start of a quotation itself. Leave them out.',
   'validation.Q-01.quote-inside.end':
-    'Quotation marks at the end of a quotation (q) are added by the browser; leave them out.',
+    'The browser adds quotation marks at the end of a quotation itself. Leave them out.',
   'validation.SHOW-01.undeclared.outcome':
-    'The result{{qti}} variable "{{identifier}}" does not exist in this item. Choose one that exists.',
+    'The result{{qti}} variable "{{identifier}}" does not exist in this item. Choose one that exists. For a pop-up, change "Feedback variable" under "Pop-ups after submitting" below the page; for other feedback, select it and change "Shown when" in Properties.',
   'validation.SHOW-01.undeclared.template':
     'The drawn value{{qti}} "{{identifier}}" does not exist in this item. Choose one that exists.',
   'validation.PV-01.not-printable.response':
@@ -68,9 +68,9 @@ export const SENTENCE_TEXTS = {
   'validation.TEST-09.reads-outcome-before-submission.jump':
     'The jump rule of "{{element}}" reads a result, but a test part that is submitted all at once works out its results only after submitting, so it sees starting values or values from an earlier part. Submit the part item by item, or delete the rule.',
   'validation.TEST-01.nonlinear-ignored.condition':
-    'The condition{{qti}} is ignored in a test part with non-linear navigation.',
+    'The condition{{qti}} has no effect in a test part where students are free to go back (Nonlinear).',
   'validation.TEST-01.nonlinear-ignored.jump':
-    'The jump rule{{qti}} is ignored in a test part with non-linear navigation.',
+    'The jump rule{{qti}} has no effect in a test part where students are free to go back (Nonlinear).',
   'validation.TABLE-01.cell-span-not-positive.columns':
     'This cell spans {{value}} columns. It is shown as a cell of one column, and a player may show it differently.',
   'validation.TABLE-01.cell-span-not-positive.rows':

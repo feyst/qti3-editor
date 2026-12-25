@@ -158,6 +158,13 @@ export interface RecoveryTabs {
   readonly asked?: readonly string[];
   /** A new item in no package: the files chosen for it, which the copy holds next to it. */
   readonly loose?: readonly string[];
+  /**
+   * The files next to a loose `.xml` (see {@link OpenedPackage.beside}) that the copy holds: they
+   * are on disk already, so Save to the `.xml` writes the question without them.
+   */
+  readonly beside?: readonly string[];
+  /** The files that were looked for next to a loose `.xml` and were not there. */
+  readonly missing?: readonly string[];
 }
 
 // ---------------------------------------------------------------------------------------------

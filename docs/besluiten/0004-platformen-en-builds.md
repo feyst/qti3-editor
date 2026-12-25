@@ -48,7 +48,7 @@ Ontwikkeld wordt in WSL (Ubuntu 24.04).
 |---|---|---|
 | Windows x64 | **NSIS** (`-setup.exe`, primair) en **MSI** | NSIS installeert per gebruiker zonder adminrechten; MSI voor beheerde uitrol (alleen te bouwen op Windows, via WiX). WebView2: `downloadBootstrapper` (standaard; Windows 10/11 hebben WebView2 vrijwel altijd al). Een offline-variant (`offlineInstaller`, ~127 MB extra) alleen op verzoek. |
 | macOS | **.dmg**, **universal** (`--target universal-apple-darwin`) | Eén download voor Apple Silicon én Intel; voorkomt dat gebruikers de verkeerde kiezen. Kost een ~2× zo grote binary. |
-| Linux x64 | **AppImage**, **.deb**, **.rpm** | AppImage voor "overal"; .deb/.rpm gebruiken de systeem-WebKitGTK. ARM64 later, en alleen als de repo openbaar is (gratis `ubuntu-22.04-arm`-runners zijn er alleen voor openbare repo's). |
+| Linux x64 | **AppImage**, **.deb**, **.rpm** | AppImage voor "overal"; .deb/.rpm gebruiken de systeem-WebKitGTK. Daarnaast **Linux ARM64**: .deb en .rpm, op `ubuntu-22.04-arm` (aanvulling 2026-12-25 (3)). |
 
 Het previewpaneel speelt media af (`qti-media-interaction`). Daarom zetten we
 `bundle > linux > appimage > bundleMediaFramework: true`, zodat de AppImage de
@@ -182,7 +182,7 @@ Opmerkingen:
   de volledige bundel-matrix alleen bij releases, en per PR alleen de lichte Tauri-check.
 - **Runner-levensduur**: verdwijnt `ubuntu-22.04` bij GitHub, dan een Debian 12-container
   (zie boven).
-- **ARM64-Linux** bouwen we niet (aanvulling 2026-12-25); een **offline WebView2-installer** is bewust uitgesteld.
+- **ARM64-Linux** bouwen we sinds aanvulling 2026-12-25 (3) wel (deb en rpm); een **offline WebView2-installer** is bewust uitgesteld.
 
 ## Aanvulling 2026-11-26 — fs-scope na een herstart
 
@@ -368,7 +368,7 @@ hoort bij de opdrachtgever, net als de certificaten voor Windows en macOS en de 
 updater. Checksums zeggen niet wie de release maakte, alleen dat het bestand gelijk is aan wat de
 build op GitHub maakte; ze staan op dezelfde plek als de bestanden.
 
-**ARM64-Linux: niet bouwen.** Opties waren: (1) een ARM64-build op GitHub-runners, (2)
+**ARM64-Linux: niet bouwen.** *(Herzien in aanvulling 2026-12-25 (3): de repo is openbaar, we bouwen ARM64 nu wel.)* Opties waren: (1) een ARM64-build op GitHub-runners, (2)
 cross-compileren vanaf x64, (3) niet bouwen. Keuze: 3.
 
 - Gratis ARM64-runners zijn er alleen voor openbare repo's; deze repo is privé. Cross-compileren
@@ -486,13 +486,74 @@ geopend bestand kan kijken. De melding raadt aan de map te openen (Open package 
 browser dat kan) of het pakket (.zip), of het plaatje opnieuw te kiezen.
 
 **Niet gedaan.**
-- Een QTI 2.x-bestand dat bij het openen wordt omgezet, krijgt de plaatjes niet mee. Het wordt
-  een nieuw pakket en de lezer hoort bij het origineel.
-- Een herstelde losse vraag na een crash leest ze ook niet opnieuw.
 - In de browser is er geen knop om alsnog een map te kiezen voor één los item.
+
+**Omzetten en herstellen.**
+- Een QTI 2.x-bestand dat bij het openen wordt omgezet (ADR 0063) wordt een nieuw pakket. De
+  gelezen plaatjes gaan in dat pakket, met een `file` in het manifest. De eerste Save biedt
+  daarom `.zip` aan.
+- De herstelkopie van een los `.xml` bevat de gelezen bestanden al. De tabbladen van de kopie
+  onthouden welke bestanden ernaast stonden en welke ontbraken. Na herstel telt dat weer zo, ook
+  als de schijf intussen veranderd is: er wordt niet opnieuw gelezen. Save naar het `.xml`
+  schrijft weer alleen de vraag (zonder dit faalde die Save na een crash).
 
 **Risico.** Media onder de map van een gekozen item zijn leesbaar voor de webview zolang de app
 draait. Dat is minder dan bij optie (a), maar meer dan alleen de genoemde bestanden.
+
+## Aanvulling 2026-12-25 (3): ARM64-Linux toch bouwen
+
+**Context.** Aanvulling 2026-12-25 sloot ARM64-Linux uit omdat gratis ARM64-runners er alleen voor
+openbare repo's zijn en deze repo privé was. De repo is nu openbaar (`gh api repos/feyst/qti3-editor`:
+`visibility: public`). Daarmee vervalt de belangrijkste reden. Doelgroep: Raspberry Pi 4/5,
+ARM-laptops met Linux, Linux op een ARM-Chromebook.
+
+**Opties.**
+
+1. Native bouwen op de GitHub-runner `ubuntu-22.04-arm` (zelfde Ubuntu als de x64-build, dus
+   dezelfde glibc-ondergrens en WebKitGTK 4.1).
+2. Cross-compileren vanaf x64: een sysroot met de hele GTK-stapel, en niet te testen zonder
+   ARM-machine.
+3. Niet bouwen (de oude keuze); ARM64-gebruikers hebben de webversie.
+
+**Keuze: 1, met deze grenzen.**
+
+- `release.yml` (publish) krijgt een regel `ubuntu-22.04-arm` met `--bundles deb,rpm`. Geen
+  AppImage: die is al op x64 alleen op verzoek (aanvulling 2026-12-26), en `linuxdeploy` voor
+  aarch64 is een extra bron van fouten zonder vraag ernaar.
+- `tauri-check.yml` draait ook op `ubuntu-22.04-arm`: fmt, clippy, `cargo test`, het platformcontract
+  en een debugbuild. Vóór een release (release.yml) en bij een push naar main (ci.yml), **niet** bij
+  een pull request, net als Windows en macOS. De job draait parallel aan de rest; hij verlengt de
+  CI-tijd van een pull request dus niet en die van main alleen als hij de traagste is (x64-Linux duurt
+  met warme cache 1,5 min).
+- **Geen ARM64-rooktest in CI.** De desktop-rooktest (x64) duurde 13,5 min, waarvan 10,5 min de
+  test zelf. Hij draait daarom in drie parallelle shards (`QTI3_SMOKE_SHARD`, ci.yml), elk met een
+  eigen build. Een ARM-kopie zou er nog drie runners bij zetten, die elk de app en tauri-driver
+  bouwen, voor fouten die zelden alleen op ARM optreden. De debugbuild uit tauri-check (een week
+  bewaard als artefact) is er voor een handmatige rooktest op een ARM-machine.
+- Code en scripts hoeven niet te veranderen: de Rust-code heeft geen arch-specifieke delen,
+  `pnpm-lock.yaml` bevat de linux-arm64-gnu-bindingen van rolldown en esbuild, en
+  `smoke/provision.sh` haalt WebKitWebDriver met `apt-get download` voor de eigen architectuur.
+- De bestandsnamen botsen niet: Tauri noemt ze `_arm64.deb` en `.aarch64.rpm`, naast `_amd64.deb` en
+  `.x86_64.rpm`. `SHA256SUMS.txt` neemt ze vanzelf mee.
+
+**Waarom.** Het kost niets meer, de build is dezelfde als op x64 met een andere runner, en de
+webversie blijft de terugvaloptie. Opslaan naast het origineel en media naast een los item werken
+op desktop zonder de beperkingen van de browser.
+
+**Risico's.**
+
+- **Nooit gedraaid.** De ARM-build is lokaal niet te maken (de werkmachine is x64). De eerste run van
+  release.yml of van ci.yml op main is de eerste test. Faalt die, dan staat `fail-fast: false`: de
+  andere installers komen er wel.
+- **Runner-label.** `ubuntu-22.04-arm` en `ubuntu-24.04-arm` zijn de labels van GitHub voor
+  openbare repo's. Wordt de repo weer privé, dan blijven die jobs in de wachtrij hangen
+  (geen runner); haal dan de regels uit release.yml en ci.yml.
+- **Geen rooktest op ARM.** Een fout die alleen bij het draaien op ARM optreedt (WebKitGTK-gedrag,
+  GStreamer-plugins voor media) zien we pas bij een gebruiker of een handmatige test.
+- **Ondertekening** speelt op Linux niet; de checksums gelden net als voor x64.
+
+Niet in deze aanvulling: een ARM64-AppImage, Windows on ARM (`windows-11-arm`) en een aparte
+Apple-Silicon-dmg (de universele dmg dekt die al).
 
 ## Bronnen
 

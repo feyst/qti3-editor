@@ -60,18 +60,18 @@ A-2a-attributen; "overige ARIA" betekent alle andere `aria-*` uit ARIABaseDType 
 | G1 | idem | subset op de andere elementen, overige ARIA | **c** | A-2a/A-2b gelden voor import en levering (conf§3.3). Wie ARIA op woorden wil, gebruikt de span-ingang |
 | G1 | idem | lang, dir, data-ssml, data-catalog-idref, data-qti-suppress-tts | **c** | Een span om de woorden (Language of…, How … sounds, glossary/alternatives, Reading choice) of bdi/bdo levert hetzelfde in de uitvoer. Op span zelf zijn lang, data-ssml, data-catalog-idref en data-qti-suppress-tts al gedekt via die woordingangen; die rijen krijgen geen uitzondering |
 | G1 | idem | id, label, data-\*, xml:base | **c** | Zie de spec-grondslag |
-| G2 delen van een vraag | qti-prompt, qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap-text, qti-gap-img, qti-gap, qti-hottext, qti-label, qti-hotspot-choice, qti-associable-hotspot | data-catalog-idref | **a** (buiten dit ADR) | Top 3 van de spec-balans, bij toegankelijkheid. Voor qti-prompt en qti-simple-choice is het al gedekt |
+| G2 delen van een vraag | qti-prompt, qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap-text, qti-gap-img, qti-gap, qti-hottext, qti-label, qti-hotspot-choice, qti-associable-hotspot | data-catalog-idref | **a** (buiten dit ADR) | Top 3 van de spec-balans, bij toegankelijkheid. Gebouwd voor alle keuzes (batch 51), qti-gap en qti-label (batch 53); zie de derde aanvulling |
 | G2 | idem | aria-label, aria-labelledby, aria-describedby, aria-hidden | **b** | Een naam of beschrijving voor een keuze die alleen uit een afbeelding of formule bestaat, of een verwijzing naar uitleg. Komt in Properties › Accessibility van de keuze |
 | G2 | idem | role, aria-live, overige ARIA | **c** | De speler bepaalt de rol en de toestand van keuzes (aria-checked, aria-selected, enz.). Een rol van de auteur botst daarmee. Dit is onze inschatting; de spec zegt het niet met zoveel woorden |
 | G2 | idem | class | **b** | Vocab-klassen zoals qti-hidden en qti-visually-hidden zijn ook op keuzes zinvol |
 | G2 | idem | data-qti-suppress-tts | **b** | Voorlezen van één keuze overslaan, bijvoorbeeld als die decoratief is (info§5.20.9) |
-| G2 | idem | lang, dir, data-ssml | **c** | Kan op de woorden in de keuze (span, bdi/bdo). Voorwaarde: de woordmenu's werken binnen een keuze. Dat wordt nagelopen in de (b)-ronde; werkt het niet, dan wordt dit (b) |
+| G2 | idem | lang, dir, data-ssml | **b** (was c; zie de aanvulling van 25-12) | De woordmenu's werken niet in een keuze, dus de voorwaarde van de (c) is niet vervuld. Taal, richting en uitspraak van één keuze komen in Properties › Accessibility van de keuze |
 | G2 | idem | id, label, data-\*, xml:base | **c** | Zie de spec-grondslag. De identifier van een keuze is wél in te stellen; dat is een eigen attribuut |
 | G3 ruby, bidi, label | rb, rp, rt, rtc, bdi, bdo, label | alle geërfde | **c** | Het element zelf is te maken (Format › More formatting). Op de delen van ruby, bidi en label hebben de geërfde attributen geen functie die de editor moet aanbieden |
 | G4 lege elementen | br, source, track | ARIA en de overige geërfde zonder eigen UI | **c** | br heeft geen inhoud om te benoemen. Bij source en track draagt het audio/video-element de semantiek; de eigen attributen van source en track zijn wel in te stellen |
 | G5 | qti-stimulus-body | subset | **b** | Een gedeelde tekst als gebied met een naam (aria-label) is zinvol voor schermlezers |
 | G5 | qti-stimulus-body | lang, dir, class, overige ARIA, id, label, data-\*, data-qti-suppress-tts | **c** | De taal staat op qti-assessment-stimulus (xml:lang, ADR 0057); richting en klassen staan op de blokken van de tekst |
-| G5 | qti-stimulus-body | data-catalog-idref | **a** (buiten dit ADR) | Top 3 |
+| G5 | qti-stimulus-body | data-catalog-idref | **a** (buiten dit ADR) | Top 3. Gebouwd (batch 51) |
 | G5 | audio, video binnen een mediavraag | alle geërfde zonder eigen UI | **c** | De interactie draagt ARIA en klasse. Het mediaelement erin is van de speler |
 | G5 | qti-position-object-interaction | subset | **b** | Elke andere interactie heeft ARIA via Properties › Attributes; deze niet, omdat het pagina-object de stage is. Gelijktrekken |
 | G5 | qti-position-object-interaction | overige ARIA | **c** | Zoals bij de andere interacties: alleen de subset wordt een bedienelement |
@@ -84,14 +84,73 @@ A-2a-attributen; "overige ARIA" betekent alle andere `aria-*` uit ARIABaseDType 
   scope staan (conformance-tester). Een rij op zo'n element telt niet meer via shared.
 - De matrix: elke rij uit deze tabel met (c) krijgt `exception: { adr: "0074", scope: "ui", reason }`. Een rij met (b),
   en een (a)-rij die nog gebouwd moet worden, krijgt dezelfde exception met `pending: true`. Op f6789730 gaat het om
-  2386 rijen: 2266 (c), 110 (b) en 10 (a). Het script is `apply-0074.py` van spec-analist; audio, video en object
+  2386 rijen: 2266 (c), 110 (b) en 10 (a); na de aanvullingen van 25-12: 2243 (c), 135 (b) en 0 (a); acht (a)-rijen zijn gebouwd en hebben geen exception meer. Na de derde aanvulling (26-12) is qti-gap geen (c) en qti-label geen (b) meer: beide gebouwd. De stand na batch 53 staat in `spec/coverage/report.md`. Het script is `apply-0074.py` van spec-analist; audio, video en object
   vallen erbuiten, omdat ze elders wél gedekt zijn. Het rapport toont pending-rijen apart als open en telt ze niet als
   gedekt. Komt er een bedienelement, dan vervalt de exception en krijgt de rij een eigen `uiLocation` en test.
   Spec-analist vult deze velden met een script.
 - De round-trip-test blijft voor alle rijen verplicht.
 - De (b)-punten komen op de lijst voor na de (a)-punten. Voorgestelde eigenaren:
   - G1 class en de subset op span: frontend-editor;
-  - G2 ARIA, class en suppress-tts: frontend-properties met toegankelijkheid;
+  - G2 ARIA, class, suppress-tts en (sinds de aanvulling) lang, dir en data-ssml: frontend-properties met toegankelijkheid;
   - G5: frontend-properties;
   - G6: toegankelijkheid, samen met top 3.
 - `docs/bekende-beperkingen.md` noemt de (c)-groepen in één zin met een verwijzing naar dit ADR.
+
+## Aanvulling 25-12-2026: lang, dir en data-ssml op keuzes worden (b)
+
+**Aanleiding.** In de (b)-ronde meldde frontend-properties het volgende. Antwoorden en de prompt in een vraag zijn
+platte tekstvelden (`choice.ts`, `grid.ts`, `isPlainText`). Met opmaak worden ze alleen-lezen. De woordmenu's (Language
+of…, How … sounds, bdi/bdo) zijn daar dus niet te gebruiken. Daarmee is de voorwaarde van de G2-regel voor `lang`, `dir`
+en `data-ssml` niet vervuld.
+
+**Besluit.** Deze drie attributen worden (b) op de G2-elementen: 24 rijen in `spec/coverage/interacties.json`, met
+`pending: true`.
+
+**Plek in de UI.** Properties › Accessibility van de keuze, naast de ARIA-naam en het overslaan bij voorlezen:
+- de taal van de keuze (`lang`);
+- de richting (`dir`), alleen als de taal of de inhoud daarom vraagt;
+- hoe de keuze klinkt (`data-ssml`).
+
+De woordmenu's binnen een keuze laten werken is ook goed. Dan wordt het attribuut op een span geschreven en vervalt
+de exception via de span-rij. Die keuze is aan frontend-properties.
+
+**Spec.**
+- `lang` en `dir` horen bij de gedeelde attributen van de inhoud (BaseSequence, info§5.16.3).
+- `data-ssml` staat in info§2.13.2. Hoofdstuk 2 is niet-normatief, maar het attribuut staat wel in de XSD.
+- WCAG 2.2 SC 3.1.2 (Language of Parts) maakt de taal van één antwoord ook voor de eigen toegankelijkheidsdoelen
+  zinvol.
+
+**Wat de spec openlaat.** De spec zegt niet of een auteurssysteem dit per keuze moet aanbieden; dit is onze keuze
+volgens de afspraak dat (b) bij "af" hoort.
+
+## Aanvulling 25-12-2026 (2): de laatste (a)-rijen, catalog op qti-gap en qti-label
+
+Van de tien (a)-rijen zijn er acht gebouwd: alle soorten keuzes en qti-stimulus-body (toegankelijkheid, batch 51). Ze
+hebben nu een `uiLocation` en geen exception meer. Over blijven twee:
+
+| Element | Wordt | Reden |
+|---|---|---|
+| qti-gap | **c** | Een gap is leeg (info§5.55): het is de plek waar de leerling een woord of plaatje neerzet. Er is geen inhoud waar een alternatief voor nodig is. De alternatieven horen bij wat erin komt (qti-gap-text, qti-gap-img, beide gedekt) en bij de tekst eromheen. Lezen en bewaren |
+| qti-label | **b** | Het zichtbare label vóór een dropdown (info§5.82; Properties › Visible label) is tekst voor de leerling, net als qti-prompt. Op qti-prompt is de catalog wel in te stellen. Komt in Properties › Accessibility › Alternatives met de dropdown geselecteerd. Eigenaar: toegankelijkheid |
+
+**I-14 (Catalog Resources).** Volgens conf, bijlage A, gaat deze feature over de containers: `qti-catalog-info`, `qti-catalog`,
+`qti-card`, `qti-card-entry`, `qti-html-content` en `qti-file-href`. Die zijn allemaal gedekt. Op welke elementen een
+verwijzing staat, regelt dit ADR. I-14 gaat daarom van "deels" naar "gedekt".
+
+## Aanvulling 26-12-2026 (3): catalog op qti-gap en qti-label gebouwd
+
+De catalog op `qti-gap` en `qti-label` is gebouwd door toegankelijkheid, voordat de tweede aanvulling bekend was.
+Dat gaat vóór die aanvulling: wat gebouwd is, is beter dan (c), en de spec staat het toe.
+
+| Element | Was | Wordt | Waar in de UI | Spec |
+|---|---|---|---|---|
+| qti-gap | c | gebouwd | Shift+F10 op de gap › Alternatives | `data-catalog-idref` via BaseSequenceXBaseEmpty (info§5.21.8); de gap zelf is info§5.55 |
+| qti-label | b | gebouwd | Shift+F10 op de dropdown › Alternatives for the label | `data-catalog-idref` via BaseSequenceXBase (info§5.20.8); het label is info§5.82 |
+
+- Beide rijen hebben een `uiLocation` en een test (`packages/editor/test/a11y/catalog-rows.test.ts`) en geen exception meer.
+- De reden uit de tweede aanvulling dat een gap leeg is, blijft waar. De alternatieven voor de inhoud horen nog steeds
+  bij qti-gap-text en qti-gap-img. Een catalog op de gap zelf kan wel dienen voor een aanwijzing over de plek, zoals
+  een gesproken "vak 2". De spec zegt niet waarvoor een auteur hem gebruikt.
+- De plek wijkt af van wat de tweede aanvulling voor qti-label noemde (Properties › Accessibility). Het contextmenu
+  van de dropdown is net zo vindbaar en volgt de andere catalogmenu's (G6).
+- I-14 blijft "gedekt".

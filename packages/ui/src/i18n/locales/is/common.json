@@ -1,0 +1,774 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Ekkert skjal er opið. Búðu til nýtt verkefni eða opnaðu verkefni sem er til fyrir."
+  },
+  "regions": {
+    "menubar": "Aðalvalmynd",
+    "toolbar": "Breyta og setja inn",
+    "tabs": "Opin skjöl",
+    "package": "Pakki",
+    "document": "Skjal",
+    "properties": "Eiginleikar",
+    "result": "Niðurstaða",
+    "problems": "Vandamál",
+    "statusBar": "Stöðustika"
+  },
+  "common": {
+    "close": "Loka",
+    "cancel": "Hætta við",
+    "ok": "Í lagi",
+    "none": "— ekkert",
+    "unsavedChanges": "Óvistaðar breytingar",
+    "closeTab": "Loka {{title}}",
+    "moreTabs": "Fleiri flipar",
+    "closeDocument": "Loka {{title}}",
+    "gotIt": "Ég skil"
+  },
+  "menu": {
+    "collapsed": "Valmynd",
+    "focusMenubar": "Valmyndastika",
+    "file": {
+      "title": "Skrá",
+      "new": "Nýtt verkefni",
+      "newMenu": {
+        "title": "Nýtt",
+        "item": "Verkefni",
+        "multipleChoice": "Krossaspurning",
+        "stimulus": "Sameiginlegur texti",
+        "test": "Próf",
+        "emptyPackage": "Tómur pakki"
+      },
+      "open": "Opna…",
+      "openAny": "Opna skrá eða pakka…",
+      "openFolder": "Opna pakkamöppu…",
+      "openRecent": "Opna nýlegt",
+      "noRecent": "Ekkert opnað nýlega",
+      "save": "Vista",
+      "download": "Sækja pakka (.zip)",
+      "saveAs": "Vista sem…",
+      "saveAsFolder": "Vista sem möppu…",
+      "saveAsSingle": "Vista sem staka spurningu…",
+      "exportDelivery": "Flytja út til fyrirlagnar…",
+      "exportMenu": {
+        "title": "Flytja út",
+        "item": "Þetta verkefni sem .xml…"
+      },
+      "packageProperties": "Eiginleikar pakka…",
+      "checkPackage": "Athuga pakka",
+      "close": "Loka skjali",
+      "closePackage": "Loka pakka",
+      "newWindow": "Nýr gluggi",
+      "exit": "Hætta"
+    },
+    "edit": {
+      "title": "Breyta",
+      "undo": "Afturkalla",
+      "undoTyping": "Afturkalla innslátt",
+      "redo": "Endurgera",
+      "redoTyping": "Endurgera innslátt",
+      "cut": "Klippa",
+      "copy": "Afrita",
+      "paste": "Líma",
+      "editXml": "Breyta XML vals…",
+      "pastePlain": "Líma sem hreinan texta",
+      "find": "Finna…",
+      "findNext": "Finna næsta",
+      "findPrevious": "Finna fyrra",
+      "replace": "Skipta út…",
+      "findInPackage": "Finna í öllum pakkanum…",
+      "settings": "Stillingar…",
+      "moveUp": "Færa upp",
+      "moveDown": "Færa niður"
+    },
+    "view": {
+      "title": "Skoða",
+      "page": "Síða",
+      "structure": "Uppbygging",
+      "xml": "XML",
+      "scoring": "Stigagjöf",
+      "preview": "Forskoðun",
+      "sharedSheet": "Sameiginlegir textar og verkfæri",
+      "packageList": "Efnislisti",
+      "panelsMenu": {
+        "title": "Svæði",
+        "package": "Pakki",
+        "properties": "Eiginleikar",
+        "problems": "Vandamál"
+      },
+      "nextRegion": "Næsta svæði",
+      "previousRegion": "Fyrra svæði",
+      "showHidden": "Sýna falið",
+      "showQtiNames": "Sýna QTI-heiti",
+      "whoSees": "Hver sér hvað",
+      "themeMenu": {
+        "title": "Þema",
+        "system": "Eins og í kerfinu",
+        "light": "Ljóst",
+        "dark": "Dökkt"
+      },
+      "darkPage": "Dökk síða",
+      "darkPageWhy": "Aðeins í dökka þemanu.",
+      "readAloud": "Lesa upphátt",
+      "outlineMenu": {
+        "title": "Yfirlit prófs",
+        "showAll": "Sýna allt",
+        "showHeadings": "Sýna aðeins prófhluta og kafla",
+        "showSettings": "Sýna stillingar"
+      },
+      "interfaceLarger": "Stærð viðmóts: stærra",
+      "interfaceSmaller": "Stærð viðmóts: minna",
+      "interfaceReset": "Stærð viðmóts: endurstilla"
+    },
+    "insert": {
+      "title": "Setja inn",
+      "picture": "Mynd…",
+      "table": "Tafla…",
+      "equation": "Jafna",
+      "media": "Hljóð eða myndskeið…",
+      "link": "Tengill…",
+      "glossary": "Orðskýring…",
+      "include": "Setja inn úr skrá…",
+      "question": {
+        "title": "Spurning",
+        "multipleChoice": "Krossaspurning",
+        "shortAnswer": "Stutt svar",
+        "longAnswer": "Langt svar",
+        "dropdown": "Fellilisti í texta",
+        "order": "Raða í rétta röð",
+        "match": "Para saman",
+        "associate": "Tengja pör",
+        "gapMatch": "Draga orð í eyður",
+        "hottext": "Velja orð í texta",
+        "hotspot": "Smella á reiti á mynd",
+        "selectPoint": "Smella á punkt á mynd",
+        "positionObject": "Setja hlut á mynd",
+        "graphicOrder": "Raða reitum á mynd",
+        "graphicAssociate": "Tengja reiti á mynd",
+        "graphicGapMatch": "Draga myndir á mynd",
+        "pci": "Sérsniðin spurning",
+        "drawing": "Teikning á mynd",
+        "upload": "Skráarupphleðsla",
+        "slider": "Sleði",
+        "hintButton": "Vísbendingarhnappur",
+        "group": {
+          "choose": "Velja",
+          "write": "Skrifa",
+          "orderMatch": "Raða og para",
+          "picture": "Á mynd",
+          "other": "Annað"
+        },
+        "hint": {
+          "multipleChoice": "Nemendur velja eitt eða fleiri af svörunum sem þú gefur.",
+          "dropdown": "Orð í textanum verður að lista sem valið er úr.",
+          "hottext": "Nemendur smella á orðin í texta sem eiga við spurninguna.",
+          "slider": "Nemendur renna sleða að tölu.",
+          "shortAnswer": "Stutt svar í svarreit: orð eða tala.",
+          "longAnswer": "Lengri texti sem þú metur til stiga.",
+          "order": "Nemendur raða svörunum í rétta röð.",
+          "match": "Nemendur para hvert atriði við eitt úr öðrum lista.",
+          "associate": "Nemendur tengja saman atriðin sem eiga saman.",
+          "gapMatch": "Nemendur draga orð í eyður í texta.",
+          "hotspot": "Nemendur smella á réttu reitina á mynd.",
+          "selectPoint": "Nemendur smella á einn punkt á mynd.",
+          "positionObject": "Nemendur setja hlut á réttan stað á mynd.",
+          "graphicOrder": "Nemendur raða reitum á mynd.",
+          "graphicAssociate": "Nemendur tengja saman reiti á mynd.",
+          "graphicGapMatch": "Nemendur draga myndir á staði á mynd.",
+          "drawing": "Nemendur teikna á mynd.",
+          "upload": "Nemendur skila skrá.",
+          "pci": "Spurning sem keyrir sína eigin skriftu. Fyrir sérfræðinga.",
+          "hintButton": "Hnappur sem nemendur ýta á til að fá vísbendingu."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Endurgjöf",
+        "add": "Bæta við endurgjöf…",
+        "inline": "Endurgjöf í texta",
+        "block": "Endurgjafarreitur",
+        "modal": "Endurgjöf í sprettiglugga"
+      },
+      "moreMenu": {
+        "title": "Meira",
+        "object": "Ívafinn hlutur (gamalt)…",
+        "custom": "Sérsniðin spurning (úrelt)…"
+      },
+      "rubric": "Leiðbeiningar fyrir hlutverk…",
+      "templateMenu": {
+        "title": "Breytilegt eftir nemendum",
+        "block": "Texti sem sést aðeins þegar…",
+        "inline": "Orð sem sjást aðeins þegar… (inni í setningu)",
+        "printed": "Dregið gildi…",
+        "printedInTest": "Gildi úr prófinu…"
+      },
+      "stimulus": "Sameiginlegur texti…",
+      "stimulusMake": "Búa til sameiginlegan texta…",
+      "toolsMenu": {
+        "title": "Verkfæri fyrir nemendur",
+        "calculator": "Reiknivél",
+        "ruler": "Reglustika",
+        "protractor": "Gráðubogi",
+        "other": "Annað verkfæri…"
+      }
+    },
+    "format": {
+      "title": "Snið",
+      "bold": "Feitletrað",
+      "italic": "Skáletrað",
+      "underline": "Undirstrikað",
+      "subscript": "Hnéletur",
+      "superscript": "Brjóstletur",
+      "styleMenu": {
+        "title": "Málsgreinarstíll",
+        "normal": "Venjulegur texti",
+        "heading": "Fyrirsögn",
+        "bulleted": "Punktalisti",
+        "numbered": "Númeraður listi",
+        "indent": "Færa listaatriði inn um eitt stig",
+        "outdent": "Færa listaatriði út um eitt stig"
+      },
+      "language": "Tungumál vals…",
+      "classes": "Stílklasar…",
+      "speechMenu": {
+        "title": "Tal",
+        "pronounce": "Bera fram sem…",
+        "pause": "Hlé",
+        "emphasis": "Áhersla"
+      },
+      "screenReaderLabel": "Heiti fyrir skjálesara…",
+      "moreMenu": {
+        "title": "Meira snið",
+        "abbr": "Skammstöfun",
+        "dfn": "Skilgreining",
+        "cite": "Tilvísun (titill)",
+        "q": "Stutt tilvitnun…",
+        "kbd": "Innsláttur af lyklaborði",
+        "samp": "Úttak tölvu",
+        "var": "Heiti breytu",
+        "bdi": "Einangra textastefnu",
+        "bdo": "Hnekkja textastefnu…",
+        "small": "Minni texti",
+        "b": "Feitletrað, án áherslu",
+        "i": "Skáletrað, án áherslu",
+        "html_label": "Heiti innsláttarreits",
+        "ruby": "Ruby-skýring…",
+        "collapsible": "Samfellanlegur texti",
+        "oldMenu": {
+          "title": "Gamalt HTML",
+          "big": "Stærri texti",
+          "tt": "Ritvélartexti",
+          "acronym": "Upphafsstafaheiti"
+        }
+      },
+      "makeGap": "Gera að eyðu",
+      "makeDropdown": "Gera að fellilista",
+      "makeAnswerBox": "Gera að svarreit",
+      "makeSelectable": "Gera valanlegt",
+      "itemStylesheets": "Stílsnið verkefnis…",
+      "tableMenu": {
+        "title": "Tafla",
+        "rowAbove": "Setja inn línu fyrir ofan",
+        "rowBelow": "Setja inn línu fyrir neðan",
+        "columnLeft": "Setja inn dálk til vinstri",
+        "columnRight": "Setja inn dálk til hægri",
+        "deleteRow": "Eyða línu",
+        "deleteColumn": "Eyða dálki",
+        "selectCell": "Velja hólf",
+        "selectRow": "Velja línu",
+        "selectColumn": "Velja dálk",
+        "selectTable": "Velja töflu",
+        "merge": "Sameina hólf",
+        "mergeRight": "Sameina hólf við hólfið til hægri",
+        "mergeBelow": "Sameina hólf við hólfið fyrir neðan",
+        "split": "Skipta hólfi",
+        "headerColumn": "Fyrirsagnardálkur af eða á",
+        "delete": "Eyða töflu"
+      }
+    },
+    "item": {
+      "title": "Verkefni",
+      "check": "Athuga verkefni",
+      "tryIt": "Prófa",
+      "nextProblem": "Næsta vandamál",
+      "previousProblem": "Fyrra vandamál",
+      "scoring": "Stigagjöf…",
+      "draws": "Útdrættir",
+      "drawAgain": "Draga aftur",
+      "showDraw": "Sýna gildi útdráttar",
+      "calculateScore": "Reikna stigafjölda",
+      "wrapRule": "Setja regluna í Ef … annars",
+      "readRule": "Lesa þessa reglu",
+      "insertFunction": "Setja inn fall…",
+      "changeType": "Breyta spurningagerð…",
+      "feedback": "Endurgjöf…",
+      "accessibility": "Aðgengi…",
+      "settings": "Eiginleikar verkefnis…",
+      "metadata": "Lýsigögn…",
+      "markDraft": "Stilla stöðu merkis á drög",
+      "advancedMenu": {
+        "title": "Ítarlegt",
+        "variables": "Breytur",
+        "responseProcessing": "Svarvinnsla",
+        "templateProcessing": "Reglur á undan spurningunni",
+        "catalog": "Efnisskrá",
+        "companion": "Verkfæri fyrir nemendur"
+      }
+    },
+    "help": {
+      "title": "Hjálp",
+      "help": "Hjálp fyrir $t(app.name)",
+      "search": "Leita í skipunum og stillingum…",
+      "shortcuts": "Flýtilyklar",
+      "spec": "QTI 3-staðallinn (opnar vef 1EdTech)",
+      "checkUpdates": "Leita að uppfærslum…",
+      "about": "Um $t(app.name)"
+    },
+    "contextMenu": "Flýtivalmynd"
+  },
+  "toolbar": {
+    "save": "Vista",
+    "saveText": "Vista",
+    "download": "Sækja pakka (.zip)",
+    "downloadText": "Sækja",
+    "undo": "Afturkalla",
+    "undoTyping": "Afturkalla innslátt",
+    "redo": "Endurgera",
+    "redoTyping": "Endurgera innslátt",
+    "paragraphStyle": "Málsgreinarstíll",
+    "bold": "Feitletrað",
+    "italic": "Skáletrað",
+    "underline": "Undirstrikað",
+    "bulletedList": "Punktalisti",
+    "picture": "Mynd",
+    "table": "Tafla",
+    "equation": "Jafna",
+    "insertQuestion": "Setja inn spurningu",
+    "check": "Athuga",
+    "preview": "Forskoða"
+  },
+  "context": {
+    "multipleChoice": "Krossaspurning",
+    "markCorrect": "Merkja sem rétt",
+    "addAnswer": "Bæta við svari",
+    "moveUp": "Færa upp",
+    "moveDown": "Færa niður",
+    "fromSelection": "Búa til úr völdum texta"
+  },
+  "search": {
+    "title": "Leita í skipunum og stillingum",
+    "placeholder": "Leita í skipunum…",
+    "noResults": "Ekkert fannst.",
+    "results_one": "{{count}} niðurstaða",
+    "results_other": "{{count}} niðurstöður",
+    "kind": {
+      "command": "Skipun",
+      "property": "Stilling",
+      "structure": "Uppbygging"
+    }
+  },
+  "start": {
+    "title": "Byrja",
+    "new": "Nýtt",
+    "open": "Opna",
+    "openButton": "Opna skrá eða pakka…",
+    "recent": "Nýlegt",
+    "noRecent": "Ekkert opnað nýlega.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Zip-skrá",
+      "folder": "Mappa",
+      "xml": "Stök spurning"
+    },
+    "recoveredIn": "{{name}} (í pakkanum {{package}})",
+    "recoveredMore": "{{names}} og {{count}} til viðbótar",
+    "kept": "Geymt í þessum vafra",
+    "keptHelp": "Þessi afrit eru geymd í vafranum, ekki í niðurhalsmöppunni þinni.",
+    "keptLastChange": "Síðasta breyting {{time}} · nýrri en síðasta niðurhal þitt",
+    "keptNotDownloaded": "Síðasta breyting {{time}} · ekki sótt enn",
+    "recoveryPending": "Óvistuð vinna frá því rétt áðan: {{names}}. Þú getur opnað hana eftir nokkrar sekúndur.",
+    "recoveredTitle": "Endurheimt: {{title}}",
+    "recoveredText": "Þessi vinna var opin og óvistuð þegar ritlinum var síðast lokað. Endurheimt afrit er til.",
+    "openRecovered": "Opna endurheimta útgáfu",
+    "discard": "Fleygja",
+    "goodToKnow": "Gott að vita",
+    "goodToKnowText": "Vinnan þín er vistuð í skrám sem önnur prófakerfi geta lesið (QTI 3). Óklárað verk má alltaf vista; vandamál eru sýnd í listanum og hindra aðeins útflutning.",
+    "tiles": {
+      "item": "Verkefni",
+      "itemHint": "Auð síða fyrir eina eða fleiri spurningar",
+      "multipleChoice": "Krossaspurning",
+      "shortAnswer": "Stutt svar",
+      "test": "Próf",
+      "stimulus": "Sameiginlegur texti",
+      "emptyPackage": "Tómur pakki"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Ónefnt verkefni",
+    "untitledItem": "Ónefnt verkefni",
+    "placeholder": "Sláðu inn texta spurningarinnar hér.",
+    "paragraphLabel": "Texti verkefnis",
+    "howAnswer": "Hvernig eiga nemendur að svara?",
+    "answerRow": "Svargerðir",
+    "multipleChoice": "Krossaspurning",
+    "shortAnswer": "Stutt svar",
+    "putInOrder": "Raða í rétta röð",
+    "matchPairs": "Para saman",
+    "allTypes": "Allar spurningagerðir…",
+    "prompt": "Spurning",
+    "promptPlaceholder": "Sláðu inn spurninguna",
+    "answerLabel": "Svar {{letter}}",
+    "answerPlaceholder": "Sláðu inn svar",
+    "correct": "✓ Rétt",
+    "markCorrect": "Merkja sem rétt",
+    "addAnswer": "Bæta við svari",
+    "structureTitle": "Uppbygging verkefnis",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Merkja sem rétt, svar {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Aftur í ritun",
+    "startAgain": "Byrja aftur",
+    "bar": "Forskoðun",
+    "noQuestion": "Hér er engin spurning til að prófa enn.",
+    "submit": "Skila",
+    "player": {
+      "adjustedContext": "Þessi spilari getur ekki lesið gildi utan frá. Í þessari forskoðun fékk hann þau sem föst gildi: {{list}}.",
+      "adjustedUndeclared": "Spurningin notar heiti sem hún skilgreinir ekki: {{list}}. Spilarinn fékk þau án gildis svo að hann stöðvist ekki.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} án gildis",
+      "adjustedPicture": "Þessi spilari setur reiti og hluti aðeins á mynd á eigin sniði. Í þessari forskoðun fékk hann mynd spurningarinnar á því sniði.",
+      "adjustedObject_one": "{{list}} er ekki sýnt í forskoðuninni: aðeins myndir er hægt að sýna sem hlut.",
+      "adjustedObject_other": "{{list}} eru ekki sýnd í forskoðuninni: aðeins myndir er hægt að sýna sem hlut.",
+      "adjustedUnchanged": "Spurningunni sjálfri er ekki breytt.",
+      "logged_one": "Í þessari lotu gaf forskoðunin {{count}} tilraun önnur stig en ritillinn. Athugaðu stigagjöf spurningarinnar.",
+      "logged_other": "Í þessari lotu gaf forskoðunin {{count}} tilraunum önnur stig en ritillinn. Athugaðu stigagjöf spurningarinnar."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Val",
+      "item": "Verkefni",
+      "test": "Próf",
+      "sharedText": "Sameiginlegur texti",
+      "package": "Pakki",
+      "accessibility": "Aðgengi"
+    },
+    "nothing": "Ekkert valið.",
+    "itemProperties": "Eiginleikar verkefnis",
+    "breadcrumb": "Val",
+    "section": {
+      "general": "Almennt",
+      "scoring": "Stigagjöf",
+      "itemAttributes": "Verkefni",
+      "language": "Tungumál"
+    },
+    "item": {
+      "title": "Titill",
+      "label": "Merki til eigin nota",
+      "labelHint": "Sum kerfi sýna það í listum. Nemendur sjá það ekki.",
+      "language": "Tungumál",
+      "adaptive": "Nemandi getur skilað oftar en einu sinni (aðlögunarhæft)",
+      "adaptiveHint": "Stigagjöfin ákveður hvenær spurningunni er lokið. Vísbendingarhnappar og að reyna aftur þurfa þetta.",
+      "tryAgain": "Eftir rangt svar getur nemandinn reynt aftur",
+      "tryAgainOff": "Af: fyrsta svarið sem nemandinn skilar lýkur spurningunni.",
+      "tryAgainOn": "Endurgjöf um svarið sést aðeins fyrir síðustu tilraun; vísbending helst. Verkefnið er aðlögunarhæft.",
+      "tryAgainEndsRight": "Spurningunni lýkur þegar öll svör eru rétt.",
+      "tryAgainEndsLimit_one": "Spurningunni lýkur þegar öll svör eru rétt, eða eftir {{count}} tilraun.",
+      "tryAgainEndsLimit_other": "Spurningunni lýkur þegar öll svör eru rétt, eða eftir {{count}} tilraunir.",
+      "tryAgainOwnRules": "Stigagjöfin hefur eigin reglur, svo ekki er hægt að stilla þetta hér. Farðu fyrst aftur í staðlaða stigagjöf í Stigagjöf.",
+      "tryAgainTurnedOn": "Nemendur geta reynt aftur eftir rangt svar. Verkefnið er nú aðlögunarhæft. Ctrl+Z afturkallar það.",
+      "tryAgainTurnedOff": "Nemendur skila aftur aðeins einu sinni: fyrsta svarið lýkur spurningunni.",
+      "tryAgainLimit": "Hætta eftir",
+      "tryAgainUntilRight": "Engin takmörk: þar til allt er rétt",
+      "tryAgainAttempts_one": "{{count}} tilraun",
+      "tryAgainAttempts_other": "{{count}} tilraunir",
+      "tryAgainNoLimit": "Án takmarka getur nemandi sem nær aldrei réttu svari ekki lokið spurningunni.",
+      "timeDependent": "Tímaháð",
+      "toolName": "Heiti verkfæris",
+      "toolVersion": "Útgáfa verkfæris",
+      "titleRequired": "Gefðu verkefninu titil svo að það finnist í pakkanum.",
+      "titleHint": "Sýndur í svæðinu Pakki og í yfirlitum prófa. Ef hann er auður nota flipinn og svæðið Pakki fyrstu línu spurningarinnar."
+    },
+    "choice": {
+      "maxChoices": "Hámarksfjöldi svara",
+      "maxChoicesHint": "0 leyfir nemendum að velja eins mörg og þeir vilja.",
+      "minChoices": "Lágmarksfjöldi svara",
+      "shuffle": "Stokka svör",
+      "correctAnswer": "Rétt svar",
+      "noCorrect": "— ekkert valið",
+      "points": "Stig",
+      "answerName": "Heiti svars"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "XML-yfirlitið sýnir allt verkefnið. Farðu aftur á síðuna til að sjá eiginleika þess sem þú velur."
+  },
+  "problems": {
+    "title": "Vandamál",
+    "close": "Loka svæðinu Vandamál",
+    "none": "Engin vandamál í þessu verkefni.",
+    "severity": {
+      "error": "Villa",
+      "warning": "Viðvörun",
+      "note": "Ábending"
+    },
+    "todo": "Ólokið",
+    "noCorrect": "Nemendur geta aldrei fengið þetta stig.",
+    "noCorrectPlace": "Krossaspurning, ekkert rétt svar",
+    "emptyPrompt": "Nemendur vita ekki hverju þeir eiga að svara.",
+    "emptyPromptPlace": "Krossaspurning, spurning",
+    "emptyAnswer": "Ekki er hægt að greina autt svar frá hinum.",
+    "emptyAnswerPlace": "Krossaspurning, svar {{letter}}",
+    "titleMissing": "Án titils er erfitt að finna þetta verkefni í pakkanum.",
+    "titleMissingPlace": "Verkefni, titill"
+  },
+  "status": {
+    "more": "Staða",
+    "region": "Stöðustika",
+    "position": "Verkefni {{n}} af {{total}}",
+    "positionStimulus": "Sameiginlegur texti {{n}} af {{total}}",
+    "positionTest": "Próf {{n}} af {{total}}",
+    "noDocument": "Ekkert skjal",
+    "todo": "{{count}} ólokið",
+    "problemsHint": "Sýnir þau í svæðinu Vandamál",
+    "errors_one": "{{count}} villa",
+    "errors_other": "{{count}} villur",
+    "warnings_one": "{{count}} viðvörun",
+    "warnings_other": "{{count}} viðvaranir",
+    "tips_one": "{{count}} ábending",
+    "tips_other": "{{count}} ábendingar",
+    "noProblems": "Engin vandamál",
+    "views": "Yfirlit",
+    "zoom": "Aðdráttur {{percent}}%",
+    "language": "Tungumál",
+    "save": {
+      "never": "Ekki vistað enn",
+      "saved": "Vistað {{time}}",
+      "dirty": "Óvistaðar breytingar · geymdar til endurheimtar",
+      "dirtyNotKept": "Óvistaðar breytingar",
+      "otherTabs": "Vistað · aðrir flipar hafa breytingar",
+      "partial_one": "Vistað {{time}} · {{count}} breyting ekki vistuð: {{reason}}",
+      "partial": "Vistað {{time}} · {{count}} breytingar ekki vistaðar: {{reason}}",
+      "savedNoTime": "Vistað"
+    },
+    "kept": {
+      "never": "Geymt í þessum vafra · ekki sótt enn",
+      "clean": "Geymt í þessum vafra · sótt {{time}}, engar breytingar síðan",
+      "dirty_one": "Geymt í þessum vafra · {{count}} breyting frá síðasta niðurhali ({{time}})",
+      "dirty_other": "Geymt í þessum vafra · {{count}} breytingar frá síðasta niðurhali ({{time}})",
+      "dirtyNever_one": "Geymt í þessum vafra · {{count}} breyting, ekki sótt enn",
+      "dirtyNever_other": "Geymt í þessum vafra · {{count}} breytingar, ekki sótt enn"
+    },
+    "download": "Sækja .zip",
+    "view": {
+      "page": "Síða",
+      "structure": "Uppbygging",
+      "xml": "XML",
+      "scoring": "Stigagjöf",
+      "preview": "Forskoðun"
+    },
+    "pageZoom": "Aðdráttur síðu {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "Vista",
+      "name": "Heiti",
+      "saveAs": "Vista sem",
+      "package": "Ein skrá (.zip)",
+      "packageHelp": "Allt í einni skrá sem þú getur deilt eða opnað aftur.",
+      "folder": "Mappa með skrám",
+      "folderHelp": "Mappa með aðskildum skrám. Best fyrir útgáfustýringu.",
+      "single": "Aðeins þessi spurning (.xml)",
+      "singleHelp": "Aðeins þessi spurning, án pakka. Aðeins í boði þegar spurningin er ein.",
+      "save": "Vista"
+    },
+    "download": {
+      "title": "Sæktu pakkann þinn",
+      "intro": "Þessi vafri getur ekki vistað aftur í skrárnar þínar.",
+      "point1": "Vinnan þín er geymd í þessum vafra á meðan þú breytir.",
+      "point2": "Sækja pakka vistar .zip-afrit sem þú getur geymt, deilt eða opnað aftur.",
+      "fileName": "Skráarheiti",
+      "example": "Sótt sem: {{name}}",
+      "dontExplain": "Ekki útskýra þetta aftur í þessari tölvu",
+      "download": "Sækja"
+    },
+    "closeConfirm": {
+      "title": "Vista breytingar?",
+      "text": "„{{title}}“ hefur breytingar sem eru ekki vistaðar.",
+      "save": "Vista",
+      "dontSave": "Ekki vista",
+      "cancel": "Hætta við",
+      "windowText": "Þessi hafa breytingar sem eru ekki vistaðar:",
+      "andMore_one": "og {{count}} til viðbótar",
+      "andMore_other": "og {{count}} til viðbótar"
+    },
+    "closePackage": {
+      "text": "„{{name}}“ hefur breytingar sem eru ekki vistaðar."
+    },
+    "closeBrowser": {
+      "title": "Sækja áður en lokað er?",
+      "text_one": "{{count}} breyting frá síðasta niðurhali þínu. Ef þú lokar helst vinnan þín geymd í þessum vafra.",
+      "text_other": "{{count}} breytingar frá síðasta niðurhali þínu. Ef þú lokar helst vinnan þín geymd í þessum vafra.",
+      "download": "Sækja…",
+      "close": "Loka, geyma í vafra",
+      "cancel": "Hætta við"
+    },
+    "shortcuts": {
+      "title": "Flýtilyklar",
+      "command": "Skipun",
+      "shortcut": "Flýtilykill",
+      "none": "Aðeins í valmynd"
+    },
+    "about": {
+      "title": "Um $t(app.name)",
+      "text": "Ritill fyrir QTI 3.0.1-prófefni sem líkist ritvinnsluforriti.",
+      "player": "Forskoðun sýnir spurningar með qti-components-spilaranum frá Citolab. Annar spilari kann að sýna þær öðruvísi."
+    },
+    "updates": {
+      "title": "Leita að uppfærslum",
+      "checking": "Leitar að nýrri útgáfu…",
+      "latest": "Þú ert með nýjustu útgáfuna.",
+      "found": "Útgáfa {{version}} er í boði.",
+      "notes": "Hvað er nýtt:",
+      "restart": "Vistaðu vinnuna þína fyrst: $t(app.name) lokast og ræsist aftur til að setja upp uppfærsluna.",
+      "failed": "Ekki tókst að leita að uppfærslum. Athugaðu nettenginguna og reyndu aftur síðar.",
+      "installing": "Sækir og setur upp uppfærsluna…",
+      "installFailed": "Ekki tókst að setja upp uppfærsluna. Engu hefur verið breytt.",
+      "install": "Setja upp og endurræsa",
+      "later": "Síðar"
+    }
+  },
+  "infobar": {
+    "label": "Tilkynning",
+    "browserCannotSave": "Þessi vafri getur ekki vistað aftur í skrárnar þínar. Vinnan þín er geymd í þessum vafra; Sækja pakka vistar .zip-afrit."
+  },
+  "package": {
+    "title": "Pakki",
+    "untitled": "Ónefndur pakki",
+    "notSavedYet": "Ekki vistað enn",
+    "newInPackage": "Nýtt í þessum pakka",
+    "filter": "Sía verkefni",
+    "filterPlaceholder": "Sía verkefni",
+    "count": "{{shown}} af {{total}}",
+    "items": "Verkefni",
+    "stimuli": "Sameiginlegir textar",
+    "tests": "Próf",
+    "media": "Margmiðlun",
+    "properties": "Eiginleikar pakka",
+    "draft": "Drög",
+    "empty": "Ekkert opið.",
+    "noMatches": "Engin verkefni passa.",
+    "where": {
+      "browser": "Geymt í þessum vafra",
+      "unsaved": "Ekki vistað enn"
+    },
+    "sampleName": "Líffræðipróf"
+  },
+  "structure": {
+    "question": "Spurning {{n}}",
+    "feedbackBlock": "Endurgjafarreitur",
+    "feedbackInline": "Endurgjöf í texta",
+    "node": {
+      "item": "Verkefni",
+      "variables": "Breytur",
+      "itemText": "Texti verkefnis",
+      "responseProcessing": "Svarvinnsla",
+      "templateProcessing": "Reglur á undan spurningunni",
+      "feedback": "Endurgjöf í sprettiglugga",
+      "stylesheets": "Stílsnið",
+      "catalog": "Efnisskrá",
+      "companion": "Verkfæri fyrir nemendur",
+      "metadata": "Lýsigögn"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI-pakki eða -verkefni",
+      "zip": "QTI-pakki (.zip)",
+      "xml": "QTI-verkefni (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Opna",
+      "openFolder": "Opna pakkamöppu",
+      "savePackage": "Vista sem",
+      "saveFolder": "Vista pakkamöppu",
+      "exportPackage": "Flytja út til fyrirlagnar",
+      "saveReport": "Vista skýrslu"
+    },
+    "appMenu": {
+      "about": "Um {{app}}",
+      "services": "Þjónustur",
+      "hide": "Fela {{app}}",
+      "hideOthers": "Fela annað",
+      "showAll": "Sýna allt",
+      "quit": "Hætta í {{app}}",
+      "selectAll": "Velja allt",
+      "fullscreen": "Fara í fullan skjá",
+      "window": "Gluggi",
+      "minimize": "Lágmarka",
+      "maximize": "Stækka"
+    }
+  },
+  "announce": {
+    "checkNone": "Athugun lokið: engin vandamál.",
+    "checkDone": "Athugun lokið: {{summary}}.",
+    "problem": "{{severity}} {{n}} af {{total}}: {{message}}",
+    "moved": "Svar {{letter}} fært í sæti {{n}} af {{total}}."
+  },
+  "documentFailed": {
+    "title": "Ekki er hægt að sýna þetta skjal",
+    "what": "Eitthvað fór úrskeiðis í ritlinum þegar hann sýndi þetta skjal. Önnur skjöl þín virka enn.",
+    "kept": "Breytingarnar þínar eru enn geymdar til endurheimtar. Þú getur skoðað XML þessa skjals eða lokað því.",
+    "openXml": "Opna í XML-yfirliti",
+    "close": "Loka"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Eitthvað fór úrskeiðis",
+      "what": "Ritillinn lenti í vandræðum og getur ekki haldið áfram. Endurhladdu hann til að halda áfram."
+    },
+    "packageList": {
+      "title": "Ekki er hægt að sýna innihald pakkans",
+      "what": "Eitthvað fór úrskeiðis í ritlinum þegar hann sýndi listann. Opna skjalið þitt virkar enn."
+    },
+    "kept": "Óvistuð vinna er boðin aftur eftir endurhleðslu.",
+    "reload": "Endurhlaða"
+  },
+  "shell": {
+    "commands": "Skipanir",
+    "skipDocument": "Fara í skjal",
+    "skipPackage": "Fara í pakka",
+    "more": "Meira",
+    "package": "Pakki",
+    "properties": "Eiginleikar",
+    "splitterHint": "Dragðu til að breyta stærð, eða tvísmelltu fyrir breiðasta eða mjósta svæðið",
+    "splitter": "Breyta stærð svæðis"
+  },
+  "settings": {
+    "title": "Stillingar",
+    "interfaceSize": "Stærð viðmóts",
+    "interfaceSizeHelp": "Breytir stærð alls texta og stjórnhluta ritilsins. Síðan hefur sinn eigin aðdrátt á stöðustikunni.",
+    "theme": "Þema",
+    "close": "Loka",
+    "language": "Tungumál forritsins",
+    "languageSystem": "Eins og í kerfinu",
+    "languageSearch": "Leita að tungumálum",
+    "languageNone": "Ekkert tungumál fannst.",
+    "languageNote": "Tekur gildi næst þegar þú ræsir ritilinn eða endurhleður síðuna. Tungumál spurninganna þinna breytist ekki."
+  },
+  "loadFailed": {
+    "title": "Ekki tókst að hlaða",
+    "text": "Ekki tókst að hlaða þennan hluta forritsins. Athugaðu tenginguna, eða endurhladdu síðuna ef ný útgáfa er komin út.",
+    "retry": "Reyna aftur"
+  }
+}

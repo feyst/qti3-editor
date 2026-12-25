@@ -16,6 +16,7 @@ export interface MatrixRow {
   readonly category?: string;
   readonly specRef?: string | null;
   readonly attribute?: string;
+  readonly element?: string;
   readonly declaredIn?: string | null;
   readonly schema?: string;
   readonly uiLocation?: string | null;
@@ -30,6 +31,8 @@ export interface RowException {
   /** What is not required: `ui` (no uiLocation), `tests` or `all`. */
   readonly scope: 'ui' | 'tests' | 'all';
   readonly reason: string;
+  /** Still to be built (ADR 0074): left out of the figures, and listed as open. */
+  readonly pending?: boolean;
 }
 
 const exemptFromUi = (r: MatrixRow): boolean =>
@@ -48,6 +51,8 @@ export interface SharedCoverage {
   readonly attribute: string;
   readonly uiLocation?: string | null;
   readonly tests?: readonly string[];
+  /** Elements that inherit the attribute but that this coverage does not reach (ADR 0074). */
+  readonly excludes?: readonly string[];
 }
 
 export interface Matrix {
@@ -380,6 +385,15 @@ export interface CategoryCoverage {
   readonly vocabulary: CoverageCounts;
 }
 
+export interface ExceptionGroup {
+  readonly adr: string;
+  readonly scope: string;
+  readonly pending: boolean;
+  readonly rows: number;
+  /** The reason the rows share, `null` when they differ. */
+  readonly reason: string | null;
+}
+
 export interface CoverageReport {
   readonly grouping: Grouping;
   readonly matrixFiles: readonly string[];
@@ -409,8 +423,10 @@ export interface CoverageReport {
   /** Refs without anchor (section references): recorded, link to no row. */
   readonly sectionRefs: readonly string[];
   readonly statusCounts: Readonly<Record<string, number>>;
-  /** Rows with an `exception`, counted per ADR and scope. */
-  readonly exceptions: readonly { adr: string; scope: string; rows: number; reason: string }[];
+  /** Rows with an `exception`, counted per ADR, scope and whether they are still to be built. */
+  readonly exceptions: readonly ExceptionGroup[];
+  /** The rows that are still to be built (`pending`), per element with their attributes. */
+  readonly pending: readonly { element: string; attributes: readonly string[] }[];
 }
 
 const isRef = (s: string): boolean => s.includes('#') || /^[\w.-]+:/.test(s);
@@ -631,15 +647,34 @@ function count(rows: readonly MatrixRow[], p: Predicates): CoverageCounts {
 }
 
 function summariseExceptions(rows: readonly MatrixRow[]): CoverageReport['exceptions'] {
-  const groups = new Map<string, { adr: string; scope: string; rows: number; reason: string }>();
+  const groups = new Map<string, ExceptionGroup>();
   for (const r of rows) {
     if (!r.exception) continue;
-    const key = `${r.exception.adr}|${r.exception.scope}`;
+    const { adr, scope, reason, pending = false } = r.exception;
+    const key = `${adr}|${scope}|${String(pending)}`;
     const g = groups.get(key);
-    if (g) groups.set(key, { ...g, rows: g.rows + 1 });
-    else groups.set(key, { ...r.exception, rows: 1 });
+    groups.set(
+      key,
+      g
+        ? { ...g, rows: g.rows + 1, reason: g.reason === reason ? reason : null }
+        : { adr, scope, pending, rows: 1, reason },
+    );
   }
-  return [...groups.values()].sort((a, b) => a.adr.localeCompare(b.adr));
+  return [...groups.values()].sort(
+    (a, b) => a.adr.localeCompare(b.adr) || Number(a.pending) - Number(b.pending),
+  );
+}
+
+function summarisePending(rows: readonly MatrixRow[]): CoverageReport['pending'] {
+  const byElement = new Map<string, string[]>();
+  for (const r of rows) {
+    if (!r.exception?.pending) continue;
+    const element = r.element ?? r.id;
+    byElement.set(element, [...(byElement.get(element) ?? []), r.attribute ?? r.id]);
+  }
+  return [...byElement]
+    .map(([element, attributes]) => ({ element, attributes: attributes.sort() }))
+    .sort((a, b) => a.element.localeCompare(b.element));
 }
 
 /** Computes coverage per category from matrix rows and discovered spec tests. */
@@ -670,10 +705,11 @@ export function computeCoverage(
   if (grouping === 'declaredIn') {
     for (const sc of matrix.shared) shared.set(`${sc.declaredIn}|${sc.attribute}`, sc);
   }
-  const sharedOf = (r: MatrixRow): SharedCoverage | undefined =>
-    r.kind === 'attribute' && r.declaredIn && r.attribute
-      ? shared.get(`${r.declaredIn}|${r.attribute}`)
-      : undefined;
+  const sharedOf = (r: MatrixRow): SharedCoverage | undefined => {
+    if (r.kind !== 'attribute' || !r.declaredIn || !r.attribute) return undefined;
+    const coverage = shared.get(`${r.declaredIn}|${r.attribute}`);
+    return r.element && coverage?.excludes?.includes(r.element) ? undefined : coverage;
+  };
   const ownTests = (r: MatrixRow): boolean => (byRow.get(r.id)?.size ?? 0) > 0;
   const effective: Predicates = {
     hasUi: (r) => Boolean(r.uiLocation) || Boolean(sharedOf(r)?.uiLocation),
@@ -759,6 +795,7 @@ export function computeCoverage(
     sectionRefs,
     statusCounts,
     exceptions: summariseExceptions(matrix.rows),
+    pending: summarisePending(matrix.rows),
   };
 }
 
@@ -792,13 +829,16 @@ export function renderReport(r: CoverageReport): string {
     r.grouping === 'declaredIn'
       ? 'Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has ' +
         'a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the ' +
-        'attribute on every element that inherits it (for example the ARIA attributes).'
+        'attribute on every element that inherits it (for example the ARIA attributes), except the ' +
+        'elements in its `excludes` (ADR 0074).'
       : 'Shared coverage is ignored (grouping off): every row needs its own coverage.',
     '',
     `Elements and attributes together, shared coverage included: **UI ${cell(r.overall, 'withUi')}**, **tests ${cell(r.overall, 'withTests')}**.`,
     `Per row, own coverage only (no shared coverage): **UI ${cell(r.overallPerRow, 'withUi')}**, **tests ${cell(r.overallPerRow, 'withTests')}**.`,
     'The first figure counts an inherited attribute as covered when one generic control or test covers',
     'it on every element (ADR 0008); the second asks each row for its own. Read both.',
+    '',
+    `Rows with a UI exception are not in these figures (see "Exceptions"). Counted against every element and attribute, without leaving any out: **UI ${pct(r.overall.withUi, r.overall.total)} (${String(r.overall.withUi)}/${String(r.overall.total)})**; ${String(r.overall.uiExempt)} rows have an exception.`,
     '',
     '## Elements and attributes',
     '',
@@ -847,8 +887,17 @@ export function renderReport(r: CoverageReport): string {
     ...(r.exceptions.length === 0
       ? ['None.']
       : r.exceptions.map(
-          (e) => `- ADR ${e.adr}, scope ${e.scope}: ${String(e.rows)} row(s). ${e.reason}`,
+          (e) =>
+            `- ADR ${e.adr}, scope ${e.scope}${e.pending ? ', still to be built' : ''}: ${String(e.rows)} row(s). ${e.reason ?? 'The reason differs per row; see the matrix.'}`,
         )),
+    ...(r.pending.length === 0
+      ? []
+      : [
+          '',
+          'Still to be built (`pending`; not counted as covered):',
+          '',
+          ...r.pending.map((p) => `- ${p.element}: ${p.attributes.join(', ')}`),
+        ]),
     '',
     'Spec anchors that tests cite and that deliberately have no row (`anchorsWithoutRow` in',
     '`index.json`): no element or attribute, so nothing to count. Tests that cite only such an',

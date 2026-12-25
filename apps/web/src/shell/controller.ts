@@ -86,7 +86,7 @@ import { ITEM_FILE, attrsFromItem, itemToXml, newItemDocument, tryParseItem } fr
 import { itemName } from './documentTitle';
 import { identifierOf, slugOf } from './documentNames';
 import { createPageHost } from './pageHost';
-import { readBesideFiles, type BesideFiles } from './besideFiles';
+import { readBesideFiles, restoredBeside, type BesideFiles } from './besideFiles';
 import { i18n } from '../i18n';
 import { editorT } from './editorTexts';
 import { useXmlDrafts } from './xml/draft';
@@ -1350,8 +1350,12 @@ export function createController(deps: ControllerDeps) {
     const asked = own.filter((d) => titleAsked.has(d.id)).map(refOf);
     const [only, ...more] = own;
     const loose = only && more.length === 0 && isLooseItem(only.id) ? only.id : null;
+    const beside = besides.get(storage);
     return {
       ...(loose === null ? {} : { loose: [...media.files(loose).keys()] }),
+      // What the copy took from next to a loose .xml stays "next to it" after a crash (besideFiles.ts).
+      ...(beside && beside.found.size > 0 ? { beside: [...beside.found.keys()] } : {}),
+      ...(beside && beside.missing.size > 0 ? { missing: [...beside.missing] } : {}),
       open: own.map(refOf),
       active: active ? refOf(active) : null,
       ...(asked.length > 0 ? { asked } : {}),
@@ -1470,7 +1474,12 @@ export function createController(deps: ControllerDeps) {
       void opened.document.close();
       return;
     }
-    const prepared = prepareImport(opened.data, (m) => ir('marker', { text: plainOf(m) }));
+    const prepared = prepareImport(
+      opened.data,
+      (m) => ir('marker', { text: plainOf(m) }),
+      // A converted file is a new package: the pictures next to the original go into it (ADR 0063).
+      besides.get(opened.document)?.found,
+    );
     if (!prepared) {
       // One file that is no QTI document and no packing list, such as a fragment that an item
       // includes: there is nothing to show, so it is not opened as an empty package (L11).
@@ -2281,6 +2290,8 @@ export function createController(deps: ControllerDeps) {
         return;
       }
       restoredStorages.add(restored.document);
+      const kept = restoredBeside(restored);
+      if (kept) besides.set(restored.document, kept);
       // A copy with a packing list is a package, whatever its files are called.
       const listed = restored.data.files.some((f) => f.path === cp.MANIFEST_PATH);
       // ---- 8 test ----

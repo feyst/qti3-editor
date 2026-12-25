@@ -142,50 +142,36 @@ test.describe('recovery in the real IndexedDB', () => {
     await second.close();
   });
 
-  test('writes the copy by itself 5 s after a change', async ({ page }) => {
+  test('writes the copy by itself soon after the first change', async ({ page }) => {
     await open(page, 'download');
     await page.evaluate(() => {
       const doc = window.lib.platform!.storage.create('Exam');
       doc.setSnapshotSource(() => ({ data: window.lib.pkg('<a/>') }));
       doc.recordChange();
     });
-    // Not yet after 2 s ...
-    await page.waitForTimeout(2000);
-    expect(
-      await page.evaluate(async () => {
-        const db = await new Promise<IDBDatabase>((resolve) => {
-          const request = indexedDB.open('qti3-recovery', 1);
-          request.onsuccess = () => {
-            resolve(request.result);
+    // The copies in the database. It is only made with the first copy, and opening it here before that
+    // would make an empty one without stores.
+    const copies = () =>
+      page.evaluate(async () => {
+        const made = await indexedDB.databases();
+        if (!made.some((d) => d.name === 'qti3-recovery')) return 0;
+        return new Promise<number>((resolve, reject) => {
+          const open = indexedDB.open('qti3-recovery');
+          open.onsuccess = () => {
+            const request = open.result.transaction('meta').objectStore('meta').count();
+            request.onsuccess = () => {
+              open.result.close();
+              resolve(request.result);
+            };
+          };
+          open.onerror = () => {
+            reject(new Error(open.error?.message));
           };
         });
-        return new Promise<number>((resolve) => {
-          const request = db.transaction('meta').objectStore('meta').count();
-          request.onsuccess = () => {
-            resolve(request.result);
-          };
-        });
-      }),
-    ).toBe(0);
-    // ... but within a little over 5 s.
-    await expect
-      .poll(
-        () =>
-          page.evaluate(
-            () =>
-              new Promise<number>((resolve) => {
-                const open = indexedDB.open('qti3-recovery', 1);
-                open.onsuccess = () => {
-                  const request = open.result.transaction('meta').objectStore('meta').count();
-                  request.onsuccess = () => {
-                    resolve(request.result);
-                  };
-                };
-              }),
-          ),
-        { timeout: 6000 },
-      )
-      .toBe(1);
+      });
+    // schil.md §7: the first change is written after 500 ms, without anything else asking for it. The
+    // 5 s of the later writes is tested in src/core with a clock.
+    await expect.poll(copies, { timeout: 4000 }).toBe(1);
   });
 });
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Alternatives for every kind of choice (ADR 0043; conf§3.3 feature I-14, Catalog Resources):
 // `data-catalog-idref` on the choice itself, reached with Shift+F10.
-import { parseItem, serializeItem } from '@qti3-editor/qti-model';
+import { parseItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import {
   catalogRefCount,
@@ -11,6 +11,7 @@ import {
   unlinkCatalog,
 } from '../../src/a11y/catalogBody';
 import { upsertCard } from '../../src/a11y/catalog';
+import { setLabel } from '../../src/view/interactions/inlineChoice';
 import { writeItem } from '../../src/view/itemBridge';
 import { menuEntries } from '../../src/view/interactions/menus';
 import '../../src/view/interactions';
@@ -32,6 +33,12 @@ const PAIRS = 'cardinality="multiple" base-type="pair"';
 
 /** element, the identifier of the choice, declaration, body */
 const CASES: [string, string, string, string][] = [
+  [
+    'qti-gap',
+    'X',
+    MANY,
+    '<qti-gap-match-interaction response-identifier="RESPONSE"><qti-gap-text identifier="G1" match-max="1">winter</qti-gap-text><p>Snow falls in <qti-gap identifier="X"/>.</p></qti-gap-match-interaction>',
+  ],
   [
     'qti-simple-associable-choice',
     'W',
@@ -142,5 +149,48 @@ describe('alternatives on every kind of choice (conf§3.3, I-14)', () => {
     expect(entries.length).toBeGreaterThan(0);
     entries.at(-1)?.run();
     expect(h.dialogs.at(-1)).toMatchObject({ kind: 'catalog', target: { kind: 'row', rowId: id } });
+  });
+});
+
+describe('alternatives on the label of a dropdown (conf§3.3, I-14)', () => {
+  const body =
+    '<p>Choose <qti-inline-choice-interaction response-identifier="RESPONSE"><qti-label>Season</qti-label><qti-inline-choice identifier="A">one</qti-inline-choice><qti-inline-choice identifier="B">two</qti-inline-choice></qti-inline-choice-interaction>.</p>';
+  const chip = () => {
+    const h = harness(item(ONE, body));
+    let pos = -1;
+    h.view.state.doc.descendants((node, at) => {
+      if (node.type.name === 'interaction_inline') pos = at;
+      return true;
+    });
+    return { h, pos };
+  };
+
+  it('[conf§3.3 | info§5.26 | asi-3.0.1] qti-label: the reference is written on the label, XSD-valid, counted and removed (I-14)', async () => {
+    const { h, pos } = chip();
+    const env = { t: (k: string) => k, item: () => h.item, callbacks: {} } as never;
+    expect(menuEntries(h.view, env, pos, null).map((e) => e.id)).toContain(
+      'a11y.alternatives.qti-label',
+    );
+    expect(linkCatalogRow(h.view, pos, 'qti-label', 'alt-1')).toBe(true);
+    const written = upsertCard(writeItem(h.item, h.view.state.doc), 'alt-1', {
+      support: 'long-description',
+      text: 'Described.',
+    });
+    if (!written) throw new Error('no card');
+    const xml = serializeItem(written);
+    expect(xml).toMatch(/<qti-label data-catalog-idref="alt-1">/);
+    expect((await validateXsd({ x: xml }))['x']?.errors ?? []).toEqual([]);
+    expect(catalogRefCount(h.view.state.doc, 'alt-1')).toBe(1);
+    expect(catalogUses(h.view.state.doc, 'alt-1')).toMatchObject([
+      { kind: 'row', element: 'qti-label', text: 'Season' },
+    ]);
+    expect(unlinkCatalog(h.view, 'alt-1')).toBe(1);
+  });
+
+  it('[conf§3.3] typing another label keeps its alternatives (I-14)', () => {
+    const { h, pos } = chip();
+    linkCatalogRow(h.view, pos, 'qti-label', 'alt-1');
+    const xml = h.view.state.doc.nodeAt(pos)?.attrs['xml'] as XmlElement;
+    expect(JSON.stringify(setLabel(xml, 'Time of year'))).toContain('"data-catalog-idref":"alt-1"');
   });
 });

@@ -224,6 +224,7 @@ export function menuEntries(
           removeGap(view.state, pos),
         );
       }),
+      ...catalogRowEntries(view, env, pos, null), // ---- a11y catalog ----
       ...reserved('editor.menu.gapProperties'),
     ];
   }

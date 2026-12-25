@@ -5,7 +5,7 @@ import { useShellState } from '../context';
 import { modelMessageText, plainValue, type PlainNames } from '../plainParams';
 import type { Doc } from '../store';
 import { testFiles } from '../preview/testFiles';
-import { decisionText, kindText, ruleSentence, valueOf } from './format';
+import { decisionText, namedText, ruleSentence, valueOf } from './format';
 import type { TestDocState, TryAnswers, TryRunState } from './state';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
@@ -132,7 +132,10 @@ export function useDecisionLine(doc: Doc): (d: rp.Decision) => string {
     // A pre-condition that skipped says what it skipped once: "→ skipped A, B" (K2).
     const skippedHere = d.kind !== 'branch-rule' && !d.result && skipped.length > 0;
     const line = tt('try.decision', {
-      owner: `${kindText((owner.kind === 'exit' ? 'section' : owner.kind) as testOutline.OutlineRowKind)} ${withOccurrence(owner.title, d.occurrence)}`,
+      owner: namedText(
+        (owner.kind === 'exit' ? 'section' : owner.kind) as testOutline.OutlineRowKind,
+        withOccurrence(owner.title, d.occurrence),
+      ),
       sentence: rule ? ruleSentence(state.doc, rule, test.itemTitle) : d.kind,
       values:
         Object.entries(d.values)

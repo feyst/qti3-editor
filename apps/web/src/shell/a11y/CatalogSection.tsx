@@ -1,5 +1,7 @@
 import {
   catalogBlockAt,
+  catalogRowAt,
+  type RowTarget,
   catalogOf,
   catalogRefCount,
   catalogWordTarget,
@@ -47,7 +49,7 @@ function useParts(sel: Selected, doc: Doc) {
   const popup = plane?.editor.view === sel.editor.view ? plane.popup : undefined;
   const host = popup ? popup.host() : own;
   const open = popup ? popup.openCatalog : openItem;
-  if (!host || !sel.node.isTextblock) return null;
+  if (!host) return null;
   const state = host.editor.view.state;
   const block = catalogBlockAt(state.doc, sel.pos);
   if (!block) return null;
@@ -173,6 +175,10 @@ const opener = (
 export function AlternativesBody({ sel, doc }: { sel: Selected; doc: Doc }) {
   const parts = useParts(sel, doc);
   const whole = <WholeText doc={doc} />;
+  const host = useCatalogHost(doc);
+  const openItem = useOpenCatalogDialog(doc);
+  const label = host ? catalogRowAt(host.editor.view.state.doc, sel.pos, 'qti-label') : null;
+  if (host && label) return <RowAlternatives host={host} open={openItem} target={label} />;
   if (!parts)
     return (
       <>
@@ -201,6 +207,37 @@ export function AlternativesBody({ sel, doc }: { sel: Selected; doc: Doc }) {
         )}
       </div>
       {whole}
+    </div>
+  );
+}
+
+/** The label of a dropdown (`qti-label`, info§5.82): a row of the question, with its own alternatives. */
+function RowAlternatives({
+  host,
+  open,
+  target,
+}: {
+  host: Parts['host'];
+  open: Parts['open'];
+  target: RowTarget;
+}) {
+  const catalog = catalogOf(host.item(), target.idref);
+  const parts = { host, open, state: host.editor.view.state, popup: undefined } as Parts;
+  return (
+    <div className="qe-a11y-stack" data-a11y-label>
+      <p className="qe-field-label">
+        {editorT('a11y.catalog.section.listFor', { name: targetName(target) })}
+      </p>
+      <CardList parts={parts} catalog={catalog} target={target} idref={target.idref} />
+      <div>
+        {opener(
+          open,
+          'alternative',
+          target,
+          'catalog.section.addAlternative',
+          editorT('a11y.catalog.section.add'),
+        )}
+      </div>
     </div>
   );
 }

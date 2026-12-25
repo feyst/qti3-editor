@@ -39,15 +39,7 @@ De meldingen bij 1EdTech liggen klaar; de opdrachtgever dient ze in (`docs/specs
 ## 3. Nog niet in de UI, wel gepland
 
 Dit staat in [ADR 0074](besluiten/0074-dekkingsuitzonderingen-tabel-g.md) als (b) en in de spec-balans als top 3–5.
-Zodra een punt gebouwd is, verdwijnt het hier.
-
-| Wat | Wie |
-|---|---|
-| Catalog (`data-catalog-idref`) op keuzes anders dan `qti-simple-choice`, en op `qti-stimulus-body` | toegankelijkheid |
-| De ARIA-subset (aria-label, aria-labelledby, aria-describedby, aria-hidden) op keuzes, op `qti-stimulus-body` en op `qti-position-object-interaction` | frontend-properties |
-| De ARIA-subset en vocab-klassen op een span om woorden | frontend-editor |
-| Vocab-klassen en `data-qti-suppress-tts` op keuzes | frontend-properties, met toegankelijkheid |
-| Een invoegpad voor `figure`, `address`, `tfoot` en inline `code`; nu ontstaan ze alleen door plakken | frontend-overig |
+Zodra een punt gebouwd is, verdwijnt het hier. Sinds batch 53 staat hier niets meer: alle (b)-punten zijn gebouwd.
 
 De sectie-elementen (`section`, `article`, `aside`, `header`, `footer`, `nav`, `div`) blijven bewust alleen gelezen en
 bewaard.
@@ -66,8 +58,8 @@ klasse C). De editor meldt elk geval in het importverslag:
 
 `spec/coverage/conf-features.json` koppelt de 150 features uit bijlage A aan de matrix:
 
-- **107 gedekt**;
-- **7 deels** (I-8, I-14, A-2a, A-2b, A-16, A-21, P-12; zie de notitie per feature);
+- **108 gedekt**;
+- **6 deels** (I-8, A-2a, A-2b, A-16, A-21, P-12; zie de notitie per feature);
 - **31 alleen voor de levering**, zoals PNP-instellingen, vergroting en pauzes. Een auteurssysteem maakt daar geen inhoud voor (conf§2.2);
 - **5 zonder element in de 3.0.1-XSD's**: Q-32 LTI-interactie, A-35 PLS, P-3 itembank, P-9 externe metadata en P-10 LTI.
 

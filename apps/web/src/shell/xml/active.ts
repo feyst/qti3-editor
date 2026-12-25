@@ -31,7 +31,7 @@ export function pendingReveal(docId: string): validation.Problem | null {
 export function showPendingReveal(
   docId: string,
   handle: XmlEditorHandle,
-  check: () => validation.XmlEditCheck | null,
+  check: (locate?: validation.ModelPath) => validation.XmlEditCheck | null,
 ): void {
   const target = pendingReveal(docId);
   if (!target) return;
@@ -39,7 +39,10 @@ export function showPendingReveal(
   const hit =
     found.find((p) => p.messageKey === target.messageKey && p.problem?.path === target.path) ??
     found.find((p) => p.problem?.path === target.path);
-  if (hit?.from !== undefined) handle.goTo(hit.from, hit.to);
+  // A problem the XML check does not report itself (a package rule, from "Not right yet"): its place.
+  const at =
+    hit?.from !== undefined ? { from: hit.from, to: hit.to } : check(target.location)?.located;
+  if (at) handle.goTo(at.from, at.to);
   handle.focus();
   window.setTimeout(() => {
     if (reveal?.problem === target) reveal = null;

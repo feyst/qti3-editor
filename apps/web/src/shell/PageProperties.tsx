@@ -33,6 +33,8 @@ import { AllAriaAttributes, AriaStateRows } from './a11y/AriaRows';
 import { AlternativesBody, GlossaryBody } from './a11y/CatalogSection';
 import { BlockSuppressRow, SpeechBody, suppressCount } from './a11y/SpeechSection';
 import { ScreenReaderAttributes } from './attributes/SharedAttributes';
+import { PartAttributes } from './attributes/PartAttributes';
+import { MarkSharedAttributes } from './attributes/MarkShared';
 import { A11ySectionSet, KindHeader, SectionSet, type PathStep } from './panel/PanelSections';
 import { kindName, pathName } from './panel/kind';
 import { mergeSections, type PanelSections } from './panel/sections';
@@ -748,7 +750,12 @@ export function PageProperties({ doc }: { doc: Doc }) {
   // Attributes: always the last block of More.
   const attributes: PanelSections = {
     // Text marks (direction, own attributes of a mark) keep their own block until their owner moves them.
-    legacy: <MarkAttributes editor={editor} />,
+    legacy: (
+      <>
+        <MarkAttributes editor={editor} />
+        <MarkSharedAttributes editor={editor} />
+      </>
+    ),
     sections: {
       more: (
         <SharedAttributes
@@ -869,7 +876,12 @@ export function PageAccessibility({ doc }: { doc: Doc }) {
           speech,
           glossary: <GlossaryBody sel={sel} doc={doc} />,
           screenReader: kept ? (
-            <ScreenReaderAttributes sel={sel} />
+            <>
+              <ScreenReaderAttributes sel={sel} />
+              {isInteraction(node.type.name) ? (
+                <PartAttributes key={String(pos)} sel={sel} />
+              ) : null}
+            </>
           ) : (
             <ScreenReaderRows sel={sel} pos={pos} />
           ),

@@ -173,9 +173,12 @@
 .qe-sc-table td {
   padding-inline: var(--qe-space-1);
 }
-/* "How points are given": wide enough for its longest choice at 1280 px (doorloop punten 1.3). */
+/* "How points are given": room for its longest choice at 1280 px (doorloop punten 1.3). Where the
+   font is wider the column gives up a little, so that Maximum stays in view (and the table does not
+   become a scroll area with a tab stop of its own). */
 .qe-sc-table td[data-scoring-how] {
-  min-width: 14rem;
+  width: 14rem;
+  min-width: 12rem;
 }
 .qe-sc-table td[data-scoring-how] select {
   width: 100%;

@@ -2,7 +2,7 @@
 import { testOutline } from '@qti3-editor/editor';
 import { describe, expect, it } from 'vitest';
 import '../editorTexts';
-import { targetText } from './format';
+import { namedText, targetText } from './format';
 
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const test = `<?xml version="1.0" encoding="UTF-8"?>
@@ -26,5 +26,14 @@ describe('where a jump goes, in words', () => {
 
   it('names the kind when the title does not', () => {
     expect(targetText(doc, 'sb')).toBe('Section Fractions');
+  });
+});
+
+describe('an element by its kind and title (info§5.11 qti-assessment-section title)', () => {
+  it('says "Section A" for a section of that title, not "Section Section A" [info§5.11]', () => {
+    expect(namedText('section', 'Section A')).toBe('Section A');
+    expect(namedText('section', 'section a (2)')).toBe('section a (2)');
+    expect(namedText('section', 'Sections of a circle')).toBe('Section Sections of a circle');
+    expect(namedText('section', 'Fractions')).toBe('Section Fractions');
   });
 });

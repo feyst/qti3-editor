@@ -1,7 +1,8 @@
 name: Release
 
 # Builds unsigned installers for Windows (nsis, msi), macOS (dmg, universal, ad-hoc signed) and
-# Linux (deb, rpm; the AppImage only with the repository variable QTI3_APPIMAGE set to "on") on a v*
+# Linux x64 (deb, rpm; the AppImage only with the repository variable QTI3_APPIMAGE set to "on") and
+# Linux ARM64 (deb, rpm) on a v*
 # tag and publishes them as a draft GitHub release with SHA256SUMS.txt
 # (ADR 0004).
 # The version comes from apps/desktop/src-tauri/tauri.conf.json, the same source as the tool name
@@ -34,7 +35,7 @@ jobs:
     name: Tauri
     uses: ./.github/workflows/tauri-check.yml
     with:
-      platforms: '["ubuntu-22.04","windows-latest","macos-latest"]'
+      platforms: '["ubuntu-22.04","ubuntu-22.04-arm","windows-latest","macos-latest"]'
 
   publish:
     needs: tauri-check
@@ -55,6 +56,10 @@ jobs:
             # deb and rpm (4 MiB) are the standard; the AppImage (about 160 MiB: WebKitGTK and
             # GStreamer with ffmpeg inside) only on request (ADR 0004, aanvulling 2026-12-26).
             args: ${{ vars.QTI3_APPIMAGE == 'on' && '--bundles deb,rpm,appimage' || '--bundles deb,rpm' }}
+          # ARM64 (Raspberry Pi 4/5, ARM laptops): free runners since the repository is public (ADR 0004,
+          # aanvulling 2026-12-25 (3)). deb and rpm only; no AppImage.
+          - platform: ubuntu-22.04-arm
+            args: '--bundles deb,rpm'
     runs-on: ${{ matrix.platform }}
     outputs:
       # The same draft release for every platform.
@@ -71,7 +76,7 @@ jobs:
             exit 1
           fi
       - name: Install Linux system dependencies
-        if: matrix.platform == 'ubuntu-22.04'
+        if: startsWith(matrix.platform, 'ubuntu')
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils \

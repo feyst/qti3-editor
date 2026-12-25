@@ -6,6 +6,7 @@
 import { unzipPackage } from '@qti3-editor/platform';
 import type { StorageMode } from '@qti3-editor/platform';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { createShellRuntime, type ShellRuntime } from './runtime';
 import { activeDoc } from './store';
 import { createTestRuntime } from './testing';
 
@@ -21,13 +22,23 @@ const itemWith = (src: string): string => `<?xml version="1.0" encoding="UTF-8"?
   <qti-item-body><p><img src="${src}" alt="A cat"/></p></qti-item-body>
 </qti-assessment-item>`;
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+/** The same question as QTI 2.2, converted when it opens (ADR 0063). */
+const item2x = (src: string): string => `<?xml version="1.0" encoding="UTF-8"?>
+<assessmentItem xmlns="http://www.imsglobal.org/xsd/imsqti_v2p2" identifier="loose" title="Loose" adaptive="false" timeDependent="false">
+  <itemBody><p><img src="${src}" alt="A cat"/></p></itemBody>
+</assessmentItem>`;
 const settle = () => new Promise((r) => setTimeout(r, 50));
 
 /** Opens `/Documents/items/loose.xml` (with `beside` next to it) and shows its page. */
-async function openLoose(mode: StorageMode, src: string, beside: Record<string, Uint8Array> = {}) {
+async function openLoose(
+  mode: StorageMode,
+  src: string,
+  beside: Record<string, Uint8Array> = {},
+  xml = itemWith,
+) {
   const t = createTestRuntime({ mode });
   const { runtime, controller } = t;
-  controller.disk.set('/Documents/items/loose.xml', new TextEncoder().encode(itemWith(src)));
+  controller.disk.set('/Documents/items/loose.xml', new TextEncoder().encode(xml(src)));
   for (const [path, bytes] of Object.entries(beside))
     controller.disk.set(`/Documents/items/${path}`, bytes);
   controller.nextPick('/Documents/items/loose.xml');
@@ -36,16 +47,38 @@ async function openLoose(mode: StorageMode, src: string, beside: Record<string, 
   const [summary] = runtime.store.getState().pkg?.items ?? [];
   if (!summary) throw new Error('no item');
   runtime.controller.openItem(summary);
+  return { ...t, ...(await shownPage(runtime)) };
+}
+
+/** Mounts the page of the active tab; `pkg01` is what the check says about its files. */
+async function shownPage(runtime: ShellRuntime) {
   const doc = () => activeDoc(runtime.store.getState());
   await expect.poll(() => doc()?.id).toBeDefined();
   const host = document.createElement('div');
   document.body.appendChild(host);
-  runtime.controller.page.mount(doc()?.id ?? '', host);
+  const editor = runtime.controller.page.mount(doc()?.id ?? '', host);
+  if (!editor) throw new Error('no editor');
   const pkg01 = () =>
     doc()
       ?.page.problems.filter((p) => p.problem.ruleId === 'PKG-01')
       .map((p) => p.problem.messageKey) ?? [];
-  return { ...t, doc, pkg01 };
+  const picture = () => host.querySelector('img')?.getAttribute('src');
+  return { doc, pkg01, picture, editor };
+}
+
+/** The window dies after an edit; the recovery copy is opened in a new one, on the same disk. */
+async function crashAndRecover(t: Awaited<ReturnType<typeof openLoose>>, whileGone?: () => void) {
+  const { view } = t.editor;
+  view.dispatch(view.state.tr.insertText('Typed. ', 1));
+  await t.runtime.controller.storages.get(t.doc()?.id ?? '')?.flushRecovery();
+  t.controller.crash();
+  whileGone?.();
+  const next = t.controller.restart();
+  const runtime = createShellRuntime({ platform: next.platform });
+  const [entry] = await next.platform.recovery.list();
+  if (!entry) throw new Error('nothing to recover');
+  await runtime.controller.openRecovered(entry);
+  return { runtime, controller: next.controller, ...(await shownPage(runtime)) };
 }
 
 describe('[cp-3.0.1] a loose file and the files next to it', () => {
@@ -90,5 +123,73 @@ describe('[cp-3.0.1] a loose file and the files next to it', () => {
     if (!written) throw new Error('no xml');
     expect(new TextDecoder().decode(written)).toContain('src="images/cat.png"');
     expect(controller.disk.get('/Documents/items/images/cat.png')).toEqual(PNG);
+  });
+});
+
+describe('[cp-3.0.1] the files next to a QTI 2.x file that is converted when it opens', () => {
+  it('[ADR 0063] on the desktop, the picture comes along: shown and in the .zip', async () => {
+    const { runtime, controller, doc, pkg01, picture } = await openLoose(
+      'native',
+      'images/cat.png',
+      { 'images/cat.png': PNG },
+      item2x,
+    );
+    await settle();
+    expect(pkg01()).toEqual([]);
+    expect(picture()).not.toBe('images/cat.png');
+    controller.nextPick('/Documents/copy.zip');
+    expect(await runtime.controller.performSaveAs(doc()?.id ?? '', 'copy', 'zip')).toBe(true);
+    const zip = controller.disk.get('/Documents/copy.zip');
+    if (!zip) throw new Error('no zip');
+    const { files } = unzipPackage(zip);
+    expect(files.find((f) => f.path === 'images/cat.png')?.bytes).toEqual(PNG);
+    const manifest = files.find((f) => f.path === 'imsmanifest.xml')?.bytes;
+    expect(new TextDecoder().decode(manifest)).toContain('<file href="images/cat.png"');
+  });
+
+  it('[ADR 0013] after a crash before the first save, the picture is still there', async () => {
+    const t = await openLoose('native', 'images/cat.png', { 'images/cat.png': PNG }, item2x);
+    await settle();
+    const after = await crashAndRecover(t);
+    await settle();
+    expect(after.pkg01()).toEqual([]);
+    expect(after.picture()).not.toBe('images/cat.png');
+  });
+});
+
+describe('[ADR 0013] a loose question that comes back after a crash', () => {
+  it('[cp-3.0.1] reads the pictures next to its file again and saves to the .xml alone', async () => {
+    const t = await openLoose('native', 'images/cat.png', { 'images/cat.png': PNG });
+    await settle();
+    const after = await crashAndRecover(t);
+    await settle();
+    expect(after.pkg01()).toEqual([]);
+    expect(after.picture()).not.toBe('images/cat.png');
+    await after.runtime.controller.save();
+    const written = new TextDecoder().decode(
+      after.controller.disk.get('/Documents/items/loose.xml'),
+    );
+    expect(written).toContain('Typed.');
+    expect(written).toContain('<qti-assessment-item');
+    expect(written).toContain('src="images/cat.png"');
+    expect(after.doc()?.changes).toBe(0);
+  });
+
+  it('[cp-3.0.1] a picture that is not there is still "not next to this file"', async () => {
+    const t = await openLoose('native', 'images/gone.png');
+    await expect.poll(t.pkg01).toEqual(['marginView.fileNotBeside']);
+    const after = await crashAndRecover(t);
+    await expect.poll(after.pkg01).toEqual(['marginView.fileNotBeside']);
+  });
+
+  it('[cp-3.0.1] a picture that is gone from the disk by then is kept from the copy', async () => {
+    const t = await openLoose('native', 'images/cat.png', { 'images/cat.png': PNG });
+    await settle();
+    const after = await crashAndRecover(t, () =>
+      t.controller.disk.delete('/Documents/items/images/cat.png'),
+    );
+    await settle();
+    expect(after.pkg01()).toEqual([]);
+    expect(after.picture()).not.toBe('images/cat.png');
   });
 });

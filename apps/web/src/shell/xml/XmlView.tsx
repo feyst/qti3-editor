@@ -68,11 +68,14 @@ export function XmlView({ doc }: { doc: Doc }) {
 
   /** Checks the text of the editor now. */
   const check = useCallback(
-    (text: string): validation.XmlEditCheck | null => {
+    (text: string, locate?: validation.ModelPath): validation.XmlEditCheck | null => {
       const item = modelItem();
       if (!item) return null;
       const baseline = controller.page.xmlBaseline(docId);
-      return validation.checkXmlEdit(item, text, baseline ? { baseline } : {});
+      return validation.checkXmlEdit(item, text, {
+        ...(baseline ? { baseline } : {}),
+        ...(locate ? { locate } : {}),
+      });
     },
     [controller, docId, modelItem],
   );
@@ -205,7 +208,7 @@ export function XmlView({ doc }: { doc: Doc }) {
         setActiveXmlEditor(handle);
         setReady(true);
         schedule(start, 0);
-        showPendingReveal(docId, handle, () => check(start));
+        showPendingReveal(docId, handle, (locate) => check(start, locate));
         leave = () => {
           window.clearTimeout(timer.current);
           const text = handle.text();

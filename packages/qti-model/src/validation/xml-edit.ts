@@ -54,6 +54,8 @@ export interface XmlEditCheck {
   readonly canApply: boolean;
   /** Blocking problems first, then in the order of the text, then the rest. */
   readonly problems: readonly XmlEditProblem[];
+  /** Where `XmlEditOptions.locate` is in the text, when it is there. */
+  readonly located?: { readonly from: number; readonly to: number };
 }
 
 export interface XmlEditOptions {
@@ -68,6 +70,11 @@ export interface XmlEditOptions {
    */
   readonly baseline?: InvalidQtiBaseline;
   readonly validate?: ValidateOptions;
+  /**
+   * A place to find in the text: *Show in XML view* of a problem this check does not report
+   * itself, such as one of a package rule (ADR 0059). Found, it comes back as `located`.
+   */
+  readonly locate?: ModelPath;
 }
 
 /** English texts of the `xmlEdit.*` keys; `{name}` placeholders come from `params`. */
@@ -254,19 +261,28 @@ export function checkXmlEdit(
     fresh.has(p) && (p.ruleId === 'XSD' || hidden.has(p.path));
 
   const fragmentStart = written.length > 0 ? positions.of(written[0] as XmlNode)?.start : 0;
+  /** The element of the text as written at a place of `checked`. */
+  const writtenOf = (location: ModelPath): XmlElement | undefined => {
+    const el = resolvePath(checked, location);
+    return el && inText.get(el);
+  };
+  /** The range of a place in the text: an attribute, or the name in an element's start tag. */
+  const rangeOf = (location: ModelPath): { from: number; to: number } | undefined => {
+    const w = writtenOf(location);
+    if (!w) return undefined;
+    const r = (location.attribute && positions.attribute(w, location.attribute)) || positions.of(w);
+    if (!r) return undefined;
+    const to = !location.attribute
+      ? r.start + 1 + (w.prefix ? w.prefix.length + 1 : 0) + w.name.length
+      : r.end;
+    return { from: r.start, to };
+  };
   for (const p of merged) {
-    const el = resolvePath(checked, p.location);
-    const w = el && inText.get(el);
+    const w = writtenOf(p.location);
+    const range = w && rangeOf(p.location);
     let place: Partial<XmlEditProblem> = {};
     if (w) {
-      const r =
-        (p.location.attribute && positions.attribute(w, p.location.attribute)) || positions.of(w);
-      // An element: underline its start tag's name.
-      const to =
-        r && !p.location.attribute
-          ? r.start + 1 + (w.prefix ? w.prefix.length + 1 : 0) + w.name.length
-          : r?.end;
-      place = placeAt(positions, r?.start, to);
+      if (range) place = placeAt(positions, range.from, range.to);
     } else if (onAncestor(p.location, options.target)) {
       // On the parent of the fragment (it does not fit there): at the start of the fragment.
       place = placeAt(positions, fragmentStart ?? 0, (fragmentStart ?? 0) + 1);
@@ -288,11 +304,13 @@ export function checkXmlEdit(
       Number(b.blocking) - Number(a.blocking) ||
       (a.from ?? Number.MAX_SAFE_INTEGER) - (b.from ?? Number.MAX_SAFE_INTEGER),
   );
+  const located = options.locate ? rangeOf(options.locate) : undefined;
   return {
     doc,
     unchanged: doc === current,
     canApply: !out.some((p) => p.blocking),
     problems: out,
+    ...(located ? { located } : {}),
   };
 }
 

@@ -7,12 +7,13 @@ staan in ADR 0004 (platformen en builds).
 
 1. Zet het versienummer in `apps/desktop/src-tauri/tauri.conf.json` (`version`).
 2. Tag de commit met `v<versie>`, bijvoorbeeld `v0.2.0`, en push de tag.
-3. `.github/workflows/release.yml` controleert eerst Windows, macOS en Linux en bouwt dan de
+3. `.github/workflows/release.yml` controleert eerst Windows, macOS en Linux (x64 en ARM64) en bouwt dan de
    installers:
    - Windows: NSIS en MSI;
    - macOS: een universele dmg, ad-hoc ondertekend;
    - Linux: deb en rpm. De AppImage (ongeveer 160 MiB) komt er alleen bij als de
-     repositoryvariabele `QTI3_APPIMAGE` op `on` staat (ADR 0004, aanvulling 2026-12-26).
+     repositoryvariabele `QTI3_APPIMAGE` op `on` staat (ADR 0004, aanvulling 2026-12-26);
+   - Linux ARM64: deb en rpm, op een ARM-runner van GitHub (ADR 0004, aanvulling 2026-12-25 (3)).
 4. De installers komen in een **concept-release** (draft), met `SHA256SUMS.txt` erbij.
 5. Controleer de concept-release en publiceer hem met de hand.
 

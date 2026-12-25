@@ -43,10 +43,15 @@ const TEST = `<?xml version="1.0" encoding="UTF-8"?>
 </qti-assessment-test>
 `;
 
-async function openTest(page: Page): Promise<void> {
-  const files = [textFile('imsmanifest.xml', '<manifest/>'), textFile('tests/drill.xml', TEST)];
-  for (const id of ['a', 'b', 'c', 'd', 'e', 'f'])
-    files.push(textFile(`items/${id}.xml`, item(id)));
+async function openTest(
+  page: Page,
+  test = TEST,
+  items: Readonly<Record<string, string>> = Object.fromEntries(
+    ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => [id, item(id)]),
+  ),
+): Promise<void> {
+  const files = [textFile('imsmanifest.xml', '<manifest/>'), textFile('tests/drill.xml', test)];
+  for (const [id, xml] of Object.entries(items)) files.push(textFile(`items/${id}.xml`, xml));
   const bytes = zipPackage(createPackageData(files));
   await openApp(page);
   await page.evaluate(
@@ -153,4 +158,67 @@ test('a question drawn twice, a jump to its second time, the questions of a free
   const rule = page.locator('tr[data-kind="rule"]');
   await expect(rule).toBeFocused();
   await expect(rule).toHaveAttribute('aria-selected', 'true');
+});
+
+/**
+ * A rubric block for the student and the tutor, on the section and in an item: the player compares
+ * the whole `view` attribute, so the copy narrows it (info§5.120.2; docs/team/citolab-10-overstap.md
+ * 20, 21, 30). The test score is what the player's own outcome processing makes of the items
+ * (info§5.102; 23, 29).
+ */
+const rubric = (text: string, view: string) =>
+  `<qti-rubric-block view="${view}" use="instructions"><qti-content-body><p>${text}</p></qti-content-body></qti-rubric-block>`;
+
+const scored = (id: string, body = '') =>
+  item(id)
+    .replace('<qti-item-body>', `<qti-item-body>${body}`)
+    .replace(
+      '</qti-item-body>',
+      '</qti-item-body><qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">1</qti-base-value></qti-set-outcome-value></qti-response-processing>',
+    );
+
+const RUBRIC_TEST = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="drill" title="Drill">
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-test-part identifier="p1" navigation-mode="linear" submission-mode="individual">
+    <qti-assessment-section identifier="S" title="Practice" visible="true">
+      ${rubric('Read the whole section first.', 'candidate tutor')}
+      ${rubric('Give a point for each question.', 'scorer')}
+      <qti-assessment-item-ref identifier="a" href="../items/a.xml"/>
+      <qti-assessment-item-ref identifier="b" href="../items/b.xml"/>
+    </qti-assessment-section>
+  </qti-test-part>
+  <qti-outcome-processing>
+    <qti-set-outcome-value identifier="SCORE"><qti-sum><qti-test-variables variable-identifier="SCORE"/></qti-sum></qti-set-outcome-value>
+  </qti-outcome-processing>
+</qti-assessment-test>
+`;
+
+test('[info§5.120.2] the rubric blocks and the outcome processing of the test in the Citolab player', async ({
+  page,
+}) => {
+  await openTest(page, RUBRIC_TEST, {
+    a: scored('a', rubric('Take your time.', 'candidate tutor')),
+    b: scored('b'),
+  });
+  await press(page, 'Control+F2');
+  const player = page.locator('[data-test-player]');
+  await expect(player.getByText('This is question A.')).toBeVisible();
+  await expect(player.getByText('Read the whole section first.')).toBeVisible();
+  await expect(player.getByText('Take your time.')).toBeVisible();
+  await expect(player.getByText('Give a point for each question.')).toBeHidden();
+
+  await page.locator('[data-test-submit]').click();
+  await page.locator('[data-test-next]').click();
+  await expect(player.getByText('This is question B.')).toBeVisible();
+  await page.locator('[data-test-submit]').click();
+  await page.locator('[data-test-finish]').click();
+  await page
+    .getByRole('dialog', { name: 'Finish the test?' })
+    .getByRole('button', { name: 'Finish test' })
+    .click();
+
+  const total = page.locator('[data-try-outcomes] [data-outcome="SCORE"]');
+  // This editor and the Citolab player, each with its own sum.
+  await expect(total.locator('td')).toHaveText(['2', '2']);
 });

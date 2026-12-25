@@ -568,16 +568,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.1#DataCharacteristic_ARIABase.Attr_role",
-      "uiLocation": null,
+      "uiLocation": "Shared text › Properties › Attributes of the text › role",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G5: een gedeelde tekst als gebied met een naam (A-2a-subset).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0050",
@@ -635,16 +631,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Shared text › Properties › Attributes of the text › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G5: een gedeelde tekst als gebied met een naam (A-2a-subset).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0050",
@@ -702,16 +694,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Shared text › Properties › Attributes of the text › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G5: een gedeelde tekst als gebied met een naam (A-2a-subset).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0050",
@@ -736,16 +724,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Shared text › Properties › Attributes of the text › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G5: een gedeelde tekst als gebied met een naam (A-2a-subset).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0050",
@@ -812,16 +796,12 @@
       "default": "off",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.8#DataCharacteristic_ARIABase.Attr_aria-live",
-      "uiLocation": null,
+      "uiLocation": "Shared text › Properties › Attributes of the text › aria-live",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G5: een gedeelde tekst als gebied met een naam (A-2a-subset).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0050",
@@ -916,16 +896,12 @@
       "default": "false",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Shared text › Properties › Attributes of the text › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G5: een gedeelde tekst als gebied met een naam (A-2a-subset).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0050",
@@ -2424,16 +2400,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.7#DataCharacteristic_BaseSequence.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Alternatives with the shared text open (the text as a whole)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/a11y/stimulusCatalog.test.tsx::[conf§3.3 | info§5.137 | asi-3.0.1:qti-stimulus-body] alternatives of the text as a whole go on qti-stimulus-body and leave again (I-14), XSD valid"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(a, gepland) G5: catalog op de gedeelde tekst; spec-balans 25-12 top 3 (toegankelijkheid).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0050",

@@ -16,6 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fetchWithRetry } from './fetch-retry.mjs';
 import { readText } from './read-text.mjs';
 
 const SPEC = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,7 +32,7 @@ const lock = { files: {} };
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
 async function download(url) {
-  const res = await fetch(url, { redirect: 'follow', headers: { 'user-agent': 'qti3-editor-spec-fetch' } });
+  const res = await fetchWithRetry(url, { redirect: 'follow', headers: { 'user-agent': 'qti3-editor-spec-fetch' } });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${url}`);
   return Buffer.from(await res.arrayBuffer());
 }

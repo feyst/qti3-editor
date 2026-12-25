@@ -187,16 +187,12 @@
       "default": null,
       "declaredIn": "ARIABaseEmptyDType",
       "specRef": "info§7.1.3#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -250,16 +246,12 @@
       "default": null,
       "declaredIn": "ARIABaseEmptyDType",
       "specRef": "info§7.1.5#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -282,16 +274,12 @@
       "default": null,
       "declaredIn": "ARIABaseEmptyDType",
       "specRef": "info§7.1.6#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -451,16 +439,12 @@
       "default": "false",
       "declaredIn": "ARIABaseEmptyDType",
       "specRef": "info§7.1.11#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -1698,16 +1682,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.2#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: vocab-klassen (qti-hidden, qti-visually-hidden) op een keuze.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -1730,15 +1710,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.3#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › lang",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0027"
@@ -1870,15 +1847,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.7#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › dir",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0027"
@@ -1901,16 +1875,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.8#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 on the answer › Alternatives for …; Properties › Accessibility › Alternatives (catalog dialog)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-rows.test.ts::alternatives on every kind of choice (conf§3.3, I-14) > [conf§3.3 | info§5.26 | asi-3.0.1] %s: the reference is written on the choice, XSD-valid, read back and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(a, gepland) G2: catalog op deze keuze; spec-balans 25-12 top 3 (toegankelijkheid).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -1938,16 +1908,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.9#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-qti-suppress-tts",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: voorlezen van één keuze overslaan (info§5.20.9).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -13745,16 +13711,12 @@
       "default": null,
       "declaredIn": "ARIABaseEmptyDType",
       "specRef": "info§7.1.3#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -13808,16 +13770,12 @@
       "default": null,
       "declaredIn": "ARIABaseEmptyDType",
       "specRef": "info§7.1.5#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -13840,16 +13798,12 @@
       "default": null,
       "declaredIn": "ARIABaseEmptyDType",
       "specRef": "info§7.1.6#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -14009,16 +13963,12 @@
       "default": "false",
       "declaredIn": "ARIABaseEmptyDType",
       "specRef": "info§7.1.11#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -15256,16 +15206,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.2#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: vocab-klassen (qti-hidden, qti-visually-hidden) op een keuze.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -15288,15 +15234,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.3#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › lang",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -15428,15 +15371,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.7#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › dir",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -15466,8 +15406,7 @@
       "exception": {
         "adr": "0074",
         "scope": "ui",
-        "reason": "(a, gepland) G2: catalog op deze keuze; spec-balans 25-12 top 3 (toegankelijkheid).",
-        "pending": true
+        "reason": "(c) G2: een gap is leeg; alternatieven horen bij wat erin komt (gap-text, gap-img) en bij de tekst eromheen (aanvulling ADR 0074 (2), 25-12)."
       },
       "design": {
         "adr": [
@@ -15496,16 +15435,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.9#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-qti-suppress-tts",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: voorlezen van één keuze overslaan (info§5.20.9).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -15886,16 +15821,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -15949,16 +15880,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -15981,16 +15908,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -16150,16 +16073,12 @@
       "default": "false",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -17399,16 +17318,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.2#DataCharacteristic_BaseSequence.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: vocab-klassen (qti-hidden, qti-visually-hidden) op een keuze.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -17431,15 +17346,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.3#DataCharacteristic_BaseSequence.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › lang",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0027"
@@ -17543,15 +17455,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.6#DataCharacteristic_BaseSequence.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › dir",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0027"
@@ -17574,16 +17483,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.7#DataCharacteristic_BaseSequence.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 on the answer › Alternatives for …; Properties › Accessibility › Alternatives (catalog dialog)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-rows.test.ts::alternatives on every kind of choice (conf§3.3, I-14) > [conf§3.3 | info§5.26 | asi-3.0.1] %s: the reference is written on the choice, XSD-valid, read back and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(a, gepland) G2: catalog op deze keuze; spec-balans 25-12 top 3 (toegankelijkheid).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -17611,16 +17516,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.8#DataCharacteristic_BaseSequence.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-qti-suppress-tts",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: voorlezen van één keuze overslaan (info§5.20.9).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -20105,16 +20006,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -20168,16 +20065,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -20200,16 +20093,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -20369,16 +20258,12 @@
       "default": "false",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -21618,16 +21503,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.2#DataCharacteristic_BaseSequence.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: vocab-klassen (qti-hidden, qti-visually-hidden) op een keuze.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -21650,15 +21531,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.3#DataCharacteristic_BaseSequence.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › lang",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -21759,15 +21637,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.6#DataCharacteristic_BaseSequence.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › dir",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -21790,16 +21665,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.7#DataCharacteristic_BaseSequence.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 on the answer › Alternatives for …; Properties › Accessibility › Alternatives (catalog dialog)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-rows.test.ts::alternatives on every kind of choice (conf§3.3, I-14) > [conf§3.3 | info§5.26 | asi-3.0.1] %s: the reference is written on the choice, XSD-valid, read back and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(a, gepland) G2: catalog op deze keuze; spec-balans 25-12 top 3 (toegankelijkheid).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -21827,16 +21698,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.8#DataCharacteristic_BaseSequence.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-qti-suppress-tts",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: voorlezen van één keuze overslaan (info§5.20.9).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -27756,16 +27623,12 @@
       "default": null,
       "declaredIn": "ARIABaseEmptyDType",
       "specRef": "info§7.1.3#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -27819,16 +27682,12 @@
       "default": null,
       "declaredIn": "ARIABaseEmptyDType",
       "specRef": "info§7.1.5#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -27851,16 +27710,12 @@
       "default": null,
       "declaredIn": "ARIABaseEmptyDType",
       "specRef": "info§7.1.6#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -28020,16 +27875,12 @@
       "default": "false",
       "declaredIn": "ARIABaseEmptyDType",
       "specRef": "info§7.1.11#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -29267,16 +29118,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.2#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: vocab-klassen (qti-hidden, qti-visually-hidden) op een keuze.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -29299,15 +29146,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.3#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › lang",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0027"
@@ -29439,15 +29283,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.7#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › dir",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0027"
@@ -29470,16 +29311,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.8#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 on the answer › Alternatives for …; Properties › Accessibility › Alternatives (catalog dialog)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-rows.test.ts::alternatives on every kind of choice (conf§3.3, I-14) > [conf§3.3 | info§5.26 | asi-3.0.1] %s: the reference is written on the choice, XSD-valid, read back and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(a, gepland) G2: catalog op deze keuze; spec-balans 25-12 top 3 (toegankelijkheid).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -29507,16 +29344,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.9#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-qti-suppress-tts",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: voorlezen van één keuze overslaan (info§5.20.9).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -31886,16 +31719,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -31949,16 +31778,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -31981,16 +31806,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -32150,16 +31971,12 @@
       "default": "false",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -33399,16 +33216,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: vocab-klassen (qti-hidden, qti-visually-hidden) op een keuze.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -33431,15 +33244,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › lang",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -33574,15 +33384,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.7#DataCharacteristic_BaseSequenceXBase.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › dir",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -33605,16 +33412,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.8#DataCharacteristic_BaseSequenceXBase.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 on the answer › Alternatives for …; Properties › Accessibility › Alternatives (catalog dialog)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-rows.test.ts::alternatives on every kind of choice (conf§3.3, I-14) > [conf§3.3 | info§5.26 | asi-3.0.1] %s: the reference is written on the choice, XSD-valid, read back and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(a, gepland) G2: catalog op deze keuze; spec-balans 25-12 top 3 (toegankelijkheid).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -33642,16 +33445,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.9#DataCharacteristic_BaseSequenceXBase.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-qti-suppress-tts",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: voorlezen van één keuze overslaan (info§5.20.9).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -33674,15 +33473,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.10#DataCharacteristic_BaseSequenceXBase.Attr_data-ssml",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-ssml",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.13.2] how %s sounds, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -35934,16 +35730,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -35997,16 +35789,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -36029,16 +35817,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -36198,16 +35982,12 @@
       "default": "false",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -37447,16 +37227,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.2#DataCharacteristic_BaseSequence.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: vocab-klassen (qti-hidden, qti-visually-hidden) op een keuze.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -37479,15 +37255,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.3#DataCharacteristic_BaseSequence.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › lang",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -37591,15 +37364,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.6#DataCharacteristic_BaseSequence.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › dir",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -37622,16 +37392,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.7#DataCharacteristic_BaseSequence.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 on the answer › Alternatives for …; Properties › Accessibility › Alternatives (catalog dialog)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-rows.test.ts::alternatives on every kind of choice (conf§3.3, I-14) > [conf§3.3 | info§5.26 | asi-3.0.1] %s: the reference is written on the choice, XSD-valid, read back and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(a, gepland) G2: catalog op deze keuze; spec-balans 25-12 top 3 (toegankelijkheid).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -37659,16 +37425,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.8#DataCharacteristic_BaseSequence.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-qti-suppress-tts",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: voorlezen van één keuze overslaan (info§5.20.9).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -40289,16 +40051,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -40352,16 +40110,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -40384,16 +40138,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -40553,16 +40303,12 @@
       "default": "false",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -41802,16 +41548,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: vocab-klassen (qti-hidden, qti-visually-hidden) op een keuze.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -41834,15 +41576,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › lang",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -41977,15 +41716,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.7#DataCharacteristic_BaseSequenceXBase.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › dir",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -42015,7 +41751,7 @@
       "exception": {
         "adr": "0074",
         "scope": "ui",
-        "reason": "(a, gepland) G2: catalog op deze keuze; spec-balans 25-12 top 3 (toegankelijkheid).",
+        "reason": "(b, gepland) G2: catalog op het zichtbare label van een dropdown, zoals op qti-prompt; Properties › Accessibility › Alternatives (aanvulling ADR 0074 (2), 25-12).",
         "pending": true
       },
       "design": {
@@ -42045,16 +41781,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.9#DataCharacteristic_BaseSequenceXBase.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-qti-suppress-tts",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: voorlezen van één keuze overslaan (info§5.20.9).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -42077,15 +41809,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.10#DataCharacteristic_BaseSequenceXBase.Attr_data-ssml",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-ssml",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.13.2] how %s sounds, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -49827,16 +49556,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.1#DataCharacteristic_ARIABase.Attr_role",
-      "uiLocation": null,
+      "uiLocation": "Position object › Properties › Selected part › Attributes › role",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > [conf§3.3] the position object takes the ARIA subset (ADR 0074 G5)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G5: de A-2a-subset op deze interactie, gelijk aan de andere interacties.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -49890,16 +49615,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Position object › Properties › Selected part › Attributes › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > [conf§3.3] the position object takes the ARIA subset (ADR 0074 G5)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G5: de A-2a-subset op deze interactie, gelijk aan de andere interacties.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -49953,16 +49674,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Position object › Properties › Selected part › Attributes › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > [conf§3.3] the position object takes the ARIA subset (ADR 0074 G5)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G5: de A-2a-subset op deze interactie, gelijk aan de andere interacties.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -49985,16 +49702,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Position object › Properties › Selected part › Attributes › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > [conf§3.3] the position object takes the ARIA subset (ADR 0074 G5)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G5: de A-2a-subset op deze interactie, gelijk aan de andere interacties.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -50057,16 +49770,12 @@
       "default": "off",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.8#DataCharacteristic_ARIABase.Attr_aria-live",
-      "uiLocation": null,
+      "uiLocation": "Position object › Properties › Selected part › Attributes › aria-live",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > [conf§3.3] the position object takes the ARIA subset (ADR 0074 G5)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G5: de A-2a-subset op deze interactie, gelijk aan de andere interacties.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -50155,16 +49864,12 @@
       "default": "false",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Position object › Properties › Selected part › Attributes › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > [conf§3.3] the position object takes the ARIA subset (ADR 0074 G5)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G5: de A-2a-subset op deze interactie, gelijk aan de andere interacties.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0027"
@@ -52122,16 +51827,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -52185,16 +51886,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -52217,16 +51914,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -52386,16 +52079,12 @@
       "default": "false",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -53635,16 +53324,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.2#DataCharacteristic_BaseSequence.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: vocab-klassen (qti-hidden, qti-visually-hidden) op een keuze.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -53667,15 +53352,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.3#DataCharacteristic_BaseSequence.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › lang",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -53779,15 +53461,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.6#DataCharacteristic_BaseSequence.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › dir",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -53841,16 +53520,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.8#DataCharacteristic_BaseSequence.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-qti-suppress-tts",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: voorlezen van één keuze overslaan (info§5.20.9).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -55958,16 +55633,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -56021,16 +55692,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -56053,16 +55720,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -56222,16 +55885,12 @@
       "default": "false",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -57471,16 +57130,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.2#DataCharacteristic_BaseSequence.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: vocab-klassen (qti-hidden, qti-visually-hidden) op een keuze.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -57503,15 +57158,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.3#DataCharacteristic_BaseSequence.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › lang",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -57615,15 +57267,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.6#DataCharacteristic_BaseSequence.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › dir",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -57646,16 +57295,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.7#DataCharacteristic_BaseSequence.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 on the answer › Alternatives for …; Properties › Accessibility › Alternatives (catalog dialog)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-rows.test.ts::alternatives on every kind of choice (conf§3.3, I-14) > [conf§3.3 | info§5.26 | asi-3.0.1] %s: the reference is written on the choice, XSD-valid, read back and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(a, gepland) G2: catalog op deze keuze; spec-balans 25-12 top 3 (toegankelijkheid).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -57683,16 +57328,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.8#DataCharacteristic_BaseSequence.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-qti-suppress-tts",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: voorlezen van één keuze overslaan (info§5.20.9).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -58203,16 +57844,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -58266,16 +57903,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -58298,16 +57931,12 @@
       "default": null,
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -58467,16 +58096,12 @@
       "default": "false",
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: naam of beschrijving voor een keuze (Properties › Accessibility van de keuze).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -59716,16 +59341,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.2#DataCharacteristic_BaseSequence.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › class",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: vocab-klassen (qti-hidden, qti-visually-hidden) op een keuze.",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"
@@ -59748,15 +59369,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.3#DataCharacteristic_BaseSequence.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › lang",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -59860,15 +59478,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.6#DataCharacteristic_BaseSequence.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › dir",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§5.16.3] language and direction of %s, on the part itself"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: kan op de woorden in de keuze (span, bdi/bdo); nalopen in de (b)-ronde."
-      },
       "design": {
         "adr": [
           "0023"
@@ -59922,16 +59537,12 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.8#DataCharacteristic_BaseSequence.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › Attributes of a part › data-qti-suppress-tts",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/attributes/PartAttributes.test.tsx::[info§2.3] the attributes of the parts of a question: UI to XML > [info§2.3] %s"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: voorlezen van één keuze overslaan (info§5.20.9).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"

@@ -447,6 +447,7 @@ test.describe('Test outline', () => {
     await settings.getByRole('button', { name: 'Run to the end' }).click();
     const route = page.locator('[data-try-route]');
     await expect(route).toContainText('If: the score of Section A is less than 2');
+    await expect(route).not.toContainText('Section Section');
     await expect(route).toContainText(/(Score of Section A|SCORE_A) = 0/);
     await expect(route).toContainText('jumped');
     // Section B chooses one of two; whichever was chosen, the jump skipped it.

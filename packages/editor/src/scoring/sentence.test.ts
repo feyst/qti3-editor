@@ -132,3 +132,38 @@ describe('search rank (scoring.md section 6.1)', () => {
     expect(fnRank(f('GTE'), 'minstens', trEn)).toBe(0);
   });
 });
+
+describe('a whole sentence per operator, so a translation orders its own words (ADR 0034 point 3)', () => {
+  // every template turned around: what comes out shows that no piece of a sentence is glued in code
+  const turned: typeof trEn = (key, params) => {
+    const forms: Record<string, string> = {
+      'scoring.say.andPair': '{b} & {a}',
+      'scoring.say.orPair': '{b} | {a}',
+      'scoring.say.sum': '{b} plus {a}',
+      'scoring.say.subtract': '{b} subtracted from {a}',
+      'scoring.say.product': '{b} times {a}',
+      'scoring.say.divide': '{b} dividing {a}',
+      'scoring.say.grouped': '（{x}）',
+      'scoring.say.listPair': '{a}、{b}',
+      'scoring.say.conditionPair': '{a} / {b}',
+    };
+    const form = forms[key];
+    return form
+      ? form.replace(/\{(\w+)\}/g, (_, n: string) => String(params?.[n] ?? ''))
+      : trEn(key, params);
+  };
+
+  it('takes the order of and, or and the calculations from the template [info§2.11#Main2p11]', () => {
+    expect(say('a + b + c', turned)).toBe('c plus b plus a');
+    expect(say('a - b', turned)).toBe('b subtracted from a');
+    expect(say('a * b / c', turned)).toBe('c dividing b times a');
+    expect(say('AND(x, y, z)', turned)).toBe('z & y & x');
+    expect(say('OR(x, y)', turned)).toBe('y | x');
+  });
+
+  it('takes the brackets and the separators from the catalogue too [info§2.11#Main2p11]', () => {
+    expect(say('OR(AND(a, b), c)', turned)).toBe('c | （b & a）');
+    expect(say('ANYN(a, b, min: 1, max: 2)', turned)).toBe('1 to 2 of (a / b) are true');
+    expect(say('CONTAINS(a, b)', turned)).toContain('a、b');
+  });
+});

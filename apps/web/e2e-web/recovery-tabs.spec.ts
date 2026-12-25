@@ -318,7 +318,7 @@ test('[ADR 0013] after a crash while drawing the page, a reload offers the packa
 }) => {
   await openApp(page);
   await work(page, 'Alpha');
-  // Drawing the packing list sorts by title: it throws, React unmounts and the screen is white.
+  // Drawing the packing list sorts by title: it throws.
   await page.evaluate(() => {
     const boom = () => {
       throw new Error('boom');
@@ -329,7 +329,8 @@ test('[ADR 0013] after a crash while drawing the page, a reload offers the packa
   await page.keyboard.press('Alt+q');
   await page.keyboard.type('Packing list');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('tab')).toHaveCount(0);
+  // The safety net around the list takes the throw: a message with Reload where the list was.
+  await expect(page.getByRole('alert').getByRole('button', { name: /Reload/ })).toBeVisible();
   await reloaded(page);
   await expect(recovered(page)).toHaveCount(1);
 });

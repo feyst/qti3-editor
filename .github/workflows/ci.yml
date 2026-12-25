@@ -17,12 +17,30 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
-  # Same checks as the local control: typecheck and lint, plus the repo-wide gates (format, licenses,
-  # generated spec files).
-  static:
-    name: Typecheck, lint, format
+  # Same checks as the local control, each in a job of its own so that none waits for another:
+  # typecheck, lint, and the repo-wide gates (format, licenses, generated spec files).
+  typecheck:
+    name: Typecheck
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+
+  gates:
+    name: Format, licenses, generated files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -32,8 +50,6 @@ jobs:
         run: |
           node spec/tools/generate-inventory.mjs --check
           node spec/tools/render-rules.mjs --check
-      - run: pnpm typecheck
-      - run: pnpm lint
       - run: pnpm format:check
       # ADR 0003: allowlist for JS licenses; @citolab/* is the only GPL package.
       - run: pnpm licenses:check
@@ -299,11 +315,17 @@ jobs:
   # The real desktop app on Linux (WebKitGTK) through tauri-driver and a virtual display: new item, save,
   # quit, reopen. See apps/desktop/smoke/README.md. The tools are unpacked into a folder, not installed.
   desktop-smoke:
-    name: Desktop smoke test (Linux)
+    name: Desktop smoke test (Linux, ${{ matrix.shard }}/3)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # The scenarios take about 12 minutes together; three jobs keep each one well under 10.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     env:
       QTI3_SMOKE_TOOLS: ${{ github.workspace }}/apps/desktop/smoke/.tools
+      QTI3_SMOKE_SHARD: ${{ matrix.shard }}/3
     steps:
       - uses: actions/checkout@v7
       - name: Install system dependencies
@@ -326,6 +348,7 @@ jobs:
         working-directory: apps/desktop
         run: pnpm tauri build --debug --no-bundle
       - name: Run the smoke test
+        timeout-minutes: 10
         working-directory: apps/desktop
         run: xvfb-run -a pnpm smoke
 
@@ -350,8 +373,8 @@ jobs:
             || { echo "::error::THIRD-PARTY-NOTICES-RUST.txt is out of date: run pnpm notices:rust"; exit 1; }
 
   # Format, clippy, Rust tests, platform contract tests and a debug build (tauri-check.yml). A pull
-  # request checks Linux only, to save runner time; Windows and macOS run on a push to main and before
-  # a release.
+  # request checks Linux x64 only, to save runner time; Windows, macOS and Linux ARM64 run on a push to
+  # main and before a release.
   tauri-check:
     name: Tauri
     uses: ./.github/workflows/tauri-check.yml
@@ -359,4 +382,4 @@ jobs:
       platforms: >-
         ${{ github.event_name == 'pull_request'
         && '["ubuntu-22.04"]'
-        || '["ubuntu-22.04","windows-latest","macos-latest"]' }}
+        || '["ubuntu-22.04","ubuntu-22.04-arm","windows-latest","macos-latest"]' }}

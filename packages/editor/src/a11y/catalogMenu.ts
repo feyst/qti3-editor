@@ -5,7 +5,9 @@ import type { CommandEnv } from '../view/commands';
 import type { MenuEntry } from '../view/interactions/kind';
 import { cardOf, catalogOf } from './catalog';
 import {
+  catalogAroundTargets,
   catalogBlockAt,
+  textblockDepth,
   catalogRowAt,
   type RowTarget,
   canLinkCatalogWord,
@@ -34,14 +36,26 @@ function blockOf(view: EditorView, pos: number): BlockTarget | null {
   if (selection instanceof NodeSelection) return catalogBlockAt(doc, selection.from);
   const { $from, $to } = selection;
   // A selection over several blocks: the block the menu was opened on, when it is a text block.
-  if (!$from.parent.isTextblock || !$from.sameParent($to)) return catalogBlockAt(doc, pos);
-  return catalogBlockAt(doc, $from.before());
+  const depth = textblockDepth($from);
+  if (depth === 0 || textblockDepth($to) !== depth || $from.start(depth) !== $to.start(depth))
+    return catalogBlockAt(doc, pos);
+  return catalogBlockAt(doc, $from.before(depth));
 }
+
+const BLOCK_WORDS: Record<string, string> = {
+  heading: 'heading',
+  code_block: 'code',
+  section_block: 'section',
+  horizontal_rule: 'line',
+  feedback_inline: 'feedback',
+  template_inline: 'template',
+};
 
 /** The name of a block in texts: `paragraph 2`. */
 export function catalogBlockName(t: CommandEnv['t'], block: BlockTarget): string {
   if (block.type === 'paragraph') return t('editor.catalog.block.paragraph', { n: block.n });
-  if (block.type === 'heading') return t('editor.catalog.block.heading', { n: block.n });
+  const key = BLOCK_WORDS[block.type];
+  if (key) return t(`editor.catalog.block.${key}`, { n: block.n });
   return t('editor.catalog.block.other');
 }
 
@@ -89,6 +103,15 @@ export function catalogEntries(view: EditorView, env: CommandEnv, pos: number): 
       open('alternative', { kind: 'block', ...block }),
       { params: { name: catalogBlockName(env.t, block) } },
     ),
+    // The elements the cursor is in: inline feedback, a section around the paragraph.
+    ...catalogAroundTargets(view.state).map((around, i) =>
+      entry(
+        `a11y.alternatives.around${String(i)}`,
+        'editor.catalog.menu.alternatives',
+        open('alternative', { kind: 'block', ...around }),
+        { params: { name: catalogBlockName(env.t, around) } },
+      ),
+    ),
   );
   return out;
 }
@@ -98,6 +121,7 @@ const ROW_WORDS: Record<string, string> = {
   'qti-gap-text': 'choice',
   'qti-gap-img': 'choice',
   'qti-hottext': 'word',
+  'qti-gap': 'gap',
   'qti-hotspot-choice': 'area',
   'qti-associable-hotspot': 'area',
 };
@@ -105,6 +129,7 @@ const ROW_WORDS: Record<string, string> = {
 /** The name of a row in texts: `the question`, `answer 2`, `area 1`. */
 export function catalogRowName(t: CommandEnv['t'], row: RowTarget): string {
   if (row.rowId === 'prompt') return t('editor.catalog.row.prompt');
+  if (row.rowId === 'qti-label') return t('editor.catalog.row.label');
   return t(`editor.catalog.row.${ROW_WORDS[row.element] ?? 'answer'}`, { n: row.n });
 }
 
@@ -147,8 +172,9 @@ export function catalogOptionEntries(view: EditorView, env: CommandEnv, pos: num
   const xml = view.state.doc.nodeAt(pos)?.attrs['xml'] as XmlElement | undefined;
   if (xml?.name !== 'qti-inline-choice-interaction') return [];
   return xml.children.flatMap((c) => {
-    if (c.kind !== 'element' || c.name !== 'qti-inline-choice') return [];
-    const id = c.attributes['identifier'] ?? '';
+    if (c.kind !== 'element' || (c.name !== 'qti-inline-choice' && c.name !== 'qti-label'))
+      return [];
+    const id = c.name === 'qti-label' ? c.name : (c.attributes['identifier'] ?? '');
     const row = catalogRowAt(view.state.doc, pos, id);
     return row ? [rowEntry(env, row, `a11y.alternatives.${id}`)] : [];
   });

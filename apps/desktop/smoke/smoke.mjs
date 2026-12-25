@@ -289,19 +289,24 @@ function readdirSafe(path) {
 
 checkTools();
 const only = process.env.QTI3_SMOKE_ONLY?.split(',');
+// QTI3_SMOKE_SHARD=k/n runs every n-th scenario, starting at the k-th: CI runs the shards as jobs side by side.
+const [shard, shards] = (process.env.QTI3_SMOKE_SHARD ?? '1/1').split('/').map(Number);
+assert(shard >= 1 && shard <= shards, 'QTI3_SMOKE_SHARD must be k/n with 1 <= k <= n');
 let failed = 0;
-for (const [name, run] of Object.entries({
+const all = Object.entries({
   ...scenarios,
   ...twoWindowScenarios,
   ...pciScenarios,
   ...testPreviewScenarios,
   ...updaterScenarios,
   ...loosePicturesScenarios,
-})) {
+});
+for (const [name, run] of all.filter((_, i) => i % shards === shard - 1)) {
   if (only && !only.includes(name)) continue;
   console.log(`scenario ${name}`);
   const h = new Harness(name);
   let ok = false;
+  const started = Date.now();
   try {
     await cleanDisplay(h);
     await h.start();
@@ -312,6 +317,7 @@ for (const [name, run] of Object.entries({
     console.error(`SCENARIO ${name} FAILED: ${error.stack ?? error}`);
   } finally {
     h.stop(!ok && Boolean(process.env.QTI3_SMOKE_KEEP));
+    console.log(`  ${Math.round((Date.now() - started) / 1000)} s`);
   }
 }
 console.log(failed === 0 ? 'all scenarios passed' : `${failed} scenario(s) failed`);

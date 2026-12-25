@@ -196,4 +196,42 @@ describe('Properties of a shared text (ADR 0057)', () => {
     fireEvent.keyDown(field, { key: 'Enter' });
     expect(cp.bytesToText(bytes() ?? new Uint8Array())).toContain('identifier="bees-2026"');
   });
+
+  it('[conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)', async () => {
+    const { runtime, wrapper } = await openSheet();
+    cleanup();
+    render(<StimulusProperties path="stimuli/bees.xml" />, { wrapper });
+    const more = screen.queryByRole('button', { name: 'More' });
+    if (more?.getAttribute('aria-expanded') === 'false') fireEvent.click(more);
+    const body = () => {
+      const toggle = screen.getByRole('button', { name: 'Attributes of the text' });
+      if (toggle.getAttribute('aria-expanded') === 'false') fireEvent.click(toggle);
+      return document.querySelector<HTMLElement>('[data-attributes-of="qti-stimulus-body"]');
+    };
+    const set = (name: string, value: string) => {
+      const field = body()?.querySelector<HTMLElement>(`[data-control-id="page.attr.${name}"]`);
+      if (!field) throw new Error(`no ${name}`);
+      fireEvent.change(field, { target: { value } });
+      fireEvent.blur(field);
+    };
+    set('aria-label', 'About bees');
+    set('aria-labelledby', 'heading');
+    set('aria-describedby', 'note');
+    set('aria-hidden', 'false');
+    set('aria-live', 'polite');
+    set('role', 'region');
+    const file = runtime.controller.packageData()?.files.find((f) => f.path === 'stimuli/bees.xml');
+    const tag = /<qti-stimulus-body[^>]*>/.exec(
+      cp.bytesToText(file?.bytes ?? new Uint8Array()),
+    )?.[0];
+    for (const attribute of [
+      'aria-label="About bees"',
+      'aria-labelledby="heading"',
+      'aria-describedby="note"',
+      'aria-hidden="false"',
+      'aria-live="polite"',
+      'role="region"',
+    ])
+      expect(tag).toContain(attribute);
+  });
 });

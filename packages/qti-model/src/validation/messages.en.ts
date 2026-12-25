@@ -8,7 +8,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.MEDIA-03.deprecated-object':
     'This picture is included in an old way that some players do not show well. Use a picture instead.',
   'validation.EXT-01.not-data-attribute':
-    'The attribute "{attribute}" is not allowed here. Extra attributes must start with "data-".',
+    'The XML holds a setting "{attribute}" that does not exist here. A setting of your own must have a name that starts with "data-".',
   'validation.EXT-01.invalid-data-attribute':
     'The attribute name "{attribute}" is not valid: after "data-" use at least one character, without capital letters.',
   'validation.NEST-01.nested':
@@ -24,13 +24,13 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.MINMAX-04.literal-schematron':
     'A maximum of 0 plays means unlimited, which the specification allows with a minimum of {min}. A validator that applies the 1EdTech check rules literally rejects it.',
   'validation.MINMAX-05.upper-below-lower':
-    'The upper bound ({upper}) is smaller than the lower bound ({lower}).',
+    'The highest value ({upper}) is lower than the lowest value ({lower}).',
   'validation.STRID-01.same-as-response':
     'The variable for the typed text "{identifier}" must differ from the answer variable of the question. Change one of the two names.',
   'validation.BIND-01.undeclared':
     'The answer variable "{identifier}" of this question ({interaction}) does not exist in the item.',
   'validation.IDREF-01.dangling':
-    'The value "{id}" of {attribute} does not refer to anything in this file. Point it at something that exists, or take it off.',
+    'The link "{id}" ({attribute}) points at something that is not in this file. Point it at something that exists, or take it off.',
   'validation.IDREF-01.duplicate-id': 'The identifier "{id}" is used more than once in this file.',
   'validation.BIND-02.wrong-base-type':
     'This question ({interaction}) needs an answer variable that holds {expected}, but the variable holds {found}.',
@@ -54,28 +54,29 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.STR-01.min-above-max':
     'The minimum number of texts ({min}) is larger than the maximum ({max}).',
   'validation.HOT-01.default-not-last':
-    'An area with shape "default" (the whole picture) must be the last area.',
+    'The area that covers the whole picture (shape "default") must be the last area.',
   'validation.HOT-01.default-in-graphic-gap-match':
-    'In “Drag pictures onto a picture” an area cannot have shape "default" (the whole picture).',
+    'In “Drag pictures onto a picture” no area can cover the whole picture (shape "default"). Draw an area instead.',
   'validation.VOCAB-01.invalid-value':
-    'The value "{value}" of {attribute} is not valid: expected {expected}.',
+    'The setting {attribute} cannot be "{value}". It can be: {expected}.',
   'validation.COORDS-01.bad-value':
-    'The coordinate "{value}" is not a whole number or a percentage.',
+    'The outline of an area holds "{value}", which is not a whole number or a percentage.',
   'validation.COORDS-01.wrong-count':
-    'The shape "{shape}" needs {expected} coordinates, found {found}.',
+    'An area with shape "{shape}" needs {expected} numbers for its outline, found {found}.',
   'validation.COORDS-01.percent-in-area-map':
-    'Percentages in an area that scores points have no defined reference: use pixels.',
-  'validation.COORDS-01.poly-not-closed': 'The first and last point of the polygon differ.',
+    'An area that gives points cannot be measured in percentages. Use pixels.',
+  'validation.COORDS-01.poly-not-closed':
+    'The outline of this area is not closed: its first and last point differ.',
   'validation.COORDS-01.ellipse-deprecated':
-    'The shape "ellipse" is deprecated: use "circle" or "poly".',
+    'The area shape "ellipse" is out of date and some players leave it out. Use a circle or a polygon.',
   'validation.PCI-03.no-module':
     'This custom question has no module, so it cannot run. Add a module in Properties.',
   'validation.SCOPE-01.gap-outside-gap-match':
     'A gap can only be used inside a “Drag words into gaps” question. Move it into such a question, or delete it.',
   'validation.SCOPE-01.hottext-outside-hottext':
-    'Hot text can only be used inside a “Select words in a text” question. Move it into such a question, or delete it.',
+    'A selectable word only works in a “Select words in a text” question. Move it into such a question, or delete it.',
   'validation.SCOPE-01.hottext-in-hottext':
-    'Hot text cannot be placed inside other hot text. Delete one of the two.',
+    'A selectable word cannot hold another selectable word. Delete one of the two.',
   'validation.ID-01.duplicate':
     'The identifier "{identifier}" is used by more than one answer in this question.',
   'validation.ID-01.clashes-with-variable':
@@ -91,21 +92,21 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.SHOW-02.interaction-in-template':
     'Text that varies per student ({container}) cannot contain a question. Move the question out of this text.',
   'validation.MEDIA-02.not-an-image':
-    'The object has type {type}; the picture of this question must be of an image type. Choose a picture.',
+    'The picture of this question is a file of type {type}, which is not a picture. Choose a picture.',
   'validation.TEST-10.ref-identifier-differs':
     'The test calls the item "{title}" "{ref}", but the item calls itself "{item}", so results may not be matched to it.',
   'validation.PKG-08.duplicate-item-identifier':
     'This item has the same identifier "{identifier}" as {other}; every item needs its own.',
   'validation.TPL-05.ref-not-uri':
-    'The setting refers to "{identifier}", which holds {found}; a reference setting needs a variable that holds a web address. Refer to another variable.',
+    'This setting takes its value from "{identifier}", which holds {found}, but it needs a web address. Use another variable.',
   'validation.TPL-05.file-in-param':
-    'The variable "{identifier}" holds a file, which cannot be used as a parameter. Refer to another variable.',
+    'The variable "{identifier}" holds a file, which a setting of an object cannot use. Use another variable.',
   'validation.BIND-05.unknown-field':
     '"{field}" is not a field of the typed answer; use stringValue, floatValue, integerValue, leftDigits, rightDigits, ndp, nsf or exponent.',
   'validation.BIND-05.field-type':
     'The field {field} holds {expected}, not {found}. Choose another field.',
   'validation.PCI-05.module-not-configured':
-    'The module "{module}" is not one of the modules configured for this question. Add it to the modules of this question, or choose a configured one.',
+    'The module "{module}" is not in the list of modules of this question. Add it to that list, or choose a module from it.',
   'validation.SHOW-02.interaction-in-rubric':
     'Instructions cannot contain a question. Move the question out of the instructions.',
   'validation.SHOW-02.interaction-in-modal-feedback':
@@ -117,9 +118,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.ARIA-04.mixed-unsupported':
     '"Partly checked" is not possible here ({role}); it is read as not checked.',
   'validation.Q-01.quote-outside':
-    'Quotation marks {position} a quotation (q) are added by the browser; leave them out.',
+    'The browser adds quotation marks {position} a quotation itself. Leave them out.',
   'validation.Q-01.quote-inside':
-    'Quotation marks at the {position} of a quotation (q) are added by the browser; leave them out.',
+    'The browser adds quotation marks at the {position} of a quotation itself. Leave them out.',
   'validation.DETAILS-01.not-allowed':
     'A details block cannot be placed directly in this part: {parent}.',
   'validation.CHILD-01.unexpected-position':
@@ -158,7 +159,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.DECL-02.base-type-not-allowed':
     'The variable "{identifier}" holds fields, so it cannot have one kind of value for all of them.',
   'validation.VAL-01.invalid-value':
-    'The value "{value}" is not valid for {baseType}. Correct the value.',
+    '"{value}" does not fit a variable that holds {baseType}. Correct the value.',
   'validation.VAL-01.wrong-count':
     'The variable "{identifier}" holds one value, but {found} are given. Keep one value.',
   'validation.VAL-01.record-attributes-missing':
@@ -168,11 +169,11 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.MAP-01.area-mapping-needs-point':
     'Points per area needs an answer that is a point on a picture, not {baseType}. Use points per answer instead.',
   'validation.MAP-01.mapping-base-type':
-    'Points per answer cannot be used with {baseType}. Take the points per answer off.',
+    'Points per answer do not work when the answer holds {baseType}. Delete the points per answer.',
   'validation.MAP-01.mapping-float':
     'Points per answer for numbers with decimals are unreliable, because these numbers are compared exactly. Score this answer with a rule instead.',
   'validation.MAP-01.invalid-map-key':
-    'The answer "{key}" in the points per answer is not valid for {baseType}. Correct the answer, or delete its points.',
+    'The answer "{key}" in the points per answer does not fit a question that asks for {baseType}. Correct the answer, or delete its points.',
   'validation.MAP-01.duplicate-map-key':
     'The answer "{key}" has points more than once. Keep one of them.',
   'validation.PKG-07.foreign-element':
@@ -200,22 +201,22 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.EXPR-01.operand-mismatch':
     'The inputs of {operator} must hold the same kind of value ({first} and {second}). Change one of them. Rules are on the "Rules" tab of the Scoring view, or under "Test score rules" in a test; a jump or condition has "Edit…" in the test outline.',
   'validation.EXPR-02.test-level-expression':
-    '{expression} only works in the score rules of a test, not inside {host}. Move it to the score rules of the test.',
+    'The formula part "{expression}" only works in the score rules of a test, not inside {host}. Move it to the score rules of the test.',
   'validation.EXPR-03.duration-operand':
-    '{operator} cannot compare durations: use duration-lt or duration-gte.',
+    '{operator} cannot compare times. Use DURATIONLT (shorter than) or DURATIONGTE (at least as long as).',
   'validation.EXPR-03.float-operand':
-    '{operator} compares numbers with decimals exactly, so a tiny difference already counts. Use equal or equal rounded.',
+    '{operator} compares numbers with decimals exactly, so a tiny difference already counts. Use EQUAL with a tolerance, or EQUALROUNDED.',
   'validation.EXPR-04.figures-out-of-range':
     'The number of figures ({figures}) is not allowed with {mode}.',
-  'validation.EXPR-04.index-out-of-range': 'The index n ({n}) must be at least 1.',
+  'validation.EXPR-04.index-out-of-range': 'The position n ({n}) must be at least 1.',
   'validation.EXPR-04.repeats-out-of-range':
     'The number of repeats ({repeats}) must be at least 1.',
   'validation.EXPR-04.tolerance-count': 'The tolerance must be one or two values; it has {count}.',
   'validation.EXPR-04.tolerance-negative': 'The tolerance value {value} must be positive.',
   'validation.EXPR-04.tolerance-missing':
-    'The tolerance mode is {mode}, so the tolerance must be given.',
+    'With the tolerance mode "{mode}" you must fill in the tolerance.',
   'validation.EXPR-04.regex-anchor':
-    'In {attribute}, "^" and "$" are ordinary characters, not anchors: the whole text must match anyway.',
+    'In the pattern ({attribute}), "^" and "$" are read as ordinary characters. Leave them out: the whole answer must match the pattern anyway.',
   'validation.RPT-01.no-response':
     'The scoring "{template}" needs the standard answer variable of the question, which this item does not have. Choose other scoring, or write your own rules.',
   'validation.RPT-01.no-score':
@@ -243,7 +244,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TPL-04.not-a-template-variable':
     'A rule before the question may only read drawn values; "{identifier}" is a {kind} variable. Choose a drawn value.',
   'validation.INC-02.fragment-problem':
-    'The fragment "{fragment}" breaks a rule in the context of this item. Open that file to solve it.',
+    'The included file "{fragment}" causes a problem when it is used in this item. Open that file to solve it.',
   'validation.INC-03.wrong-root':
     'The included file "{href}" is of the wrong kind ({root}); in a section it must be an item, a section or a section reference. Include another file.',
   'validation.INC-01.xpointer':
@@ -267,15 +268,17 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.FB-01.identifier-never-set':
     'The result "{identifier}" is never set to "{shown}", so this feedback is never shown. Set it in the score rules, or change when the feedback is shown.',
   'validation.ADAPT-01.no-completed':
-    'An adaptive item should mark itself as completed when it is done.',
-  'validation.CAT-04.empty-card': 'The card ({support}) in catalog "{catalog-id}" has no content.',
+    'An adaptive item should record in its scoring rules when the student is done.',
+  'validation.CAT-04.empty-card':
+    'The accessibility support "{support}" ("{catalog-id}") is empty. Give it content, or delete it.',
   'validation.CAT-04.empty-entry':
-    'An entry of the card ({support}) in catalog "{catalog-id}" has no content: add text or a file.',
+    'One entry of the accessibility support "{support}" ("{catalog-id}") is empty: add text or a file.',
   'validation.CAT-01.no-catalog':
-    'There is no catalog with the id "{id}". Add it, or take the link off.',
+    'This text links to accessibility support ("{id}") that does not exist. Add the support, or take the link off.',
   'validation.CAT-02.duplicate-support':
-    'The support "{support}" occurs on more than one card of this catalog. Keep one of the cards.',
-  'validation.CAT-02.multiple-defaults': 'A card can have only one default entry.',
+    'The accessibility support "{support}" is added twice to the same text. Keep one of the two.',
+  'validation.CAT-02.multiple-defaults':
+    'Only one entry of an accessibility support can be the default.',
   'validation.CAT-03.file-missing':
     'The file "{href}" is not in the package. Add the file to the package, or choose another one.',
   'validation.CAT-03.not-verifiable':
@@ -309,7 +312,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TEST-09.reads-outcome-before-submission':
     'The {kind} of "{element}" reads a result, but a test part that is submitted all at once works out its results only after submitting, so it sees starting values or values from an earlier part. Submit the part item by item, or delete the rule.',
   'validation.TEST-01.nonlinear-ignored':
-    '{rule} is ignored in a test part with non-linear navigation.',
+    '{rule} has no effect in a test part where students are free to go back (Nonlinear).',
   'validation.TEST-02.unknown-target':
     'The jump target "{target}" does not exist. Choose another target. Select the part, section or question with this jump in the test outline: under "Conditions and jumps" you can delete it, or select the jump itself and choose "Edit…".',
   'validation.TEST-02.part-target':
@@ -328,11 +331,11 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The identifier "{identifier}" is used more than once in this test.',
   'validation.TEST-04.dot-in-identifier': 'The identifier "{identifier}" cannot contain a dot.',
   'validation.TEST-05.adaptive-in-simultaneous':
-    'The adaptive item "{identifier}" cannot be part of a test part with simultaneous submission. Move it to a part with individual submission.',
+    'The adaptive item "{identifier}" cannot be in a test part that is submitted all at the end. Move it to a part where students submit per item.',
   'validation.TEST-06.individual-only':
-    'The setting {attribute} only works with individual submission and is ignored here.',
+    'The setting {attribute} only works when students submit per item. It is ignored here.',
   'validation.TEST-06.linear-only':
-    'A minimum time only works with linear navigation and is ignored here.',
+    'A minimum time only works in a test part where students cannot go back (Linear). It is ignored here.',
   'validation.TEST-07.file-missing':
     'The file "{href}" is not in the package. Add the file to the package, or delete the reference.',
   'validation.TEST-07.wrong-root':
@@ -348,20 +351,21 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.STIM-01.wrong-root':
     'The file "{href}" is a {found}, not a shared text. Link a shared text instead.',
   'validation.STIM-01.not-a-resource':
-    'The shared text "{href}" is not a resource of its own in the package. Add it to the packing list as a shared text.',
+    'The shared text "{href}" has no entry of its own in the packing list. Add it to the packing list as a shared text.',
   'validation.STIM-01.wrong-resource-type':
-    'The shared text "{href}" is a resource of type "{type}", not a shared text resource. Change its type in the packing list.',
+    'The packing list has "{href}" as "{type}", not as a shared text. Change its type in the packing list.',
   'validation.PKG-01.referenced-file-missing':
     'This refers to the file "{href}", which is not in the package. Add the file to the package, or choose another one.',
   'validation.PKG-01.external-base':
-    'The base "{base}" points outside the package, so the files under it are not read from the package. Point it at a folder in the package, or take it off.',
+    'The address links start from ("{base}") is outside the package, so the files under it are not read from the package. Point it at a folder in the package, or take it off.',
   'validation.PKG-01.no-manifest':
     'The package has no imsmanifest.xml in its root. Add an imsmanifest.xml file to the root of the package.',
   'validation.PKG-01.nested-manifest':
     'The package contains a nested packing list: {path}. Delete it, or open it as a package of its own.',
   'validation.PKG-01.organizations-not-empty':
     'The packing list has a table of contents, which a QTI package may not have.',
-  'validation.PKG-01.file-not-in-resource': 'The file "{path}" is not listed in any resource.',
+  'validation.PKG-01.file-not-in-resource':
+    'The file "{path}" is in the package but not in the packing list.',
   'validation.PKG-01.file-missing':
     'The file "{href}" is listed in the packing list but is not in the package.',
   'validation.PKG-01.href-not-in-files':
@@ -371,7 +375,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.PKG-02.type-mismatch':
     'The type in the packing list does not fit the file. Listed: {type}. In the file: {root}. Expected: {expected}.',
   'validation.PKG-03.unknown-dependency':
-    'The dependency "{identifierref}" refers to a resource that does not exist. Delete the dependency from the packing list.',
+    'The packing list says that a file needs "{identifierref}", but has no entry with that name. Delete that line from the packing list.',
   'validation.PKG-03.undeclared-dependency':
     'This item uses the file "{href}", but the package does not list it with this item, so an importer may not find it. Add the file to this item in the packing list.',
   'validation.PKG-06.lom-language-missing':
@@ -389,32 +393,33 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TEST-08.empty-section':
     'A section needs at least one item, section or section reference.',
   'validation.LANG-01.conflict':
-    'The language "{lang}" differs from the second language setting of the same element ("{xmlLang}"); the first one is used.',
+    'This text is marked with two languages, "{lang}" and "{xmlLang}", and the first one is used. Choose the language again to solve this.',
 
   'validation.TABLE-01.cell-span-not-positive':
     'This cell spans {value} {unit}. It is shown as a cell of one {one}, and a player may show it differently.',
   'validation.TABLE-01.col-and-colgroup':
-    'A table has either col elements or colgroup elements, not both. Delete one of the two kinds.',
+    'This table describes its columns both one by one (col) and in groups (colgroup). Delete one of the two kinds.',
   'validation.TABLE-01.span-not-positive': 'The span ({span}) must be greater than zero.',
   'validation.TABLE-01.span-with-cols':
-    'A colgroup with col elements has no span of its own: put the span on the col elements.',
+    'A group of columns that lists its columns cannot also say how many it spans. Set that number on the separate columns.',
   'validation.TABLE-02.no-header-cell':
-    'The header "{token}" is not the id of a header cell (th) in the same table.',
+    'A cell refers to the header "{token}", but no header cell in this table has that name.',
   'validation.TABLE-02.duplicate-token': 'The header "{token}" is listed more than once.',
-  'validation.MEDIA-01.empty-url': 'The {attribute} is empty: give the address of the file.',
+  'validation.MEDIA-01.empty-url':
+    'A file address ({attribute}) is empty. Give the address of the file.',
   'validation.MEDIA-01.missing-src':
     'A part of this audio or video has no file address. Give the address of the file.',
   'validation.TRACK-01.subtitles-without-srclang': 'Subtitles need the language they are in.',
   'validation.TRACK-01.default-kind-without-srclang':
     'This text track has no kind, so it counts as subtitles, and then it needs the language it is in.',
   'validation.LANG-02.not-bcp47':
-    'The {attribute} "{value}" is not a well-formed language tag (BCP 47), for example "nl" or "en-GB".',
+    'The {attribute} "{value}" is not a language code. Write it like "nl" or "en-GB".',
   'validation.BDO-01.missing-dir':
     'This piece of text with its own reading direction has none: choose left to right or right to left.',
   'validation.BDO-01.auto-dir':
     'This piece of text with its own reading direction must be left to right or right to left, not automatic.',
   'validation.PAT-01.invalid-regex':
-    'The {attribute} is not a valid regular expression (XML Schema syntax): {reason}. Correct the expression, or take it off.',
+    'The pattern for the answer ({attribute}) cannot be read: {reason}. Correct the pattern, or take it off.',
   'validation.RUBRIC-02.no-view': 'Choose at least one role that sees these instructions.',
   'validation.RUBRIC-02.no-view-nested':
     'No role is chosen for these instructions, so nobody sees them. Choose at least one role.',
@@ -424,7 +429,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The drawn value {identifier} exists but the rules before the question do not use it, so it always keeps its starting value: delete it, or use it.',
 
   'validation.TTS-01.conflict':
-    'The read-aloud setting "{value}" does not cover what an enclosing element already turns off ("{ancestor-value}"); the inner content looks as if it is read to that reader. Change the setting on one of the two.',
+    'A part around this text already switches read-aloud off for "{ancestor-value}", but the setting here ("{value}") does not, so the text looks as if it is read to that student. Change one of the two settings.',
   'validation.ALT-01.needs-description':
     'Picture is not described yet. Saved with an empty description; export is blocked until you describe it or mark it decorative.',
 
@@ -492,28 +497,29 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The correct order is the same as the order of the answers in the document, so a screen reader reads out the answer. Change the order of the answers, or shuffle them.',
 
   // checkSerializable: the model would not be XSD-valid QTI
-  'validation.XSD.unknown-root': 'The root element "{element}" is not a QTI document element.',
-  'validation.XSD.missing-attribute': 'The element {element} needs the attribute "{attribute}".',
+  'validation.XSD.unknown-root': 'This is not a QTI file: it starts with "{element}".',
+  'validation.XSD.missing-attribute': 'In the XML, {element} is missing the setting "{attribute}".',
   'validation.XSD.invalid-enum-value': 'The value "{value}" is not allowed for "{attribute}".',
   'validation.XSD.invalid-boolean': 'The value "{value}" of "{attribute}" is not true or false.',
   'validation.XSD.invalid-integer': 'The value "{value}" of "{attribute}" is not a whole number.',
   'validation.XSD.invalid-number': 'The value "{value}" of "{attribute}" is not a number.',
   'validation.XSD.invalid-identifier':
-    'The value "{value}" of "{attribute}" is not a valid identifier.',
-  'validation.XSD.invalid-fixed-value':
-    'The attribute "{attribute}" must have the value "{expected}".',
+    '"{value}" is not a valid name for "{attribute}". Start with a letter and use no spaces.',
+  'validation.XSD.invalid-fixed-value': 'The setting "{attribute}" can only be "{expected}".',
   'validation.XSD.invalid-pattern':
     'The value "{value}" of "{attribute}" is not written as it should be.',
   'validation.XSD.invalid-uri': 'The value "{value}" of "{attribute}" is not a valid address.',
   'validation.XSD.unknown-attribute':
-    'The element {element} does not have an attribute "{attribute}".',
-  'validation.XSD.unexpected-text': 'The element {element} cannot contain text.',
-  'validation.XSD.unexpected-child': 'The element {child} is not allowed here, inside {parent}.',
+    'In the XML, {element} has a setting "{attribute}" that does not exist.',
+  'validation.XSD.unexpected-text':
+    'In the XML, {element} holds loose text, which is not possible there.',
+  'validation.XSD.unexpected-child':
+    'In the XML, {child} stands inside {parent}, where it cannot be.',
   'validation.XSD.dangling-idref':
-    'The value "{value}" of "{attribute}" does not refer to an id in this file.',
+    'The link "{value}" ({attribute}) points at something that is not in this file.',
   'validation.XSD.duplicate-id':
     'The value "{value}" of "{attribute}" is used more than once in this file.',
-  'validation.XSD.incomplete-content': 'The element {parent} is missing required content.',
+  'validation.XSD.incomplete-content': 'In the XML, {parent} is missing something it must contain.',
 };
 
 /** Replaces `{name}` in a message template with the problem's parameters. */

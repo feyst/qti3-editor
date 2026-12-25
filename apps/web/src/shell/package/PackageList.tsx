@@ -167,6 +167,7 @@ export function PackageList() {
           actions.setLanguages(f, chosen);
         }}
         onOpen={actions.openDoc}
+        onShowInXml={actions.showInXml}
       />
       <Contents pkg={pkg} index={index} attention={attention} edit={edit} actions={actions} />
       <section data-send aria-labelledby="qe-send-h">

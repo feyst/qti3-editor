@@ -113,6 +113,9 @@ juridisch grijs gebied. We bouwen hier geen licentiestrategie op.
   buiten een allowlist (MIT, ISC, BSD-2/3, Apache-2.0, 0BSD, Unicode-3.0, Zlib, MPL-2.0 alleen
   na review), met `@citolab/*` als enige expliciete GPL-uitzondering, en alleen in de
   toegestane packages. Voor Rust `cargo-deny`.
+  `cargo-deny` kijkt alleen naar de platforms waarvoor de app geleverd wordt (`graph.targets` in
+  `deny.toml`, gelijk aan `about.toml`): `webpki-root-certs` (CDLA-Permissive-2.0, permissief) komt
+  alleen in Android- en wasm-builds en hoeft daarom niet op de allowlist (aanvulling 2026-12-25).
 - **Testen**: Citolab gebruiken in de interop-tests ([06](../specs/06-teststrategie.md)) is
   geen verspreiding en valt buiten deze afweging.
 - **AppImage**: een AppImage bundelt GTK/WebKitGTK-bibliotheken (LGPL). Dat mag als

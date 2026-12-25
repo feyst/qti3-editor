@@ -395,7 +395,7 @@
         "asi-3.0.1:dl",
         "asi-3.0.1:figure"
       ],
-      "note": "Een aantal HTML-elementen ontstaat alleen door plakken: figure, address, tfoot en inline code (frontend-overig), en de sectie-elementen (bewust; docs/bekende-beperkingen.md, punt 3). br, blockquote, pre, hr en dl/dt/dd hebben een invoegpad."
+      "note": "Alleen de sectie-elementen (section, article, aside, header, footer, nav, div) ontstaan alleen door plakken; dat is bewust (docs/bekende-beperkingen.md, punt 3). Alle andere HTML-elementen hebben een invoegpad."
     },
     {
       "id": "I-9a",
@@ -474,7 +474,7 @@
         "advanced",
         "elevated"
       ],
-      "status": "deels",
+      "status": "gedekt",
       "rows": [
         "asi-3.0.1:qti-catalog-info",
         "asi-3.0.1:qti-catalog",
@@ -484,7 +484,7 @@
         "asi-3.0.1:qti-html-content",
         "asi-3.0.1:qti-file-href[FileHrefCardDType]"
       ],
-      "note": "Catalog op qti-prompt, qti-simple-choice, blokken, woorden en afbeeldingen; nog niet op de andere keuzes en op qti-stimulus-body (spec-balans top 3)."
+      "note": "De containers (qti-catalog-info, qti-catalog, qti-card, qti-card-entry, qti-html-content, qti-file-href) zijn gedekt. Op welke elementen een verwijzing staat: ADR 0074. Op alle keuzes, qti-gap, qti-label en qti-stimulus-body is die in te stellen."
     },
     {
       "id": "I-15",

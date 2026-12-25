@@ -80,6 +80,11 @@ export class Harness {
       XDG_DATA_HOME: join(this.root, 'data'),
       XDG_CONFIG_HOME: join(this.root, 'config'),
       XDG_CACHE_HOME: join(this.root, 'cache'),
+      // No session bus: on a CI runner every start of the app waited about 30 s for the desktop
+      // portal and the accessibility bus to answer, which took the run past its time limit.
+      DBUS_SESSION_BUS_ADDRESS: 'disabled:',
+      NO_AT_BRIDGE: '1',
+      GSETTINGS_BACKEND: 'memory',
       LD_LIBRARY_PATH: join(tools, 'lib'),
       // First in PATH: stand-ins for programs the app starts (see fakeProgram).
       PATH: `${this.bin}:${process.env.PATH}`,

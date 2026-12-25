@@ -165,6 +165,8 @@ async function call(method, url, body) {
   const res = await fetch(url, {
     method,
     headers: { 'content-type': 'application/json' },
+    // No command may hang the run.
+    signal: AbortSignal.timeout(60_000),
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const json = await res.json().catch(() => ({}));

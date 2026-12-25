@@ -40,6 +40,17 @@ const lineOf = (t: string, needle: string): number =>
   t.slice(0, t.indexOf(needle)).split('\n').length;
 
 describe('checkXmlEdit on the whole document', () => {
+  it('[ADR 0059 | cp-3.0.1:imscp:dependency] finds a place it reports nothing about, for Show in XML view of a package rule', () => {
+    const r = checkXmlEdit(current, text, { locate: { ...INTERACTION, attribute: 'max-choices' } });
+    expect(r.located).toBeDefined();
+    expect(text.slice(r.located?.from, r.located?.to)).toBe('max-choices="1"');
+    const tag = checkXmlEdit(current, text, { locate: PARAGRAPH });
+    expect(text.slice(tag.located?.from, tag.located?.to)).toBe('<p');
+    const gone = checkXmlEdit(current, text, {
+      locate: path('/qti-assessment-item[1]/qti-item-body[1]/p[9]'),
+    });
+    expect(gone.located).toBeUndefined();
+  });
   it('[ADR 0059] applies nothing when nothing changed', () => {
     const r = checkXmlEdit(current, text);
     expect(r.unchanged).toBe(true);
