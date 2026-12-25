@@ -102,6 +102,36 @@ describe('the pop-up panel (ADR 0042, addition)', () => {
     expect(text?.getAttribute('contenteditable')).toBe('true');
   });
 
+  it('[asi-3.0.1:qti-modal-feedback | info§5.29] Alternatives for a paragraph: card in the item, reference in the pop-up, one Ctrl+Z', async () => {
+    const s = setup();
+    write((view) => {
+      view.dispatch(view.state.tr.insertText('Well done'));
+    });
+    const press = (selector: string) => {
+      act(() => {
+        fireEvent.click(document.querySelector(selector) as Element);
+      });
+    };
+    press('[data-control-id="feedback.modal.alternatives"]');
+    fireEvent.change(document.querySelector('[data-control-id="catalog.alt.support"]')!, {
+      target: { value: 'simplified-language-portions' },
+    });
+    fireEvent.change(document.querySelector('[data-control-id="catalog.alt.text"]')!, {
+      target: { value: 'Good.' },
+    });
+    press('[data-button-id="ok"]');
+    const added = s.xml();
+    expect(added).toContain('<p data-catalog-idref="alt-p1">Well done</p>');
+    expect(added).toContain('<qti-catalog id="alt-p1">');
+    expect(await xsdErrors(added)).toEqual([]);
+    act(() => {
+      s.runtime.controller.undoRedo('undo');
+    });
+    expect(s.xml()).not.toContain('qti-catalog');
+    expect(s.xml()).not.toContain('data-catalog-idref');
+    expect(s.xml()).toContain('Well done');
+  });
+
   it('a question cannot go in a pop-up', () => {
     setup();
     const text = document.querySelector<HTMLElement>('[data-modal-text] .ProseMirror')!;

@@ -219,7 +219,7 @@ describe('class B: converted with a rule, reported as info', () => {
     });
   });
 
-  it('[import:rp-template-score-type | info§2.5.1] declares an integer SCORE as a float when a standard template sets it', () => {
+  it('[import:rp-template-score-type | info§2.2.2.3] declares an integer SCORE as a float when a standard template sets it', () => {
     const decl = `<outcomeDeclaration identifier="SCORE" cardinality="single" baseType="integer"/>\n`;
     const r = convertQti2(
       item(choice(' maxChoices="1"'), choiceDecl + decl).replace(
@@ -422,6 +422,33 @@ describe('what stays', () => {
     expect(r.output).toContain('<qti-label>Choose</qti-label>');
     const v = await validateXsd({ 'i.xml': r.output ?? '' }, 'asi-3.0.1');
     expect(v['i.xml']?.errors).toEqual([]);
+  });
+
+  it('[import:el:label | info§5.82] a HTML5 label in a feedback block stands in its qti-content-body', async () => {
+    const r = convertQti2(
+      item(
+        `<feedbackBlock outcomeIdentifier="FB" identifier="x" showHide="show"><p><label xmlns="http://www.imsglobal.org/xsd/imsqtiv2p2_html5_v1p0">Town</label></p></feedbackBlock>`,
+        `<outcomeDeclaration identifier="FB" cardinality="single" baseType="identifier"/>\n`,
+      ),
+    );
+    expect(r.output).toContain('<qti-content-body><p><label>Town</label></p></qti-content-body>');
+    const v = await validateXsd({ 'i.xml': r.output ?? '' }, 'asi-3.0.1');
+    expect(v['i.xml']?.errors).toEqual([]);
+  });
+
+  it('[import:rp-template-score-type | info§2.2.2.3] an integer SCORE with rules of its own stays and is reported', () => {
+    const r = convertQti2(
+      item(
+        `<p>x</p>`,
+        `<outcomeDeclaration identifier="SCORE" cardinality="single" baseType="integer"/>\n`,
+      ),
+    );
+    expect(find(root(r.output), 'qti-outcome-declaration')?.attributes['base-type']).toBe(
+      'integer',
+    );
+    const m = r.report.messages.find((x) => x.code === 'import.base-type-changed');
+    expect(m).toMatchObject({ level: 'info', variant: 'kept' });
+    expect(m?.plain).toContain('stays a whole number');
   });
 
   it('keeps text, comments and whitespace of the content', () => {

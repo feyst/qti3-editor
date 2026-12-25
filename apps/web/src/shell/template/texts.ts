@@ -68,7 +68,7 @@ export const TEMPLATE_VIEW_TEXTS = {
     'The page shows draw {{n}}: the values instead of the names. Alt+F9 goes back.',
   'template.draws.names': 'The page shows the names of the variables again.',
   'template.draws.tryNote':
-    'This is draw {{n}} of the Draws table: the student gets the values the page shows. Show the names on the page (Alt+F9) to let Try it draw new values.',
+    'This is draw {{n}} of the Draws table: the student gets the values the page shows. Show the names on the page (Alt+F9) to let the preview draw new values.',
   'template.draws.lock': 'Lock',
   'template.draws.lockName': 'Lock draw {{n}}',
   'template.draws.variable': 'Variable',

@@ -49,6 +49,7 @@ export const FEEDBACK_VIEW_TEXTS = {
   'feedback.modal.titleLabel': 'Title (leave empty to show none)',
   'feedback.modal.text': 'Text, one paragraph per line',
   'feedback.modal.textHelp': 'The text of the pop-up. Insert and Format work here as on the page.',
+  'feedback.modal.alternatives': 'Alternatives for this paragraph…',
   'feedback.modal.showHide': 'When it applies',
   'feedback.modal.outcome': 'Feedback variable',
   'feedback.modal.name': 'Pop-up {{n}}',

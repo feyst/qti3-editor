@@ -32,7 +32,7 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
 ### Een item maken
 
 1. **Starten.** Open de app. Je ziet het Start-tabblad met de tegels Item ("A blank page for one or more
-   questions"), Multiple choice, Short answer, Test, Shared text en Empty package, en "Open a file or package…". Menu bovenaan, kolom Properties rechts.
+   questions"), Multiple choice, Short answer, Test, Shared text en Empty package, en "Open a file or package…". Menu bovenaan; rechts de kolom met de tabbladen Selection, Item en Accessibility (de eigenschappen).
 2. **Nieuw item.** Kies de tegel Item. Er opent een tabblad "Untitled item" met de cursor op een lege
    regel. Typ als eerste regel `Rivers of the Netherlands`, Enter, en op de tweede regel
    `Which river is the longest in the Netherlands?`. Het tabblad heet nu "Rivers of the Netherlands". (De
@@ -116,7 +116,7 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
     exporting" met een lijst. "Packing list" brengt je naar de paklijst. Los ze op en probeer opnieuw: je kiest dan een bestand
     en bovenaan staat "<naam>.zip is ready for delivery". De zip bevat ook wijzigingen die je nog niet hebt
     bewaard. (Het goede antwoord van een kortantwoordvraag vul je in bij "Accepted answers": klik op het
-    kader Answer box, of klik in Properties bij "Correct answer" op "Edit…". Met het toetsenbord: ga met Tab of
+    kader Answer box, of klik rechts op het tabblad Selection bij "Correct answer" op "Edit…". Met het toetsenbord: ga met Tab of
     de pijltjes naar het kader en druk Enter.)
 20. **Afsluiten.** Sluit een tabblad met onbewaarde wijzigingen (× op het tabblad, of Delete op het
     tabblad): de app vraagt "Save changes?" met Save, Don't save en Cancel. In Firefox en Safari (waar de

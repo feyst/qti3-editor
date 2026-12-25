@@ -1,5 +1,4 @@
-import { languageInfo } from '@qti3-editor/ui';
-import { ShellServicesProvider } from '@qti3-editor/ui';
+import { DirectionProvider, languageInfo, ShellServicesProvider } from '@qti3-editor/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { platform } from '#platform';
@@ -30,11 +29,13 @@ export function App() {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <ShellServicesProvider key={generation} services={runtime.services}>
-        <ShellContextProvider value={runtime.context}>
-          <Shell />
-        </ShellContextProvider>
-      </ShellServicesProvider>
+      <DirectionProvider language={i18n.language}>
+        <ShellServicesProvider key={generation} services={runtime.services}>
+          <ShellContextProvider value={runtime.context}>
+            <Shell />
+          </ShellContextProvider>
+        </ShellServicesProvider>
+      </DirectionProvider>
     </I18nextProvider>
   );
 }

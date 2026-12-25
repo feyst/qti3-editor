@@ -17,6 +17,7 @@ import { removeGap } from './gapMatch';
 import { HOTTEXT, makePlain, requestWordPicture, setWordPicture, wordPicture } from './hottext';
 import { ancestor, applyOp } from './textShared';
 import { a11yMenuEntries } from '../../a11y';
+import { voiceEntries } from '../../a11y/speechMargin';
 import { parseXsBoolean } from '@qti3-editor/qti-model';
 import { catalogRowEntries } from '../../a11y/catalogMenu'; // ---- a11y catalog ----
 
@@ -313,6 +314,7 @@ export function menuEntries(
       ...blockEntries(view, env, pos, node, kind.firstControl),
       ...objectEntries(view, env, pos),
       ...own,
+      ...voiceEntries(view, env, pos),
       ...reserved('editor.menu.properties'),
     ];
   }
@@ -327,6 +329,8 @@ export function menuEntries(
     ...tableEntries(view, env),
     ...blockEntries(view, env, pos, node, firstControl),
     ...(isObject ? objectEntries(view, env, pos) : []),
+    // A question text without a row menu of its own (a custom question) has alternatives too.
+    ...(isObject ? catalogRowEntries(view, env, pos, anchor) : []),
     ...reserved('editor.menu.properties'),
     ...(onWords ? [] : a11y),
   ];

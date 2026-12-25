@@ -400,6 +400,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.score.col.weight': 'Weight',
   'testView.score.col.counts': 'Counts for',
   'testView.score.weightOf': 'Weight of {{title}}',
+  // An empty weight counts as 1 (info§7.5, qti-weight): the field shows it.
+  'testView.score.weightEmpty': '1',
   'testView.score.numberBad': 'A number from 0, or empty.',
   'testView.score.maximum': 'Maximum',
   'testView.score.maxHint':

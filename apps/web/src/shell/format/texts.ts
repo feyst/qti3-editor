@@ -48,7 +48,7 @@ export const MORE_FORMAT_TEXTS = {
     'This caption has formatting or more than text. Edit it on the page.',
   'page.props.table.bordered': 'Lines around the cells',
   'page.props.table.borderedHint':
-    'Adds the class qti-bordered to the table and its cells, so players that follow the shared vocabulary show the lines.',
+    'Students see lines around the table and every cell. Another player may draw them differently.',
   'page.props.table.captionHint': 'Tells what the table is about. Leave it empty for no caption.',
   'page.props.table.scope': 'This header names',
   'page.props.table.scope.none': 'Not set',

@@ -48,8 +48,18 @@ export function targetName(target: CatalogTarget): string {
 }
 
 /** The catalog dialog: alternatives of a block or word, glossary entry, translations (ADR 0043). */
-export function CatalogDialog({ doc, request }: { doc: Doc; request: Request }) {
-  const host = useCatalogHost(doc);
+export function CatalogDialog({
+  doc,
+  request,
+  via,
+}: {
+  doc: Doc;
+  request: Request;
+  /** A text with a page of its own (a pop-up): the dialog is not one of the document's page. */
+  via?: DialogVia;
+}) {
+  const own = useCatalogHost(doc);
+  const host = via?.host ?? own;
   if (!host) return null;
   if (request.mode === 'glossary' && request.target.kind === 'word')
     return <GlossaryDialog doc={doc} host={host} target={request.target} />;
@@ -62,18 +72,28 @@ export function CatalogDialog({ doc, request }: { doc: Doc; request: Request }) 
       host={host}
       target={request.target}
       {...(request.support ? { support: request.support } : {})}
+      {...(via ? { via } : {})}
     />
   );
 }
 
+export interface DialogVia {
+  host: CatalogHost;
+  /** Shows another card of the same target. */
+  show(request: Request): void;
+  close(): void;
+}
+
 /** Closes the dialog and puts the focus back in the page (the word or block that was changed). */
-function useFinish(doc: Doc, host: CatalogHost) {
+function useFinish(doc: Doc, host: CatalogHost, via?: DialogVia) {
   const { controller } = useShell();
   return (announce?: string) => {
-    controller.page.closeDialog(doc.id);
+    if (via) via.close();
+    else controller.page.closeDialog(doc.id);
     if (announce) controller.announce(announce);
     window.requestAnimationFrame(() => {
-      host.editor.focus();
+      // The editor may be gone by now (a pop-up that closed, or a test that ended).
+      (host.editor as { focus(): void } | null | undefined)?.focus();
     });
   };
 }
@@ -120,14 +140,16 @@ function AlternativeDialog({
   host,
   target,
   support: editing,
+  via,
 }: {
   doc: Doc;
   host: CatalogHost;
   target: CatalogTarget;
   support?: string;
+  via?: DialogVia;
 }) {
   const { env, store } = useShell();
-  const finish = useFinish(doc, host);
+  const finish = useFinish(doc, host, via);
   const { catalog } = targetCatalog(host, target);
   const have = new Set(catalog?.cards.map((c) => c.support) ?? []);
   const card: CardData | null = editing ? cardOf(catalog, editing) : null;
@@ -135,8 +157,16 @@ function AlternativeDialog({
   const [support, setSupport] = useState(editing ?? firstFree);
   const [ownName, setOwnName] = useState('');
   const [text, setText] = useState(card?.text ?? '');
-  const [href, setHref] = useState(card?.files[0]?.href ?? '');
-  const [mime, setMime] = useState(card?.files[0]?.mimeType ?? '');
+  // A card may hold more files (`qti-file-href`, info§5.26): the same thing in other formats.
+  const [files, setFiles] = useState(
+    card && card.files.length > 0
+      ? card.files.map((f) => ({ href: f.href, mimeType: f.mimeType }))
+      : [{ href: '', mimeType: '' }],
+  );
+  const setFile = (i: number, next: { href: string; mimeType: string }) => {
+    setFiles(files.map((f, k) => (k === i ? next : f)));
+    setError(null);
+  };
   const [lang, setLang] = useState(card?.lang ?? '');
   // Who reads the card `spoken` (impl§5.2.7.6): the one entry's `data-reading-type`; with several
   // entries (one per reader) the card is kept as it is and the choice is not offered.
@@ -201,8 +231,15 @@ function AlternativeDialog({
         ],
       };
     } else if (kind === 'file') {
-      const type = mime.trim() || mimeTypeOfPath(href);
-      input = { ...base, files: href.trim() === '' ? [] : [{ href: href.trim(), mimeType: type }] };
+      input = {
+        ...base,
+        files: files
+          .filter((f) => f.href.trim() !== '')
+          .map((f) => ({
+            href: f.href.trim(),
+            mimeType: f.mimeType.trim() || mimeTypeOfPath(f.href),
+          })),
+      };
       if (text.trim() !== '' || card?.text) input = { ...input, text, contentLang: textLang };
     } else {
       input = { ...base, text, contentLang: textLang };
@@ -266,9 +303,12 @@ function AlternativeDialog({
   ];
 
   const edit = (s: string) => {
-    store.getState().update(doc.id, (d) => {
-      d.page.dialog = { kind: 'catalog', mode: 'alternative', target, support: s };
-    });
+    const next: Request = { kind: 'catalog', mode: 'alternative', target, support: s };
+    if (via) via.show(next);
+    else
+      store.getState().update(doc.id, (d) => {
+        d.page.dialog = next;
+      });
   };
 
   return (
@@ -402,41 +442,80 @@ function AlternativeDialog({
           </ul>
         ) : kind === 'file' ? (
           <>
-            <label className="qe-field">
-              <span className="qe-field-label">{editorT('a11y.catalog.alt.file')}</span>
-              <input
-                type="text"
-                className="qe-input"
-                data-control-id="catalog.alt.file"
-                aria-describedby="qe-alt-file-hint"
-                value={href}
-                onChange={(e) => {
-                  setHref(e.target.value);
-                  setMime(mimeTypeOfPath(e.target.value));
-                  setError(null);
+            {files.map((file, i) => (
+              <div key={i} className="qe-a11y-stack" data-file-row>
+                <label className="qe-field">
+                  <span className="qe-field-label">
+                    {files.length > 1
+                      ? editorT('a11y.catalog.alt.fileOf', { n: i + 1 })
+                      : editorT('a11y.catalog.alt.file')}
+                  </span>
+                  <input
+                    type="text"
+                    className="qe-input"
+                    data-control-id="catalog.alt.file"
+                    aria-describedby="qe-alt-file-hint"
+                    value={file.href}
+                    onChange={(e) => {
+                      setFile(i, {
+                        href: e.target.value,
+                        mimeType: mimeTypeOfPath(e.target.value),
+                      });
+                    }}
+                  />
+                </label>
+                <label className="qe-field">
+                  <span className="qe-field-label">
+                    {files.length > 1
+                      ? editorT('a11y.catalog.alt.mimeTypeOf', { n: i + 1 })
+                      : editorT('a11y.catalog.alt.mimeType')}
+                  </span>
+                  <input
+                    type="text"
+                    className="qe-input"
+                    data-control-id="catalog.alt.mimeType"
+                    aria-describedby="qe-alt-mime-hint"
+                    value={file.mimeType}
+                    onChange={(e) => {
+                      setFile(i, { href: file.href, mimeType: e.target.value });
+                    }}
+                  />
+                </label>
+                {files.length > 1 ? (
+                  <div>
+                    <button
+                      type="button"
+                      className="qe-btn qe-a11y-btn"
+                      data-control-id="catalog.alt.removeFile"
+                      onClick={() => {
+                        setFiles(files.filter((_, k) => k !== i));
+                        setError(null);
+                      }}
+                    >
+                      {editorT('a11y.catalog.alt.removeFile', { n: i + 1 })}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ))}
+            <span id="qe-alt-file-hint" className="qe-a11y-hint">
+              {editorT('a11y.catalog.alt.fileHint')}
+            </span>
+            <span id="qe-alt-mime-hint" className="qe-a11y-hint">
+              {editorT('a11y.catalog.alt.mimeHint')}
+            </span>
+            <div>
+              <button
+                type="button"
+                className="qe-btn qe-a11y-btn"
+                data-control-id="catalog.alt.addFile"
+                onClick={() => {
+                  setFiles([...files, { href: '', mimeType: '' }]);
                 }}
-              />
-              <span id="qe-alt-file-hint" className="qe-a11y-hint">
-                {editorT('a11y.catalog.alt.fileHint')}
-              </span>
-            </label>
-            <label className="qe-field">
-              <span className="qe-field-label">{editorT('a11y.catalog.alt.mimeType')}</span>
-              <input
-                type="text"
-                className="qe-input"
-                data-control-id="catalog.alt.mimeType"
-                aria-describedby="qe-alt-mime-hint"
-                value={mime}
-                onChange={(e) => {
-                  setMime(e.target.value);
-                  setError(null);
-                }}
-              />
-              <span id="qe-alt-mime-hint" className="qe-a11y-hint">
-                {editorT('a11y.catalog.alt.mimeHint')}
-              </span>
-            </label>
+              >
+                {editorT('a11y.catalog.alt.addFile')}
+              </button>
+            </div>
           </>
         ) : (
           <label className="qe-field">

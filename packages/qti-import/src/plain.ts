@@ -113,6 +113,8 @@ const SIMPLE: Partial<Record<ImportCode, string>> = {
     'A table of values is written in the form QTI 3.0.1 allows. The result is the same.',
   'import.adaptive-selection':
     'The adaptive selection of items is written in the form QTI 3.0.1 uses. It still needs the external program that picks the items; Preview does not pick them. Nothing to do.',
+  'import.unlisted-converted':
+    'This file was not on the packing list as a question of its own. It is converted too.',
   'import.cat-file-kept':
     'A file for the adaptive selection of items has no QTI format and is kept as it is.',
   'import.legacy-metadata':
@@ -179,6 +181,10 @@ function situationText(m: ImportMessage): string | undefined {
       if (m.variant === 'usage-data')
         return 'The item statistics in this package are damaged and are left out. The items and tests are not affected. Export the statistics again if you need them.';
       return undefined;
+    case 'import.base-type-changed':
+      return m.variant === 'kept'
+        ? 'The score stays a whole number, because this item does not use standard scoring. If points can be split, allow decimals for the score in Scoring.'
+        : undefined;
     case 'import.apip-converted':
       return (
         (m.part && APIP_CONVERTED[m.part]) ??
@@ -231,6 +237,8 @@ export function plainText(m: ImportMessage): string {
       return `A setting of ${what} has a new name in QTI 3.0.1. Nothing changes.`;
     case 'import.element-replaced':
       return `${cap(what)} does not exist in QTI 3.0.1. It is now a block the student can open and close, with its title as the heading. Check how it looks.`;
+    case 'import.identifier-renamed':
+      return 'Some internal names, such as those of answers, had characters QTI 3.0.1 does not allow. They were changed everywhere they are used; nothing you see changes.';
     case 'import.value-replaced':
       return `A setting of ${what} had a value that does not exist in QTI 3.0.1. The nearest value is used. Check that it is right.`;
     case 'import.value-undefined':

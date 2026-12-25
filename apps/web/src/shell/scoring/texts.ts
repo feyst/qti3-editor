@@ -57,6 +57,9 @@ export const SCORING_VIEW_TEXTS = {
     'The button {{list}} gives no points: it ends the attempt, and a rule can ask whether it was pressed.',
   'scoringView.points.buttons_other':
     'The buttons {{list}} give no points: they end the attempt, and a rule can ask whether one was pressed.',
+  'scoringView.points.wider':
+    'The table is wider than the window: scroll it sideways for the other columns.',
+  'scoringView.points.tableName': 'Points per question',
   'scoringView.points.colQuestion': 'Question',
   'scoringView.points.colAnswer': 'Answer',
   'scoringView.points.colHow': 'How points are given',

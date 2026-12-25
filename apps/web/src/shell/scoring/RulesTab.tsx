@@ -1,3 +1,4 @@
+import { inlineKey } from '@qti3-editor/ui';
 import {
   deleteRows,
   evaluateAt,
@@ -217,7 +218,7 @@ export function RulesTab({
   const onKeyDown = (e: KeyboardEvent<HTMLTableElement>) => {
     if (!current) return;
     const i = rows.findIndex((r) => r.u === current.u);
-    const key = e.key;
+    const key = inlineKey(e);
     const go = (n: number) => {
       const row = rows[Math.max(0, Math.min(rows.length - 1, n))];
       if (row) select(row.u);

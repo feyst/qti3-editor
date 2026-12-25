@@ -353,7 +353,7 @@ h3.qe-to-h {
 /* Text… and Delete stay in view when the table scrolls sideways (walkthrough 23 Dec, K10). */
 .qe-to-feedback .qe-to-actions {
   position: sticky;
-  right: 0;
+  inset-inline-end: 0;
   white-space: nowrap;
   background: var(--qe-surface);
 }
@@ -474,7 +474,7 @@ h3.qe-to-h {
 }
 .qe-total-items {
   margin: 0 0 var(--qe-space-3, 12px);
-  padding-left: 1.2em;
+  padding-inline-start: 1.2em;
 }
 
 /* A hint that stands alone in a Properties section (not under a field) takes the whole row: with

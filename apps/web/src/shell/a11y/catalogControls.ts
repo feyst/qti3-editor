@@ -17,6 +17,8 @@ export const CATALOG_CONTROLS = {
   'catalog.alt.text': c('qti-html-content', 'a11y.catalog.alt.text'),
   'catalog.alt.file': c('qti-file-href', 'a11y.catalog.alt.file'),
   'catalog.alt.mimeType': c('qti-file-href/@mime-type', 'a11y.catalog.alt.mimeType'),
+  'catalog.alt.addFile': c('qti-file-href', 'a11y.catalog.alt.addFile'),
+  'catalog.alt.removeFile': c('qti-file-href', 'a11y.catalog.alt.removeFile'),
   'catalog.alt.readBy': c('qti-card-entry/@data-reading-type', 'a11y.catalog.alt.readBy'),
   'catalog.alt.lang': c('qti-card/@xml:lang', 'a11y.catalog.alt.language'),
   'catalog.alt.contentLang': c('qti-html-content/@xml:lang', 'a11y.catalog.textLang'),

@@ -2,7 +2,7 @@ import { cp } from '@qti3-editor/qti-model';
 import { focusSoon } from '../focus';
 import { packageEditOf, type PackageEditHost } from './applyEdit';
 import { indexPackage } from './lines';
-import { copiedClip, copyQuestions, pasteQuestions, type Pasted } from './paste';
+import { copiedClip, copyQuestions, forgetClip, pasteQuestions, type Pasted } from './paste';
 import { packageChangeKey, usePackageStore } from './state';
 import { pk } from './texts';
 
@@ -23,11 +23,38 @@ export function chosenQuestions(host: PackageEditHost): string[] {
   return list.row !== null && index.byPath.get(list.row)?.kind === 'item' ? [list.row] : [];
 }
 
+/**
+ * The clipboard holds one thing, as in Word: once something else is copied or cut in the app (text
+ * on the page, in the XML view, in a field), Paste in the list no longer pastes the questions.
+ * Copy below writes with the async clipboard, which fires no `copy` event.
+ */
+let watching = false;
+function watchOtherCopies(): void {
+  if (watching || typeof document === 'undefined') return;
+  watching = true;
+  for (const type of ['copy', 'cut'] as const) document.addEventListener(type, forgetClip, true);
+}
+
+/**
+ * Also puts the names of the questions on the clipboard of the computer, one per line, so they can
+ * be pasted into a mail or a document. A browser that refuses changes nothing in the app.
+ */
+function namesToSystemClipboard(names: readonly string[]): void {
+  const clipboard = (globalThis.navigator as Navigator | undefined)?.clipboard;
+  if (typeof clipboard?.writeText !== 'function') return;
+  clipboard.writeText(names.join('\n')).catch(() => undefined);
+}
+
 /** Copy: keeps the chosen questions with their files and says so. Returns how many. */
 export function copyFromList(host: PackageEditHost, paths = chosenQuestions(host)): number {
   const data = host.packageData();
   const pkg = data ? cp.openPackageData(data).opened?.package : undefined;
-  const count = pkg ? copyQuestions(pkg, indexPackage(pkg), paths) : 0;
+  const index = pkg ? indexPackage(pkg) : null;
+  const count = pkg && index ? copyQuestions(pkg, index, paths) : 0;
+  if (count > 0 && index) {
+    watchOtherCopies();
+    namesToSystemClipboard((copiedClip()?.items ?? []).map((p) => index.byPath.get(p)?.title ?? p));
+  }
   host.announce(count === 0 ? pk('copyNothing') : pk('copied', { count }));
   return count;
 }

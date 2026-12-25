@@ -222,7 +222,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.RPT-01.score-type':
     'The scoring "{template}" needs the score to be one number with decimals. Change the kind of value of the score.',
   'validation.RPT-01.needs-correct-response':
-    'The scoring "{template}" needs a correct answer for the question. Mark the correct answer.',
+    'The scoring "{template}" needs a correct answer for the question. Give the correct answer.',
   'validation.RPT-01.needs-mapping':
     'The scoring "{template}" needs points per answer for the question. Give points to the answers.',
   'validation.RPT-01.needs-point-area-mapping':
@@ -427,7 +427,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The setting "answer required" ({required}) and a minimum of {min} contradict each other; the stricter one applies.',
 
   'validation.AUTH-01.no-correct-response':
-    'This question ({interaction}) has no correct answer or points per answer yet, so there is nothing to score against. Mark the correct answer.',
+    'This question ({interaction}) has no correct answer or points per answer yet, so there is nothing to score against. Give the correct answer.',
   'validation.AUTH-02.empty-choice': 'This answer is empty: add text or a picture.',
   'validation.AUTH-03.too-few-choices':
     'This question needs at least two answers, found {count}. Add an answer.',
@@ -453,7 +453,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.AUTH-11.gap-reused':
     'The correct answer puts more than one word in gap "{gap}". Change the correct answer.',
   'validation.AUTH-11.unknown-or-reversed':
-    'The correct answer value "{value}" does not match the answers of this question ({interaction}), or its parts are in the wrong order. Mark the correct answer again.',
+    'The correct answer value "{value}" does not match the answers of this question ({interaction}), or its parts are in the wrong order. Give the correct answer again.',
   'validation.AUTH-12.no-scorer-rubric':
     'This item is scored by a person, but has no instructions for the scorer. Add instructions for the scorer.',
   'validation.AUTH-13.key-outside-areas':
@@ -495,6 +495,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The value "{value}" of "{attribute}" is not a valid identifier.',
   'validation.XSD.invalid-fixed-value':
     'The attribute "{attribute}" must have the value "{expected}".',
+  'validation.XSD.invalid-pattern':
+    'The value "{value}" of "{attribute}" is not written as it should be.',
+  'validation.XSD.invalid-uri': 'The value "{value}" of "{attribute}" is not a valid address.',
   'validation.XSD.unknown-attribute':
     'The element {element} does not have an attribute "{attribute}".',
   'validation.XSD.unexpected-text': 'The element {element} cannot contain text.',

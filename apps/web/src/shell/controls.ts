@@ -355,6 +355,11 @@ const BASE_CONTROLS = {
     labelKey: 'feedback.modal.outcome',
     where: 'page',
   },
+  'feedback.modal.alternatives': {
+    xsdPath: 'qti-catalog-info',
+    labelKey: 'feedback.modal.alternatives',
+    where: 'page',
+  },
   'feedback.modal.showHide': {
     xsdPath: 'qti-modal-feedback/@show-hide',
     labelKey: 'feedback.modal.showHide',

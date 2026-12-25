@@ -1,3 +1,4 @@
+import { inlineKey } from '../keys/direction';
 import {
   type Ref,
   useCallback,
@@ -241,11 +242,11 @@ export function MenuBar({
 
   const onTitleKeyDown = (event: ReactKeyboardEvent<HTMLElement>, id: string) => {
     const isOpen = openId === id;
-    switch (event.key) {
+    switch (inlineKey(event)) {
       case 'ArrowRight':
       case 'ArrowLeft': {
         event.preventDefault();
-        const next = move(id, event.key === 'ArrowRight' ? 1 : -1);
+        const next = move(id, inlineKey(event) === 'ArrowRight' ? 1 : -1);
         setActiveId(next);
         if (openId) openMenu(next);
         else titleEl(next)?.focus();
@@ -296,7 +297,7 @@ export function MenuBar({
     };
     const parentItem = () =>
       list.closest('li')?.querySelector<HTMLElement>(':scope > [role^="menuitem"]');
-    switch (event.key) {
+    switch (inlineKey(event)) {
       case 'ArrowDown':
         stop();
         items[(index + 1) % items.length]?.focus();
@@ -526,11 +527,12 @@ export function MenuBar({
               }}
             >
               {index >= 0 ? (
-                <>
+                // One box: the parts of a word must not be laid out on their own (right to left).
+                <span>
                   {menu.label.slice(0, index)}
                   <span className="qe-mnemonic">{menu.label.charAt(index)}</span>
                   {menu.label.slice(index + 1)}
-                </>
+                </span>
               ) : (
                 menu.label
               )}

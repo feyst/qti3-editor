@@ -37,8 +37,10 @@ describe('a missing correct answer is a to-do, before and after saving', () => {
     expect(doc.status.kind).toBe('saved');
     const inItem = computeProblems(doc).filter((p) => p.ruleId === 'RPT-01');
     expect(inItem.map((p) => [p.severity, p.todo, p.message])).toEqual([
-      ['note', true, 'Mark the correct answer.'],
+      ['note', true, 'Give the correct answer.'],
     ]);
+    // The teacher gives it at the question, not in the scoring rules (web walkthrough W-L6).
+    expect(inItem.map((p) => p.place)).toEqual(['In the question']);
     expect(countBySeverity(computeProblems(doc))).toMatchObject({ errors: 0, todo: 1 });
 
     const data = runtime.controller.packageData();
@@ -47,11 +49,11 @@ describe('a missing correct answer is a to-do, before and after saving', () => {
     const list = attentionOf(pkg, indexPackage(pkg));
     const inList = list.flat.filter((a) => a.rule === 'RPT-01' && a.path === id);
     expect(inList.map((a) => [a.severity, a.todo, a.text])).toEqual([
-      ['note', true, 'Mark the correct answer.'],
+      ['note', true, 'Give the correct answer.'],
     ]);
     // The export is still stopped, and names it the same way.
     expect(list.blocksExport).toBe(true);
-    expect(deliveryBlockers(data).filter((b) => b.text === 'Mark the correct answer.')).toEqual([
+    expect(deliveryBlockers(data).filter((b) => b.text === 'Give the correct answer.')).toEqual([
       expect.objectContaining({ todo: true }),
     ]);
   });

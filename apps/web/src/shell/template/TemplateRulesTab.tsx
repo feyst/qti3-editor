@@ -1,3 +1,4 @@
+import { inlineKey } from '@qti3-editor/ui';
 import {
   deleteRows,
   envOf,
@@ -219,12 +220,12 @@ export function TemplateRulesTab({ doc }: { doc: Doc }) {
       e.preventDefault();
       move(
         ({ ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'in', ArrowLeft: 'out' } as const)[
-          e.key as 'ArrowUp'
+          inlineKey(e) as 'ArrowUp'
         ],
       );
       return;
     }
-    switch (e.key) {
+    switch (inlineKey(e)) {
       case 'ArrowDown':
         e.preventDefault();
         go(i + 1);

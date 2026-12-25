@@ -340,10 +340,10 @@ rows.constructs.push(
   { id: 'ns:cp', versions: ['2.1', '2.2'], from: 'http://www.imsglobal.org/xsd/imscp_v1p1', to: 'http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1', class: 'A', rule: 'namespace', note: 'The manifest namespace of the QTI 3.0 content-packaging profile.' },
   { id: 'ns:metadata', versions: ['2.1'], from: 'http://www.imsglobal.org/xsd/imsqti_metadata_v2p1', to: 'http://www.imsglobal.org/xsd/imsqti_metadata_v3p0', class: 'A', rule: 'namespace' },
   { id: 'ns:metadata', versions: ['2.2'], from: 'http://www.imsglobal.org/xsd/imsqti_metadata_v2p2', to: 'http://www.imsglobal.org/xsd/imsqti_metadata_v3p0', class: 'A', rule: 'namespace' },
-  { id: 'ns:apip', versions: ['2.1', '2.2'], from: 'http://www.imsglobal.org/xsd/apip/apipv1p0/imsapip_qtiv1p0', to: null, class: 'C', rule: 'no-counterpart', message: 'import.apip-dropped', review: true, reason: 'APIP accessibility elements in a 2.x item or stimulus: converted to 3.0 catalogs (qti-catalog-info), emphasis classes and companion materials (spec/docs/migr.html, the 1EdTech APIP to QTI 3 migration guide); what has no place in 3.0 is reported per part.' },
+  { id: 'ns:apip', versions: ['2.1', '2.2'], from: 'http://www.imsglobal.org/xsd/apip/apipv1p0/imsapip_qtiv1p0', to: null, class: 'B', rule: 'apip-to-catalog', message: 'import.apip-converted', review: false, reason: 'APIP accessibility elements in a 2.x item or stimulus: converted to 3.0 catalogs (qti-catalog-info), emphasis classes and companion materials (spec/docs/migr.html, the 1EdTech APIP to QTI 3 migration guide); what has no place in 3.0 is reported per part (import.apip-dropped). The guide is informative (migr§1.1.7): advice, not a norm.' },
   { id: 'schema-location', versions: ['2.1', '2.2'], from: 'xsi:schemaLocation of 2.x', to: 'the ASI 3.0.1 schemaLocation', class: 'A', rule: 'rewrite' },
   { id: 'rp-template-uri', versions: ['2.1', '2.2'], from: 'http://www.imsglobal.org/question/qti_v2p1/rptemplates/<name> and qti_v2p2', to: 'https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/<name>', class: 'A', rule: 'uri', note: 'All six standard templates (info§4.6.1, §2.5.1: match_correct, map_response, map_response_point and the Common Cartridge ones CC2_match, CC2_match_basic, CC2_map_response); the target is the .xml URL. A name outside these six is reported, not changed.', review: false },
-  { id: 'rp-template-score-type', versions: ['2.1', '2.2'], from: 'outcomeDeclaration SCORE with baseType integer and a standard response processing template', to: 'the same declaration with baseType float', class: 'B', rule: 'score-float', note: 'The 3.0 standard templates set SCORE as a float (info§2.5.1, spec/rptemplates); an integer SCORE would reject the value and stay 0.', review: true },
+  { id: 'rp-template-score-type', versions: ['2.1', '2.2'], from: 'outcomeDeclaration SCORE with baseType integer and a standard response processing template', to: 'the same declaration with baseType float', class: 'B', rule: 'score-float', note: 'The 3.0 standard templates set SCORE as a float (info§2.2.2.3, spec/rptemplates); an integer SCORE would reject the value and stay 0.', review: true },
   { id: 'picture-object', versions: ['2.1', '2.2'], from: 'object of an image type as the picture of a graphic interaction, a position object stage or a gapImg', to: 'img (data as src, the fallback text as alt)', class: 'B', rule: 'object-to-img', message: 'import.picture-object', specRef: 'info§5.68.5', note: 'QTI 3.0.1 deprecates object there (info§5.68.5, §5.60.7, §5.61.4, §5.128.3, §5.108.3, §5.107.4, §5.56.10, impl§3.2). An object of another type or with elements as fallback stays an object and is reported; an empty fallback gives alt="" and a warning. An object elsewhere is not changed.', review: false },
   { id: 'xml-lang', versions: ['2.1', '2.2'], from: 'xml:lang', to: 'xml:lang', class: 'A', rule: 'same' },
 );
@@ -368,6 +368,14 @@ for (const r of [...rows.elements, ...rows.attributes]) {
 // ---- second reading (spec-analist, 2026-12-25) ------------------------------------------------------
 // The judgements of rows with review:true, checked against the specification text and the schemas.
 // A row named here gets review:false and the judgement appended to its reason (or note).
+// A purpose of its own for a rubric block is an extension value in 3.0 (info§5.120).
+for (const r of rows.attributes) {
+  if (r.id !== 'at:rubricBlock:@use') continue;
+  r.class = 'B';
+  r.rule = 'use-extension';
+  r.note = 'instructions, scoring and navigation stay (also in another case); any other value is written as ext: followed by it.';
+}
+
 const SPEC_READING = {
   'at:choiceInteraction:@orientation':
     'Second reading: the 2.2 schema already has default vertical (imsqti_v2p2.xsd orientation.ChoiceInteraction.Attr), as 3.0 (info§5.30.4); 2.1 has no default in schema or text (info 2.1 choiceInteraction: [0..1], no default). orientation is only a rendering hint and deprecated in 3.0, so an absent attribute stays absent.',
@@ -388,7 +396,7 @@ const SPEC_READING = {
   'rp-template-score-type':
     'Second reading: "SCORE MUST be a float" (info§2.2.2.3, again in info§4.5). The rule converts only with a standard template, where the template sets a float; with rules of its own the integer operators on SCORE could change, so there it is reported, not converted.',
   'rq:rubricBlock:@use':
-    'Second reading: use is required on RubricBlockDType (every qti-rubric-block in item content, also nested), values instructions, scoring, navigation; optional on TestRubricBlockDType (section, test part). How a value is derived is not in the specification: it is a rule of the converter.',
+    'Second reading: use is required on RubricBlockDType (a qti-rubric-block of an item, which 3.0 allows only directly in the item body; nested it is reported), values instructions, scoring, navigation; optional on TestRubricBlockDType (section, test part). How a value is derived is not in the specification: it is a rule of the converter.',
 };
 const STRUCTURE_READING = (r) =>
   r.to.parent === 'qti-stimulus-body'

@@ -25,9 +25,8 @@ export const RULE_OPS_TEXTS: Record<string, string> = {
   'scoring.row.constraint': 'Draw again until {x}.',
   'scoring.row.lookup': '{id} is looked up in its conversion table with {x}.',
   'scoring.row.exit': 'Scoring stops here; later rules are skipped.',
-  'scoring.row.group': 'A group of {n} rules (kept together, as qti-response-processing-fragment).',
-  'scoring.row.groupNamed':
-    '“{label}”: A group of {n} rules (kept together, as qti-response-processing-fragment).',
+  'scoring.row.group': 'A group of {n} rules that stay together.',
+  'scoring.row.groupNamed': '“{label}”: A group of {n} rules that stay together.',
   'scoring.row.include': 'Rules from the file {f}; kept, not run in the preview.',
   'scoring.row.sumIf': 'If',
   'scoring.row.sumElseIf': 'otherwise, if',
@@ -107,10 +106,8 @@ export const RULE_OPS_TEXTS_NL: Record<string, string> = {
   'scoring.row.constraint': 'Trek opnieuw totdat {x}.',
   'scoring.row.lookup': '{id} wordt opgezocht in de omzettabel met {x}.',
   'scoring.row.exit': 'Het scoren stopt hier; latere regels worden overgeslagen.',
-  'scoring.row.group':
-    'Een groep van {n} regels (bij elkaar gehouden, als qti-response-processing-fragment).',
-  'scoring.row.groupNamed':
-    '“{label}”: Een groep van {n} regels (bij elkaar gehouden, als qti-response-processing-fragment).',
+  'scoring.row.group': 'Een groep van {n} regels die bij elkaar blijven.',
+  'scoring.row.groupNamed': '“{label}”: Een groep van {n} regels die bij elkaar blijven.',
   'scoring.row.include': 'Regels uit het bestand {f}; bewaard, niet uitgevoerd in de preview.',
   'scoring.row.sumIf': 'Als',
   'scoring.row.sumElseIf': 'anders, als',

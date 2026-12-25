@@ -181,7 +181,7 @@ describe('the problems of a new question', () => {
       expect(notes()).toHaveLength(2);
     });
     expect(notes().join()).toMatch(/3 answers are empty/);
-    expect(notes().join()).toMatch(/Mark the correct answer/);
+    expect(notes().join()).toMatch(/Give the correct answer/);
     expect(status()).toContain('2 to do');
     expect(all('.qe-ix-row')).toHaveLength(3);
     const fix = () =>
@@ -311,6 +311,25 @@ describe('toolbar and menus', () => {
     await t.run('edit.redo');
     expect(named('edit.undo')).toBe('Undo');
     expect(named('edit.redo')).toBe('Redo Typing');
+  });
+});
+
+describe('attributes of the item', () => {
+  it('typing in one field is one step: one undo takes the whole title back (ADR 0062)', () => {
+    const t = boot();
+    const id = t.newItem();
+    const page = t.runtime.controller.page;
+    const title = () => page.currentItem(id)?.root.attributes['title'];
+    const before = title();
+    act(() => {
+      page.setAttrs(id, { title: 'a' }, 'attr-title');
+      page.setAttrs(id, { title: 'ab' }, 'attr-title');
+    });
+    expect(title()).toBe('ab');
+    act(() => {
+      t.runtime.controller.undoRedo('undo');
+    });
+    expect(title()).toBe(before);
   });
 });
 

@@ -23,6 +23,7 @@ export function NumberField({
   onCommit,
   id,
   controlId,
+  placeholder,
 }: {
   label: string;
   value: number | null;
@@ -31,6 +32,8 @@ export function NumberField({
   id: string;
   /** The id in the controls registry (`test/controls.ts`). */
   controlId: string;
+  /** What an empty field counts as, shown in it ("1" for a weight). */
+  placeholder?: string;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? (value === null ? '' : String(value));
@@ -51,6 +54,7 @@ export function NumberField({
         aria-invalid={bad}
         aria-describedby={bad ? `${id}-bad` : undefined}
         value={shown}
+        placeholder={placeholder}
         data-score-field={id}
         data-control-id={controlId}
         onChange={(e) => {

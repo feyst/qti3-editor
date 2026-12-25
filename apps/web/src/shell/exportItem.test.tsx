@@ -152,5 +152,9 @@ describe('export item', () => {
     const lines = [...document.querySelectorAll('[data-export-errors] li')];
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) expect(line.textContent).toMatch(/^To do: /);
+    // The place stands apart from the message, not glued to it (walkthrough import 2026-12-23).
+    expect(lines.map((line) => line.textContent)).toContain(
+      'To do: Give the correct answer. — In the question',
+    );
   });
 });

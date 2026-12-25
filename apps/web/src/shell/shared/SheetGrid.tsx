@@ -1,3 +1,4 @@
+import { inlineKey } from '@qti3-editor/ui';
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 
 export interface SheetGridColumn {
@@ -97,7 +98,7 @@ export function SheetGrid({
       onKey('fillDown', { row, col }, selected);
       return;
     }
-    switch (e.key) {
+    switch (inlineKey(e)) {
       case 'ArrowDown':
         done();
         move(row + 1, col, e.shiftKey);

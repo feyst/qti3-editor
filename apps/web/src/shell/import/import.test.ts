@@ -368,3 +368,20 @@ describe('QTI 2.x import: the report in words', () => {
     expect(out).not.toContain('b.xml');
   });
 });
+
+describe('QTI 2.x import: what the practice corpus showed', () => {
+  const APIP = 'http://www.imsglobal.org/xsd/apip/apipv1p0/qtiitem/imsqti_v2p2';
+  it('[ADR 0063] an item of the APIP profile is recognised and converted (D1)', () => {
+    const prepared = prepareImport(file(item(choice, APIP)), marker);
+    expect(prepared?.kind).toBe('item');
+  });
+
+  it('[XML 1.0 §4.3.3] an ISO-8859-1 item keeps its letters (D4)', () => {
+    const xml = item(`<p>Café in Zürich</p>${choice}`).replace('UTF-8', 'ISO-8859-1');
+    const bytes = Uint8Array.from(xml, (c) => c.charCodeAt(0));
+    const prepared = prepareImport(createPackageData([{ path: 'old.xml', bytes }]), marker);
+    expect(prepared?.kind).toBe('item');
+    if (prepared?.kind !== 'item') return;
+    expect(fileText(prepared.data, 'old.xml')).toContain('Café in Zürich');
+  });
+});

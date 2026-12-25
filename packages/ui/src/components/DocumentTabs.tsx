@@ -1,3 +1,4 @@
+import { inlineKey, isRtl } from '../keys/direction';
 import {
   useCallback,
   useEffect,
@@ -94,7 +95,7 @@ export function DocumentTabs({
       const t = tabs[(i + tabs.length) % tabs.length];
       if (t) focusTab(t.id);
     };
-    switch (event.key) {
+    switch (inlineKey(event)) {
       case 'ArrowRight':
         event.preventDefault();
         go(index + 1);
@@ -134,7 +135,8 @@ export function DocumentTabs({
         className="qe-doctabs"
         onWheel={(e) => {
           // A mouse wheel turns up and down; the strip runs left to right.
-          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX))
+            e.currentTarget.scrollLeft += isRtl(e.currentTarget) ? -e.deltaY : e.deltaY;
         }}
       >
         {tabs.map((tab) => {

@@ -22,6 +22,10 @@ export const CATALOG_VIEW_TEXTS = {
   'a11y.catalog.alt.fileHint':
     'The path of a file in the package. The type is filled in from the file.',
   'a11y.catalog.alt.mimeType': 'File type',
+  'a11y.catalog.alt.fileOf': 'File {{n}}',
+  'a11y.catalog.alt.mimeTypeOf': 'File type {{n}}',
+  'a11y.catalog.alt.addFile': 'Add another file',
+  'a11y.catalog.alt.removeFile': 'Delete file {{n}}',
   'a11y.catalog.alt.mimeHint': 'For example video/mp4.',
   'a11y.catalog.alt.readBy': 'Read by',
   'a11y.catalog.alt.readBy.both': 'Both',

@@ -184,11 +184,11 @@ footer:focus-visible {
 }
 
 .qe-side-left {
-  border-right: 1px solid var(--qe-rule-strong);
+  border-inline-end: 1px solid var(--qe-rule-strong);
 }
 
 .qe-side-right {
-  border-left: 1px solid var(--qe-rule-strong);
+  border-inline-start: 1px solid var(--qe-rule-strong);
 }
 
 .qe-side-body {
@@ -267,7 +267,7 @@ footer:focus-visible {
 .qe-menu {
   position: absolute;
   top: 100%;
-  left: 0;
+  inset-inline-start: 0;
   z-index: 30;
   min-width: 17.8462rem;
   padding: 4px;
@@ -280,7 +280,7 @@ footer:focus-visible {
 
 .qe-menu .qe-menu {
   top: -5px;
-  left: 100%;
+  inset-inline-start: 100%;
 }
 
 .qe-menu-li {
@@ -292,10 +292,11 @@ footer:focus-visible {
   align-items: center;
   gap: 0.6154rem;
   min-height: var(--qe-h-ctrl);
-  padding: 0 0.9231rem 0 0.3077rem;
+  padding-block: 0;
+  padding-inline: 0.3077rem 0.9231rem;
   white-space: nowrap;
   cursor: default;
-  border-left: 0;
+  border-inline-start: 0;
   border-radius: var(--qe-radius);
 }
 
@@ -355,12 +356,12 @@ footer:focus-visible {
 .qe-menuitem-shortcut {
   color: var(--qe-text-muted);
   font-size: var(--qe-fs-m);
-  margin-left: 1.8462rem;
+  margin-inline-start: 1.8462rem;
   font-variant-numeric: tabular-nums;
 }
 
 .qe-menuitem-arrow {
-  margin-left: 1.2308rem;
+  margin-inline-start: 1.2308rem;
 }
 
 .qe-menuitem:hover,
@@ -368,7 +369,7 @@ footer:focus-visible {
 .qe-menuitem[aria-expanded='true'] {
   background: var(--qe-accent-weak);
   color: var(--qe-sel-text);
-  border-left-color: var(--qe-accent);
+  border-inline-start-color: var(--qe-accent);
   outline: none;
   box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent);
 }
@@ -392,7 +393,7 @@ footer:focus-visible {
 
 .qe-search {
   position: relative;
-  margin-left: auto;
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
   padding: 0 var(--qe-space-2);
@@ -400,7 +401,7 @@ footer:focus-visible {
 
 .qe-search-icon {
   position: absolute;
-  left: 1.0769rem;
+  inset-inline-start: 1.0769rem;
   pointer-events: none;
   color: var(--qe-text-muted);
 }
@@ -408,7 +409,8 @@ footer:focus-visible {
 .qe-search-input {
   width: min(18.4615rem, calc(100vw - 5rem));
   height: var(--qe-h-ctrl);
-  padding: 0 0.6154rem 0 2.1538rem;
+  padding-block: 0;
+  padding-inline: 2.1538rem 0.6154rem;
   background: var(--qe-surface);
   border: 1px solid var(--qe-ctrl-border);
   border-radius: var(--qe-radius);
@@ -423,7 +425,7 @@ footer:focus-visible {
 
 .qe-search-list {
   position: absolute;
-  right: var(--qe-space-2);
+  inset-inline-end: var(--qe-space-2);
   top: 100%;
   z-index: 40;
   width: 35.3846rem;
@@ -443,8 +445,9 @@ footer:focus-visible {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 0.6154rem;
-  padding: 0.2308rem 0.6154rem 0.2308rem 0.4615rem;
-  border-left: 0;
+  padding-block: 0.2308rem;
+  padding-inline: 0.4615rem 0.6154rem;
+  border-inline-start: 0;
   cursor: default;
   border-radius: var(--qe-radius);
 }
@@ -452,7 +455,7 @@ footer:focus-visible {
 .qe-search-opt[aria-selected='true'] {
   background: var(--qe-accent-weak);
   color: var(--qe-sel-text);
-  border-left-color: var(--qe-accent);
+  border-inline-start-color: var(--qe-accent);
   box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent);
 }
 
@@ -562,9 +565,9 @@ footer:focus-visible {
   flex: none;
   width: 19.2308rem;
   height: var(--qe-h-tbtn);
-  padding-left: 0.6154rem;
-  margin-left: 0.3077rem;
-  border-left: 1px solid var(--qe-rule-strong);
+  padding-inline-start: 0.6154rem;
+  margin-inline-start: 0.3077rem;
+  border-inline-start: 1px solid var(--qe-rule-strong);
 }
 
 .qe-contextgroup:not([data-empty='true']) {
@@ -579,13 +582,13 @@ footer:focus-visible {
 }
 
 .qe-contextgroup[data-empty='true'] {
-  border-left-color: transparent;
+  border-inline-start-color: transparent;
 }
 
 .qe-contextgroup-name {
   font-size: var(--qe-fs-m);
   color: var(--qe-text-muted);
-  margin-right: 0.3077rem;
+  margin-inline-end: 0.3077rem;
   white-space: nowrap;
 }
 
@@ -630,12 +633,12 @@ footer:focus-visible {
 .qe-doctabs-more {
   flex: 0 0 auto;
   align-self: center;
-  margin-left: var(--qe-space-2);
+  margin-inline-start: var(--qe-space-2);
   padding: 0 0.4615rem;
 }
 
 .qe-doctabs-bar[data-overflow='true'] .qe-doctabs {
-  border-right: 1px solid var(--qe-rule);
+  border-inline-end: 1px solid var(--qe-rule);
 }
 
 .qe-doctab {
@@ -817,7 +820,7 @@ footer:focus-visible {
   padding: 0 var(--qe-space-3);
   background: transparent;
   border: 0;
-  text-align: left;
+  text-align: start;
   font-weight: var(--qe-weight-semibold);
   font-size: var(--qe-fs-m);
   cursor: default;
@@ -1056,8 +1059,8 @@ footer:focus-visible {
   align-items: center;
   gap: 0.4615rem;
   min-height: var(--qe-h-ctrl);
-  padding-right: 0.6154rem;
-  border-left: 0;
+  padding-inline-end: 0.6154rem;
+  border-inline-start: 0;
   cursor: default;
   border-radius: var(--qe-radius);
   margin: 0 var(--qe-space-1);
@@ -1070,7 +1073,7 @@ footer:focus-visible {
 .qe-treeitem[data-selected] {
   background: var(--qe-accent-weak);
   color: var(--qe-sel-text);
-  border-left-color: var(--qe-accent);
+  border-inline-start-color: var(--qe-accent);
   box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent);
 }
 
@@ -1091,7 +1094,7 @@ footer:focus-visible {
 }
 
 .qe-treeitem-count {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--qe-text-muted);
   font-variant-numeric: tabular-nums;
   font-size: var(--qe-fs-s);
@@ -1192,7 +1195,7 @@ footer:focus-visible {
 }
 
 .qe-segment button + button {
-  border-left: 1px solid var(--qe-ctrl-border);
+  border-inline-start: 1px solid var(--qe-ctrl-border);
 }
 
 .qe-segment button[aria-pressed='true'] {
@@ -1229,9 +1232,9 @@ footer:focus-visible {
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--qe-rule);
-  text-align: left;
+  text-align: start;
   cursor: default;
-  border-left: 3px solid transparent;
+  border-inline-start: 3px solid transparent;
 }
 
 .qe-problem:hover {
@@ -1239,11 +1242,11 @@ footer:focus-visible {
 }
 
 .qe-problem.qe-sev-error {
-  border-left-color: var(--qe-error);
+  border-inline-start-color: var(--qe-error);
 }
 
 .qe-problem.qe-sev-warning {
-  border-left-color: var(--qe-warn);
+  border-inline-start-color: var(--qe-warn);
 }
 
 .qe-problem-sev {
@@ -1354,8 +1357,9 @@ footer:focus-visible {
 
 .qe-shortcuts th,
 .qe-shortcuts td {
-  text-align: left;
-  padding: 2px 0.6154rem 2px 0;
+  text-align: start;
+  padding-block: 2px;
+  padding-inline: 0 0.6154rem;
   border-bottom: 1px solid var(--qe-rule);
   font-weight: 400;
 }
@@ -1396,7 +1400,7 @@ footer:focus-visible {
     text-decoration: underline;
   }
   .qe-treeitem[aria-current='page'] {
-    border-left: 0.2308rem solid Highlight;
+    border-inline-start: 0.2308rem solid Highlight;
   }
   .qe-treeitem[data-selected],
   .qe-search-opt[aria-selected='true'] {
@@ -1432,7 +1436,7 @@ footer:focus-visible {
   }
   .qe-problem.qe-sev-error,
   .qe-problem.qe-sev-warning {
-    border-left-color: CanvasText;
+    border-inline-start-color: CanvasText;
   }
   /* the default button: system button colours, marked by the 2px Highlight border already in shell.css
      (WebKit otherwise keeps the accent fill under forced text colours: one axe color-contrast) */
@@ -1475,7 +1479,7 @@ footer:focus-visible {
 
 .qe-skip {
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   top: 0;
   z-index: 200;
   padding: var(--qe-space-2) var(--qe-space-3);
@@ -1500,7 +1504,7 @@ footer:focus-visible {
   position: absolute;
   top: 0;
   bottom: 0;
-  right: -12px;
+  inset-inline-end: -12px;
   z-index: 5;
 }
 
@@ -1508,7 +1512,7 @@ footer:focus-visible {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -12px;
+  inset-inline-start: -12px;
   z-index: 5;
 }
 
@@ -1581,11 +1585,11 @@ footer:focus-visible {
 }
 
 .qe-shell[data-narrow='true'] .qe-side-left {
-  left: 0;
+  inset-inline-start: 0;
 }
 
 .qe-shell[data-narrow='true'] .qe-side-right {
-  right: 0;
+  inset-inline-end: 0;
 }
 
 .qe-shell[data-narrow='true'] .qe-narrow-only {
@@ -1696,4 +1700,18 @@ footer:focus-visible {
 }
 :root:lang(zh-Hant) {
   --qe-font-scripts: 'Noto Sans CJK TC', 'PingFang TC', 'Microsoft JhengHei';
+}
+
+/* Right to left. The layout mirrors by itself (logical properties); what is left is what points a
+   way, and what stays left to right: code. */
+[dir='rtl'] .qe-icon-forward {
+  transform: scaleX(-1);
+}
+.qe-xml-host,
+.qe-xmledit pre,
+code,
+kbd,
+pre {
+  direction: ltr;
+  unicode-bidi: isolate;
 }

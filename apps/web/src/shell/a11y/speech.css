@@ -3,7 +3,7 @@
   display: block;
   margin: var(--qe-space-1) 0;
   padding: var(--qe-space-1) var(--qe-space-2);
-  border-left: 3px solid var(--qe-page-control);
+  border-inline-start: 3px solid var(--qe-page-control);
   color: var(--qe-page-muted);
   font: var(--qe-fs-s) var(--qe-font-ui);
   user-select: none;
@@ -12,7 +12,7 @@
 .qe-readblock {
   min-height: 1.8462rem;
   min-width: 1.8462rem;
-  margin-left: var(--qe-space-2);
+  margin-inline-start: var(--qe-space-2);
   font: var(--qe-fs-s) var(--qe-font-ui);
   background: transparent;
   color: var(--qe-page-text);
@@ -26,7 +26,7 @@
 }
 @media (forced-colors: active) {
   .qe-voice {
-    border-left-color: CanvasText;
+    border-inline-start-color: CanvasText;
     color: CanvasText;
   }
   .qe-voice-listen,

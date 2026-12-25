@@ -31,6 +31,7 @@ import { kindName } from '../plainNames';
 import { answerLabel } from './answerLabel';
 import { withRoot, type Question } from './model';
 import { CommitInput } from './CommitInput';
+import { useSideScroll } from './SideScroll';
 import { TemplateLocation } from './TemplateLocation';
 import { s, useRevision, type Scoring } from './useScoring';
 
@@ -149,6 +150,8 @@ export function PointsTab({ sc }: { sc: Scoring }) {
   };
   const question = (row: Row) => s('try.question', { n: row.q.n });
   /** Points per answer (scoring.md section 3): the mapping is set on the declaration, one step. */
+  // The table at 200 %: wider than the window, it scrolls on its own and says so (zicht K1).
+  const [tableRef, wider] = useSideScroll<HTMLTableElement>(rows.length > 0);
   const declarations = (edit: (root: XmlElement) => boolean, key: string): boolean => {
     const done = controller.page.editDeclarations(sc.doc.id, edit, key);
     useRevision.getState().bump();
@@ -157,10 +160,18 @@ export function PointsTab({ sc }: { sc: Scoring }) {
 
   return (
     <div className="qe-sc-points">
+      {wider ? <p className="qe-sidescroll-hint">{s('points.wider')}</p> : null}
       {rows.length === 0 ? (
         <p>{s('points.noQuestions')}</p>
       ) : (
-        <table className="qe-sc-table" data-scoring-points>
+        <table
+          ref={tableRef}
+          className="qe-sc-table"
+          data-scoring-points
+          data-wider={wider ? '' : undefined}
+          tabIndex={wider ? 0 : undefined}
+          aria-label={wider ? s('points.tableName') : undefined}
+        >
           <thead>
             <tr>
               <th scope="col">{s('points.colQuestion')}</th>

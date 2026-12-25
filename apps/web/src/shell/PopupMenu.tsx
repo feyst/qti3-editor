@@ -1,3 +1,4 @@
+import { isRtl } from '@qti3-editor/ui';
 import {
   useId,
   useLayoutEffect,
@@ -117,9 +118,11 @@ export function PopupMenu({
     }
   };
 
-  const style = at
-    ? { top: Math.min(at.y, window.innerHeight - 40), left: Math.max(4, at.x) }
-    : { top: Math.min(rect.bottom + 2, window.innerHeight - 40), left: Math.max(4, rect.left) };
+  // From right to left the menu hangs to the left of the point, or lines up with the button's right.
+  const inline = isRtl(anchor)
+    ? { right: Math.max(4, window.innerWidth - (at ? at.x : rect.right)) }
+    : { left: Math.max(4, at ? at.x : rect.left) };
+  const style = { top: Math.min(at ? at.y : rect.bottom + 2, window.innerHeight - 40), ...inline };
 
   return createPortal(
     <>

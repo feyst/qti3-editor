@@ -1,5 +1,6 @@
 import {
   ItemPartsStep,
+  withTheText,
   JournalMarkStep,
   journalMarks,
   stepIsTyping,
@@ -616,7 +617,7 @@ export function createPageHost(deps: PageHostDeps) {
     if (base) {
       const hunks = partsPatch(before, next);
       if (hunks.length > 0 || options.markId !== undefined) {
-        const tr = options.join ? base : closeHistory(base);
+        const tr = options.join ? withTheText(base) : closeHistory(base);
         if (hunks.length > 0) tr.step(new ItemPartsStep(hunks));
         if (options.markId !== undefined) tr.step(new JournalMarkStep(options.markId));
         if (options.attr) tr.setMeta('attr', true);

@@ -88,8 +88,9 @@ export const IconChevronDown = (p: IconProps) => (
     <path d="m4 6 4 4 4-4" />
   </Svg>
 );
+/** Points the way on in the text: mirrored from right to left. */
 export const IconChevronRight = (p: IconProps) => (
-  <Svg {...p}>
+  <Svg {...p} className={`${p.className ?? 'qe-icon'} qe-icon-forward`}>
     <path d="m6 4 4 4-4 4" />
   </Svg>
 );

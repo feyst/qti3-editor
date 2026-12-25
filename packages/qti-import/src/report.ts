@@ -38,6 +38,7 @@ export type ImportCode =
   | 'import.value-not-converted'
   | 'import.value-not-valid'
   | 'import.id-duplicate'
+  | 'import.identifier-renamed'
   | 'import.template-unknown'
   | 'import.apip-converted'
   | 'import.apip-dropped'
@@ -53,7 +54,8 @@ export type ImportCode =
   | 'import.resource-not-converted'
   | 'import.dependency-dropped'
   | 'import.usagedata'
-  | 'import.cat-file-kept';
+  | 'import.cat-file-kept'
+  | 'import.unlisted-converted';
 
 /** The part of the APIP accessibility information a message is about. */
 export type ApipPart =

@@ -48,6 +48,33 @@ export function describeUndo(
     });
     return { label, count };
   };
+  // The top-level blocks the step touched, on both sides: when there are as many, the ones that are
+  // the same before and after did not change (a table between two lines of Replace all).
+  const touched = (doc: PMNode, from: number, to: number): PMNode[] => {
+    const out: PMNode[] = [];
+    doc.forEach((node, offset) => {
+      if (offset + node.nodeSize > from && offset < Math.max(to, from + 1)) out.push(node);
+    });
+    return out;
+  };
+  const was = touched(before, start, endBefore);
+  const is = touched(after, start, endAfter);
+  if (was.length === is.length && was.length > 1) {
+    const changed = was.flatMap((old, i) => {
+      const now = is[i];
+      return now && !now.eq(old) ? [{ old, now }] : [];
+    });
+    if (
+      changed.length > 0 &&
+      changed.every(({ old, now }) => old.isTextblock && now.isTextblock && old.type === now.type)
+    )
+      return t('editor.page.undo.typing', { head });
+    const [one] = changed;
+    if (changed.length === 1 && one)
+      return t('editor.page.undo.changed', { head, label: nodeLabel(t, one.now) });
+    if (changed.length > 1)
+      return t('editor.page.undo.changedMany', { head, count: changed.length });
+  }
   const gone = named(before, start, endBefore);
   const came = named(after, start, endAfter);
   if (came.count > 0 && gone.count === 0)

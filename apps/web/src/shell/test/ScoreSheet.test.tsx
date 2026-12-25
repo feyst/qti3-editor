@@ -68,5 +68,9 @@ describe('Test score sheet with a section file', () => {
     expect(row('q3')?.querySelector('td:last-child')?.textContent).toBe('6');
     // 1 + 1 + 2 + 3 × 2
     expect(container.querySelector('[data-score-max]')?.textContent).toBe('10');
+    // An empty weight counts as 1, and the field says so (walkthrough test compose 2026-12-23).
+    const weight = row('q1')?.querySelector('input');
+    expect(weight?.value).toBe('');
+    expect(weight?.placeholder).toBe('1');
   });
 });

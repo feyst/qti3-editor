@@ -318,10 +318,12 @@ function withRoot(item: ItemDocument, root: XmlElement): ItemDocument {
   return { ...item, root: root as ItemDocument['root'] };
 }
 
-/** Where `qti-catalog-info` goes: after the body, before response processing (the XSD order). */
+/** Where `qti-catalog-info` goes: after the body, and in an item before response processing (XSD). */
 function insertCatalogInfo(root: XmlElement, info: XmlElement): XmlElement {
   const children = [...root.children];
-  insertInItemOrder(children, info);
+  // In a shared text (info§4.3) and in feedback the catalog is the last element.
+  if (root.name === 'qti-assessment-item') insertInItemOrder(children, info);
+  else children.push(info);
   return { ...root, children };
 }
 

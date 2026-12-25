@@ -1,4 +1,5 @@
 import {
+  catalogBlockAt,
   createPageEditor,
   flowItem,
   modalFeedback,
@@ -6,8 +7,16 @@ import {
   type DialogRequest,
   type PageEditor,
 } from '@qti3-editor/editor';
-import { getAttribute, isElement, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
+import {
+  getAttribute,
+  isElement,
+  type ItemDocument,
+  type XmlElement,
+  type XmlNode,
+} from '@qti3-editor/qti-model';
 import { useEffect, useId, useRef, useState } from 'react';
+import type { CatalogHost } from '../a11y/catalogActions';
+import { CatalogDialog } from '../a11y/CatalogDialog';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import { flowPlane } from '../flowPlane';
@@ -17,6 +26,8 @@ import type { Doc } from '../store';
 import { PrintedDialog } from '../test/TextPlane';
 import { followTransaction } from '../undoJournal';
 import { useMediaStep } from '../useMediaStep';
+
+type CatalogRequest = Extract<DialogRequest, { kind: 'catalog' }>;
 
 const bodyOf = (modal: XmlElement | undefined): XmlNode[] => {
   const body = modal?.children.find(
@@ -57,6 +68,68 @@ export function ModalText({
       editorRef.current?.run(cmd, args, markId === undefined ? {} : { markId }) ?? null,
   );
   const now = JSON.stringify(bodyOf(modal));
+
+  /**
+   * The catalog of a pop-up is that of the item (info§5.29). The text of the pop-up and the card are
+   * written together, as one step of the item, so Ctrl+Z on the page takes both back.
+   */
+  const withText = (item: ItemDocument): ItemDocument | null => {
+    const editor = editorRef.current;
+    const pm = controller.page.editor(doc.id)?.view.state.doc;
+    if (!editor || !pm) return null;
+    const nodes = editor.currentFlow();
+    return writeItem(
+      modalFeedback.changeModal(item, index, (m) => modalFeedback.withModalBody(m, nodes)),
+      pm,
+    );
+  };
+  /** The alternatives dialog of a paragraph; its host is made when the button is pressed. */
+  const [catalog, setCatalog] = useState<{ request: CatalogRequest; host: CatalogHost } | null>(
+    null,
+  );
+  const catalogHost = (): CatalogHost => {
+    return {
+      // The page starts again after a change: always the one that is there now.
+      get editor() {
+        return editorRef.current as PageEditor;
+      },
+      item: () => {
+        const item = controller.page.currentItem(doc.id) as ItemDocument;
+        return withText(item) ?? item;
+      },
+      edit: (change, key) => {
+        const done = controller.page.editItem(
+          doc.id,
+          (item) => {
+            const next = withText(item);
+            return next ? change(next) : null;
+          },
+          key,
+        );
+        // The page of the pop-up starts again from the item: its own history cannot bring back a
+        // reference whose card is gone.
+        if (done) {
+          seen.current = '';
+          setGeneration((g) => g + 1);
+        }
+        return done;
+      },
+    };
+  };
+  const alternatives = () => {
+    const state = editorRef.current?.view.state;
+    if (!state) return;
+    const { $from } = state.selection;
+    const block = $from.depth > 0 ? catalogBlockAt(state.doc, $from.before()) : null;
+    if (!block) {
+      controller.announce(editorT('a11y.tab.alternativesNone'));
+      return;
+    }
+    setCatalog({
+      request: { kind: 'catalog', mode: 'alternative', target: { kind: 'block', ...block } },
+      host: catalogHost(),
+    });
+  };
 
   useEffect(() => {
     if (editorRef.current && now !== seen.current) setGeneration((g) => g + 1);
@@ -181,6 +254,31 @@ export function ModalText({
         {editorT('feedback.modal.textHelp')}
       </span>
       <div ref={box} className="qe-sheet-host qe-modal-text" data-modal-text />
+      <div>
+        <button
+          type="button"
+          className="qe-btn"
+          data-control-id="feedback.modal.alternatives"
+          onClick={alternatives}
+        >
+          {editorT('feedback.modal.alternatives')}
+        </button>
+      </div>
+      {catalog ? (
+        <CatalogDialog
+          doc={doc}
+          request={catalog.request}
+          via={{
+            host: catalog.host,
+            show: (request) => {
+              setCatalog({ ...catalog, request });
+            },
+            close: () => {
+              setCatalog(null);
+            },
+          }}
+        />
+      ) : null}
       {dialog?.kind === 'formula' ? <FormulaForm target={target} request={dialog} /> : null}
       {dialog?.kind === 'image' ? <ImageForm target={target} request={dialog} /> : null}
       {dialog?.kind === 'flowPrinted' ? (

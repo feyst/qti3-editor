@@ -3,6 +3,7 @@ import type { CommandEnv } from '../view/commands';
 import type { MenuEntry } from '../view/interactions/kind';
 import { catalogEntries } from './catalogMenu';
 import { imageEntries } from './imageMenu';
+import { voiceEntries } from './speechMargin';
 import { speechEntries } from './speechMenu';
 import { ssmlEntries } from './ssmlElements';
 
@@ -11,6 +12,7 @@ export function a11yMenuEntries(view: EditorView, env: CommandEnv, pos: number):
   return [
     ...catalogEntries(view, env, pos),
     ...speechEntries(view, env, pos),
+    ...voiceEntries(view, env, pos),
     ...ssmlEntries(view, env, pos),
     ...imageEntries(view, env, pos),
   ];

@@ -183,13 +183,15 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
           );
       },
     }),
-    attributes: {
+    // The page runs the way of its content (`dir` of the item body), not the way of the app.
+    attributes: (state): Record<string, string> => ({
       role: 'document',
       'aria-label': options.label,
       'aria-describedby': options.describedBy,
       lang: options.itemLanguage,
+      dir: typeof state.doc.attrs['dir'] === 'string' ? state.doc.attrs['dir'] : 'ltr',
       spellcheck: 'true',
-    },
+    }),
     dispatchTransaction(tr) {
       if (pendingMark !== null && tr.docChanged && tr.getMeta('history$') === undefined) {
         tr.step(new JournalMarkStep(pendingMark));

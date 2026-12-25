@@ -1,3 +1,4 @@
+import { inlineKey } from '../keys/direction';
 import { type ReactNode, type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { IconChevronDown, IconChevronRight } from './Icons';
 
@@ -123,7 +124,7 @@ export function TreeView({
       const next = rows[Math.max(0, Math.min(rows.length - 1, i))];
       if (next) focusRow(next.id);
     };
-    switch (event.key) {
+    switch (inlineKey(event)) {
       case 'ArrowDown':
         event.preventDefault();
         go(index + 1);

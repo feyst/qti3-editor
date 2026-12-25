@@ -49,7 +49,7 @@ const en: Record<string, string> = {
   'scoring.say.set': '{id} becomes {x}.',
   'scoring.say.lookup': '{id} is looked up in its conversion table with {x}.',
   'scoring.say.exit': 'Scoring stops here; later rules are skipped.',
-  'scoring.say.group': 'A group of {n} rules (kept together, as qti-response-processing-fragment).',
+  'scoring.say.group': 'A group of {n} rules that stay together.',
   'scoring.say.include': 'Rules from the file {f}; kept, not run in the preview.',
   'scoring.say.sumIf': 'If',
   'scoring.say.sumElseIf': 'otherwise, if',

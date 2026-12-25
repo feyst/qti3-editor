@@ -29,6 +29,8 @@ export const VIEW_TEXTS = {
   'editor.page.undo.came': '{{head}}: {{label}} is back.',
   'editor.page.undo.went': '{{head}}: {{label}} is gone.',
   'editor.page.undo.changed': '{{head}}: change to {{label}}.',
+  'editor.page.undo.changedMany_one': '{{head}}: a change in {{count}} place.',
+  'editor.page.undo.changedMany_other': '{{head}}: changes in {{count}} places.',
   'editor.page.undo.item': '{{head}}: a change outside the text (settings, scoring or catalog).',
   'editor.page.undo.nothing': '{{head}}.',
   'editor.page.announce.atomSelected': '{{label}}, selected. Enter to edit.',

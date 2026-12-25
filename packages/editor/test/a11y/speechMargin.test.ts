@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { parseItem } from '@qti3-editor/qti-model';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { setSpeechMargin, utterancesOfSegments, voiceBlocks } from '../../src/a11y/speech';
 import type { Situation } from '../../src/page/show';
 import { createPageEditor } from '../../src/view/createPageEditor';
@@ -114,5 +114,36 @@ describe('Read aloud per block in the student view of the page', () => {
       Reflect.deleteProperty(window, 'speechSynthesis');
       Reflect.deleteProperty(window, 'SpeechSynthesisUtterance');
     }
+  });
+
+  it('the keyboard has Listen as written in the menu of the block, only while the margin is on (WCAG 2.1.1)', () => {
+    const spoken: string[] = [];
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        constructor(readonly text: string) {}
+      },
+    );
+    vi.stubGlobal('speechSynthesis', {
+      speak: (u: { text: string }) => spoken.push(u.text),
+      cancel: () => undefined,
+      getVoices: () => [],
+    });
+    const e = editor();
+    const listen = () => e.menuFor(0, null).find((x) => x.id === 'speech.listen');
+    expect(listen()).toBeUndefined();
+    setSpeechMargin(e.view, 'tool');
+    listen()?.run();
+    expect(spoken.join(' ')).toContain('kilometres per hour');
+    // A quiet block has nothing to listen to.
+    const quiet = e.view.state.doc.child(0).nodeSize;
+    expect(e.menuFor(quiet, null).some((x) => x.id === 'speech.listen')).toBe(false);
+    // In the student view the block has Read aloud, also with the bar closed.
+    setSpeechMargin(e.view, null);
+    e.setSituation({ kind: 'student', key: 'student:before' } as Situation);
+    expect(e.menuFor(0, null).find((x) => x.id === 'speech.listen')?.labelKey).toBe(
+      'editor.speech.voice.readBlock',
+    );
+    vi.unstubAllGlobals();
   });
 });

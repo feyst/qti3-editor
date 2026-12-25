@@ -106,7 +106,8 @@
 
 /* ---- the label card ---- */
 .qe-pkg-card {
-  margin: var(--qe-space-1) 0 var(--qe-space-3) var(--qe-space-6);
+  margin-block: var(--qe-space-1) var(--qe-space-3);
+  margin-inline: var(--qe-space-6) 0;
   padding: var(--qe-space-2) var(--qe-space-3);
   border: 1px solid var(--qe-rule);
   border-radius: var(--qe-radius);

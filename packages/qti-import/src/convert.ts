@@ -45,7 +45,9 @@ import {
   WRAP_IN_CONTENT_BODY,
   WRITE_DEFAULTS,
 } from './generated/mapping';
+import { fixIdentifiers } from './identifiers';
 import { applyApip, type ApipNote } from './apip';
+import { withoutApipProfile } from './source';
 import { plainText } from './plain';
 import {
   makeReport,
@@ -151,7 +153,7 @@ export function convertQti2(
   const positions = new SourcePositions();
   let doc: XmlDocument;
   try {
-    doc = parseXml(input, { positions });
+    doc = parseXml(withoutApipProfile(input), { positions });
   } catch (e) {
     return fail('import.not-xml', `The file is not well-formed XML: ${(e as Error).message}`);
   }
@@ -202,6 +204,18 @@ export function convertQti2(
       converted,
       apipNote(ctx),
     );
+
+  const renamed = fixIdentifiers(converted);
+  if (renamed.size > 0) {
+    const list = [...renamed].map(([from, to]) => `"${from}" to "${to}"`).join(', ');
+    say(
+      ctx,
+      'info',
+      'import.identifier-renamed',
+      `QTI 3.0.1 does not allow these identifiers (info§7.6); they are renamed, with everything that refers to them: ${list}.`,
+      { el: root, path: `/${root.name}`, attribute: 'identifier' },
+    );
+  }
 
   if (
     options.tool &&
@@ -273,6 +287,19 @@ function usesStandardTemplate(root: XmlElement): boolean {
       c.name === 'responseProcessing' &&
       convertTemplateUri(c.attributes['template'] ?? '').known,
   );
+}
+
+/** A purpose of its own is an extension value in 3.0.1 (info§5.120, `ext:` followed by a name). */
+function rubricUse(raw: string): string {
+  const known = ['instructions', 'scoring', 'navigation'].find(
+    (u) => u === raw.trim().toLowerCase(),
+  );
+  if (known !== undefined) return known;
+  if (/^ext:[\w.-]+$/.test(raw)) return raw;
+  return `ext:${raw
+    .trim()
+    .replace(/^ext:/, '')
+    .replace(/[^A-Za-z0-9_.-]/g, '_')}`;
 }
 
 // ---- helpers -------------------------------------------------------------------------------
@@ -522,6 +549,12 @@ function convertElement(
     content = [newElement('qti-content-body', {}, children)];
   }
 
+  if (target === 'table') {
+    // 2.x allows the foot before the body; 3.0.1 wants thead, tbody, tfoot.
+    const foot = (c: XmlNode) => c.kind === 'element' && c.name === 'tfoot';
+    content = [...content.filter((c) => !foot(c)), ...content.filter(foot)];
+  }
+
   const namespaces: Record<string, string> = {};
   for (const [prefix, uri] of Object.entries(el.namespaces)) {
     if (QTI2_NAMESPACES.has(uri)) continue;
@@ -647,7 +680,12 @@ function convertInfoControl(
     content.push(...(Array.isArray(r) ? r : [r]));
   }
   const summary = newElement('summary', {}, [text(el.attributes['title'] ?? '')]);
-  const details = newElement('details', {}, [summary, ...content]);
+  // A details element holds no text of its own: bare text goes in a block with what is around it.
+  const bare = content.some(
+    (c) => c.kind !== 'element' && 'value' in c && c.kind !== 'comment' && c.value.trim() !== '',
+  );
+  const body = bare && allowsChild(here, 'div') ? [newElement('div', {}, content)] : content;
+  const details = newElement('details', {}, [summary, ...body]);
   return [wrapInDiv ? newElement('div', {}, [details]) : details];
 }
 
@@ -837,6 +875,19 @@ function convertAttributes(
         continue;
       }
     }
+    if (el.name === 'rubricBlock' && to === 'use') {
+      const use = rubricUse(raw);
+      if (use !== raw)
+        say(
+          ctx,
+          'info',
+          'import.value-replaced',
+          `The value "${raw}" of use is not one of QTI 3.0.1; "${use}" is written instead.`,
+          at,
+        );
+      out[to] = use;
+      continue;
+    }
     if (to === 'id') {
       if (ctx.ids.has(raw)) {
         say(
@@ -890,12 +941,22 @@ function convertAttributes(
     );
   }
 
-  if (
-    ctx.scoreFloat &&
+  const integerScore =
     el.name === 'outcomeDeclaration' &&
     el.attributes['identifier'] === 'SCORE' &&
-    out['base-type'] === 'integer'
-  ) {
+    out['base-type'] === 'integer';
+  if (integerScore && !ctx.scoreFloat) {
+    // With rules of its own, integer operators may work on SCORE: reported, not converted.
+    const m = say(
+      ctx,
+      'info',
+      'import.base-type-changed',
+      'SCORE stays an integer, because the item has no standard template; QTI 3.0.1 says SCORE is a float (info§2.2.2.3).',
+      { el, path, attribute: 'baseType' },
+    );
+    ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant: 'kept' };
+  }
+  if (integerScore && ctx.scoreFloat) {
     out['base-type'] = 'float';
     say(
       ctx,

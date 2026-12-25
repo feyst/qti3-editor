@@ -14,6 +14,7 @@ import {
 import { convertQti2, type ConvertOptions } from './convert';
 import { convertTestDocument } from './convert-test';
 import { convertManifest, readManifest2, type ResourceRole } from './manifest';
+import { decodeXml, withoutApipProfile } from './source';
 import { makeReport, type ConvertResult, type ImportMessage, type ImportReport } from './report';
 
 export type DocumentKind = Exclude<ResourceRole, 'usagedata' | 'webcontent' | 'other'>;
@@ -166,8 +167,21 @@ function catFilesOf(
   return out;
 }
 
-const decoder = new TextDecoder();
 const encoder = new TextEncoder();
+
+const ROOT_KINDS: Readonly<Record<string, DocumentKind>> = {
+  assessmentItem: 'item',
+  assessmentTest: 'test',
+  assessmentSection: 'section',
+  assessmentStimulus: 'stimulus',
+};
+
+/** The kind of a QTI 2.1 or 2.2 document; `undefined` for any other file (web content, data). */
+function kindOf2x(xml: string): DocumentKind | undefined {
+  const head = withoutApipProfile(xml.slice(0, 20000)).replace(/<!--[\s\S]*?(-->|$)/g, '');
+  const root = /<(?![?!])(?:[\w.-]+:)?([\w.-]+)[^>]*>/.exec(head);
+  return root && /imsqti_v2p[12]["']/.test(root[0]) ? ROOT_KINDS[root[1] ?? ''] : undefined;
+}
 
 /** Converts a package given as a map of package paths to bytes. The manifest is `imsmanifest.xml`. */
 export function convertPackage(
@@ -196,7 +210,7 @@ export function convertPackage(
   };
   const manifestBytes = input.get(cp.MANIFEST_PATH);
   if (!manifestBytes) return noPackage('The package has no imsmanifest.xml.', 'import.not-qti2');
-  const manifestText = decoder.decode(manifestBytes);
+  const manifestText = decodeXml(manifestBytes);
   const read = readManifest2(manifestText);
   if (!read) {
     const probe = convertManifest(manifestText);
@@ -229,7 +243,7 @@ export function convertPackage(
       omit.set(r.identifier, `its file ${r.path} is not in the package.`);
       continue;
     }
-    const xml = decoder.decode(bytes);
+    const xml = decodeXml(bytes);
     const result: ConvertResult | undefined =
       r.role === 'usagedata' ? convertUsageData(xml) : convertDocument(xml, r.role);
     if (result === undefined) {
@@ -254,7 +268,7 @@ export function convertPackage(
         const file = files.get(ref.path);
         if (!file || documents[ref.path]) continue;
         if (ref.kind === 'usagedata') {
-          const u = convertUsageData(decoder.decode(file));
+          const u = convertUsageData(decodeXml(file));
           documents[ref.path] = u.report;
           if (u.output !== null) files.set(ref.path, encoder.encode(u.output));
         } else
@@ -267,6 +281,31 @@ export function convertPackage(
             },
           ]);
       }
+  }
+
+  // A document the packing list does not name as a resource of its own would stay QTI 2.x inside a
+  // 3.0 package: it is converted too.
+  for (const [path, bytes] of input) {
+    if (documents[path] || !files.has(path) || !/\.xml$/i.test(path)) continue;
+    const xml = decodeXml(bytes);
+    const kind = kindOf2x(xml);
+    if (!kind) continue;
+    const result = convertDocument(xml, kind);
+    if (!result || result.output === null) {
+      if (result) documents[path] = result.report;
+      continue;
+    }
+    documents[path] = makeReport(result.report.version, [
+      {
+        level: 'info',
+        code: 'import.unlisted-converted',
+        text: `${path} is not a resource of its own in the manifest; it was converted too.`,
+        path: '/',
+      },
+      ...result.report.messages,
+    ]);
+    files.set(path, encoder.encode(result.output));
+    if (result.report.draft) drafts.push(path);
   }
 
   const manifest = convertManifest(manifestText, { omit });

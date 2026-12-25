@@ -1,6 +1,7 @@
 import {
   convertPackage,
   convertQti2,
+  decodeXml,
   readManifest2,
   type ImportMessage,
   type ImportReport,
@@ -34,7 +35,7 @@ export type Prepared =
   | { readonly kind: 'refused'; readonly reason: string };
 
 const NS_2X =
-  /xmlns(?::[\w.-]+)?\s*=\s*["']http:\/\/www\.imsglobal\.org\/xsd\/(?:imsqti_v2p\d|imsqti_v1p\d|ims_qtiasiv1p\d)/;
+  /xmlns(?::[\w.-]+)?\s*=\s*["']http:\/\/www\.imsglobal\.org\/xsd\/(?:apip\/apipv1p0\/(?:qtiitem\/)?)?(?:imsqti_v2p\d|imsqti_v1p\d|ims_qtiasiv1p\d)/;
 
 const decoder = new TextDecoder();
 
@@ -77,7 +78,7 @@ export function prepareImport(
 function prepareItem(data: PackageData, markerText: (message: ImportMessage) => string): Prepared {
   const file = data.files[0];
   if (!file) return { kind: 'refused', reason: '' };
-  const result = convertQti2(decoder.decode(file.bytes), { markerText, ...toolOption() });
+  const result = convertQti2(decodeXml(file.bytes), { markerText, ...toolOption() });
   if (result.output === null)
     return { kind: 'refused', reason: firstPlain(result.report.messages) };
   const path = cp.normalisePackagePath(baseName(file.path)) ?? 'item.xml';

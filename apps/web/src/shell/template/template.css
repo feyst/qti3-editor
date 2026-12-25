@@ -18,7 +18,8 @@
   font: var(--qe-fs-s) / 1.4 var(--qe-font-ui);
 }
 .qe-draw-note-inline {
-  margin: 0 0 0 0.3em;
+  margin-block: 0;
+  margin-inline: 0.3em 0;
 }
 .qe-not-in-draw {
   opacity: 0.55;

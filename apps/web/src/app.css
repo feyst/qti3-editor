@@ -52,7 +52,7 @@
   background: var(--qe-surface);
   border: 1px solid var(--qe-ctrl-border);
   border-radius: var(--qe-radius-l);
-  text-align: left;
+  text-align: start;
   cursor: default;
   border-color: var(--qe-rule-strong);
   font-weight: var(--qe-weight-medium);
@@ -107,7 +107,7 @@
 }
 
 .qe-bullets {
-  padding-left: var(--qe-space-4);
+  padding-inline-start: var(--qe-space-4);
   list-style: disc;
   display: grid;
   gap: var(--qe-space-1);
@@ -179,7 +179,7 @@
 .qe-object-tab {
   position: absolute;
   top: -11px;
-  left: 0.6154rem;
+  inset-inline-start: 0.6154rem;
   padding: 0 0.4615rem;
   background: var(--qe-page-bg);
   color: var(--qe-page-muted);
@@ -454,7 +454,7 @@ input[data-invalid='true'] {
 .qe-page-note {
   margin: 0 0 8px;
   padding: 6px 8px;
-  border-left: 3px solid var(--qe-warn);
+  border-inline-start: 3px solid var(--qe-warn);
   overflow-wrap: anywhere;
 }
 
@@ -507,6 +507,19 @@ input[data-invalid='true'] {
 
 .qe-pagebars > .qe-readaloud {
   border-bottom: 1px solid var(--qe-rule-strong);
+}
+
+/* Read aloud and Show as at 400 % (walkthrough zicht 2026-12-23 K2; ontwerper-b, 2026-12-25): in a
+   window lower than 30rem the bars above the page scroll away with it, so the page gets the room. Only
+   while Find is open do they stay on top, because its hits are scrolled into view under it. */
+@media (max-height: 30rem) {
+  .qe-pagebars:not(:has(.qe-findbar)) {
+    position: static;
+  }
+
+  .qe-doc:not(:has(.qe-findbar)) {
+    scroll-padding-top: var(--qe-space-4);
+  }
 }
 
 .qe-showbar {
@@ -777,7 +790,7 @@ input[data-invalid='true'] {
 
 .qe-margin .qe-margin-mark {
   position: absolute;
-  left: -2.2rem;
+  inset-inline-start: -2.2rem;
   width: 1.6rem;
   height: 1.6rem;
   font: var(--qe-fs-s) var(--qe-font-ui);
@@ -787,8 +800,8 @@ input[data-invalid='true'] {
 }
 
 .qe-situation-author .qe-pastenote {
-  border-left: 3px solid var(--qe-page-warn);
-  padding-left: var(--qe-space-2);
+  border-inline-start: 3px solid var(--qe-page-warn);
+  padding-inline-start: var(--qe-space-2);
 }
 
 .qe-pastebar summary {
@@ -893,7 +906,7 @@ input[data-invalid='true'] {
 }
 
 .qe-ix-table caption {
-  text-align: left;
+  text-align: start;
   color: var(--qe-page-muted);
   font: var(--qe-fs-s) var(--qe-font-ui);
   padding-bottom: var(--qe-space-1);
@@ -908,7 +921,7 @@ input[data-invalid='true'] {
 }
 
 .qe-ix-table th[scope='row'] {
-  text-align: left;
+  text-align: start;
 }
 
 .qe-ix-pair {
@@ -920,7 +933,7 @@ input[data-invalid='true'] {
 .qe-ix-summary {
   color: var(--qe-page-muted);
   font: var(--qe-fs-s) var(--qe-font-ui);
-  margin-right: var(--qe-space-3);
+  margin-inline-end: var(--qe-space-3);
 }
 
 .qe-ix-foot {
@@ -935,9 +948,9 @@ input[data-invalid='true'] {
 }
 
 .qe-props-items th {
-  text-align: left;
+  text-align: start;
   font-weight: 400;
-  padding-right: var(--qe-space-2);
+  padding-inline-end: var(--qe-space-2);
 }
 
 .qe-props-items .qe-input {
@@ -1170,7 +1183,8 @@ input[data-invalid='true'] {
   display: inline-flex;
   align-items: center;
   gap: var(--qe-space-1);
-  margin: 0 var(--qe-space-2) var(--qe-space-2) 0;
+  margin-block: 0 var(--qe-space-2);
+  margin-inline: 0 var(--qe-space-2);
   padding: 0 var(--qe-space-2);
   vertical-align: middle;
   border: 1px solid var(--qe-page-control);
@@ -1285,7 +1299,7 @@ input[data-invalid='true'] {
   content: attr(data-flag);
   position: absolute;
   top: calc(var(--qe-space-2) * -1);
-  right: var(--qe-space-2);
+  inset-inline-end: var(--qe-space-2);
   max-width: 60%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1329,7 +1343,7 @@ span.qe-flagged.qe-flag-error {
 .qe-convert-table td {
   border: 1px solid var(--qe-rule-strong);
   padding: var(--qe-space-1) var(--qe-space-2);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
 }
 
@@ -1762,7 +1776,7 @@ span.qe-flagged.qe-flag-error {
 }
 .qe-gx-num {
   color: var(--qe-page-muted);
-  text-align: right;
+  text-align: end;
 }
 .qe-gx-notdrawn-text {
   color: var(--qe-page-muted);
@@ -1873,7 +1887,7 @@ span.qe-flagged.qe-flag-error {
   max-width: 100%;
 }
 .qe-gx-table caption {
-  text-align: left;
+  text-align: start;
   color: var(--qe-page-muted);
   font: var(--qe-fs-s) var(--qe-font-ui);
   padding-bottom: var(--qe-space-1);
@@ -1886,7 +1900,7 @@ span.qe-flagged.qe-flag-error {
   font-weight: 400;
 }
 .qe-gx-table th[scope='row'] {
-  text-align: left;
+  text-align: start;
 }
 .qe-gx-pair {
   width: 1.5rem;
@@ -1895,7 +1909,7 @@ span.qe-flagged.qe-flag-error {
 }
 .qe-try-pairs {
   margin: var(--qe-space-2) 0 0;
-  padding-left: var(--qe-space-4);
+  padding-inline-start: var(--qe-space-4);
 }
 
 /* graphic point */
@@ -2008,7 +2022,7 @@ span.qe-flagged.qe-flag-error {
 }
 .qe-try-info {
   margin: 0;
-  padding-left: var(--qe-space-4);
+  padding-inline-start: var(--qe-space-4);
   font: var(--qe-fs-s) var(--qe-font-ui);
 }
 
@@ -2081,7 +2095,7 @@ span.qe-flagged.qe-flag-error {
   max-width: 100%;
 }
 .qe-gg-caption {
-  text-align: left;
+  text-align: start;
   color: var(--qe-page-muted);
   font: var(--qe-fs-s) var(--qe-font-ui);
   padding-bottom: var(--qe-space-1);
@@ -2094,7 +2108,7 @@ span.qe-flagged.qe-flag-error {
   font-weight: 400;
 }
 .qe-gg-grid th[scope='row'] {
-  text-align: left;
+  text-align: start;
 }
 .qe-gg-cell {
   width: 1.5rem;
@@ -2140,8 +2154,8 @@ span.qe-flagged.qe-flag-error {
 }
 .qe-try > .qe-page {
   flex: 1 1 30rem;
-  margin-left: 0;
-  margin-right: 0;
+  margin-inline-start: 0;
+  margin-inline-end: 0;
 }
 .qe-sitting-sentence {
   font-weight: var(--qe-weight-semibold);
@@ -2164,8 +2178,8 @@ span.qe-flagged.qe-flag-error {
   color: var(--qe-page-muted);
 }
 .qe-sitting-invalid {
-  border-left: 0.25rem solid var(--qe-rule-strong);
-  padding-left: var(--qe-space-3);
+  border-inline-start: 0.25rem solid var(--qe-rule-strong);
+  padding-inline-start: var(--qe-space-3);
   margin: var(--qe-space-3) 0;
 }
 .qe-sitting-props {
@@ -2190,8 +2204,8 @@ span.qe-flagged.qe-flag-error {
   gap: var(--qe-space-3);
 }
 .qe-margin-note {
-  border-left: 2px solid var(--qe-rule-strong);
-  padding-left: var(--qe-space-3);
+  border-inline-start: 2px solid var(--qe-rule-strong);
+  padding-inline-start: var(--qe-space-3);
 }
 .qe-margin-note h3 {
   font-size: 1em;
@@ -2209,21 +2223,22 @@ span.qe-flagged.qe-flag-error {
   width: 100%;
 }
 .qe-margin-values caption {
-  text-align: left;
+  text-align: start;
   font-weight: var(--qe-weight-semibold);
   padding: var(--qe-space-2) 0 var(--qe-space-1);
 }
 .qe-margin-values th,
 .qe-margin-values td {
-  text-align: left;
-  padding: var(--qe-space-1) var(--qe-space-3) var(--qe-space-1) 0;
+  text-align: start;
+  padding-block: var(--qe-space-1);
+  padding-inline: 0 var(--qe-space-3);
   border-bottom: 1px solid var(--qe-rule-strong);
   font-weight: normal;
 }
 .qe-margin-rules,
 .qe-margin-feedback {
   margin: 0;
-  padding-left: var(--qe-space-6);
+  padding-inline-start: var(--qe-space-6);
 }
 
 /* The margin of the page (ADR 0052): the problems as notes beside the sheet. */
@@ -2238,8 +2253,8 @@ span.qe-flagged.qe-flag-error {
 /* The sheet keeps its width: in a narrow window the notes go below it, not beside it. */
 .qe-page-row > .qe-page {
   flex: 1 1 44rem;
-  margin-left: 0;
-  margin-right: 0;
+  margin-inline-start: 0;
+  margin-inline-end: 0;
 }
 .qe-page-margin {
   flex: 1 1 18rem;
@@ -2254,17 +2269,18 @@ span.qe-flagged.qe-flag-error {
   min-height: 1.8462rem;
 }
 .qe-note {
-  border-left: 3px solid var(--qe-rule-strong);
-  padding: var(--qe-space-1) 0 var(--qe-space-1) var(--qe-space-3);
+  border-inline-start: 3px solid var(--qe-rule-strong);
+  padding-block: var(--qe-space-1);
+  padding-inline: var(--qe-space-3) 0;
 }
 .qe-note.qe-sev-error {
-  border-left-color: var(--qe-error);
+  border-inline-start-color: var(--qe-error);
 }
 .qe-note.qe-sev-warning {
-  border-left-color: var(--qe-warn);
+  border-inline-start-color: var(--qe-warn);
 }
 .qe-note.qe-sev-note {
-  border-left-style: dotted;
+  border-inline-start-style: dotted;
 }
 .qe-note:focus {
   outline: 2px solid var(--qe-focus, currentColor);

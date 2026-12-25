@@ -1,3 +1,4 @@
+import { isRtl } from '@qti3-editor/ui';
 import type { MenuEntry } from '@qti3-editor/editor';
 import { NodeSelection } from '@tiptap/pm/state';
 import {
@@ -165,9 +166,15 @@ function Menu({ open }: { open: Open }) {
     }
   };
 
+  const rtl = isRtl(document.documentElement);
   const style = rect
-    ? { top: Math.min(rect.bottom + 2, window.innerHeight - 40), left: Math.max(4, rect.left) }
-    : { top: 80, left: 80 };
+    ? {
+        top: Math.min(rect.bottom + 2, window.innerHeight - 40),
+        ...(rtl
+          ? { right: Math.max(4, window.innerWidth - rect.right) }
+          : { left: Math.max(4, rect.left) }),
+      }
+    : { top: 80, ...(rtl ? { right: 80 } : { left: 80 }) };
 
   return createPortal(
     <>

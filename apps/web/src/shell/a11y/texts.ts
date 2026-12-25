@@ -57,6 +57,8 @@ export const CHECK_APP_TEXTS = {
     'Finish the to-do items first: this package cannot be exported while they are open. You can still save the package.',
   'page.a11y.export.introTodoItem':
     'Finish the to-do items first: this item cannot be exported while they are open. You can still save it.',
+  // The place after the message, apart from it (walkthrough import 2026-12-23).
+  'page.a11y.export.where': '— {{place}}',
   'page.a11y.export.goToFirst': 'Go to the first one',
   'page.a11y.export.close': 'Close',
   // ---- alt text panel and long description ----

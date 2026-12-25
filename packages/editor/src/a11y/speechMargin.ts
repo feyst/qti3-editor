@@ -2,7 +2,9 @@ import type { ItemDocument, ReadAsBlock } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
+import type { CommandEnv } from '../view/commands';
 import { pageViewKey } from '../view/decorations';
+import type { MenuEntry } from '../view/interactions/kind';
 import type { Translate } from '../view/types';
 import type { ReadMode } from './speechRead';
 import { speak, speechAvailable, utterancesOfSegments, voiceBlocks } from './speechVoice';
@@ -11,8 +13,10 @@ import { speak, speechAvailable, utterancesOfSegments, voiceBlocks } from './spe
  * "The voice reads …" in the margin per block, with *Listen as written*, and *Read aloud* per
  * block in the student view of the page (ADR 0043). Both are widget decorations: the document
  * never changes. The text comes from `readAs` (qti-model) on the item as Save would write it.
- * The widgets are for the eye (`aria-hidden`); the Read aloud bar lists the same text for
- * everybody, so nothing is only in the margin.
+ * The notes of the author are for the eye (`aria-hidden`, out of the Tab order like the rest of
+ * the margin): the keyboard has *Listen as written*, and in the student view *Read aloud*, in the
+ * Shift+F10 menu of the block ({@link voiceEntries}, WCAG 2.1.1). The Read aloud bar lists the
+ * same text for everybody.
  */
 
 export interface SpeechMarginState {
@@ -70,6 +74,35 @@ function listenButton(label: string, play: () => void): HTMLButtonElement {
   });
   b.addEventListener('click', play);
   return b;
+}
+
+/**
+ * The button of the margin for the block at `pos` as a menu entry: *Listen as written* while the
+ * margin is on, *Read aloud* in the student view. The keyboard way to those buttons.
+ */
+export function voiceEntries(view: EditorView, env: CommandEnv, pos: number): MenuEntry[] {
+  const { doc } = view.state;
+  const situation = pageViewKey.getState(view.state)?.situation;
+  const student = situation !== undefined && situation.kind !== 'author';
+  const mode = speechMarginKey.getState(view.state)?.mode ?? (student ? 'tool' : null);
+  const { item } = env;
+  if (!mode || !item || !speechAvailable() || pos >= doc.content.size) return [];
+  const block = blocksFor(doc, mode, () => item())[doc.resolve(pos).index(0)];
+  const say = block?.spoken.trim();
+  if (!block || block.quietBlock || !say) return [];
+  return [
+    {
+      id: 'speech.listen',
+      labelKey: student ? 'editor.speech.voice.readBlock' : 'editor.speech.voice.listen',
+      run: () => {
+        speak(
+          student ? utterancesOfSegments(block.segments) : [{ text: say, rate: 1, pauseBefore: 0 }],
+          view.dom.getAttribute('lang'),
+          () => undefined,
+        );
+      },
+    },
+  ];
 }
 
 export function createSpeechMarginPlugin(env: {

@@ -129,6 +129,23 @@ describe(`Shift+F10 › glossary (${CAT})`, () => {
     expect(await xsdErrors(xml)).toEqual([]);
   });
 
+  it('one Ctrl+Z takes the entry and its links back together (CAT-01: never a link without a catalog)', () => {
+    const t = setup();
+    t.view(<Dialogs />);
+    t.select(5, 18);
+    t.menu('a11y.glossary');
+    change(t, 'catalog.glossary.definition', 'How far you go in one hour.');
+    t.press('ok');
+    act(() => {
+      undo(t.editor.view.state, (tr) => {
+        t.editor.view.dispatch(tr);
+      });
+    });
+    expect(t.xml()).not.toContain('qti-catalog');
+    expect(t.xml()).not.toContain('data-catalog-idref');
+    expect(t.xml()).toContain('average speed');
+  });
+
   it('not linking the other places leaves them alone', () => {
     const t = setup();
     t.view(<Dialogs />);
@@ -696,6 +713,9 @@ describe('control ids and texts', () => {
       change(a, 'catalog.alt.support', s);
       collect();
     }
+    change(a, 'catalog.alt.support', 'sign-language');
+    fireEvent.click(a.control('catalog.alt.addFile'));
+    collect();
     a.press('cancel');
     a.select(5, 18);
     a.menu('a11y.translate');
@@ -837,5 +857,70 @@ describe(`the language of the text in every catalog dialog (${CAT})`, () => {
     t.menu('a11y.alternatives');
     change(t, 'catalog.alt.support', 'sign-language');
     expect(document.querySelector('[data-control-id="catalog.alt.contentLang"]')).toBeNull();
+  });
+});
+
+describe(`More files on one card (${CAT})`, () => {
+  it('[info§5.26] writes, shows and removes each file, with its mime-type', async () => {
+    const t = setup();
+    t.view(<Dialogs />);
+    t.select(5, 18);
+    t.menu('a11y.alternatives');
+    change(t, 'catalog.alt.support', 'sign-language');
+    change(t, 'catalog.alt.file', 'media/speed.mp4');
+    fireEvent.click(t.control('catalog.alt.addFile'));
+    change(t, 'catalog.alt.file', 'media/speed.webm', 1);
+    t.press('ok');
+    let xml = t.xml();
+    expect(xml).toContain(
+      '<qti-file-href mime-type="video/mp4">media/speed.mp4</qti-file-href><qti-file-href mime-type="video/webm">media/speed.webm</qti-file-href>',
+    );
+    expect(await xsdErrors(xml)).toEqual([]);
+    t.select(7);
+    t.menu('a11y.alternatives');
+    fireEvent.click(
+      must([...document.querySelectorAll('button')].find((b) => b.textContent.startsWith('Edit'))),
+    );
+    expect(t.control('catalog.alt.file', 1).value).toBe('media/speed.webm');
+    fireEvent.click(t.control('catalog.alt.removeFile'));
+    t.press('ok');
+    xml = t.xml();
+    expect(xml).not.toContain('speed.mp4');
+    expect(xml).toContain('speed.webm');
+  });
+});
+
+describe(`Alternatives for the question text of a custom question (${CAT})`, () => {
+  it('[asi-3.0.1:qti-prompt/@data-catalog-idref | asi-3.0.1:qti-portable-custom-interaction] Shift+F10 on the prompt writes the card and the reference', async () => {
+    const t = setup('Intro.');
+    t.view(<Dialogs />);
+    act(() => {
+      t.editor.run('insert.interaction', {
+        kind: 'pci',
+        module: 'myModule',
+        typeIdentifier: 'urn:example.com:pci:thing',
+      });
+    });
+    let pos = -1;
+    t.editor.view.state.doc.descendants((n, p) => {
+      if (n.type.name === 'interaction') pos = p;
+      return true;
+    });
+    const prompt = must(
+      (t.editor.view.nodeDOM(pos) as HTMLElement).querySelector<HTMLInputElement>(
+        '[data-ix="prompt"]',
+      ),
+    );
+    act(() => {
+      fireEvent.input(prompt, { target: { value: 'Turn the dial.' } });
+    });
+    t.menu('a11y.alternatives', pos, prompt);
+    change(t, 'catalog.alt.support', 'simplified-language-portions');
+    change(t, 'catalog.alt.text', 'Move the wheel.');
+    t.press('ok');
+    const xml = t.xml();
+    expect(xml).toMatch(/<qti-prompt data-catalog-idref="[^"]+">Turn the dial\.<\/qti-prompt>/);
+    expect(xml).toContain('Move the wheel.');
+    expect(await xsdErrors(xml)).toEqual([]);
   });
 });

@@ -1,3 +1,4 @@
+import { inlineKey } from '@qti3-editor/ui';
 import {
   IconChevronRight,
   IconError,
@@ -487,7 +488,7 @@ export function Contents({
       } else patch({ anchor: null });
       focusLine(next.path, onTick && next.kind === 'item' ? 'tick' : 'name');
     };
-    switch (e.key) {
+    switch (inlineKey(e)) {
       case 'ArrowDown':
         e.preventDefault();
         move(at + 1);

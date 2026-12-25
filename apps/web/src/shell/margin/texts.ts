@@ -9,10 +9,10 @@ import { editorT } from '../editorTexts';
 export const MARGIN_VIEW_TEXTS = {
   'marginView.title': 'In the margin',
   // What a to-do note says in plain words (ADR 0013): no template, response or QTI name.
-  'marginView.todo.RPT-01.needs-correct-response': 'Mark the correct answer.',
+  'marginView.todo.RPT-01.needs-correct-response': 'Give the correct answer.',
   'marginView.todo.RPT-01.needs-mapping': 'Give points to the answers.',
   'marginView.todo.RPT-01.needs-point-area-mapping': 'Draw the areas that give points.',
-  'marginView.todo.AUTH-01.no-correct-response': 'Mark the correct answer.',
+  'marginView.todo.AUTH-01.no-correct-response': 'Give the correct answer.',
   'marginView.todo.AUTH-03.too-few-choices': 'Add at least two answers.',
   'marginView.todo.AUTH-08.empty-feedback': 'Write the feedback.',
   'marginView.todo.TEST-08.empty-section': 'Add a question to this section.',

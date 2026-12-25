@@ -54,7 +54,17 @@ function todoMessage(problem: validation.Problem, qti: boolean): string | null {
     : one;
 }
 
-const humanize = (name: string): string => name.replace(/^qti-/, '').replaceAll('-', ' ');
+/** A to-do of the standard scoring that the teacher solves at the question itself (RPT-01). */
+const questionTodo = (problem: validation.Problem): boolean =>
+  problem.ruleId === 'RPT-01' && isTodo(problem);
+
+/** The HTML parts of the page that have a name for the teacher (`page.problem.html.*`). */
+const HTML_PARTS = new Set(['th', 'td', 'tr', 'table', 'caption', 'img', 'p', 'li', 'a']);
+
+const humanize = (name: string): string =>
+  HTML_PARTS.has(name)
+    ? editorT(`page.problem.html.${name}`)
+    : name.replace(/^qti-/, '').replaceAll('-', ' ');
 
 /**
  * The problems of a document, from the validation of the item as it would be saved (ADR 0013), in
@@ -93,11 +103,16 @@ function toProblems(
       // The rule code is in "Why" of the margin, with Show QTI names (woordenlijst rule 3).
       message:
         todoMessage(problem, qti) ?? editorT(problem.messageKey, plainParams(problem.params, qti)),
-      place: last
-        ? editorT('page.problem.place', {
-            element: plainParams({ element: last.name }, qti)['element'] ?? humanize(last.name),
-          })
-        : editorT('page.problem.nowhere'),
+      // A missing key of the scoring is given at the question, not in the rules (W-L6).
+      place: questionTodo(problem)
+        ? editorT('page.problem.inQuestion')
+        : last
+          ? editorT('page.problem.place', {
+              element: HTML_PARTS.has(last.name)
+                ? humanize(last.name)
+                : (plainParams({ element: last.name }, qti)['element'] ?? humanize(last.name)),
+            })
+          : editorT('page.problem.nowhere'),
       pos,
       controlId:
         problem.ruleId === 'ALT-01'

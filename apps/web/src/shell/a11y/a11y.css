@@ -24,6 +24,14 @@
   gap: var(--qe-space-2);
   min-height: var(--qe-h-ctrl);
 }
+/* A box of 18 px with 3 px around it: 24 px of target per box (WCAG 2.5.8). */
+.qe-a11y-check > input[type='radio'],
+.qe-a11y-check > input[type='checkbox'] {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 3px;
+}
 
 .qe-a11y-drow {
   display: grid;
@@ -104,7 +112,7 @@
 .qe-a11y-table td {
   padding: var(--qe-space-1) var(--qe-space-2);
   border-bottom: 1px solid var(--qe-rule);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
 }
 

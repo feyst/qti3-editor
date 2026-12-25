@@ -1,3 +1,4 @@
+import { inlineKey } from '@qti3-editor/ui';
 import { exprFromXml, printFormula, sayExpr, testOutline } from '@qti3-editor/editor';
 import { appTr } from '../scoring/model';
 import { ShellDialog } from '@qti3-editor/ui';
@@ -295,12 +296,12 @@ function OwnRules({ doc }: { doc: Doc }) {
       }
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         handled();
-        intoGroup(e.key === 'ArrowRight');
+        intoGroup(inlineKey(e) === 'ArrowRight');
       }
       return;
     }
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    switch (e.key) {
+    switch (inlineKey(e)) {
       case 'ArrowDown':
         handled();
         go(index + 1);

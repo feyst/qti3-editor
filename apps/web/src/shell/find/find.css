@@ -140,11 +140,11 @@
   min-height: 24px;
   padding: var(--qe-space-1) var(--qe-space-2);
   border: 0;
-  border-left: 3px solid transparent;
+  border-inline-start: 3px solid transparent;
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -153,7 +153,7 @@
 }
 
 .qe-found-hit[aria-current='true'] {
-  border-left-color: var(--qe-accent);
+  border-inline-start-color: var(--qe-accent);
   background: var(--qe-accent-weak);
   color: var(--qe-sel-text);
 }

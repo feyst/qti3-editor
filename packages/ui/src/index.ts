@@ -12,6 +12,8 @@ export {
 export { WelcomeScreen } from './WelcomeScreen';
 
 export * from './keys/keys';
+export { inlineKey, isRtl } from './keys/direction';
+export { DirectionProvider } from './DirectionProvider';
 export * from './keys/keymap';
 export { assertKeymapValid, findViolations, checkBinding, type Violation } from './keys/forbidden';
 export { useShortcuts } from './keys/useShortcuts';

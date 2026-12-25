@@ -1,5 +1,7 @@
 /* Accessibility check dock (ADR 0043). Tokens of ADR 0031; no colour is the only carrier of meaning. */
-.qe-a11y-check {
+/* Not .qe-a11y-check: that is the row of a checkbox in a11y.css (flex), which laid the head of the
+   Problems panel next to its list (web walkthrough W-L3). */
+.qe-check-group {
   border-bottom: 1px solid var(--qe-rule);
 }
 .qe-a11y-check-head {
@@ -24,14 +26,15 @@
   border-bottom: 0;
 }
 .qe-a11y-finding .qe-problem.qe-sev-tip {
-  border-left-color: var(--qe-note);
+  border-inline-start-color: var(--qe-note);
 }
 .qe-a11y-fixes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--qe-space-2);
-  padding: 0 var(--qe-space-3) var(--qe-space-2) calc(var(--qe-space-3) + 3px);
+  padding-block: 0 var(--qe-space-2);
+  padding-inline: calc(var(--qe-space-3) + 3px) var(--qe-space-3);
 }
 .qe-a11y-fixes .qe-btn {
   min-height: max(var(--qe-h-ctrl), 24px);
@@ -53,10 +56,10 @@
 }
 .qe-a11y-export-list {
   margin: var(--qe-space-2) 0 0;
-  padding-left: 1.2em;
+  padding-inline-start: 1.2em;
 }
 @media (forced-colors: active) {
   .qe-a11y-finding .qe-problem.qe-sev-tip {
-    border-left-color: CanvasText;
+    border-inline-start-color: CanvasText;
   }
 }

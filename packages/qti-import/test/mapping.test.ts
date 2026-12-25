@@ -230,7 +230,10 @@ describe('every attribute row', () => {
             (m) => m.attribute === f.attribute && m.level !== 'info',
           );
           if (!said) failures.push(`${row.id} (${v}): not reported`);
-        } else if (out?.attributes[to.attribute] !== (row.valueMap?.[value] ?? value)) {
+        } else if (
+          out?.attributes[to.attribute] !==
+          (row.rule === 'use-extension' ? `ext:${value}` : (row.valueMap?.[value] ?? value))
+        ) {
           const said = r.report.messages.some(
             (m) => m.attribute === f.attribute && m.level !== 'info',
           );

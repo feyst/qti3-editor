@@ -120,6 +120,7 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
                       controlId="test.score.weight"
                       label={tt('score.weightOf', { title })}
                       value={w.weight}
+                      placeholder={tt('score.weightEmpty')}
                       allowEmpty
                       onCommit={(v) =>
                         test.apply(

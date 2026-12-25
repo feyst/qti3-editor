@@ -48,3 +48,4 @@ export {
   convertTestDocument,
   type TestDocumentKind,
 } from './convert-test';
+export { decodeXml } from './source';

@@ -9,6 +9,7 @@ import { cp } from '@qti3-editor/qti-model';
 import { closeHistory } from '@tiptap/pm/history';
 import type { EditorState } from '@tiptap/pm/state';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { CatalogDialog } from '../a11y/CatalogDialog';
 import { useShell, useShellState } from '../context';
 import type { ShellController } from '../controller';
 import { editorT } from '../editorTexts';
@@ -240,6 +241,10 @@ export function SharedTextView({ doc }: { doc: Doc }) {
       </div>
       {dialog?.kind === 'formula' ? <FormulaForm target={target} request={dialog} /> : null}
       {dialog?.kind === 'image' ? <ImageForm target={target} request={dialog} /> : null}
+      {/* Opened from the Accessibility tab (useOpenCatalogDialog). */}
+      {doc.page.dialog?.kind === 'catalog' ? (
+        <CatalogDialog doc={doc} request={doc.page.dialog} />
+      ) : null}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { inlineKey } from '@qti3-editor/ui';
 import { testOutline } from '@qti3-editor/editor';
 import { useViewHandler, type OutlineCommand } from '../viewHandlers';
 import { isElement, type XmlElement } from '@qti3-editor/qti-model';
@@ -334,7 +335,7 @@ export function TestView({ doc }: { doc: Doc }) {
     const index = rows.findIndex((r) => r.key === selectedKey);
     const row = rows[index];
     if (!row) return;
-    const key = e.key;
+    const key = inlineKey(e);
     const handled = () => {
       e.preventDefault();
       e.stopPropagation();
@@ -578,7 +579,8 @@ export function TestView({ doc }: { doc: Doc }) {
 
   const sheetKeys = (e: KeyboardEvent) => {
     const i = SHEETS.indexOf(state.sheet);
-    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    const key = inlineKey(e);
+    const step = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0;
     if (!step) return;
     e.preventDefault();
     const next = SHEETS[(i + step + SHEETS.length) % SHEETS.length] ?? 'outline';

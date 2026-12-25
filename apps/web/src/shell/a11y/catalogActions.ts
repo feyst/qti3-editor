@@ -29,6 +29,8 @@ export interface CatalogHost {
   editor: PageEditor;
   /** The item as Save would write it now. */
   item(): ItemDocument;
+  /** Called before the text gets or loses a reference, by a host that keeps the file itself. */
+  prepare?(): void;
   /** Changes the item outside the page body; `false` when the change was refused. */
   edit(
     change: (item: ItemDocument) => ItemDocument | null,
@@ -73,6 +75,7 @@ export function commitCard(
   const { view } = host.editor;
   const existing = catalogIdrefOf(view.state, target);
   const id = existing ?? uniqueCatalogId(host.item(), targetIdBase(target));
+  host.prepare?.();
   // The links in the text come first and the catalog after them: both are then one step of the
   // page, and one Ctrl+Z takes the entry and its links back together.
   view.dispatch(closeHistory(view.state.tr));
@@ -101,6 +104,7 @@ export function dropCard(
 ): { ok: boolean; catalogGone: boolean } {
   const idref = catalogIdrefOf(host.editor.view.state, target);
   if (!idref) return { ok: false, catalogGone: false };
+  host.prepare?.();
   // The links go first and the catalog after them: one step of the page (see `commitCard`).
   const current = host.item();
   const gone = removeCard(current, idref, support);

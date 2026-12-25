@@ -95,7 +95,10 @@ export function ExportBlockedDialog() {
             {packageEntries.map((e, i) => (
               <li key={`${e.text}|${String(i)}`}>
                 {e.todo ? todoLabel : null}
-                {e.text} <span className="qe-prop-hint">{e.place}</span>
+                {e.text}{' '}
+                <span className="qe-prop-hint">
+                  {editorT('page.a11y.export.where', { place: e.place })}
+                </span>
               </li>
             ))}
           </ul>
@@ -107,7 +110,10 @@ export function ExportBlockedDialog() {
               {g.list.map((p) => (
                 <li key={p.id}>
                   {p.todo ? todoLabel : null}
-                  {p.message} <span className="qe-prop-hint">{p.place}</span>
+                  {p.message}{' '}
+                  <span className="qe-prop-hint">
+                    {editorT('page.a11y.export.where', { place: p.place })}
+                  </span>
                 </li>
               ))}
             </ul>

@@ -32,6 +32,7 @@ import {
   type ImportMessage,
   type ImportReport,
 } from './report';
+import { withoutApipProfile } from './source';
 
 const NS_CP_2 = 'http://www.imsglobal.org/xsd/imscp_v1p1';
 const NS_QTIM_21 = 'http://www.imsglobal.org/xsd/imsqti_metadata_v2p1';
@@ -66,8 +67,15 @@ const ROLE_OF_PREFIX: Readonly<Record<string, ResourceRole>> = {
   imsqti_usagedata: 'usagedata',
 };
 
+/** The resource types of the APIP profile and the older name of a test, as the QTI 2.x ones. */
+const plainType = (type: string): string =>
+  type
+    .replace(/^imsqti_apip/, 'imsqti_')
+    .replace(/^imsqti_assessment_/, 'imsqti_test_')
+    .replace(/^associatedcontent\/apip_xmlv1p0\//, 'associatedcontent/');
+
 export function roleOf(type: string): ResourceRole {
-  const m = /^(imsqti_[a-z]+)_xmlv2p[12]$/.exec(type);
+  const m = /^(imsqti_[a-z]+)_xmlv2p[12]$/.exec(plainType(type));
   if (m?.[1]) return ROLE_OF_PREFIX[m[1]] ?? 'other';
   return type === 'webcontent' ? 'webcontent' : 'other';
 }
@@ -75,7 +83,8 @@ export function roleOf(type: string): ResourceRole {
 /** The 3.0 resource type of a 2.x one; `null` when 3.0 has none; the type itself when it is not a 2.x QTI type. */
 export function convertResourceType(type: string): string | null {
   if (NO_RESOURCE_TYPE.includes(type)) return 'qtiusagedata/xml';
-  return RESOURCE_TYPES[type] ?? type;
+  const plain = plainType(type);
+  return RESOURCE_TYPES[plain] ?? plain;
 }
 
 /** A resource of the 2.x manifest, as the package conversion needs it. */
@@ -171,7 +180,7 @@ function resourcesOf(root: XmlElement): ManifestResource[] {
 export function readManifest2(input: string): ManifestRead | null {
   let doc: XmlDocument;
   try {
-    doc = parseXml(input);
+    doc = parseXml(withoutApipProfile(input));
   } catch {
     return null;
   }
@@ -218,7 +227,7 @@ export function convertManifest(input: string, options: ManifestOptions = {}): M
   };
   let doc: XmlDocument;
   try {
-    doc = parseXml(input, { positions });
+    doc = parseXml(withoutApipProfile(input), { positions });
   } catch (e) {
     return fail('import.not-xml', `The manifest is not well-formed XML: ${(e as Error).message}`);
   }
@@ -273,6 +282,21 @@ export function convertManifest(input: string, options: ManifestOptions = {}): M
         '/manifest',
         { attribute: name, was: value },
       );
+  }
+  if (out.attributes['identifier'] === undefined) {
+    // The manifest needs one (cp 3.0.1); it is an xs:ID, so it differs from those of the resources.
+    const used = new Set(resources.map((r) => r.identifier));
+    let id = 'qti3-manifest';
+    for (let n = 2; used.has(id); n += 1) id = `qti3-manifest-${String(n)}`;
+    out.attributes['identifier'] = id;
+    say(
+      'info',
+      'import.manifest-fixed',
+      `The manifest had no identifier; "${id}" is written.`,
+      root,
+      '/manifest',
+      { attribute: 'identifier' },
+    );
   }
   out.attributes['xsi:schemaLocation'] = `${cp.CP_NAMESPACE} ${cp.CP_301_SCHEMA_LOCATION}`;
 
@@ -565,7 +589,7 @@ function resourceMetadata(
     for (const c of kids(md)) {
       const p = `${path}/metadata/${c.name}`;
       if (c.ns === ctx.qtimNs || c.ns === NS_QTIM_21 || c.ns === NS_QTIM_22) {
-        if (c.name === 'qtiMetadata' && !qti) qti = moveNamespace(c);
+        if (c.name === 'qtiMetadata' && !qti) qti = moveNamespace(knownInteractions(c, p, ctx.say));
         else
           ctx.say(
             'warning',
@@ -589,6 +613,54 @@ function resourceMetadata(
     }
   const children = [qti, csm, lom].filter((c): c is XmlElement => c !== undefined);
   return children.length === 0 ? undefined : cpEl('metadata', {}, children);
+}
+
+/** The values of `interactionType` in the QTI 3.0 metadata XSD (imsqti_metadatav3p0). */
+const INTERACTION_TYPES: ReadonlySet<string> = new Set(
+  [
+    'associate',
+    'choice',
+    'custom',
+    'drawing',
+    'endAttempt',
+    'extendedText',
+    'gapMatch',
+    'graphicAssociate',
+    'graphicGapMatch',
+    'graphicOrder',
+    'hotspot',
+    'hottext',
+    'inlineChoice',
+    'match',
+    'media',
+    'order',
+    'portableCustom',
+    'positionObject',
+    'selectPoint',
+    'slider',
+    'textEntry',
+    'upload',
+  ].map((n) => `${n}Interaction`),
+);
+
+/** The metadata without an interaction type that QTI 3.0 does not have, which is said. */
+function knownInteractions(el: XmlElement, path: string, say: Say): XmlElement {
+  return {
+    ...el,
+    children: el.children.filter((c) => {
+      if (c.kind !== 'element' || c.name !== 'interactionType') return true;
+      if (INTERACTION_TYPES.has(textOf(c))) return true;
+      say(
+        'warning',
+        'import.manifest-dropped',
+        `The interaction type "${textOf(c)}" does not exist in QTI 3.0 and is left out.`,
+        c,
+        path,
+        { was: textOf(c) },
+      );
+      return false;
+    }),
+  };
 }
 
 /** An element of the 2.x QTI metadata and what is in it, in the 3.0 namespace (names and values stay). */

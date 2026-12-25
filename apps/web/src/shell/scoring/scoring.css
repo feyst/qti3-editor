@@ -307,3 +307,23 @@
   margin-top: var(--qe-space-1);
   text-align: start;
 }
+
+/* A table wider than the window (200 % zoom): it scrolls sideways on its own, a line above it says
+   so, and the side with more is shaded; the shade goes as the end is reached (walkthrough zicht
+   2026-12-23 K1). The cells have no background of their own, so the shade shows through. */
+.qe-sidescroll-hint {
+  margin: 0 0 var(--qe-space-2);
+  color: var(--qe-text-muted);
+}
+.qe-sc-table[data-wider] {
+  display: block;
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--qe-surface) 30%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--qe-surface) 30%, transparent) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--qe-rule-strong), transparent) left / 0.75rem 100%
+      no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--qe-rule-strong), transparent) right / 0.75rem
+      100% no-repeat scroll;
+  background-color: var(--qe-surface);
+}

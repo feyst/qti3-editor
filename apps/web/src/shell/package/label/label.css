@@ -152,7 +152,8 @@
 }
 .qe-label-kept {
   margin: 0;
-  padding: 0 0 0 1.4rem;
+  padding-block: 0;
+  padding-inline: 1.4rem 0;
   color: var(--qe-text-muted);
 }
 .qe-label-kept li {

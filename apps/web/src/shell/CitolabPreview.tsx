@@ -475,7 +475,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
         <ReadAloudButton doc={doc} />
       </div>
       <div className="qe-try">
-        <article className="qe-page qe-page-preview">
+        <article className="qe-page qe-page-preview" dir="ltr">
           <p className="qe-sitting-sentence" data-sitting-sentence>
             {sentence(scenario, adaptive, outside)}{' '}
             <button

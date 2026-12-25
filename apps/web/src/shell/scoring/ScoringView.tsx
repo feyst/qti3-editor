@@ -1,3 +1,4 @@
+import { inlineKey } from '@qti3-editor/ui';
 import { APP_LANGUAGES, loadLanguage } from '../../i18n';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { PointsTab } from './PointsTab';
@@ -93,10 +94,11 @@ export function ScoringView({ doc }: { doc: Doc }) {
         focusSoon(() => document.querySelector<HTMLElement>(`[data-scoring-tab="${next}"]`));
       }
     };
-    if (e.key === 'ArrowRight') {
+    const key = inlineKey(e);
+    if (key === 'ArrowRight') {
       e.preventDefault();
       go(i + 1);
-    } else if (e.key === 'ArrowLeft') {
+    } else if (key === 'ArrowLeft') {
       e.preventDefault();
       go(i - 1);
     }

@@ -61,7 +61,12 @@ export function propertyHits(t: TFunction, place: SearchPlace): Omit<SearchHit, 
           : info.where === 'test'
             ? tt('outline')
             : t(info.where === 'item' ? 'props.tabs.item' : 'props.tabs.properties'),
-      qtiNames: [qtiName(id), ...paths, ...(SYNONYMS[id] ?? [])],
+      // Outside a test a setting of the test is found by its own words only: "Replace" in an item
+      // must not offer "with-replacement" (web walkthrough 2026-12-25, W-L5).
+      qtiNames:
+        info.where === 'test' && view !== 'test'
+          ? [...(SYNONYMS[id] ?? [])]
+          : [qtiName(id), ...paths, ...(SYNONYMS[id] ?? [])],
       disabled: !available,
       ...(bias !== 0 ? { bias } : {}),
       elsewhere: otherKind || (info.where === 'test' && view !== 'test'),

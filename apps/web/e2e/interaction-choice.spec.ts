@@ -34,7 +34,7 @@ test('multiple choice: the prompt has the focus; Enter walks the answers; Mark c
     await expect(page.locator('.qe-ix-prompt')).toBeFocused();
     await page.keyboard.type('Which pigment makes leaves green?');
     // The to-do about the correct answer is there until an answer is marked.
-    await expect(page.getByText('Mark the correct answer.')).toBeVisible();
+    await expect(page.getByText('Give the correct answer.')).toBeVisible();
     await press(page, 'Enter');
     await page.keyboard.type('Xanthophyll');
     await press(page, 'Enter');
@@ -49,7 +49,7 @@ test('multiple choice: the prompt has the focus; Enter walks the answers; Mark c
     const mark = page.getByRole('button', { name: 'Mark correct, answer B' });
     await expect(mark).toHaveAttribute('aria-pressed', 'true');
     expect((await active(page)).tag).toBe('INPUT');
-    await expect(page.getByText('Mark the correct answer.')).toHaveCount(0);
+    await expect(page.getByText('Give the correct answer.')).toHaveCount(0);
     await expect(page.getByRole('status').filter({ hasText: 'is correct' }).first()).toContainText(
       '“Chlorophyll” is correct. 1 correct.',
     );

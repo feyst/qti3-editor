@@ -145,6 +145,16 @@ export function applyParts(item: ItemDocument, hunks: readonly PartsHunk[]): Ite
 }
 
 /**
+ * Makes `tr` one undo step with the change of the text made just before it (after
+ * `closeHistory`). The history joins steps that touch the same place of the document, and an
+ * {@link ItemPartsStep} touches none: without this, Ctrl+Z takes back the catalog and leaves the
+ * reference to it in the text. Equal `composition` marks are what the history also joins; -1 is
+ * the mark it holds right after `closeHistory`.
+ */
+export const withTheText = <T extends { setMeta(key: string, value: unknown): T }>(tr: T): T =>
+  tr.setMeta('composition', -1);
+
+/**
  * A change of the item outside its body that travels in a page transaction next to the change of
  * the body (a fix from the margin, a solution from a note): Ctrl+Z takes the text and the
  * declarations and rules back in one step, Ctrl+Y brings them back. A patch, not a snapshot: only

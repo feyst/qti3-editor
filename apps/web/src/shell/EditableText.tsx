@@ -1,3 +1,4 @@
+import { inlineKey } from '@qti3-editor/ui';
 import { useLayoutEffect, useRef, type FocusEvent } from 'react';
 
 /**
@@ -58,8 +59,9 @@ export function EditableText({
         before.selectNodeContents(el);
         before.setEnd(selection.anchorNode ?? el, selection.anchorOffset);
         const offset = before.toString().length;
-        const forward = e.key === 'ArrowDown' || (e.key === 'ArrowRight' && offset >= text.length);
-        const backward = e.key === 'ArrowUp' || (e.key === 'ArrowLeft' && offset === 0);
+        const key = inlineKey(e);
+        const forward = key === 'ArrowDown' || (key === 'ArrowRight' && offset >= text.length);
+        const backward = key === 'ArrowUp' || (key === 'ArrowLeft' && offset === 0);
         if (!forward && !backward) return;
         const fields = [
           ...(el.closest('#qe-doc-panel')?.querySelectorAll<HTMLElement>('[data-field-id]') ?? []),

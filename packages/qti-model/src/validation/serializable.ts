@@ -77,7 +77,21 @@ function childTypeName(parentType: string | undefined, childName: string): strin
 
 type Issue = { el: XmlElement; variant: string; params: MessageParams; attribute?: string };
 
-function checkAttributeValue(info: AttributeInfo, value: string): string | undefined {
+/** The vocabulary of `use` and its extensions (`UseExtensionStringDType`), a union in the XSD. */
+const USE = /^(instructions|scoring|navigation|ext:[a-zA-Z0-9_.-]+)$/;
+
+/** The value against the XSD patterns, where they can be read as JavaScript; others pass. */
+function matchesPattern(patterns: readonly string[], value: string): boolean {
+  return patterns.some((p) => {
+    try {
+      return new RegExp(`^(?:${p})$`, 'u').test(value);
+    } catch {
+      return true;
+    }
+  });
+}
+
+function checkAttributeValue(name: string, info: AttributeInfo, value: string): string | undefined {
   const v = value.trim();
   switch (info.kind) {
     case 'enum':
@@ -92,7 +106,13 @@ function checkAttributeValue(info: AttributeInfo, value: string): string | undef
         : 'invalid-number';
     case 'identifier':
       return NCNAME.test(v) ? undefined : 'invalid-identifier';
+    case 'uri':
+      // RFC 3986: one fragment at most.
+      return v.indexOf('#') === v.lastIndexOf('#') ? undefined : 'invalid-uri';
+    case 'union':
+      return name === 'use' && !USE.test(v) ? 'invalid-enum-value' : undefined;
     default:
+      if (info.pattern && !matchesPattern(info.pattern, v)) return 'invalid-pattern';
       if (info.integrity === 'idrefs')
         return v.split(/\s+/).every((t) => NCNAME.test(t)) ? undefined : 'invalid-identifier';
       return undefined;
@@ -230,7 +250,7 @@ function walk(el: XmlElement, typeName: string | undefined, issues: Issue[]): vo
       }
       continue;
     }
-    const problem = checkAttributeValue(info, v);
+    const problem = checkAttributeValue(name, info, v);
     if (problem)
       issues.push({ el, variant: problem, params: { attribute: name, value: v }, attribute: name });
     if (info.fixed !== undefined && v.trim() !== info.fixed) {
@@ -262,7 +282,11 @@ function walk(el: XmlElement, typeName: string | undefined, issues: Issue[]): vo
   }
   const elementOnly = !t.mixed && !t.text;
   if (elementOnly) {
-    const stray = el.children.find((c) => c.kind === 'text' && c.value.trim() !== '');
+    // An element with no content at all admits not even white space.
+    const empty = t.content === undefined;
+    const stray = el.children.find(
+      (c) => c.kind === 'text' && (empty ? c.value !== '' : c.value.trim() !== ''),
+    );
     if (stray) issues.push({ el, variant: 'unexpected-text', params: { element: el.name } });
   }
   if (t.text) {
@@ -383,6 +407,8 @@ export const XSD_MESSAGE_VARIANTS = [
   'invalid-number',
   'invalid-identifier',
   'invalid-fixed-value',
+  'invalid-pattern',
+  'invalid-uri',
   'unknown-attribute',
   'unexpected-text',
   'unexpected-child',

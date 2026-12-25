@@ -1,3 +1,4 @@
+import { inlineKey, isRtl } from '../keys/direction';
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 
 /**
@@ -18,7 +19,10 @@ export function Splitter({
   value: number;
   min: number;
   max: number;
-  /** Which side of the splitter the panel is on: `left` panels grow to the right. */
+  /**
+   * Which side of the splitter the panel is on: `left` panels grow to the right. From right to left
+   * the two sides are mirrored: `left` is then the panel at the start, on the right.
+   */
   side: 'left' | 'right';
   onChange: (value: number) => void;
 }) {
@@ -28,8 +32,9 @@ export function Splitter({
 
   const onKeyDown = (event: KeyboardEvent) => {
     const step = event.shiftKey ? 64 : 16;
-    if (event.key === 'ArrowRight') onChange(clamp(value + grow * step));
-    else if (event.key === 'ArrowLeft') onChange(clamp(value - grow * step));
+    const key = inlineKey(event);
+    if (key === 'ArrowRight') onChange(clamp(value + grow * step));
+    else if (key === 'ArrowLeft') onChange(clamp(value - grow * step));
     else if (event.key === 'Home') onChange(min);
     else if (event.key === 'End') onChange(max);
     else return;
@@ -40,7 +45,9 @@ export function Splitter({
     drag.current = { x: event.clientX, start: value };
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (drag.current) onChange(clamp(drag.current.start + grow * (event.clientX - drag.current.x)));
+    if (!drag.current) return;
+    const moved = (event.clientX - drag.current.x) * (isRtl(event.currentTarget) ? -1 : 1);
+    onChange(clamp(drag.current.start + grow * moved));
   };
   return (
     <div

@@ -252,7 +252,7 @@ export function AccessibilityCheck({
   return (
     <>
       {findings.length > 0 || others.length > 0 ? (
-        <section ref={root} className="qe-a11y-check" aria-labelledby={headId} data-a11y-check>
+        <section ref={root} className="qe-check-group" aria-labelledby={headId} data-a11y-check>
           <h3 id={headId} className="qe-a11y-check-head">
             {/* A scoring error is no accessibility problem: the head says what the list holds. */}
             {editorT(others.length === 0 ? 'page.a11y.check.title' : 'page.a11y.check.titleAll')}
@@ -366,7 +366,7 @@ export function AccessibilityCheck({
       ) : null}
       {imported.length > 0 ? (
         <section
-          className="qe-a11y-check"
+          className="qe-check-group"
           aria-labelledby={`${headId}-import`}
           data-import-problems
         >

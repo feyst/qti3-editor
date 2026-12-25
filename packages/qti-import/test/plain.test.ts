@@ -25,6 +25,7 @@ const CODES: Record<ImportCode, true> = {
   'import.unsupported-root': true,
   'import.default-written': true,
   'import.base-type-changed': true,
+  'import.identifier-renamed': true,
   'import.required-attribute-written': true,
   'import.content-wrapped': true,
   'import.attribute-renamed': true,
@@ -55,6 +56,7 @@ const CODES: Record<ImportCode, true> = {
   'import.dependency-dropped': true,
   'import.usagedata': true,
   'import.cat-file-kept': true,
+  'import.unlisted-converted': true,
 };
 
 /** A QTI name: an element in angle brackets, qti-..., an attribute in camelCase, an identifier in capitals (QTI itself is the name of the standard, not a name inside it). */
