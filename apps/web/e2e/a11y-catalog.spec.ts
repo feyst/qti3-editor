@@ -89,23 +89,17 @@ async function addGlossary(page: Page): Promise<void> {
   await expect(dialog).toBeHidden();
 }
 
-// The XML these dialogs write is tested in packages/editor/test/a11y.
+// The XML these dialogs write, and its undo, is tested in packages/editor/test/a11y.
 test('Shift+F10 on words: glossary, then focus is back in the page and the XML has one catalog', async ({
   page,
 }) => {
   await itemWithWords(page);
-  await test.step('glossary from the words, undo and redo', async () => {
+  await test.step('glossary from the words', async () => {
     await addGlossary(page);
     await expectFocusNotBody(page, 'glossary dialog closed');
     const xml = await xmlView(page);
     expect(xml).toContain('<qti-catalog id="glossary-average-speed">');
     expect(xml.match(/data-catalog-idref="glossary-average-speed"/g)).toHaveLength(2);
-    await sheet(page).focus();
-    await press(page, 'Control+z');
-    expect(await xmlView(page)).not.toContain('<qti-catalog id="glossary-average-speed">');
-    await sheet(page).focus();
-    await press(page, 'Control+y');
-    expect(await xmlView(page)).toContain('<qti-catalog id="glossary-average-speed">');
   });
   await test.step('axe on the translate and alternative dialogs', async () => {
     await selectText(page, 'average speed');

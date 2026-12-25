@@ -347,7 +347,7 @@ export const selectPointSpec: GraphicSpec = {
     const picture = model.image.alt.trim()
       ? t('editor.graphic.pictureOf', { alt: altInSentence(model.image.alt) })
       : t('editor.graphic.pictureNoAlt');
-    return t('editor.graphic.selectPoint.summary', {
+    return t('editor.graphic.selectPoint.pointSummary', {
       picture,
       areas: model.rows.filter((r) => r.placed).length,
       points: key.length,

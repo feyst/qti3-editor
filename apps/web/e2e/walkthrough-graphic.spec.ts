@@ -2,7 +2,8 @@
 // docs/team/walkthrough-graphic-2026-12-24.md), and the only e2e for them: each of the six kinds
 // built with a picture of its own chosen as a file, the areas drawn by mouse and by keyboard, the
 // correct answer set, played once in Try it on the page and once in the Citolab column, where the
-// margin compares the editor's engine with the player. Two kinds per test. What is XML, scoring,
+// margin compares the editor's engine with the player. Two kinds per test (Try it of a gap match and an
+// associate is in packages/editor/test/graphic/tryPicture.test.ts). What is XML, scoring,
 // XSD validity, points or a Properties field is tested in vitest (packages/editor/test/graphic/*,
 // packages/editor/test/areaPoints.test.ts, apps/web/src/shell/interactionProps/graphic*.test.tsx).
 import { deflateSync } from 'node:zlib';
@@ -214,7 +215,7 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
         await penRect(page, 8, 4);
         await expectFocusNotBody(page, 'after drawing');
         await expect(name(page, 1)).toBeFocused();
-        await expect(page.locator('[data-announcer]')).toContainText('added as area 2');
+        await expect(page.locator('[data-announcer]')).toContainText('Area 2 added');
         await page.keyboard.type('Roots');
         // Ctrl+Enter on the name marks the area correct; the focus stays in the name.
         await press(page, 'Control+Enter');
@@ -332,8 +333,6 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
     });
 
     await test.step('graphic gap match: Try it and Citolab', async () => {
-      await tryOnPage(page, 1);
-
       await inPlayer(page);
       await shot(page, 'gap-3-player');
       const spots = host(page).locator('qti-associable-hotspot');
@@ -383,8 +382,6 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
     });
 
     await test.step('graphic associate: Try it and Citolab', async () => {
-      await tryOnPage(page, 1);
-
       await inPlayer(page);
       const kind = 'qti-graphic-associate-interaction';
       // Citolab puts an associable hotspot at its first two coords (concept C9): a click on the

@@ -4,7 +4,7 @@ import { i18n } from '../../i18n';
 import { editorT } from '../editorTexts';
 import type { Problem } from '../problems';
 import type { ImportedPackage } from './state';
-import { ir } from './texts';
+import { ir, plainUiKey } from './texts';
 
 /** "Changed" is what was converted with a rule; the rest needs a look (ADR 0063, section 5). */
 export interface Counts {
@@ -102,12 +102,7 @@ export function plainOf(m: ImportMessage): string {
   if (parts === undefined) return m.text;
   const what = word(parts.what);
   const place = word(parts.place);
-  return editorT(`importPlain.${parts.key}`, {
-    what,
-    What: cap(what),
-    place,
-    Place: cap(place),
-  });
+  return editorT(plainUiKey(parts.key), { What: cap(what), Place: cap(place) });
 }
 
 /** The sentence, with the precise one after it when View > Show QTI names is on. */

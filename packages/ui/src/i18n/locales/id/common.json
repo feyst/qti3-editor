@@ -212,7 +212,10 @@
         "ruler": "Penggaris",
         "protractor": "Busur derajat",
         "other": "Alat lain…"
-      }
+      },
+      "horizontalLine": "Garis horizontal",
+      "lineBreak": "Pemisah baris",
+      "figure": "Figur dengan keterangan"
     },
     "format": {
       "title": "Format",
@@ -228,7 +231,11 @@
         "bulleted": "Daftar berpoin",
         "numbered": "Daftar bernomor",
         "indent": "Turunkan butir satu tingkat",
-        "outdent": "Naikkan butir satu tingkat"
+        "outdent": "Naikkan butir satu tingkat",
+        "quote": "Kutipan",
+        "code": "Kode",
+        "definitionList": "Daftar definisi",
+        "address": "Alamat"
       },
       "language": "Bahasa pilihan…",
       "classes": "Kelas gaya…",
@@ -261,7 +268,8 @@
           "big": "Teks lebih besar",
           "tt": "Teks mesin tik",
           "acronym": "Akronim"
-        }
+        },
+        "code": "Kode komputer"
       },
       "makeGap": "Jadikan rumpang",
       "makeDropdown": "Jadikan daftar turun bawah",
@@ -285,7 +293,8 @@
         "mergeBelow": "Gabungkan sel dengan sel di bawahnya",
         "split": "Pisahkan sel",
         "headerColumn": "Kolom header aktif atau nonaktif",
-        "delete": "Hapus tabel"
+        "delete": "Hapus tabel",
+        "footerRow": "Baris footer aktif atau nonaktif"
       }
     },
     "item": {
@@ -453,7 +462,8 @@
       "test": "Tes",
       "sharedText": "Teks bersama",
       "package": "Paket",
-      "accessibility": "Aksesibilitas"
+      "accessibility": "Aksesibilitas",
+      "includedFile": "File yang disertakan"
     },
     "nothing": "Tidak ada yang dipilih.",
     "itemProperties": "Properti item",
@@ -566,7 +576,8 @@
       "scoring": "Penilaian",
       "preview": "Pratinjau"
     },
-    "pageZoom": "Zoom halaman {{percent}}%"
+    "pageZoom": "Zoom halaman {{percent}}%",
+    "positionFile": "File yang disertakan"
   },
   "dialog": {
     "save": {

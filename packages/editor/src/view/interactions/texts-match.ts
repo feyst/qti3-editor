@@ -1,12 +1,15 @@
 /** English source texts of Match and Associate (i18n keys `editor.interaction.match.*` and `.associate.*`). */
 export const MATCH_TEXTS = {
-  'editor.interaction.match.summary_one':
-    '{{count}} correct pair · students can make up to {{max}} (one per row)',
-  'editor.interaction.match.summary':
-    '{{count}} correct pairs · students can make up to {{max}} (one per row)',
-  'editor.interaction.match.summaryFree_one':
-    '{{count}} correct pair · students make {{max}} in all',
-  'editor.interaction.match.summaryFree': '{{count}} correct pairs · students make {{max}} in all',
+  'editor.interaction.match.pairSummary_one':
+    '{{count}} correct pair · pairs per student: up to {{max}} (one per row)',
+  'editor.interaction.match.pairSummary':
+    '{{count}} correct pairs · pairs per student: up to {{max}} (one per row)',
+
+  'editor.interaction.match.pairSummaryFree_one':
+    '{{count}} correct pair · pairs per student: no limit',
+  'editor.interaction.match.pairSummaryFree':
+    '{{count}} correct pairs · pairs per student: no limit',
+
   'editor.interaction.match.leftHeading': 'Left options (students start here)',
   'editor.interaction.match.rightHeading': 'Right options',
   'editor.interaction.match.leftName': 'left option {{n}}',
@@ -23,12 +26,19 @@ export const MATCH_TEXTS = {
   'editor.interaction.match.pairRemoved_one':
     'Pair deleted: {{row}} matches {{col}}. {{count}} pair.',
   'editor.interaction.match.pairRemoved': 'Pair deleted: {{row}} matches {{col}}. {{count}} pairs.',
-  'editor.interaction.match.newLeft': 'New left option {{n}}. Pairs allowed: {{max}}.',
+  'editor.interaction.match.newLeftLimit': 'New left option {{n}}. Pairs allowed: {{max}}.',
+  'editor.interaction.match.newLeftFree': 'New left option {{n}}. Pairs allowed: no limit.',
+
   'editor.interaction.match.newRight': 'New right option {{letter}}.',
-  'editor.interaction.associate.summary_one':
-    '{{count}} correct pair · students can make up to {{max}}',
-  'editor.interaction.associate.summary':
-    '{{count}} correct pairs · students can make up to {{max}}',
+  'editor.interaction.associate.pairSummary_one':
+    '{{count}} correct pair · pairs per student: up to {{max}}',
+  'editor.interaction.associate.pairSummary':
+    '{{count}} correct pairs · pairs per student: up to {{max}}',
+  'editor.interaction.associate.pairSummaryFree_one':
+    '{{count}} correct pair · pairs per student: no limit',
+  'editor.interaction.associate.pairSummaryFree':
+    '{{count}} correct pairs · pairs per student: no limit',
+
   'editor.interaction.associate.heading': 'Options',
   'editor.interaction.associate.itemName': 'option {{n}}',
   'editor.interaction.associate.itemLabel': 'Option {{n}}',
@@ -53,6 +63,6 @@ export const MATCH_TEXTS = {
   'editor.interaction.grid.firstRow': 'First row.',
   'editor.interaction.grid.lastColumn': 'Last column.',
   'editor.interaction.grid.firstColumn': 'First column.',
-  'editor.interaction.pairs.any': 'any number of',
+
   'editor.interaction.itemPlaceholder': 'Item',
 } as const;

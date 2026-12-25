@@ -257,7 +257,7 @@ function AlternativeDialog({
       return;
     }
     finish(
-      editorT(card ? 'a11y.catalog.alt.saved' : 'a11y.catalog.alt.added', {
+      editorT(card ? 'a11y.catalog.alt.savedEntry' : 'a11y.catalog.alt.addedEntry', {
         kind: kindName(resolved),
         name,
       }),
@@ -269,7 +269,7 @@ function AlternativeDialog({
     const r = dropCard(host, target, card.support);
     if (!r.ok) return;
     finish(
-      editorT(r.catalogGone ? 'a11y.catalog.alt.removedAll' : 'a11y.catalog.alt.removed', {
+      editorT(r.catalogGone ? 'a11y.catalog.alt.deletedLast' : 'a11y.catalog.alt.deletedEntry', {
         kind: kindName(card.support),
         name,
       }),
@@ -310,7 +310,7 @@ function AlternativeDialog({
   return (
     <ShellDialog
       isOpen
-      title={editorT('a11y.catalog.alt.title', { name })}
+      title={editorT('a11y.catalog.alt.heading', { name })}
       os={env.os}
       buttons={buttons}
       onClose={() => {
@@ -340,7 +340,7 @@ function AlternativeDialog({
                       edit(s);
                     }}
                   >
-                    {editorT('a11y.catalog.alt.edit', { kind: kindName(s) })}
+                    {editorT('a11y.catalog.alt.editKind', { kind: kindName(s) })}
                   </button>
                 </li>
               ))}

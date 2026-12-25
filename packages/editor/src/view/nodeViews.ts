@@ -499,7 +499,7 @@ const printedName = (node: PMNode): string =>
 function printedLabel(t: Translate, node: PMNode, shownText: string | null = null): string {
   const name = printedName(node);
   if (name && shownText !== null)
-    return t('editor.page.object.printedVariableShown', { name, value: shownText });
+    return t('editor.page.object.printedVariableDraw', { name, value: shownText });
   return name
     ? t('editor.page.object.printedVariableOf', { name })
     : t('editor.page.object.printedVariable');

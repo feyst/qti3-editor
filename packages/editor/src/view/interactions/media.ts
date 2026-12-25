@@ -410,12 +410,12 @@ const playsText = (t: Translate, xml: XmlElement): string => {
 };
 
 function facts(t: Translate, xml: XmlElement, state: Readonly<Record<string, unknown>>): string {
-  return t('editor.ix.media.facts', {
+  return t('editor.ix.media.factList', {
     shown: t(`editor.ix.media.shown.${shownAs(xml)}`),
     files: Math.max(1, sourcesOf(xml).length),
     tracks: tracksOf(xml).length,
     plays: playsText(t, xml),
-    scoring: t(`editor.ix.scoring.${scoringOf(xml, state)}`),
+    scoring: t(`editor.ix.scoring.is.${scoringOf(xml, state)}`),
   });
 }
 

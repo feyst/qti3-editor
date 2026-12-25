@@ -329,8 +329,8 @@ function insertCommand(
       env.callbacks.announce(
         env.t(
           made.afterTextControl
-            ? 'editor.page.cmd.questionInsertedWithAnswers'
-            : 'editor.page.cmd.questionInserted',
+            ? 'editor.page.cmd.questionAddedWithAnswers'
+            : 'editor.page.cmd.questionAdded',
           { kind: interactionName(env.t, xml) },
         ),
       );
@@ -812,7 +812,7 @@ function blockCommand(view: EditorView, id: PageCommandId, env: CommandEnv): voi
       }
       const label = blockLabel(node);
       env.callbacks.announce(
-        env.t('editor.page.cmd.deleted', { label: env.t(label.key, label.params) }),
+        env.t('editor.page.cmd.removed', { label: env.t(label.key, label.params) }),
       );
       return;
     }

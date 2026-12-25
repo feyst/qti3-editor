@@ -284,9 +284,7 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                               : {}),
                           },
                           `scoring-points-how-${q.id}`,
-                          editorT('editor.ix.scoring.chosen', {
-                            how: editorT(`editor.ix.scoring.${next}`),
-                          }),
+                          editorT(`editor.ix.scoring.chosen.${next}`),
                         );
                       }}
                     >

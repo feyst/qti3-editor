@@ -212,7 +212,10 @@
         "ruler": "Cetvel",
         "protractor": "İletki",
         "other": "Başka araç…"
-      }
+      },
+      "horizontalLine": "Yatay çizgi",
+      "lineBreak": "Satır sonu",
+      "figure": "Başlık yazısı olan şekil"
     },
     "format": {
       "title": "Biçim",
@@ -228,7 +231,11 @@
         "bulleted": "Madde işaretli liste",
         "numbered": "Numaralı liste",
         "indent": "Liste öğesini bir düzey içeri al",
-        "outdent": "Liste öğesini bir düzey dışarı al"
+        "outdent": "Liste öğesini bir düzey dışarı al",
+        "quote": "Alıntı",
+        "code": "Kod",
+        "definitionList": "Tanım listesi",
+        "address": "Adres"
       },
       "language": "Seçimin dili…",
       "classes": "Stil sınıfları…",
@@ -261,7 +268,8 @@
           "big": "Daha büyük metin",
           "tt": "Daktilo metni",
           "acronym": "Baş harf kısaltması"
-        }
+        },
+        "code": "Bilgisayar kodu"
       },
       "makeGap": "Boşluk yap",
       "makeDropdown": "Açılır liste yap",
@@ -285,7 +293,8 @@
         "mergeBelow": "Hücreyi alttaki hücreyle birleştir",
         "split": "Hücreyi böl",
         "headerColumn": "Başlık sütununu aç veya kapat",
-        "delete": "Tabloyu sil"
+        "delete": "Tabloyu sil",
+        "footerRow": "Toplam satırını aç veya kapat"
       }
     },
     "item": {
@@ -456,7 +465,8 @@
       "test": "Test",
       "sharedText": "Ortak metin",
       "package": "Paket",
-      "accessibility": "Erişilebilirlik"
+      "accessibility": "Erişilebilirlik",
+      "includedFile": "Eklenen dosya"
     },
     "nothing": "Hiçbir şey seçilmedi.",
     "itemProperties": "Madde özellikleri",
@@ -577,7 +587,8 @@
       "scoring": "Puanlama",
       "preview": "Önizleme"
     },
-    "pageZoom": "Sayfa yakınlaştırma %{{percent}}"
+    "pageZoom": "Sayfa yakınlaştırma %{{percent}}",
+    "positionFile": "Eklenen dosya"
   },
   "dialog": {
     "save": {

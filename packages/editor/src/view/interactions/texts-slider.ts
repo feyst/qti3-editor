@@ -19,12 +19,15 @@ export const SLIDER_TEXTS: Record<string, string> = {
   'editor.ix.slider.valuetext.none': 'no correct value yet',
   'editor.ix.slider.line': 'Slider line, click to set the correct value',
   'editor.ix.slider.placeholder': 'Question or instruction (optional prompt)',
-  'editor.ix.slider.facts.exact':
-    'From {{lowest}} to {{highest}}, step {{step}}, correct value {{correct}}, {{scoring}}.',
-  'editor.ix.slider.facts.range':
-    'From {{lowest}} to {{highest}}, step {{step}}, correct from {{from}} to {{to}}, {{scoring}}.',
-  'editor.ix.slider.facts.none':
-    'From {{lowest}} to {{highest}}, step {{step}}, no correct value yet, {{scoring}}.',
+  'editor.ix.slider.factList.exact':
+    'From {{lowest}} to {{highest}}, step {{step}}, correct value {{correct}}. {{scoring}}',
+
+  'editor.ix.slider.factList.range':
+    'From {{lowest}} to {{highest}}, step {{step}}, correct from {{from}} to {{to}}. {{scoring}}',
+
+  'editor.ix.slider.factList.none':
+    'From {{lowest}} to {{highest}}, step {{step}}, no correct value yet. {{scoring}}',
+
   'editor.ix.slider.notice.boundInvalid': 'Use a number of 0 or more.',
   'editor.ix.slider.notice.stepInvalid': 'The step must be more than 0.',
   'editor.ix.slider.notice.valueInvalid': 'Use a number.',

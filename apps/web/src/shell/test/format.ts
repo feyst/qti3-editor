@@ -112,9 +112,8 @@ export function conditionText(
 ): string {
   const label = outcomeLabel(doc, itemTitle);
   if (rule.simple) {
-    return tt('rule.cond', {
+    return tt(`rule.compare.${rule.simple.op}` as TestTextKey, {
       what: label(rule.simple.outcome),
-      op: tt(`rule.op.${rule.simple.op}` as TestTextKey),
       value: rule.simple.value,
     });
   }
@@ -141,8 +140,8 @@ export function ruleSentence(
 ): string {
   const condition = conditionText(doc, rule, itemTitle);
   return rule.kind === 'branch-rule'
-    ? tt('rule.if', { condition, target: targetText(doc, rule.target ?? '', itemTitle) })
-    : tt('rule.onlyIf', { condition });
+    ? tt('rule.jumpWhen', { condition, target: targetText(doc, rule.target ?? '', itemTitle) })
+    : tt('rule.onlyWhen', { condition });
 }
 
 /** The formula notation of step 4 (ADR 0034). */

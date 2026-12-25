@@ -109,7 +109,7 @@ function CardList({
             <button
               type="button"
               className="qe-btn qe-a11y-btn"
-              aria-label={editorT('a11y.catalog.alt.edit', { kind: kindName(card.support) })}
+              aria-label={editorT('a11y.catalog.alt.editKind', { kind: kindName(card.support) })}
               onClick={() => {
                 open({ kind: 'catalog', mode, target, support: card.support });
               }}
@@ -184,7 +184,7 @@ export function AlternativesBody({ sel, doc }: { sel: Selected; doc: Doc }) {
   return (
     <div className="qe-a11y-stack" data-a11y-alternatives>
       <p className="qe-field-label">
-        {editorT('a11y.catalog.section.forBlock', { name: targetName(blockTarget) })}
+        {editorT('a11y.catalog.section.listFor', { name: targetName(blockTarget) })}
       </p>
       {(blockCatalog?.cards.length ?? 0) === 0 ? (
         <p className="qe-a11y-hint">{editorT('a11y.catalog.section.none')}</p>
@@ -221,7 +221,7 @@ function WholeText({ doc }: { doc: Doc }) {
   return (
     <div className="qe-a11y-stack" data-a11y-whole-text>
       <p className="qe-field-label">
-        {editorT('a11y.catalog.section.forBlock', { name: targetName(target) })}
+        {editorT('a11y.catalog.section.listFor', { name: targetName(target) })}
       </p>
       <CardList parts={parts} catalog={catalog} target={target} idref={idref} />
       <div>

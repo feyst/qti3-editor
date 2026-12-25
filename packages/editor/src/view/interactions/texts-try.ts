@@ -2,7 +2,8 @@
 export const TRY_TEXTS = {
   'editor.interaction.try.back': 'Back to editing',
   'editor.interaction.try.tabSuffix': '· trying as a student',
-  'editor.interaction.try.start': 'Trying {{name}} as a student. Esc returns to editing.',
+  'editor.interaction.try.started': 'Trying as a student: {{name}}. Esc returns to editing.',
+
   'editor.interaction.try.end': 'Back to editing {{name}}.',
   'editor.interaction.try.byPerson': 'Scored by a person: no automatic score.',
   'editor.interaction.try.itemScore':

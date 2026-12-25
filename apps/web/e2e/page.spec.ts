@@ -163,17 +163,15 @@ test('every state of the page passes axe, and the object tab reads in forced col
   await openApp(page);
   await newItem(page);
 
-  await test.step('empty, question, formula and picture, feedback', async () => {
-    await expectNoAxeViolations(page, 'empty item');
+  // The empty item, the Link window and the other dialogs are scanned in a11y-sweep.spec.ts.
+  await test.step('a question with a formula, a picture and feedback', async () => {
     await insertChoice(page);
-    await expectNoAxeViolations(page, 'question');
     await sheet(page).focus();
     await press(page, 'Control+End');
     await insertFormula(page, 'a/b');
     await insertPicture(page, { alt: 'A leaf' });
-    await expectNoAxeViolations(page, 'formula and picture');
     await runCommand(page, 'Feedback block');
-    await expectNoAxeViolations(page, 'feedback block');
+    await expectNoAxeViolations(page, 'question, formula, picture and feedback block');
   });
 
   await test.step('Show as Student', async () => {
@@ -183,18 +181,6 @@ test('every state of the page passes axe, and the object tab reads in forced col
       .locator('[data-show-banner]')
       .getByRole('button', { name: 'Show everything' })
       .click();
-  });
-
-  await test.step('the Link window', async () => {
-    await sheet(page).focus();
-    await press(page, 'Control+End');
-    await page.keyboard.type('map');
-    await press(page, 'Shift+Control+ArrowLeft', 'Control+Shift+l');
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await expectNoAxeViolations(page, 'Link window');
-    await press(page, 'Escape');
-    await expect(page.getByRole('dialog')).toBeHidden();
-    await expectFocusNotBody(page, 'Link window closed');
   });
 
   await test.step('a pasted picture without description: F8 goes to its Description', async () => {

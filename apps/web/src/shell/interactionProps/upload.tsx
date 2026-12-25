@@ -41,7 +41,7 @@ export function UploadProperties({ ctx }: { ctx: InteractionPropsContext }) {
     apply({
       xml: next.xml,
       step: true,
-      announce: editorT('editor.ix.upload.typeAdded', { type: shown }),
+      announce: editorT('editor.ix.upload.addedType', { type: shown }),
     });
     return true;
   };
@@ -84,7 +84,7 @@ export function UploadProperties({ ctx }: { ctx: InteractionPropsContext }) {
                 <DeleteButton
                   name={mime}
                   controlId="upload.removeType"
-                  label={editorT('editor.ix.upload.removeType', { type: typeName(mime) })}
+                  label={editorT('editor.ix.upload.deleteType', { type: typeName(mime) })}
                   silent
                   onDelete={() => {
                     apply({

@@ -35,8 +35,9 @@ export const GRAPHIC_ORDER_TEXTS = {
   'editor.graphic.order.props.keptHelp': 'You chose to keep this order; the warning is off.',
   // ---- graphic associate
   'editor.graphic.associate.rows': 'Areas',
-  'editor.graphic.associate.summary':
-    'Graphic associate. {{picture}} Areas: {{areas}}, correct pairs: {{pairs}} · students make {{max}}{{follow}}',
+  'editor.graphic.associate.pictureSummary':
+    'Graphic associate. {{picture}} Areas: {{areas}}, correct pairs: {{pairs}} · per student: {{max}}{{follow}}',
+
   'editor.graphic.associate.noLimit': 'any number of pairs',
   'editor.graphic.associate.upTo_one': 'up to {{count}} pair',
   'editor.graphic.associate.upTo': 'up to {{count}} pairs',

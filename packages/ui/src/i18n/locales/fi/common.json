@@ -212,7 +212,10 @@
         "ruler": "Viivain",
         "protractor": "Kulmaviivain",
         "other": "Muu työkalu…"
-      }
+      },
+      "horizontalLine": "Vaakaviiva",
+      "lineBreak": "Rivinvaihto",
+      "figure": "Kuva ja kuvateksti"
     },
     "format": {
       "title": "Muotoile",
@@ -228,7 +231,11 @@
         "bulleted": "Luettelomerkit",
         "numbered": "Numerointi",
         "indent": "Siirrä kohta tason alemmas",
-        "outdent": "Siirrä kohta tason ylemmäs"
+        "outdent": "Siirrä kohta tason ylemmäs",
+        "quote": "Lainaus",
+        "code": "Koodi",
+        "definitionList": "Määritelmäluettelo",
+        "address": "Osoite"
       },
       "language": "Valinnan kieli…",
       "classes": "Tyyliluokat…",
@@ -261,7 +268,8 @@
           "big": "Suurempi teksti",
           "tt": "Konekirjoitusteksti",
           "acronym": "Kirjainlyhenne"
-        }
+        },
+        "code": "Tietokonekoodi"
       },
       "makeGap": "Tee aukko",
       "makeDropdown": "Tee avattava luettelo",
@@ -285,7 +293,8 @@
         "mergeBelow": "Yhdistä solu alapuoliseen soluun",
         "split": "Jaa solu",
         "headerColumn": "Otsikkosarake käyttöön tai pois",
-        "delete": "Poista taulukko"
+        "delete": "Poista taulukko",
+        "footerRow": "Yhteenvetorivi käyttöön tai pois"
       }
     },
     "item": {
@@ -456,7 +465,8 @@
       "test": "Koe",
       "sharedText": "Yhteinen teksti",
       "package": "Paketti",
-      "accessibility": "Saavutettavuus"
+      "accessibility": "Saavutettavuus",
+      "includedFile": "Sisällytetty tiedosto"
     },
     "nothing": "Mitään ei ole valittu.",
     "itemProperties": "Tehtävän ominaisuudet",
@@ -577,7 +587,8 @@
       "scoring": "Pisteytys",
       "preview": "Esikatselu"
     },
-    "pageZoom": "Sivun zoomaus {{percent}} %"
+    "pageZoom": "Sivun zoomaus {{percent}} %",
+    "positionFile": "Sisällytetty tiedosto"
   },
   "dialog": {
     "save": {

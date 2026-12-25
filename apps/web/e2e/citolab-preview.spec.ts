@@ -143,7 +143,6 @@ const HIDES = FEEDBACK.replace(
 );
 
 /** No rule ever completes this adaptive question: only the student can end the sitting. */
-const ADAPTIVE = FEEDBACK.replace('adaptive="false"', 'adaptive="true"');
 
 const ready = (page: Page) => expect(page.locator('[data-player-state="ready"]')).toBeVisible();
 const margin = (page: Page) => page.getByRole('complementary', { name: 'What happened' });
@@ -181,7 +180,10 @@ const HEX = `<?xml version="1.0" encoding="UTF-8"?>
 test(
   'keyboard, attempts, feedback off after the last attempt and the solution on request',
   { tag: '@webkit' },
-  async ({ page }) => {
+  async ({ page, browserName }) => {
+    // WebKit: the keys, the focus and what the player shows and hides. Counting attempts and the
+    // solution are our own code, the same in every engine.
+    const everyStep = browserName !== 'webkit';
     const show = page.getByRole('button', { name: 'Show the solution' });
     const solution = page.getByRole('region', { name: 'The solution' });
     const blocks = page.locator('.qe-player-host qti-feedback-block');
@@ -224,39 +226,41 @@ test(
       await expect(margin(page).locator('[data-attempt]')).toHaveCount(0);
     });
 
-    await test.step('two attempts: the margin says which feedback shows and why', async () => {
-      await sitting(page).getByLabel('Attempts').selectOption('2');
-      await expect(page.locator('[data-sitting-sentence]')).toContainText('with 2 attempts');
-      await ready(page);
-      await choice(page, 'Xanthophyll').click();
-      await check(page).click();
-      await expect(attempt(page, 1)).toContainText('“Look at the colour again.” shows.');
-      await expect(attempt(page, 1)).toContainText(
-        '“Well done.” does not show: the rules chose other feedback.',
-      );
-      await expect(attempt(page, 1).locator('[data-players-differ-feedback]')).toHaveCount(0);
-      await expect(page.locator('[data-sitting-left]')).toHaveText('1 attempt left.');
-      await expect(show).toHaveCount(0);
-      // The choice of the first attempt still stands.
-      await expect.poll(() => chosen(page, 'Xanthophyll')).toBe(true);
-      await check(page).click();
-      await expect(page.locator('[data-sitting-left]')).toContainText('The preview is over');
-      await expect(check(page)).toBeDisabled();
-    });
+    if (everyStep) {
+      await test.step('two attempts: the margin says which feedback shows and why', async () => {
+        await sitting(page).getByLabel('Attempts').selectOption('2');
+        await expect(page.locator('[data-sitting-sentence]')).toContainText('with 2 attempts');
+        await ready(page);
+        await choice(page, 'Xanthophyll').click();
+        await check(page).click();
+        await expect(attempt(page, 1)).toContainText('“Look at the colour again.” shows.');
+        await expect(attempt(page, 1)).toContainText(
+          '“Well done.” does not show: the rules chose other feedback.',
+        );
+        await expect(attempt(page, 1).locator('[data-players-differ-feedback]')).toHaveCount(0);
+        await expect(page.locator('[data-sitting-left]')).toHaveText('1 attempt left.');
+        await expect(show).toHaveCount(0);
+        // The choice of the first attempt still stands.
+        await expect.poll(() => chosen(page, 'Xanthophyll')).toBe(true);
+        await check(page).click();
+        await expect(page.locator('[data-sitting-left]')).toContainText('The preview is over');
+        await expect(check(page)).toBeDisabled();
+      });
 
-    await test.step('the solution on request shows the correct answer, then the own one again', async () => {
-      await show.focus();
-      await press(page, 'Enter');
-      await expect(solution).toContainText(
-        'The question shows the correct answers now, not those of the student.',
-      );
-      await expect.poll(() => chosen(page, 'Chlorophyll')).toBe(true);
-      await press(page, 'Enter');
-      await expect(solution).toBeHidden();
-      await expect.poll(() => chosen(page, 'Xanthophyll')).toBe(true);
-      await page.getByRole('button', { name: 'Change…' }).click();
-      await expect(sitting(page).getByLabel('Student needs')).toBeFocused();
-    });
+      await test.step('the solution on request shows the correct answer, then the own one again', async () => {
+        await show.focus();
+        await press(page, 'Enter');
+        await expect(solution).toContainText(
+          'The question shows the correct answers now, not those of the student.',
+        );
+        await expect.poll(() => chosen(page, 'Chlorophyll')).toBe(true);
+        await press(page, 'Enter');
+        await expect(solution).toBeHidden();
+        await expect.poll(() => chosen(page, 'Xanthophyll')).toBe(true);
+        await page.getByRole('button', { name: 'Change…' }).click();
+        await expect(sitting(page).getByLabel('Student needs')).toBeFocused();
+      });
+    }
 
     await test.step('feedback off: what shows with the values of the start stays (ADR 0033)', async () => {
       await sitting(page).getByLabel('Attempts').selectOption('1');
@@ -276,73 +280,30 @@ test(
       await expect(page.locator('.qe-player-host qti-modal-feedback')).toBeHidden();
     });
 
-    await test.step('without looking back the student does not see the question again', async () => {
-      await openMore(page);
-      await sitting(page).getByLabel('The student may look back').uncheck();
-      await sitting(page).getByLabel('The student may see the solution').uncheck();
-      await ready(page);
-      await choice(page, 'Chlorophyll').click();
-      await check(page).click();
-      await expect(page.locator('.qe-player-host')).toBeHidden();
-      await expect(page.locator('[data-sitting-no-review]')).toHaveText(
-        'The student does not see the question again: looking back is off in this preview.',
-      );
-      await expect(show).toHaveCount(0);
-      // Nothing left the computer.
-      expect(elsewhere).toEqual([]);
-      await press(page, 'Escape');
-      await expectFocusNotBody(page, 'back from Try it');
-    });
+    if (everyStep)
+      await test.step('without looking back the student does not see the question again', async () => {
+        await openMore(page);
+        await sitting(page).getByLabel('The student may look back').uncheck();
+        await sitting(page).getByLabel('The student may see the solution').uncheck();
+        await ready(page);
+        await choice(page, 'Chlorophyll').click();
+        await check(page).click();
+        await expect(page.locator('.qe-player-host')).toBeHidden();
+        await expect(page.locator('[data-sitting-no-review]')).toHaveText(
+          'The student does not see the question again: looking back is off in this preview.',
+        );
+        await expect(show).toHaveCount(0);
+      });
+
+    // Nothing left the computer.
+    expect(elsewhere).toEqual([]);
+    await press(page, 'Escape');
+    await expectFocusNotBody(page, 'back from Try it');
   },
 );
 
-test('values from outside and supports of the sitting', async ({ page }) => {
-  const note = page.locator('[data-player-adjusted]');
-  const score = attempt(page, 1).locator('[data-attempt-score]');
-
-  await test.step('the default first; the copy says what it got in its place', async () => {
-    await inPlayer(page, OUTSIDE);
-    await expect(note).toHaveAttribute('data-player-adjusted', '2');
-    await expect(note).toContainText('LEVEL = basic');
-    await expect(note).toContainText('does not declare: GHOST');
-    await choice(page, 'Chlorophyll').click();
-    await check(page).click();
-    await expect(score).toHaveAttribute('data-attempt-score', '2');
-    await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
-  });
-
-  await test.step('another value from outside starts the sitting again', async () => {
-    const level = sitting(page).locator('[data-context="LEVEL"]');
-    await level.fill('advanced');
-    await press(page, 'Enter');
-    await expect(page.getByRole('status').filter({ hasText: 'started again' })).toContainText(
-      'with the new settings',
-    );
-    await ready(page);
-    await expect(note).toContainText('LEVEL = advanced');
-    await choice(page, 'Chlorophyll').click();
-    await check(page).click();
-    await expect(score).toHaveAttribute('data-attempt-score', '1');
-  });
-
-  await test.step('supports: the sentence names them and the question shows what it offers', async () => {
-    const gets = page.getByRole('region', { name: 'What this student gets' });
-    await expect(gets).toHaveCount(0);
-    await sitting(page).locator('[data-sitting-needs]').selectOption('screenReader');
-    await expect(page.locator('[data-sitting-sentence]')).toContainText(
-      'The student asks for: Screen reader.',
-    );
-    await ready(page);
-    await expect(gets.locator('[data-voice-reads] ol > li').first()).toContainText(
-      'Which pigment makes a leaf green?',
-    );
-    await expectNoAxeViolations(page, 'Try it with supports');
-  });
-});
-
-test('an empty score is solved from the margin; an adaptive question is ended by the student', async ({
-  page,
-}) => {
+// Values from outside, supports and an adaptive sitting are our own code: sitting.test.ts.
+test('an empty score is solved from the margin, with the focus kept', async ({ page }) => {
   await test.step('empty here, 0 in the player: one line, and the fix', async () => {
     await inPlayer(page, MAPPED);
     await check(page).click();
@@ -362,28 +323,6 @@ test('an empty score is solved from the margin; an adaptive question is ended by
     await ready(page);
     await check(page).click();
     await expect(attempt(page, 1)).toContainText('Score: 0.');
-    await press(page, 'Escape');
-    await press(page, 'Control+Shift+3');
-    await expect(page.locator('[data-xml-view]')).toHaveValue(
-      /<qti-is-null>\s*<qti-variable identifier="SCORE"/,
-    );
-  });
-
-  await test.step('an adaptive question goes on until the student ends it', async () => {
-    await inPlayer(page, ADAPTIVE);
-    const end = page.getByRole('button', { name: 'End the preview' });
-    await choice(page, 'Xanthophyll').click();
-    await check(page).click();
-    await choice(page, 'Chlorophyll').click();
-    await check(page).click();
-    await expect(margin(page).locator('[data-attempt]')).toHaveCount(2);
-    await end.focus();
-    await press(page, 'Enter');
-    await expect(page.locator('[data-sitting-left]')).toHaveText(
-      'The preview is over: you ended it.',
-    );
-    await expect(check(page)).toBeDisabled();
-    await expectFocusNotBody(page, 'sitting ended by the student');
   });
 });
 

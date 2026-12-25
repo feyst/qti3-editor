@@ -40,10 +40,10 @@ describe('describeUndo', () => {
 
   it('names a block that is back or gone', () => {
     expect(describeUndo(t, 'undo', doc(p('a')), doc(p('a'), table('x')), false)).toContain(
-      'editor.page.undo.came',
+      'editor.page.undo.backNamed',
     );
     expect(describeUndo(t, 'undo', doc(p('a'), table('x')), doc(p('a')), false)).toContain(
-      'editor.page.undo.went',
+      'editor.page.undo.goneNamed',
     );
   });
 });

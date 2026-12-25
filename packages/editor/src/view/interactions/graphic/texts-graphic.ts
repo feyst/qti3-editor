@@ -2,8 +2,9 @@
 export const GRAPHIC_TEXTS = {
   // ---- the object
   'editor.graphic.hotspot.rows': 'Areas',
-  'editor.graphic.hotspot.summary':
-    'Hotspot. {{picture}} Areas: {{areas}}, correct: {{correct}} · students click {{pick}}',
+  'editor.graphic.hotspot.areaSummary':
+    'Hotspot. {{picture}} Areas: {{areas}}, correct: {{correct}} · clicks per student: {{pick}}',
+
   'editor.graphic.pictureOf': 'Picture: {{alt}}.',
   'editor.graphic.pictureNoAlt': 'Picture without a description.',
   'editor.graphic.pick.one': 'one area',
@@ -13,7 +14,8 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.add': 'Add area',
   'editor.graphic.tryIt': 'Try it',
   'editor.graphic.done': 'Close',
-  'editor.graphic.drawn': '{{shape}} added as area {{n}}. Type its name.',
+  'editor.graphic.areaDrawn': 'Area {{n}} added: {{shape}}. Type its name.',
+
   'editor.graphic.flag.unnamed': '{{count}} without a name',
   'editor.graphic.flag.notDrawn': '{{count}} not drawn yet',
   // ---- rows
@@ -26,7 +28,8 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.row.exactCoordinates': 'Exact coordinates…',
   'editor.graphic.row.coordinatesInProperties':
     'The exact coordinates are in Properties, under This area.',
-  'editor.graphic.row.shapeChanged': 'The shape of {{name}} is now {{shape}}.',
+  'editor.graphic.row.newShape': '{{name}}, new shape: {{shape}}.',
+
   'editor.graphic.row.penButton': 'Shape {{name}} on the picture (F2)',
   'editor.graphic.row.pen': 'Shape',
   'editor.graphic.row.menuButton': 'Actions for {{name}}',

@@ -212,7 +212,10 @@
         "ruler": "Joonlaud",
         "protractor": "Nurgamõõtja",
         "other": "Muu tööriist…"
-      }
+      },
+      "horizontalLine": "Horisontaaljoon",
+      "lineBreak": "Reavahetus",
+      "figure": "Joonis pealdisega"
     },
     "format": {
       "title": "Vorming",
@@ -228,7 +231,11 @@
         "bulleted": "Täpploend",
         "numbered": "Nummerdus",
         "indent": "Vii üksus taseme võrra sissepoole",
-        "outdent": "Vii üksus taseme võrra väljapoole"
+        "outdent": "Vii üksus taseme võrra väljapoole",
+        "quote": "Tsitaat",
+        "code": "Kood",
+        "definitionList": "Definitsioonide loend",
+        "address": "Aadress"
       },
       "language": "Valiku keel…",
       "classes": "Laadiklassid…",
@@ -261,7 +268,8 @@
           "big": "Suurem tekst",
           "tt": "Kirjutusmasina tekst",
           "acronym": "Akronüüm"
-        }
+        },
+        "code": "Arvutikood"
       },
       "makeGap": "Tee lünk",
       "makeDropdown": "Tee ripploend",
@@ -285,7 +293,8 @@
         "mergeBelow": "Ühenda lahter allpool oleva lahtriga",
         "split": "Tükelda lahter",
         "headerColumn": "Päiseveerg sisse või välja",
-        "delete": "Kustuta tabel"
+        "delete": "Kustuta tabel",
+        "footerRow": "Jaluserida sisse või välja"
       }
     },
     "item": {
@@ -456,7 +465,8 @@
       "test": "Test",
       "sharedText": "Ühine tekst",
       "package": "Pakett",
-      "accessibility": "Ligipääsetavus"
+      "accessibility": "Ligipääsetavus",
+      "includedFile": "Kaasatud fail"
     },
     "nothing": "Midagi pole valitud.",
     "itemProperties": "Ülesande omadused",
@@ -577,7 +587,8 @@
       "scoring": "Punktiarvestus",
       "preview": "Eelvaade"
     },
-    "pageZoom": "Lehekülje suum {{percent}}%"
+    "pageZoom": "Lehekülje suum {{percent}}%",
+    "positionFile": "Kaasatud fail"
   },
   "dialog": {
     "save": {

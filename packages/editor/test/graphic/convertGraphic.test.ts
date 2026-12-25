@@ -187,7 +187,7 @@ describe('graphic conversions (grafisch.md 4.5)', () => {
     announced.length = 0;
     const page = open('hotspot', '<qti-value>A2</qti-value>');
     convertTo(page, 'graphic-associate');
-    expect(announced.at(-1)).toContain('editor.convert.changed');
+    expect(announced.at(-1)).toContain('editor.convert.typeChanged');
   });
 
   it('is not possible, with a reason, to or from gap match and position object, and from select point', () => {

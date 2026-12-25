@@ -1,0 +1,798 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Nijedan dokument nije otvoren. Izradite novi zadatak ili otvorite postojeći da biste počeli."
+  },
+  "regions": {
+    "menubar": "Glavni izbornik",
+    "toolbar": "Uređivanje i umetanje",
+    "tabs": "Otvoreni dokumenti",
+    "package": "Paket",
+    "document": "Dokument",
+    "properties": "Svojstva",
+    "result": "Rezultat",
+    "problems": "Problemi",
+    "statusBar": "Traka stanja"
+  },
+  "common": {
+    "close": "Zatvori",
+    "cancel": "Odustani",
+    "ok": "U redu",
+    "none": "— nijedan",
+    "unsavedChanges": "Nespremljene promjene",
+    "closeTab": "Zatvori {{title}}",
+    "moreTabs": "Još kartica",
+    "closeDocument": "Zatvori {{title}}",
+    "gotIt": "Razumijem"
+  },
+  "menu": {
+    "collapsed": "Izbornik",
+    "focusMenubar": "Traka izbornika",
+    "file": {
+      "title": "Datoteka",
+      "new": "Novi zadatak",
+      "newMenu": {
+        "title": "Novo",
+        "item": "Zadatak",
+        "multipleChoice": "Višestruki izbor",
+        "stimulus": "Zajednički tekst",
+        "test": "Test",
+        "emptyPackage": "Prazan paket"
+      },
+      "open": "Otvori…",
+      "openAny": "Otvori datoteku ili paket…",
+      "openFolder": "Otvori mapu paketa…",
+      "openRecent": "Otvori nedavno",
+      "noRecent": "Ništa nije nedavno otvoreno",
+      "save": "Spremi",
+      "download": "Preuzmi paket (.zip)",
+      "saveAs": "Spremi kao…",
+      "saveAsFolder": "Spremi kao mapu…",
+      "saveAsSingle": "Spremi kao pojedinačno pitanje…",
+      "exportDelivery": "Izvezi za provedbu…",
+      "exportMenu": {
+        "title": "Izvoz",
+        "item": "Ovaj zadatak kao .xml…"
+      },
+      "packageProperties": "Svojstva paketa…",
+      "checkPackage": "Provjeri paket",
+      "close": "Zatvori dokument",
+      "closePackage": "Zatvori paket",
+      "newWindow": "Novi prozor",
+      "exit": "Izlaz"
+    },
+    "edit": {
+      "title": "Uređivanje",
+      "undo": "Poništi",
+      "undoTyping": "Poništi upisivanje",
+      "redo": "Ponovi",
+      "redoTyping": "Ponovi upisivanje",
+      "cut": "Izreži",
+      "copy": "Kopiraj",
+      "paste": "Zalijepi",
+      "editXml": "Uredi XML odabira…",
+      "pastePlain": "Zalijepi kao običan tekst",
+      "find": "Pronađi…",
+      "findNext": "Pronađi sljedeće",
+      "findPrevious": "Pronađi prethodno",
+      "replace": "Zamijeni…",
+      "findInPackage": "Pronađi u cijelom paketu…",
+      "settings": "Postavke…",
+      "moveUp": "Premjesti gore",
+      "moveDown": "Premjesti dolje"
+    },
+    "view": {
+      "title": "Prikaz",
+      "page": "Stranica",
+      "structure": "Struktura",
+      "xml": "XML",
+      "scoring": "Bodovanje",
+      "preview": "Pregled",
+      "sharedSheet": "Zajednički tekstovi i alati",
+      "packageList": "Popis sadržaja",
+      "panelsMenu": {
+        "title": "Okna",
+        "package": "Paket",
+        "properties": "Svojstva",
+        "problems": "Problemi"
+      },
+      "nextRegion": "Sljedeći dio prozora",
+      "previousRegion": "Prethodni dio prozora",
+      "showHidden": "Prikaži skriveno",
+      "showQtiNames": "Prikaži QTI nazive",
+      "whoSees": "Tko što vidi",
+      "themeMenu": {
+        "title": "Tema",
+        "system": "Kao u sustavu",
+        "light": "Svijetla",
+        "dark": "Tamna"
+      },
+      "darkPage": "Tamna stranica",
+      "darkPageWhy": "Samo u tamnoj temi.",
+      "readAloud": "Čitaj naglas",
+      "outlineMenu": {
+        "title": "Struktura testa",
+        "showAll": "Prikaži sve",
+        "showHeadings": "Prikaži samo dijelove i odjeljke",
+        "showSettings": "Prikaži postavke"
+      },
+      "interfaceLarger": "Veličina sučelja: veće",
+      "interfaceSmaller": "Veličina sučelja: manje",
+      "interfaceReset": "Veličina sučelja: vrati zadano"
+    },
+    "insert": {
+      "title": "Umetanje",
+      "picture": "Slika…",
+      "table": "Tablica…",
+      "equation": "Jednadžba",
+      "media": "Zvuk ili videozapis…",
+      "link": "Veza…",
+      "glossary": "Pojam iz pojmovnika…",
+      "include": "Umetni iz datoteke…",
+      "question": {
+        "title": "Pitanje",
+        "multipleChoice": "Višestruki izbor",
+        "shortAnswer": "Kratki odgovor",
+        "longAnswer": "Dugi odgovor",
+        "dropdown": "Padajući popis u tekstu",
+        "order": "Poredaj",
+        "match": "Spoji parove",
+        "associate": "Poveži parove",
+        "gapMatch": "Povuci riječi u praznine",
+        "hottext": "Odaberi riječi u tekstu",
+        "hotspot": "Klikni područja na slici",
+        "selectPoint": "Klikni točku na slici",
+        "positionObject": "Postavi objekt na sliku",
+        "graphicOrder": "Poredaj područja slike",
+        "graphicAssociate": "Poveži područja slike",
+        "graphicGapMatch": "Povuci slike na sliku",
+        "pci": "Prilagođeno pitanje",
+        "drawing": "Crtanje na slici",
+        "upload": "Prijenos datoteke",
+        "slider": "Klizač",
+        "hintButton": "Gumb za nagovještaj",
+        "group": {
+          "choose": "Odabir",
+          "write": "Pisanje",
+          "orderMatch": "Redoslijed i spajanje",
+          "picture": "Na slici",
+          "other": "Ostalo"
+        },
+        "hint": {
+          "multipleChoice": "Učenici odabiru jedan ili više odgovora koje vi ponudite.",
+          "dropdown": "Riječ u tekstu postaje popis iz kojeg se bira.",
+          "hottext": "Učenici klikom odabiru riječi u tekstu koje odgovaraju pitanju.",
+          "slider": "Učenici klizačem odabiru broj.",
+          "shortAnswer": "Kratki odgovor u polju: riječ ili broj.",
+          "longAnswer": "Dulji tekst koji sami bodujete.",
+          "order": "Učenici stavljaju odgovore u pravilan redoslijed.",
+          "match": "Učenici svaku stavku spajaju s jednom stavkom s drugog popisa.",
+          "associate": "Učenici povezuju stavke koje idu zajedno.",
+          "gapMatch": "Učenici povlače riječi u praznine u tekstu.",
+          "hotspot": "Učenici klikaju točna područja na slici.",
+          "selectPoint": "Učenici klikaju jednu točku na slici.",
+          "positionObject": "Učenici postavljaju objekt na pravo mjesto na slici.",
+          "graphicOrder": "Učenici poredaju područja slike.",
+          "graphicAssociate": "Učenici povezuju područja slike.",
+          "graphicGapMatch": "Učenici povlače slike na mjesta na slici.",
+          "drawing": "Učenici crtaju na slici.",
+          "upload": "Učenici predaju datoteku.",
+          "pci": "Pitanje koje pokreće vlastitu skriptu. Za stručnjake.",
+          "hintButton": "Gumb koji učenici pritisnu kad žele nagovještaj."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Povratna informacija",
+        "add": "Dodaj povratnu informaciju…",
+        "inline": "Povratna informacija u tekstu",
+        "block": "Blok povratne informacije",
+        "modal": "Povratna informacija u skočnom prozoru"
+      },
+      "moreMenu": {
+        "title": "Više",
+        "object": "Ugrađeni objekt (staro)…",
+        "custom": "Prilagođeno pitanje (zastarjelo)…"
+      },
+      "rubric": "Upute za ulogu…",
+      "templateMenu": {
+        "title": "Razlikuje se po učeniku",
+        "block": "Tekst koji se prikazuje samo ako…",
+        "inline": "Riječi koje se prikazuju samo ako… (unutar rečenice)",
+        "printed": "Izvučena vrijednost…",
+        "printedInTest": "Vrijednost iz testa…"
+      },
+      "stimulus": "Zajednički tekst…",
+      "stimulusMake": "Izradi zajednički tekst…",
+      "toolsMenu": {
+        "title": "Alat za učenike",
+        "calculator": "Kalkulator",
+        "ruler": "Ravnalo",
+        "protractor": "Kutomjer",
+        "other": "Drugi alat…"
+      },
+      "horizontalLine": "Vodoravna crta",
+      "lineBreak": "Prijelom retka",
+      "figure": "Slika s opisom"
+    },
+    "format": {
+      "title": "Oblikovanje",
+      "bold": "Podebljano",
+      "italic": "Kurziv",
+      "underline": "Podcrtano",
+      "subscript": "Indeks",
+      "superscript": "Eksponent",
+      "styleMenu": {
+        "title": "Stil odlomka",
+        "normal": "Normalni tekst",
+        "heading": "Naslov",
+        "bulleted": "Popis s grafičkim oznakama",
+        "numbered": "Numerirani popis",
+        "indent": "Pomakni stavku razinu niže",
+        "outdent": "Pomakni stavku razinu više",
+        "quote": "Citat",
+        "code": "Kôd",
+        "definitionList": "Popis definicija",
+        "address": "Adresa"
+      },
+      "language": "Jezik odabira…",
+      "classes": "Klase stila…",
+      "speechMenu": {
+        "title": "Govor",
+        "pronounce": "Izgovori kao…",
+        "pause": "Stanka",
+        "emphasis": "Naglasak"
+      },
+      "screenReaderLabel": "Natpis za čitač zaslona…",
+      "moreMenu": {
+        "title": "Više oblikovanja",
+        "abbr": "Kratica",
+        "dfn": "Definicija",
+        "cite": "Citat (naslov djela)",
+        "q": "Kratki navod…",
+        "kbd": "Unos s tipkovnice",
+        "samp": "Izlaz računala",
+        "var": "Naziv varijable",
+        "bdi": "Izdvoji smjer teksta",
+        "bdo": "Nametni smjer teksta…",
+        "small": "Manji tekst",
+        "b": "Podebljano, bez naglaska",
+        "i": "Kurziv, bez naglaska",
+        "html_label": "Natpis polja",
+        "ruby": "Ruby bilješka…",
+        "collapsible": "Sklopivi tekst",
+        "oldMenu": {
+          "title": "Stari HTML",
+          "big": "Veći tekst",
+          "tt": "Tekst pisaćeg stroja",
+          "acronym": "Akronim"
+        },
+        "code": "Računalni kôd"
+      },
+      "makeGap": "Pretvori u prazninu",
+      "makeDropdown": "Pretvori u padajući popis",
+      "makeAnswerBox": "Pretvori u polje za odgovor",
+      "makeSelectable": "Omogući odabir",
+      "itemStylesheets": "Listovi stilova zadatka…",
+      "tableMenu": {
+        "title": "Tablica",
+        "rowAbove": "Umetni redak iznad",
+        "rowBelow": "Umetni redak ispod",
+        "columnLeft": "Umetni stupac lijevo",
+        "columnRight": "Umetni stupac desno",
+        "deleteRow": "Izbriši redak",
+        "deleteColumn": "Izbriši stupac",
+        "selectCell": "Odaberi ćeliju",
+        "selectRow": "Odaberi redak",
+        "selectColumn": "Odaberi stupac",
+        "selectTable": "Odaberi tablicu",
+        "merge": "Spoji ćelije",
+        "mergeRight": "Spoji ćeliju s ćelijom desno",
+        "mergeBelow": "Spoji ćeliju s ćelijom ispod",
+        "split": "Podijeli ćeliju",
+        "headerColumn": "Stupac zaglavlja uključen ili isključen",
+        "delete": "Izbriši tablicu",
+        "footerRow": "Redak podnožja uključen ili isključen"
+      }
+    },
+    "item": {
+      "title": "Zadatak",
+      "check": "Provjeri zadatak",
+      "tryIt": "Isprobaj",
+      "nextProblem": "Sljedeći problem",
+      "previousProblem": "Prethodni problem",
+      "scoring": "Bodovanje…",
+      "draws": "Izvlačenja",
+      "drawAgain": "Izvuci ponovno",
+      "showDraw": "Prikaži vrijednosti izvlačenja",
+      "calculateScore": "Izračunaj bodove",
+      "wrapRule": "Stavi pravilo u Ako … inače",
+      "readRule": "Pročitaj ovo pravilo",
+      "insertFunction": "Umetni funkciju…",
+      "changeType": "Promijeni vrstu pitanja…",
+      "feedback": "Povratna informacija…",
+      "accessibility": "Pristupačnost…",
+      "settings": "Svojstva zadatka…",
+      "metadata": "Metapodaci…",
+      "markDraft": "Postavi status oznake na skicu",
+      "advancedMenu": {
+        "title": "Napredno",
+        "variables": "Varijable",
+        "responseProcessing": "Obrada odgovora",
+        "templateProcessing": "Pravila prije pitanja",
+        "catalog": "Katalog",
+        "companion": "Alati za učenike"
+      }
+    },
+    "help": {
+      "title": "Pomoć",
+      "help": "Pomoć za $t(app.name)",
+      "search": "Pretraži naredbe i postavke…",
+      "shortcuts": "Tipkovni prečaci",
+      "spec": "Specifikacija QTI 3 (otvara web-mjesto 1EdTech)",
+      "checkUpdates": "Provjeri ima li ažuriranja…",
+      "about": "O programu $t(app.name)"
+    },
+    "contextMenu": "Kontekstni izbornik"
+  },
+  "toolbar": {
+    "save": "Spremi",
+    "saveText": "Spremi",
+    "download": "Preuzmi paket (.zip)",
+    "downloadText": "Preuzmi",
+    "undo": "Poništi",
+    "undoTyping": "Poništi upisivanje",
+    "redo": "Ponovi",
+    "redoTyping": "Ponovi upisivanje",
+    "paragraphStyle": "Stil odlomka",
+    "bold": "Podebljano",
+    "italic": "Kurziv",
+    "underline": "Podcrtano",
+    "bulletedList": "Popis s grafičkim oznakama",
+    "picture": "Slika",
+    "table": "Tablica",
+    "equation": "Jednadžba",
+    "insertQuestion": "Umetni pitanje",
+    "check": "Provjera",
+    "preview": "Pregled"
+  },
+  "context": {
+    "multipleChoice": "Višestruki izbor",
+    "markCorrect": "Označi kao točno",
+    "addAnswer": "Dodaj odgovor",
+    "moveUp": "Premjesti gore",
+    "moveDown": "Premjesti dolje",
+    "fromSelection": "Izradi od odabranog teksta"
+  },
+  "search": {
+    "title": "Pretraživanje naredbi i postavki",
+    "placeholder": "Pretraži naredbe…",
+    "noResults": "Ništa nije pronađeno.",
+    "results_one": "{{count}} rezultat",
+    "results_few": "{{count}} rezultata",
+    "results_other": "{{count}} rezultata",
+    "kind": {
+      "command": "Naredba",
+      "property": "Postavka",
+      "structure": "Struktura"
+    }
+  },
+  "start": {
+    "title": "Početak",
+    "new": "Novo",
+    "open": "Otvori",
+    "openButton": "Otvori datoteku ili paket…",
+    "recent": "Nedavno",
+    "noRecent": "Ništa nije nedavno otvoreno.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Zip datoteka",
+      "folder": "Mapa",
+      "xml": "Pojedinačno pitanje"
+    },
+    "recoveredIn": "{{name}} (u paketu {{package}})",
+    "recoveredMore": "{{names}} i još {{count}}",
+    "kept": "Čuva se u ovom pregledniku",
+    "keptHelp": "Ove kopije čuva ovaj preglednik, a ne vaša mapa Preuzimanja.",
+    "keptLastChange": "Zadnja promjena {{time}} · novije od vašeg zadnjeg preuzimanja",
+    "keptNotDownloaded": "Zadnja promjena {{time}} · još nije preuzeto",
+    "recoveryPending": "Nespremljeni rad od maloprije: {{names}}. Moći ćete ga otvoriti za nekoliko sekundi.",
+    "recoveredTitle": "Oporavljeno: {{title}}",
+    "recoveredText": "Ovaj rad bio je otvoren i nije bio spremljen kad je uređivač zadnji put zatvoren. Dostupna je oporavljena kopija.",
+    "openRecovered": "Otvori oporavljenu verziju",
+    "discard": "Odbaci",
+    "goodToKnow": "Dobro je znati",
+    "goodToKnowText": "Vaš se rad sprema u datoteke koje mogu čitati i drugi sustavi za testiranje (QTI 3). Nedovršeni rad uvijek se može spremiti; problemi se prikazuju na popisu i blokiraju samo izvoz.",
+    "tiles": {
+      "item": "Zadatak",
+      "itemHint": "Prazna stranica za jedno ili više pitanja",
+      "multipleChoice": "Višestruki izbor",
+      "shortAnswer": "Kratki odgovor",
+      "test": "Test",
+      "stimulus": "Zajednički tekst",
+      "emptyPackage": "Prazan paket"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Zadatak bez naslova",
+    "untitledItem": "Zadatak bez naslova",
+    "placeholder": "Ovdje upišite tekst pitanja.",
+    "paragraphLabel": "Tekst zadatka",
+    "howAnswer": "Kako učenici trebaju odgovoriti?",
+    "answerRow": "Vrste odgovora",
+    "multipleChoice": "Višestruki izbor",
+    "shortAnswer": "Kratki odgovor",
+    "putInOrder": "Poredaj",
+    "matchPairs": "Spoji parove",
+    "allTypes": "Sve vrste pitanja…",
+    "prompt": "Pitanje",
+    "promptPlaceholder": "Upišite pitanje",
+    "answerLabel": "Odgovor {{letter}}",
+    "answerPlaceholder": "Upišite odgovor",
+    "correct": "✓ Točno",
+    "markCorrect": "Označi kao točno",
+    "addAnswer": "Dodaj odgovor",
+    "structureTitle": "Struktura zadatka",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Označi kao točno, odgovor {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Natrag na uređivanje",
+    "startAgain": "Počni ispočetka",
+    "bar": "Pregled",
+    "noQuestion": "Još nema pitanja za isprobavanje.",
+    "submit": "Predaj",
+    "player": {
+      "adjustedContext": "Ovaj sustav za ispitivanje ne može čitati vrijednosti izvana. U ovom pregledu dobio ih je kao fiksne vrijednosti: {{list}}.",
+      "adjustedUndeclared": "Pitanje koristi nazive koje ne deklarira: {{list}}. Sustav za ispitivanje dobio ih je bez vrijednosti kako se ne bi zaustavio.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} bez vrijednosti",
+      "adjustedPicture": "Ovaj sustav za ispitivanje postavlja područja i objekte samo na sliku u vlastitom obliku. U ovom pregledu dobio je sliku pitanja u tom obliku.",
+      "adjustedObject_one": "{{list}} se ne prikazuje u pregledu: kao objekt mogu se prikazati samo slike.",
+      "adjustedObject_few": "{{list}} se ne prikazuju u pregledu: kao objekt mogu se prikazati samo slike.",
+      "adjustedObject_other": "{{list}} se ne prikazuju u pregledu: kao objekt mogu se prikazati samo slike.",
+      "adjustedUnchanged": "Samo pitanje nije promijenjeno.",
+      "logged_one": "U ovoj sesiji pregled je {{count}} pokušaj bodovao drukčije od uređivača. Provjerite bodovanje pitanja.",
+      "logged_few": "U ovoj sesiji pregled je {{count}} pokušaja bodovao drukčije od uređivača. Provjerite bodovanje pitanja.",
+      "logged_other": "U ovoj sesiji pregled je {{count}} pokušaja bodovao drukčije od uređivača. Provjerite bodovanje pitanja."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Odabir",
+      "item": "Zadatak",
+      "test": "Test",
+      "sharedText": "Zajednički tekst",
+      "package": "Paket",
+      "accessibility": "Pristupačnost",
+      "includedFile": "Uključena datoteka"
+    },
+    "nothing": "Ništa nije odabrano.",
+    "itemProperties": "Svojstva zadatka",
+    "breadcrumb": "Odabir",
+    "section": {
+      "general": "Općenito",
+      "scoring": "Bodovanje",
+      "itemAttributes": "Zadatak",
+      "language": "Jezik"
+    },
+    "item": {
+      "title": "Naslov",
+      "label": "Oznaka za vlastitu upotrebu",
+      "labelHint": "Neki je sustavi prikazuju na popisima. Učenici je ne vide.",
+      "language": "Jezik",
+      "adaptive": "Učenik može predati više puta (prilagodljivo)",
+      "adaptiveHint": "Bodovanje određuje kada je pitanje završeno. To je potrebno za gumbe za nagovještaj i ponovne pokušaje.",
+      "tryAgain": "Nakon netočnog odgovora učenik može pokušati ponovno",
+      "tryAgainOff": "Isključeno: prvi odgovor koji učenik preda završava pitanje.",
+      "tryAgainOn": "Povratna informacija o odgovoru prikazuje se samo za zadnji pokušaj; nagovještaj ostaje. Zadatak je prilagodljiv.",
+      "tryAgainEndsRight": "Pitanje završava kada su svi odgovori točni.",
+      "tryAgainEndsLimit_one": "Pitanje završava kada su svi odgovori točni ili nakon {{count}} pokušaja.",
+      "tryAgainEndsLimit_few": "Pitanje završava kada su svi odgovori točni ili nakon {{count}} pokušaja.",
+      "tryAgainEndsLimit_other": "Pitanje završava kada su svi odgovori točni ili nakon {{count}} pokušaja.",
+      "tryAgainOwnRules": "Bodovanje ima vlastita pravila pa se to ovdje ne može postaviti. Najprije se u prikazu Bodovanje vratite na standardno bodovanje.",
+      "tryAgainTurnedOn": "Učenici mogu ponovno pokušati nakon netočnog odgovora. Zadatak je sada prilagodljiv. Ctrl+Z to poništava.",
+      "tryAgainTurnedOff": "Učenici opet predaju samo jednom: prvi odgovor završava pitanje.",
+      "tryAgainLimit": "Zaustavi nakon",
+      "tryAgainUntilRight": "Bez ograničenja: dok sve ne bude točno",
+      "tryAgainAttempts_one": "{{count}} pokušaj",
+      "tryAgainAttempts_few": "{{count}} pokušaja",
+      "tryAgainAttempts_other": "{{count}} pokušaja",
+      "tryAgainNoLimit": "Bez ograničenja učenik koji nikad ne odgovori točno ne može završiti pitanje.",
+      "timeDependent": "Ovisno o vremenu",
+      "toolName": "Naziv alata",
+      "toolVersion": "Verzija alata",
+      "titleRequired": "Dajte zadatku naslov kako bi se mogao pronaći u paketu.",
+      "titleHint": "Prikazuje se u oknu Paket i u strukturama testova. Ako ostane prazan, kartica i okno Paket koriste prvi redak pitanja."
+    },
+    "choice": {
+      "maxChoices": "Najveći broj odgovora",
+      "maxChoicesHint": "0 znači da učenici mogu odabrati koliko god žele.",
+      "minChoices": "Najmanji broj odgovora",
+      "shuffle": "Izmiješaj odgovore",
+      "correctAnswer": "Točan odgovor",
+      "noCorrect": "— ništa nije odabrano",
+      "points": "Bodovi",
+      "answerName": "Naziv odgovora"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "Prikaz XML prikazuje cijeli zadatak. Vratite se na stranicu da biste vidjeli svojstva onoga što odaberete."
+  },
+  "problems": {
+    "title": "Problemi",
+    "close": "Zatvori okno Problemi",
+    "none": "U ovom zadatku nema problema.",
+    "severity": {
+      "error": "Pogreška",
+      "warning": "Upozorenje",
+      "note": "Savjet"
+    },
+    "todo": "Za dovršiti",
+    "noCorrect": "Učenici nikada ne mogu dobiti ovaj bod.",
+    "noCorrectPlace": "Višestruki izbor, nema točnog odgovora",
+    "emptyPrompt": "Učenici neće znati što trebaju odgovoriti.",
+    "emptyPromptPlace": "Višestruki izbor, pitanje",
+    "emptyAnswer": "Prazan se odgovor ne može razlikovati od ostalih.",
+    "emptyAnswerPlace": "Višestruki izbor, odgovor {{letter}}",
+    "titleMissing": "Bez naslova ovaj je zadatak teško pronaći u paketu.",
+    "titleMissingPlace": "Zadatak, naslov"
+  },
+  "status": {
+    "more": "Stanje",
+    "region": "Traka stanja",
+    "position": "Zadatak {{n}} od {{total}}",
+    "positionStimulus": "Zajednički tekst {{n}} od {{total}}",
+    "positionTest": "Test {{n}} od {{total}}",
+    "noDocument": "Nema dokumenta",
+    "todo": "Za dovršiti: {{count}}",
+    "problemsHint": "Prikazuje ih u oknu Problemi",
+    "errors_one": "{{count}} pogreška",
+    "errors_few": "{{count}} pogreške",
+    "errors_other": "{{count}} pogrešaka",
+    "warnings_one": "{{count}} upozorenje",
+    "warnings_few": "{{count}} upozorenja",
+    "warnings_other": "{{count}} upozorenja",
+    "tips_one": "{{count}} savjet",
+    "tips_few": "{{count}} savjeta",
+    "tips_other": "{{count}} savjeta",
+    "noProblems": "Nema problema",
+    "views": "Prikaz",
+    "zoom": "Zumiranje {{percent}} %",
+    "language": "Jezik",
+    "save": {
+      "never": "Još nije spremljeno",
+      "saved": "Spremljeno {{time}}",
+      "dirty": "Nespremljene promjene · čuvaju se za oporavak",
+      "dirtyNotKept": "Nespremljene promjene",
+      "otherTabs": "Spremljeno · druge kartice imaju promjene",
+      "partial_one": "Spremljeno {{time}} · {{count}} promjena nije spremljena: {{reason}}",
+      "partial_few": "Spremljeno {{time}} · {{count}} promjene nisu spremljene: {{reason}}",
+      "partial": "Spremljeno {{time}} · {{count}} promjena nije spremljeno: {{reason}}",
+      "savedNoTime": "Spremljeno"
+    },
+    "kept": {
+      "never": "Čuva se u ovom pregledniku · još nije preuzeto",
+      "clean": "Čuva se u ovom pregledniku · preuzeto {{time}}, bez promjena od tada",
+      "dirty_one": "Čuva se u ovom pregledniku · {{count}} promjena od zadnjeg preuzimanja ({{time}})",
+      "dirty_few": "Čuva se u ovom pregledniku · {{count}} promjene od zadnjeg preuzimanja ({{time}})",
+      "dirty_other": "Čuva se u ovom pregledniku · {{count}} promjena od zadnjeg preuzimanja ({{time}})",
+      "dirtyNever_one": "Čuva se u ovom pregledniku · {{count}} promjena, još nije preuzeto",
+      "dirtyNever_few": "Čuva se u ovom pregledniku · {{count}} promjene, još nije preuzeto",
+      "dirtyNever_other": "Čuva se u ovom pregledniku · {{count}} promjena, još nije preuzeto"
+    },
+    "download": "Preuzmi .zip",
+    "view": {
+      "page": "Stranica",
+      "structure": "Struktura",
+      "xml": "XML",
+      "scoring": "Bodovanje",
+      "preview": "Pregled"
+    },
+    "pageZoom": "Zumiranje stranice {{percent}} %",
+    "positionFile": "Uključena datoteka"
+  },
+  "dialog": {
+    "save": {
+      "title": "Spremanje",
+      "name": "Naziv",
+      "saveAs": "Spremi kao",
+      "package": "Jedna datoteka (.zip)",
+      "packageHelp": "Sve u jednoj datoteci koju možete dijeliti ili ponovno otvoriti.",
+      "folder": "Mapa s datotekama",
+      "folderHelp": "Mapa s odvojenim datotekama. Najbolje za upravljanje verzijama.",
+      "single": "Samo ovo pitanje (.xml)",
+      "singleHelp": "Samo ovo pitanje, bez paketa. Dostupno samo uz jedno pitanje.",
+      "save": "Spremi"
+    },
+    "download": {
+      "title": "Preuzmite svoj paket",
+      "intro": "Ovaj preglednik ne može spremati natrag u vaše datoteke.",
+      "point1": "Dok uređujete, vaš se rad čuva u ovom pregledniku.",
+      "point2": "Preuzmi paket sprema kopiju .zip koju možete zadržati, dijeliti ili ponovno otvoriti.",
+      "fileName": "Naziv datoteke",
+      "example": "Preuzima se kao: {{name}}",
+      "dontExplain": "Ne objašnjavaj ovo ponovno na ovom računalu",
+      "download": "Preuzmi"
+    },
+    "closeConfirm": {
+      "title": "Spremiti promjene?",
+      "text": "„{{title}}“ ima promjene koje nisu spremljene.",
+      "save": "Spremi",
+      "dontSave": "Nemoj spremiti",
+      "cancel": "Odustani",
+      "windowText": "Ovi dokumenti imaju promjene koje nisu spremljene:",
+      "andMore_one": "i još {{count}}",
+      "andMore_few": "i još {{count}}",
+      "andMore_other": "i još {{count}}"
+    },
+    "closePackage": {
+      "text": "„{{name}}“ ima promjene koje nisu spremljene."
+    },
+    "closeBrowser": {
+      "title": "Preuzeti prije zatvaranja?",
+      "text_one": "{{count}} promjena od vašeg zadnjeg preuzimanja. Ako zatvorite, vaš se rad i dalje čuva u ovom pregledniku.",
+      "text_few": "{{count}} promjene od vašeg zadnjeg preuzimanja. Ako zatvorite, vaš se rad i dalje čuva u ovom pregledniku.",
+      "text_other": "{{count}} promjena od vašeg zadnjeg preuzimanja. Ako zatvorite, vaš se rad i dalje čuva u ovom pregledniku.",
+      "download": "Preuzmi…",
+      "close": "Zatvori, zadrži u pregledniku",
+      "cancel": "Odustani"
+    },
+    "shortcuts": {
+      "title": "Tipkovni prečaci",
+      "command": "Naredba",
+      "shortcut": "Prečac",
+      "none": "Samo izbornik"
+    },
+    "about": {
+      "title": "O programu $t(app.name)",
+      "text": "Uređivač sadržaja za provjeru znanja u formatu QTI 3.0.1, nalik programu za obradu teksta.",
+      "player": "Pregled prikazuje pitanja pomoću sustava za ispitivanje Citolab qti-components. Drugi sustav za ispitivanje može ih prikazati drukčije."
+    },
+    "updates": {
+      "title": "Provjera ažuriranja",
+      "checking": "Traži se novija verzija…",
+      "latest": "Imate najnoviju verziju.",
+      "found": "Dostupna je verzija {{version}}.",
+      "notes": "Što je novo:",
+      "restart": "Najprije spremite rad: $t(app.name) zatvara se i ponovno pokreće kako bi instalirao ažuriranje.",
+      "failed": "Nije moguće provjeriti ima li ažuriranja. Provjerite internetsku vezu i pokušajte ponovno kasnije.",
+      "installing": "Preuzimanje i instaliranje ažuriranja…",
+      "installFailed": "Ažuriranje nije moguće instalirati. Ništa nije promijenjeno.",
+      "install": "Instaliraj i ponovno pokreni",
+      "later": "Kasnije"
+    }
+  },
+  "infobar": {
+    "label": "Obavijest",
+    "browserCannotSave": "Ovaj preglednik ne može spremati natrag u vaše datoteke. Vaš se rad čuva u ovom pregledniku; Preuzmi paket sprema kopiju .zip."
+  },
+  "package": {
+    "title": "Paket",
+    "untitled": "Paket bez naslova",
+    "notSavedYet": "Još nije spremljeno",
+    "newInPackage": "Novo u ovom paketu",
+    "filter": "Filtriraj zadatke",
+    "filterPlaceholder": "Filtriraj zadatke",
+    "count": "{{shown}} od {{total}}",
+    "items": "Zadaci",
+    "stimuli": "Zajednički tekstovi",
+    "tests": "Testovi",
+    "media": "Mediji",
+    "properties": "Svojstva paketa",
+    "draft": "Skica",
+    "empty": "Ništa nije otvoreno.",
+    "noMatches": "Nijedan zadatak ne odgovara.",
+    "where": {
+      "browser": "Čuva se u ovom pregledniku",
+      "unsaved": "Još nije spremljeno"
+    },
+    "sampleName": "Ispit iz biologije"
+  },
+  "structure": {
+    "question": "Pitanje {{n}}",
+    "feedbackBlock": "Blok povratne informacije",
+    "feedbackInline": "Povratna informacija u tekstu",
+    "node": {
+      "item": "Zadatak",
+      "variables": "Varijable",
+      "itemText": "Tekst zadatka",
+      "responseProcessing": "Obrada odgovora",
+      "templateProcessing": "Pravila prije pitanja",
+      "feedback": "Povratna informacija u skočnom prozoru",
+      "stylesheets": "Listovi stilova",
+      "catalog": "Katalog",
+      "companion": "Alati za učenike",
+      "metadata": "Metapodaci"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI paket ili zadatak",
+      "zip": "QTI paket (.zip)",
+      "xml": "QTI zadatak (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Otvori",
+      "openFolder": "Otvori mapu paketa",
+      "savePackage": "Spremi kao",
+      "saveFolder": "Spremi mapu paketa",
+      "exportPackage": "Izvezi za provedbu",
+      "saveReport": "Spremi izvješće"
+    },
+    "appMenu": {
+      "about": "O programu {{app}}",
+      "services": "Usluge",
+      "hide": "Sakrij {{app}}",
+      "hideOthers": "Sakrij ostale",
+      "showAll": "Prikaži sve",
+      "quit": "Zatvori {{app}}",
+      "selectAll": "Odaberi sve",
+      "fullscreen": "Prijeđi na cijeli zaslon",
+      "window": "Prozor",
+      "minimize": "Minimiziraj",
+      "maximize": "Zumiraj"
+    }
+  },
+  "announce": {
+    "checkNone": "Provjera je završena: nema problema.",
+    "checkDone": "Provjera je završena: {{summary}}.",
+    "problem": "{{severity}} {{n}} od {{total}}: {{message}}",
+    "moved": "Odgovor {{letter}} premješten je na mjesto {{n}} od {{total}}."
+  },
+  "documentFailed": {
+    "title": "Ovaj dokument nije moguće prikazati",
+    "what": "Nešto je pošlo po zlu u uređivaču dok je prikazivao ovaj dokument. Vaši ostali dokumenti i dalje rade.",
+    "kept": "Vaše se promjene i dalje čuvaju za oporavak. Možete pogledati XML ovog dokumenta ili ga zatvoriti.",
+    "openXml": "Otvori u prikazu XML",
+    "close": "Zatvori"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Nešto je pošlo po zlu",
+      "what": "Uređivač je naišao na problem i ne može nastaviti. Ponovno ga učitajte da biste nastavili."
+    },
+    "packageList": {
+      "title": "Sadržaj paketa nije moguće prikazati",
+      "what": "Nešto je pošlo po zlu u uređivaču dok je prikazivao popis. Vaš otvoreni dokument i dalje radi."
+    },
+    "kept": "Rad koji nije spremljen ponovno se nudi nakon ponovnog učitavanja.",
+    "reload": "Ponovno učitaj"
+  },
+  "shell": {
+    "commands": "Naredbe",
+    "skipDocument": "Preskoči na dokument",
+    "skipPackage": "Preskoči na paket",
+    "more": "Više",
+    "package": "Paket",
+    "properties": "Svojstva",
+    "splitterHint": "Povucite za promjenu veličine ili dvaput kliknite za najšire ili najuže okno",
+    "splitter": "Promijeni veličinu okna"
+  },
+  "settings": {
+    "title": "Postavke",
+    "interfaceSize": "Veličina sučelja",
+    "interfaceSizeHelp": "Mijenja veličinu svega teksta i svih kontrola uređivača. Stranica ima vlastito zumiranje na traci stanja.",
+    "theme": "Tema",
+    "close": "Zatvori",
+    "language": "Jezik aplikacije",
+    "languageSystem": "Kao u sustavu",
+    "languageSearch": "Pretraži jezike",
+    "languageNone": "Nije pronađen nijedan jezik.",
+    "languageNote": "Primjenjuje se kad sljedeći put pokrenete uređivač ili ponovno učitate stranicu. Jezik vaših pitanja ne mijenja se."
+  },
+  "loadFailed": {
+    "title": "Učitavanje nije uspjelo",
+    "text": "Ovaj dio aplikacije nije moguće učitati. Provjerite vezu ili ponovno učitajte stranicu ako je izašla nova verzija.",
+    "retry": "Pokušaj ponovno"
+  }
+}

@@ -539,7 +539,7 @@ function hottextView(env: NodeViewEnv): NodeViewConstructor {
           : max === 0
             ? t('editor.interaction.choice.pickAny')
             : t('editor.interaction.choice.pickUpTo', { count: max });
-      const summary = t('editor.interaction.hottext.summary', {
+      const summary = t('editor.interaction.hottext.textSummary', {
         words,
         correct: keyOf(shown).length,
         pick,

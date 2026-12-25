@@ -17,7 +17,11 @@
  */
 import type { ImportMessage } from './report';
 
-/** Every sentence by key; `noun.*` and `place.*` are what fills `{{what}}` and `{{place}}`. */
+/**
+ * Every sentence by key; `noun.*` and `place.*` fill `{{What}}` and `{{Place}}`. They only stand as a
+ * label before a colon, never inside a sentence: a language with articles and cases cannot put one
+ * form of a noun in every place.
+ */
 export const PLAIN_TEXTS = {
   'noun.assessmentItem': 'the item',
   'noun.assessmentTest': 'the test',
@@ -96,23 +100,23 @@ export const PLAIN_TEXTS = {
   'import.base-type-changed':
     'The score is now kept as a number that may have decimals, as QTI 3.0.1 requires. The points stay the same.',
   'import.base-type-changed.result':
-    'A result of {{what}} is now kept as a number that may have decimals, because a scoring rule gives it one. QTI 3.0.1 requires the two to match. The points stay the same.',
+    '{{What}}: a result is now kept as a number that may have decimals, because a scoring rule gives it one. QTI 3.0.1 requires the two to match. The points stay the same.',
   'import.base-type-changed.values':
-    'A scoring rule of {{what}} put a whole number where a number with decimals belongs. It is now written as a decimal number, as QTI 3.0.1 requires. The points stay the same.',
+    '{{What}}: a scoring rule put a whole number where a number with decimals belongs. It is now written as a decimal number, as QTI 3.0.1 requires. The points stay the same.',
   'import.source-error.score-type':
-    'The score of {{what}} is not stored as a number, so it cannot be counted. This was already so in the original: set up the score again in Scoring.',
+    '{{What}}: the score is not stored as a number, so it cannot be counted. This was already so in the original: set up the score again in Scoring.',
   'import.source-error.passed-type':
     'Whether the student passed is not stored as yes or no. This was already so in the original: set it up again in Scoring.',
   'import.source-error.rule-number':
-    'A scoring rule of {{what}} mixes whole numbers and decimal numbers, which QTI 3.0.1 does not allow. This was already so in the original: check the score in Scoring and choose the scoring again.',
+    '{{What}}: a scoring rule mixes whole numbers and decimal numbers, which QTI 3.0.1 does not allow. This was already so in the original: check the score in Scoring and choose the scoring again.',
   'import.source-error.rule-type':
-    'A scoring rule of {{what}} puts a value of the wrong kind into a result, so the result can be wrong or stay empty. This was already so in the original: check the score in Scoring and choose the scoring again.',
+    '{{What}}: a scoring rule puts a value of the wrong kind into a result, so the result can be wrong or stay empty. This was already so in the original: check the score in Scoring and choose the scoring again.',
   'import.source-error.rule-target':
-    'A scoring rule of {{what}} writes to a result that does not exist, so it has no effect. This was already so in the original: check the score in Scoring and choose the scoring again.',
+    '{{What}}: a scoring rule writes to a result that does not exist, so it has no effect. This was already so in the original: check the score in Scoring and choose the scoring again.',
   'import.source-error.rule-table':
-    'A scoring rule of {{what}} looks something up in a table that is not there. This was already so in the original: check the score in Scoring and choose the scoring again.',
+    '{{What}}: a scoring rule looks something up in a table that is not there. This was already so in the original: check the score in Scoring and choose the scoring again.',
   'import.source-error':
-    'The scoring of {{what}} has a mistake that was already in the original. Check the score in Scoring.',
+    '{{What}}: the scoring has a mistake that was already in the original. Check the score in Scoring.',
   'import.template-uri':
     'The standard scoring is now named the way QTI 3.0.1 names it. Nothing changes for the student.',
   'import.template-unknown':
@@ -140,7 +144,7 @@ export const PLAIN_TEXTS = {
   'apip.converted.signing':
     'Sign language video from the older format is now under Alternatives. Check it in Preview.',
   'apip.converted.translation':
-    'Word translations from the older format is now under Alternatives. Check it in Preview.',
+    'Word translations from the older format are now under Alternatives. Check them in Preview.',
   'apip.converted.guidance':
     'Help for language learners from the older format is now under Alternatives. Check it in Preview.',
   'apip.converted.emphasis': 'Words to emphasise are marked, for students who have that support.',
@@ -205,8 +209,6 @@ export const PLAIN_TEXTS = {
     'This file could not be converted. The file itself is not changed.',
   'import.unsupported-root':
     'Only an item can be opened on its own, and this file is not an item. Open the zip file of the whole package instead.',
-  'import.unsupported-root.item':
-    'Only an item can be opened on its own. This file is a item. Open the zip file of the whole package instead.',
   'import.wrong-root.item':
     'The packing list says this file is an item, but it holds something else, so it is left out. Check the file in the program it came from and export the package again.',
   'import.unsupported-root.test':
@@ -230,22 +232,22 @@ export const PLAIN_TEXTS = {
   'import.usagedata.converted': 'The item statistics were converted to QTI 3.0.1. Nothing to do.',
   'import.usagedata': 'A file with item statistics is kept as it is. Nothing to do.',
   'import.picture-object.no-description':
-    'A picture of {{what}} has no description. Describe it for people who cannot see it.',
+    '{{What}}: a picture here has no description. Describe it for people who cannot see it.',
   'import.picture-object.kept':
-    'A file of {{what}} is not stored as an ordinary picture, so it may not show in Preview. Replace it with a picture.',
+    '{{What}}: a file here is not stored as an ordinary picture, so it may not show in Preview. Replace it with a picture.',
   'import.picture-object':
-    'A picture of {{what}} is written the way QTI 3.0.1 writes pictures. Nothing changes for the student.',
+    '{{What}}: a picture here is written the way QTI 3.0.1 writes pictures. Nothing changes for the student.',
   'import.default-written':
-    '{{What}} did not say how many a student may choose. QTI 2.1 then allows any number, and that is now written out. Check how many a student may pick in Properties.',
+    '{{What}}: it did not say how many a student may choose. QTI 2.1 then allows any number, and that is now written out. Check how many a student may pick in Properties.',
   'import.required-attribute-written':
-    '{{What}} was missing a setting that QTI 3.0.1 needs. It is filled in from the rest of the question. Check that it is what you meant.',
+    '{{What}}: a setting that QTI 3.0.1 needs was missing. It is filled in from the rest of the question. Check that it is what you meant.',
   'import.content-wrapped':
-    'The text of {{what}} is kept in a different place, as QTI 3.0.1 requires. Nothing changes for the student.',
+    '{{What}}: the text is kept in a different place, as QTI 3.0.1 requires. Nothing changes for the student.',
   'import.content-wrapped.inline':
-    '{{What}} stood on its own, and now stands in a paragraph with the text around it, as QTI 3.0.1 requires. Check the sentence in Preview.',
-  'import.attribute-renamed': 'A setting of {{what}} has a new name in QTI 3.0.1. Nothing changes.',
+    '{{What}}: this stood on its own, and now stands in a paragraph with the text around it, as QTI 3.0.1 requires. Check the sentence in Preview.',
+  'import.attribute-renamed': '{{What}}: a setting has a new name in QTI 3.0.1. Nothing changes.',
   'import.element-replaced':
-    '{{What}} does not exist in QTI 3.0.1. It is now a block the student can open and close, with its title as the heading. Check how it looks.',
+    '{{What}}: this does not exist in QTI 3.0.1. It is now a block the student can open and close, with its title as the heading. Check how it looks.',
   'import.identifier-renamed':
     'Some internal names, such as those of answers, had characters QTI 3.0.1 does not allow. They were changed everywhere they are used; nothing you see changes.',
   'import.identifier-renamed.spaces':
@@ -253,17 +255,17 @@ export const PLAIN_TEXTS = {
   'import.identifier-renamed.root':
     'The internal name of this item or test had characters QTI 3.0.1 does not allow, and was changed. If another system finds it by that name, update the link there.',
   'import.value-replaced':
-    'A setting of {{what}} had a value that does not exist in QTI 3.0.1. The nearest value is used. Check that it is right.',
+    '{{What}}: a setting had a value that does not exist in QTI 3.0.1. The nearest value is used. Check that it is right.',
   'import.element-not-converted':
-    '{{What}} is not converted: QTI 3.0.1 has nothing like it. Set it up again.',
+    '{{What}}: not converted, because QTI 3.0.1 has nothing like it. Set it up again.',
   'import.child-not-allowed':
-    '{{What}} is not converted: QTI 3.0.1 does not allow it at this place. Move it to another place or set it up again.',
+    '{{What}}: not converted, because QTI 3.0.1 does not allow it at this place. Move it to another place or set it up again.',
   'import.attribute-not-converted':
-    'A setting of {{what}} does not exist in QTI 3.0.1 and is left out.',
+    '{{What}}: a setting does not exist in QTI 3.0.1 and is left out.',
   'import.value-not-converted':
-    'A setting of {{what}} had a value that QTI 3.0.1 does not allow. The setting is left out.',
+    '{{What}}: a setting had a value that QTI 3.0.1 does not allow. The setting is left out.',
   'import.structure-fixed':
-    'Some parts of {{what}} were in an order or place the format does not allow. That is put right. Check that it looks as you expect.',
+    '{{What}}: some parts were in an order or place the format does not allow. That is put right. Check that it looks as you expect.',
   'import.formatting-dropped':
     'Some formatting, or a link that led nowhere, is left out. The text stays.',
   'import.unusable.object':
@@ -289,14 +291,14 @@ export const PLAIN_TEXTS = {
     'Two parts of the item had the same internal name. The second one lost it. Nothing changes for the student.',
   'import.foreign-dropped':
     'Content from another system has no place here in QTI 3.0.1 and is left out.',
-  'import.manifest-fixed': '{{Place}} was adjusted to what QTI 3.0.1 needs. Nothing is lost.',
-  'import.manifest-dropped': 'Something in {{place}} has no place in QTI 3.0.1 and is left out.',
+  'import.manifest-fixed': '{{Place}}: adjusted to what QTI 3.0.1 needs. Nothing is lost.',
+  'import.manifest-dropped': '{{Place}}: something here has no place in QTI 3.0.1 and is left out.',
   'import.value-undefined.mapEntry':
     'For an answer with points it was not stated whether capitals count. QTI 2.1 leaves that open; QTI 3.0.1 then ignores capitals, so "Paris" and "paris" get the same points. If capitals should count, turn off "Ignore capitals" in Properties.',
   'import.value-undefined':
-    'A setting of {{what}} was not filled in, and QTI 2.1 does not say what that means. QTI 3.0.1 takes its default value. Check that the question works as you meant.',
+    '{{What}}: a setting was not filled in, and QTI 2.1 does not say what that means. QTI 3.0.1 takes its default value. Check that the question works as you meant.',
   'import.value-not-valid':
-    '{{What}} is not converted: a setting has a value that QTI 3.0.1 does not allow. Set it up again.',
+    '{{What}}: not converted, because a setting has a value that QTI 3.0.1 does not allow. Set it up again.',
   'import.resource-not-converted.missing':
     'A file on the packing list is not in the package, so it is left out.',
   'import.resource-not-converted.kind':
@@ -307,10 +309,7 @@ export const PLAIN_TEXTS = {
 
 export type PlainKey = keyof typeof PLAIN_TEXTS;
 
-/**
- * The sentence of a message: its key, and the keys of the words that fill its slots. `{{What}}` and
- * `{{Place}}` are the same words with a capital.
- */
+/** The sentence of a message: its key, and the keys of the words that fill its slots. */
 export interface PlainParts {
   readonly key: PlainKey;
   readonly what?: PlainKey;
@@ -345,7 +344,8 @@ function situation(m: ImportMessage): string | undefined {
       return `apip.dropped.${m.part ?? 'other'}`;
     case 'import.unsupported-root':
       if (m.variant === 'failed') return `${m.code}.failed`;
-      return kind === undefined ? m.code : `${m.code}.${kind}`;
+      // Only an item can be opened on its own, so an item never gets here: no sentence of its own.
+      return (kind === undefined ? undefined : known(`${m.code}.${kind}`)) ?? m.code;
     case 'import.wrong-root':
       return kind === undefined ? m.code : `${m.code}.${kind}`;
     case 'import.value-undefined':
@@ -380,12 +380,7 @@ export function plainText(m: ImportMessage): string {
   if (parts === undefined) return m.text;
   const what = parts.what === undefined ? '' : PLAIN_TEXTS[parts.what];
   const place = parts.place === undefined ? '' : PLAIN_TEXTS[parts.place];
-  const slots: Readonly<Record<string, string>> = {
-    what,
-    What: cap(what),
-    place,
-    Place: cap(place),
-  };
+  const slots: Readonly<Record<string, string>> = { What: cap(what), Place: cap(place) };
   return PLAIN_TEXTS[parts.key].replace(
     /\{\{(\w+)\}\}/g,
     (all, name: string) => slots[name] ?? all,

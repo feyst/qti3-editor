@@ -212,7 +212,10 @@
         "ruler": "直尺",
         "protractor": "量角器",
         "other": "其他工具…"
-      }
+      },
+      "horizontalLine": "水平线",
+      "lineBreak": "换行符",
+      "figure": "带图注的图"
     },
     "format": {
       "title": "格式",
@@ -228,7 +231,11 @@
         "bulleted": "项目符号列表",
         "numbered": "编号列表",
         "indent": "列表项降一级",
-        "outdent": "列表项升一级"
+        "outdent": "列表项升一级",
+        "quote": "引用",
+        "code": "代码",
+        "definitionList": "定义列表",
+        "address": "地址"
       },
       "language": "所选内容的语言…",
       "classes": "样式类…",
@@ -261,7 +268,8 @@
           "big": "较大文字",
           "tt": "打字机文字",
           "acronym": "首字母缩写"
-        }
+        },
+        "code": "计算机代码"
       },
       "makeGap": "设为空位",
       "makeDropdown": "设为下拉列表",
@@ -285,7 +293,8 @@
         "mergeBelow": "与下方单元格合并",
         "split": "拆分单元格",
         "headerColumn": "开启或关闭标题列",
-        "delete": "删除表格"
+        "delete": "删除表格",
+        "footerRow": "开启或关闭汇总行"
       }
     },
     "item": {
@@ -453,7 +462,8 @@
       "test": "测验",
       "sharedText": "共享文本",
       "package": "资源包",
-      "accessibility": "无障碍"
+      "accessibility": "无障碍",
+      "includedFile": "包含的文件"
     },
     "nothing": "未选择任何内容。",
     "itemProperties": "试题属性",
@@ -566,7 +576,8 @@
       "scoring": "计分",
       "preview": "预览"
     },
-    "pageZoom": "页面缩放 {{percent}}%"
+    "pageZoom": "页面缩放 {{percent}}%",
+    "positionFile": "包含的文件"
   },
   "dialog": {
     "save": {

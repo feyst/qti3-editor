@@ -8,7 +8,15 @@ export const SCORING_TEXTS: Record<string, string> = {
   'editor.ix.scoring.label': 'Who scores this answer',
   'editor.ix.scoring.pointsLabel': 'Maximum points',
   'editor.ix.scoring.storedIn': 'Score stored in',
-  'editor.ix.scoring.chosen': 'This answer is now {{how}}.',
+  'editor.ix.scoring.chosen.auto': 'This answer is now scored automatically.',
+  'editor.ix.scoring.chosen.human': 'This answer is now scored by a person.',
+  'editor.ix.scoring.chosen.externalMachine': 'This answer is now scored by another system.',
+  'editor.ix.scoring.chosen.none': 'This answer is now not scored.',
+  'editor.ix.scoring.is.auto': 'This answer is scored automatically.',
+  'editor.ix.scoring.is.human': 'This answer is scored by a person.',
+  'editor.ix.scoring.is.externalMachine': 'This answer is scored by another system.',
+  'editor.ix.scoring.is.none': 'This answer is not scored.',
+
   // The four words as they stand in Properties.
   'editor.ix.scoring.p.auto': 'Scored automatically',
   'editor.ix.scoring.p.human': 'Scored by a person',

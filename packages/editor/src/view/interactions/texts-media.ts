@@ -28,8 +28,9 @@ export const MEDIA_TEXTS: Record<string, string> = {
   'editor.ix.media.shown.audio': 'Audio',
   'editor.ix.media.shown.video': 'Video',
   'editor.ix.media.shown.object': 'Other media',
-  'editor.ix.media.facts':
-    '{{shown}}, files: {{files}}, text tracks: {{tracks}}, played: {{plays}}, {{scoring}}.',
+  'editor.ix.media.factList':
+    '{{shown}}, files: {{files}}, text tracks: {{tracks}}, played: {{plays}}. {{scoring}}',
+
   'editor.ix.media.noFile': 'no file yet',
   'editor.ix.media.tracksTitle': 'Subtitles and other text tracks',
   'editor.ix.media.filesTitle': 'Files',
@@ -60,7 +61,8 @@ export const MEDIA_TEXTS: Record<string, string> = {
     'Students draw on this picture with the drawing tools of the test and hand in the result as a picture. This answer is {{scoring}}.',
   'editor.ix.drawing.sentence.points':
     'Students draw on this picture with the drawing tools of the test and hand in the result as a picture. This answer is {{scoring}}; maximum score: {{points}} ({{scoreName}}).',
-  'editor.ix.drawing.facts': 'Drawing on a picture: {{picture}}, {{scoring}}.',
+  'editor.ix.drawing.factList': 'Drawing on a picture: {{picture}}. {{scoring}}',
+
   'editor.ix.drawing.undescribed': 'picture not described yet',
   'editor.ix.drawing.noNonVisual':
     'There is no way to draw without seeing the picture. Offer an alternative for this question.',
@@ -78,17 +80,20 @@ export const MEDIA_TEXTS: Record<string, string> = {
     'Students hand in one file of a type listed above. This answer is {{scoring}}.',
   'editor.ix.upload.sentence.listed.points':
     'Students hand in one file of a type listed above. This answer is {{scoring}}; maximum score: {{points}} ({{scoreName}}).',
-  'editor.ix.upload.facts': 'File upload: {{types}}, {{scoring}}.',
+  'editor.ix.upload.factList': 'File upload: {{types}}. {{scoring}}',
+
   'editor.ix.upload.anyType': 'any file type',
   'editor.ix.upload.button': 'Choose a file',
   'editor.ix.upload.typesTitle': 'File types students may hand in',
-  'editor.ix.upload.removeType': 'Delete {{type}}',
+  'editor.ix.upload.deleteType': 'Delete: {{type}}',
+
   'editor.ix.upload.addType': 'Add a file type',
   'editor.ix.upload.otherType': 'Another type…',
   'editor.ix.upload.otherTypeLabel': 'Another file type, for example application/pdf',
   'editor.ix.upload.otherAdd': 'Add',
   'editor.ix.upload.notMime': 'This is not a file type. Use the form type/subtype, like image/png.',
-  'editor.ix.upload.typeAdded': 'File type {{type}} added.',
+  'editor.ix.upload.addedType': 'File type added: {{type}}.',
+
   'editor.ix.upload.typeRemoved': 'File type {{type}} deleted. Ctrl+Z restores it.',
   'editor.ix.upload.anyHint': 'No types listed: students can hand in any file.',
   'editor.ix.upload.type.pdf': 'PDF document',

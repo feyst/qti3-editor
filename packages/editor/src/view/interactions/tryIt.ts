@@ -139,7 +139,7 @@ export function startTry(
       target.closest<HTMLElement>('button, input, select, textarea')?.focus();
   });
 
-  env.callbacks.announce(t('editor.interaction.try.start', { name }));
+  env.callbacks.announce(t('editor.interaction.try.started', { name }));
   // Focus goes to the first control of the student view.
   const first = body.querySelector<HTMLElement>('input, select, textarea, button') ?? check;
   first.focus();

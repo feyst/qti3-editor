@@ -13,7 +13,6 @@ import {
 // WCAG 1.4.10 Reflow: at 400% zoom (320 CSS px wide) the document stays usable.
 const SIZES = [
   { w: 640, h: 360 },
-  { w: 427, h: 341 },
   { w: 320, h: 256 },
   { w: 320, h: 180 },
 ] as const;

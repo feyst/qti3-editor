@@ -212,7 +212,10 @@
         "ruler": "Liniaal",
         "protractor": "Gradenbôge",
         "other": "Oar helpmiddel…"
-      }
+      },
+      "horizontalLine": "Horizontale line",
+      "lineBreak": "Rigelein",
+      "figure": "Figuer mei byskrift"
     },
     "format": {
       "title": "Opmaak",
@@ -228,7 +231,11 @@
         "bulleted": "List mei opsommingstekens",
         "numbered": "Nûmere list",
         "indent": "Ûnderdiel in nivo djipper",
-        "outdent": "Ûnderdiel in nivo werom"
+        "outdent": "Ûnderdiel in nivo werom",
+        "quote": "Sitaat",
+        "code": "Koade",
+        "definitionList": "Definysjelist",
+        "address": "Adres"
       },
       "language": "Taal fan de seleksje…",
       "classes": "Stylklassen…",
@@ -261,7 +268,8 @@
           "big": "Gruttere tekst",
           "tt": "Typmasinetekst",
           "acronym": "Akronym"
-        }
+        },
+        "code": "Kompjûterkoade"
       },
       "makeGap": "Gat meitsje",
       "makeDropdown": "Karlist meitsje",
@@ -285,7 +293,8 @@
         "mergeBelow": "Sel gearfoegje mei de sel derûnder",
         "split": "Sel splitse",
         "headerColumn": "Koptekstkolom oan of út",
-        "delete": "Tabel fuortsmite"
+        "delete": "Tabel fuortsmite",
+        "footerRow": "Foetrige oan of út"
       }
     },
     "item": {
@@ -456,7 +465,8 @@
       "test": "Toets",
       "sharedText": "Dielde tekst",
       "package": "Pakket",
-      "accessibility": "Tagonklikens"
+      "accessibility": "Tagonklikens",
+      "includedFile": "Ynsletten bestân"
     },
     "nothing": "Neat selektearre.",
     "itemProperties": "Itemeigenskippen",
@@ -577,7 +587,8 @@
       "scoring": "Skoaring",
       "preview": "Foarbyld"
     },
-    "pageZoom": "Sidezoom {{percent}}%"
+    "pageZoom": "Sidezoom {{percent}}%",
+    "positionFile": "Ynsletten bestân"
   },
   "dialog": {
     "save": {

@@ -393,7 +393,7 @@ const spec: GraphicSpec = {
       ? t('editor.graphic.pictureOf', { alt: altInSentence(model.image.alt) })
       : t('editor.graphic.pictureNoAlt');
     const max = maxAssociations(model.xml);
-    return t('editor.graphic.associate.summary', {
+    return t('editor.graphic.associate.pictureSummary', {
       picture,
       areas: model.rows.length,
       pairs: key.length,

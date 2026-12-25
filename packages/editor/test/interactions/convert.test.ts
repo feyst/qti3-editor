@@ -117,7 +117,7 @@ describe('change question type: the rules of interacties.md section 3', () => {
     expect(xml).toContain('shuffle="true"');
     expect(xml).not.toContain('max-choices');
     expect(objectAt(page).node.attrs['editor']).toMatchObject({ checkOrder: true });
-    expect(announced.at(-1)).toContain('editor.convert.changed');
+    expect(announced.at(-1)).toContain('editor.convert.typeChanged');
     await valid(page);
     undoesTo(page, before);
   });

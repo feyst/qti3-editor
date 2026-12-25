@@ -1,7 +1,7 @@
 // After a question is inserted the caret is where the teacher goes on typing (first-use walkthrough H3,
 // interacties.md 4.2): in the question when the page has no text yet, in the first answer when the question
-// is typed above. Three kinds that put it differently (a block of answers, a box in the text, a picture) in a
-// real browser; all kinds are in src/shell/insertCaret.test.ts.
+// is typed above. In a real browser one case per way the caret is placed (an answer of a block, a line above
+// a box in the text, focus after a dialog); every kind on both pages is src/shell/insertCaret.test.ts.
 import { expect, test, type Page } from './fixtures';
 import { newItem, openApp } from './helpers';
 
@@ -13,20 +13,20 @@ interface Kind {
   above: string;
   /** The same when the page has no text yet. */
   empty: string;
-  /** The case WebKit runs for this kind. */
-  webkit: 'empty' | 'above';
+  /** The case run for this kind. */
+  run: 'empty' | 'above';
 }
 
 const KINDS: Kind[] = [
-  { label: 'Multiple choice', above: 'qe-ix-text', empty: 'qe-ix-prompt', webkit: 'above' },
+  { label: 'Multiple choice', above: 'qe-ix-text', empty: 'qe-ix-prompt', run: 'above' },
   // On an empty page the question comes first: a line of the page above the answer box (H4).
-  { label: 'Short answer', above: 'qe-ix-text', empty: 'ProseMirror', webkit: 'empty' },
+  { label: 'Short answer', above: 'qe-ix-text', empty: 'ProseMirror', run: 'empty' },
   {
     label: 'Click areas on a picture',
     picture: true,
     above: 'qe-gx-prompt',
     empty: 'qe-gx-prompt',
-    webkit: 'above',
+    run: 'above',
   },
 ];
 
@@ -54,24 +54,16 @@ test(
   { tag: '@webkit' },
   async ({ page, browserName }) => {
     await openApp(page);
-    // WebKit: one case per way the caret is placed (an answer of a block, a line above a box in the
-    // text, focus after a dialog). Chromium: every kind on both pages.
-    const runs = (kind: Kind, state: 'empty' | 'above') =>
-      browserName !== 'webkit' || kind.webkit === state;
+    // WebKit runs only the empty page: the answer of a block is in keyboard-first-use.spec.ts,
+    // focus after a dialog in late-frame.spec.ts and walkthrough-graphic.spec.ts, which run there too.
     for (const kind of KINDS) {
-      if (runs(kind, 'empty'))
-        await test.step(`${kind.label}, empty page`, async () => {
-          await anotherItem(page);
-          await insert(page, kind);
-          await expect.poll(() => focused(page)).toContain(kind.empty);
-        });
-      if (runs(kind, 'above'))
-        await test.step(`${kind.label}, text above`, async () => {
-          await anotherItem(page);
-          await page.keyboard.type('Which pigment makes a leaf green?');
-          await insert(page, kind);
-          await expect.poll(() => focused(page)).toContain(kind.above);
-        });
+      if (browserName === 'webkit' && kind.run !== 'empty') continue;
+      await test.step(`${kind.label}, ${kind.run === 'empty' ? 'empty page' : 'text above'}`, async () => {
+        await anotherItem(page);
+        if (kind.run === 'above') await page.keyboard.type('Which pigment makes a leaf green?');
+        await insert(page, kind);
+        await expect.poll(() => focused(page)).toContain(kind[kind.run]);
+      });
     }
   },
 );

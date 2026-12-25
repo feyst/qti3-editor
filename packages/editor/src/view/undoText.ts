@@ -71,16 +71,16 @@ export function describeUndo(
       return t('editor.page.undo.typing', { head });
     const [one] = changed;
     if (changed.length === 1 && one)
-      return t('editor.page.undo.changed', { head, label: nodeLabel(t, one.now) });
+      return t('editor.page.undo.changedNamed', { head, label: nodeLabel(t, one.now) });
     if (changed.length > 1)
       return t('editor.page.undo.changedMany', { head, count: changed.length });
   }
   const gone = named(before, start, endBefore);
   const came = named(after, start, endAfter);
   if (came.count > 0 && gone.count === 0)
-    return t('editor.page.undo.came', { head, label: came.label });
+    return t('editor.page.undo.backNamed', { head, label: came.label });
   if (gone.count > 0 && came.count === 0)
-    return t('editor.page.undo.went', { head, label: gone.label });
+    return t('editor.page.undo.goneNamed', { head, label: gone.label });
   const label = came.label || gone.label;
-  return label ? t('editor.page.undo.changed', { head, label }) : head;
+  return label ? t('editor.page.undo.changedNamed', { head, label }) : head;
 }

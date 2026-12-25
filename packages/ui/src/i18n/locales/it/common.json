@@ -212,7 +212,10 @@
         "ruler": "Righello",
         "protractor": "Goniometro",
         "other": "Altro strumento…"
-      }
+      },
+      "horizontalLine": "Linea orizzontale",
+      "lineBreak": "Interruzione di riga",
+      "figure": "Figura con didascalia"
     },
     "format": {
       "title": "Formato",
@@ -228,7 +231,11 @@
         "bulleted": "Elenco puntato",
         "numbered": "Elenco numerato",
         "indent": "Sposta elemento di un livello in dentro",
-        "outdent": "Sposta elemento di un livello in fuori"
+        "outdent": "Sposta elemento di un livello in fuori",
+        "quote": "Citazione",
+        "code": "Codice",
+        "definitionList": "Elenco di definizioni",
+        "address": "Indirizzo"
       },
       "language": "Lingua della selezione…",
       "classes": "Classi di stile…",
@@ -261,7 +268,8 @@
           "big": "Testo più grande",
           "tt": "Testo a macchina da scrivere",
           "acronym": "Acronimo"
-        }
+        },
+        "code": "Codice informatico"
       },
       "makeGap": "Crea spazio vuoto",
       "makeDropdown": "Crea elenco a discesa",
@@ -285,7 +293,8 @@
         "mergeBelow": "Unisci la cella con quella sotto",
         "split": "Dividi cella",
         "headerColumn": "Colonna di intestazione sì/no",
-        "delete": "Elimina tabella"
+        "delete": "Elimina tabella",
+        "footerRow": "Riga finale sì/no"
       }
     },
     "item": {
@@ -459,7 +468,8 @@
       "test": "Test",
       "sharedText": "Testo condiviso",
       "package": "Pacchetto",
-      "accessibility": "Accessibilità"
+      "accessibility": "Accessibilità",
+      "includedFile": "File incluso"
     },
     "nothing": "Nessuna selezione.",
     "itemProperties": "Proprietà dell'item",
@@ -588,7 +598,8 @@
       "scoring": "Valutazione",
       "preview": "Anteprima"
     },
-    "pageZoom": "Zoom pagina {{percent}}%"
+    "pageZoom": "Zoom pagina {{percent}}%",
+    "positionFile": "File incluso"
   },
   "dialog": {
     "save": {

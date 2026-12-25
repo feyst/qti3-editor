@@ -133,7 +133,7 @@ export function PciCatalog({
                   type="button"
                   className="qe-btn qe-a11y-btn"
                   data-control-id="pci.catalog.edit"
-                  aria-label={editorT('a11y.catalog.table.editNamed', {
+                  aria-label={editorT('a11y.catalog.table.editEntry', {
                     kind: kindName(card.support),
                     name,
                   })}

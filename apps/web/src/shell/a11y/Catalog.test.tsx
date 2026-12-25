@@ -378,7 +378,7 @@ describe(`Shift+F10 › alternatives for a paragraph (${CAT})`, () => {
       fireEvent.click(
         must(
           [...document.querySelectorAll('button')].find((b) =>
-            b.textContent.startsWith('Edit Text to read aloud instead'),
+            b.textContent.startsWith('Edit: Text to read aloud instead'),
           ),
         ),
       );
@@ -430,7 +430,7 @@ describe(`Shift+F10 › alternatives for a paragraph (${CAT})`, () => {
     fireEvent.click(
       must(
         [...document.querySelectorAll('button')].find((b) =>
-          b.textContent.startsWith('Edit Transcript'),
+          b.textContent.startsWith('Edit: Transcript'),
         ),
       ),
     );
@@ -444,7 +444,7 @@ describe(`Shift+F10 › alternatives for a paragraph (${CAT})`, () => {
     fireEvent.click(
       must(
         [...document.querySelectorAll('button')].find((b) =>
-          b.textContent.startsWith('Edit Transcript'),
+          b.textContent.startsWith('Edit: Transcript'),
         ),
       ),
     );
@@ -493,7 +493,7 @@ describe(`Shift+F10 on the prompt and the answers of a question (${CAT})`, () =>
     fireEvent.click(
       must(
         [...document.querySelectorAll('button')].find((b) =>
-          b.textContent.startsWith('Edit Simpler'),
+          b.textContent.startsWith('Edit: Simpler'),
         ),
       ),
     );
@@ -534,7 +534,7 @@ describe('Properties › Accessibility › Alternatives', () => {
     expect(section?.textContent).toContain('Def');
     expect(section?.textContent).toContain('Shared by 2 places');
     const edit = [...(section?.querySelectorAll('button') ?? [])].find((b) =>
-      b.getAttribute('aria-label')?.startsWith('Edit Glossary'),
+      b.getAttribute('aria-label')?.startsWith('Edit: Glossary'),
     );
     act(() => {
       fireEvent.click(must(edit));
@@ -802,7 +802,7 @@ const editAlternative = (t: ReturnType<typeof setup>, kind: string) => {
   fireEvent.click(
     must(
       [...document.querySelectorAll('button')].find((b) =>
-        b.textContent.startsWith(`Edit ${kind}`),
+        b.textContent.startsWith(`Edit: ${kind}`),
       ),
     ),
   );

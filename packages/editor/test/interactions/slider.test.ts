@@ -144,8 +144,8 @@ describe('slider model', () => {
 
   it('facts name the numbers, the range and who scores', () => {
     const { xml } = createSlider('RESPONSE');
-    expect(sliderFacts(t, xml, [], {})).toContain('facts.none');
-    expect(sliderFacts(t, xml, ['40'], {})).toContain('facts.exact');
+    expect(sliderFacts(t, xml, [], {})).toContain('factList.none');
+    expect(sliderFacts(t, xml, ['40'], {})).toContain('factList.exact');
     expect(sliderFacts(t, xml, ['40'], { range: [30, 50] })).toContain('"from":"30"');
   });
 });
@@ -172,7 +172,7 @@ describe('slider in the page', () => {
     expect(sentence?.getAttribute('role')).toBe('group');
     expect(sentence?.querySelectorAll('input, select')).toHaveLength(5);
     expect(page.view.dom.querySelector('[data-qe-object]')?.getAttribute('aria-label')).toContain(
-      'facts.none',
+      'factList.none',
     );
   });
 

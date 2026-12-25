@@ -6,6 +6,7 @@ import {
   convertTestDocument,
   convertUsageData,
   plainText,
+  PLAIN_TEXTS,
   type ImportCode,
   type ImportMessage,
 } from '../src';
@@ -195,9 +196,15 @@ describe('plainText: a sentence of a teacher for every import code', () => {
     );
   });
 
+  it('puts a noun only before a colon, never inside a sentence [ADR 0063]', () => {
+    const slotted = Object.values(PLAIN_TEXTS).filter((text) => text.includes('{{'));
+    expect(slotted.length).toBeGreaterThan(0);
+    for (const text of slotted) expect(text).toMatch(/^\{\{(What|Place)\}\}: [^{]*$/);
+  });
+
   it('names a part it does not know as a part of the item, never by its QTI name', () => {
     const s = plainText(message('import.attribute-not-converted', { element: 'someNewElement' }));
-    expect(s).toBe('A setting of a part of the item does not exist in QTI 3.0.1 and is left out.');
+    expect(s).toBe('A part of the item: a setting does not exist in QTI 3.0.1 and is left out.');
   });
 
   it('names a part of a test as a part of the test', () => {
@@ -207,7 +214,7 @@ describe('plainText: a sentence of a teacher for every import code', () => {
         path: '/assessmentTest/testPart',
       }),
     );
-    expect(s).toBe('A setting of a part of the test does not exist in QTI 3.0.1 and is left out.');
+    expect(s).toBe('A part of the test: a setting does not exist in QTI 3.0.1 and is left out.');
   });
 
   it('[info§2.5.1 | info§4.6.1] an unknown template is not one of the standard templates', () => {
@@ -229,7 +236,7 @@ describe('plainText: a sentence of a teacher for every import code', () => {
     );
     expect(
       plainText(message('import.element-not-converted', { element: 'rubricBlock' })),
-    ).toContain('A block of instructions is not converted');
+    ).toContain('A block of instructions: not converted');
   });
 
   it('keeps the sentence of the slider, which already says it in plain words', () => {
@@ -252,5 +259,36 @@ describe('plainText: a sentence of a teacher for every import code', () => {
       }
     }
     expect(seen.size).toBeGreaterThan(0);
+  });
+});
+
+describe('a file that cannot be opened on its own', () => {
+  const NS = 'http://www.imsglobal.org/xsd/imsqti_v2p2';
+  const ROOTS = [
+    'assessmentItem',
+    'assessmentTest',
+    'assessmentSection',
+    'assessmentStimulus',
+    'other',
+  ];
+
+  it('is never called an item: only an item can be opened on its own', () => {
+    const kinds = new Set<string | undefined>();
+    for (const accepted of [['assessmentItem'], ...ROOTS.map((r) => [r])]) {
+      for (const name of ROOTS) {
+        const doc = `<${name} xmlns="${NS}" identifier="x" title="x"/>`;
+        for (const m of convertQti2(doc, {}, accepted).report.messages) {
+          if (m.code === 'import.unsupported-root') kinds.add(m.kind);
+        }
+      }
+    }
+    expect(kinds.size).toBeGreaterThan(0);
+    expect(kinds.has('item')).toBe(false);
+  });
+
+  it('has no sentence for an item, so that one would read as the general one', () => {
+    expect(plainText(message('import.unsupported-root', { kind: 'item' }))).toBe(
+      plainText(message('import.unsupported-root')),
+    );
   });
 });

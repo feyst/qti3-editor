@@ -212,7 +212,10 @@
         "ruler": "סרגל",
         "protractor": "מד זווית",
         "other": "כלי אחר…"
-      }
+      },
+      "horizontalLine": "קו אופקי",
+      "lineBreak": "מעבר שורה",
+      "figure": "איור עם כיתוב"
     },
     "format": {
       "title": "עיצוב",
@@ -228,7 +231,11 @@
         "bulleted": "רשימת תבליטים",
         "numbered": "רשימה ממוספרת",
         "indent": "הורדת הפריט ברמה אחת",
-        "outdent": "העלאת הפריט ברמה אחת"
+        "outdent": "העלאת הפריט ברמה אחת",
+        "quote": "ציטוט",
+        "code": "קוד",
+        "definitionList": "רשימת הגדרות",
+        "address": "כתובת"
       },
       "language": "שפת הבחירה…",
       "classes": "מחלקות סגנון…",
@@ -261,7 +268,8 @@
           "big": "טקסט גדול יותר",
           "tt": "טקסט מכונת כתיבה",
           "acronym": "ראשי תיבות"
-        }
+        },
+        "code": "קוד מחשב"
       },
       "makeGap": "יצירת מקום ריק",
       "makeDropdown": "יצירת רשימה נפתחת",
@@ -285,7 +293,8 @@
         "mergeBelow": "מיזוג התא עם התא שמתחת",
         "split": "פיצול תא",
         "headerColumn": "עמודת כותרת: הפעלה או כיבוי",
-        "delete": "מחיקת טבלה"
+        "delete": "מחיקת טבלה",
+        "footerRow": "שורת סיכום: הפעלה או כיבוי"
       }
     },
     "item": {
@@ -459,7 +468,8 @@
       "test": "מבחן",
       "sharedText": "טקסט משותף",
       "package": "חבילה",
-      "accessibility": "נגישות"
+      "accessibility": "נגישות",
+      "includedFile": "קובץ מוכלל"
     },
     "nothing": "לא נבחר דבר.",
     "itemProperties": "מאפייני פריט",
@@ -588,7 +598,8 @@
       "scoring": "ניקוד",
       "preview": "תצוגה מקדימה"
     },
-    "pageZoom": "מרחק מתצוגה של העמוד {{percent}}%"
+    "pageZoom": "מרחק מתצוגה של העמוד {{percent}}%",
+    "positionFile": "קובץ מוכלל"
   },
   "dialog": {
     "save": {

@@ -20,13 +20,7 @@ async function insert(page: import('@playwright/test').Page, query: string) {
   await expect(frame(page)).toHaveCount(1);
 }
 
-const xmlView = async (page: import('@playwright/test').Page) => {
-  await press(page, 'Control+Shift+3');
-  const text = await page.locator('[data-xml-view]').inputValue();
-  await press(page, 'Control+Shift+1');
-  return text;
-};
-
+// What the pairs become in XML is vitest (editor/test/interactions/match, associate).
 test('match and associate by keyboard: the grid, the rows, the focus never on body, axe', async ({
   page,
 }) => {
@@ -41,9 +35,6 @@ test('match and associate by keyboard: the grid, the rows, the focus never on bo
     await press(page, 'ArrowDown');
     await press(page, 'Space');
     await expect(frame(page).getByRole('checkbox', { checked: true })).toHaveCount(2);
-    const xml = await xmlView(page);
-    expect(xml).toContain('<qti-value>LeftA RightB</qti-value>');
-    expect(xml).toContain('<qti-value>LeftB RightB</qti-value>');
     // Ctrl+Z takes the last pair back, with the interaction (one step).
     await sheet(page).focus();
     await press(page, 'Control+z');
@@ -70,13 +61,13 @@ test('match and associate by keyboard: the grid, the rows, the focus never on bo
     await expect(frame(page).getByRole('checkbox').first()).toHaveAccessibleName(/matches/);
   });
   await test.step('associate: a triangle of cells, undirected pairs', async () => {
-    await insert(page, 'Connect pairs');
+    await runCommand(page, 'New item');
+    await expect.poll(async () => (await active(page)).role).toBe('document');
+    await runCommand(page, 'Connect pairs');
+    await expect(frame(page)).toHaveCount(1);
     await expect(frame(page).getByRole('checkbox')).toHaveCount(6);
     await frame(page).getByRole('checkbox').first().check();
     await expect(frame(page).getByRole('checkbox').first()).toBeChecked();
-    const xml = await xmlView(page);
-    expect(xml).toContain('base-type="pair"');
-    expect(xml).toContain('<qti-value>ItemA ItemB</qti-value>');
     await expectNoAxeViolations(page, 'associate');
     await expectFocusNotBody(page, 'associate');
   });

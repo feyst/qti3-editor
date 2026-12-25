@@ -212,7 +212,10 @@
         "ruler": "Regle",
         "protractor": "Transportador",
         "other": "Una altra eina…"
-      }
+      },
+      "horizontalLine": "Línia horitzontal",
+      "lineBreak": "Salt de línia",
+      "figure": "Figura amb peu"
     },
     "format": {
       "title": "Format",
@@ -228,7 +231,11 @@
         "bulleted": "Llista de pics",
         "numbered": "Llista numerada",
         "indent": "Augmenta el nivell de l'element",
-        "outdent": "Redueix el nivell de l'element"
+        "outdent": "Redueix el nivell de l'element",
+        "quote": "Cita",
+        "code": "Codi",
+        "definitionList": "Llista de definicions",
+        "address": "Adreça"
       },
       "language": "Idioma de la selecció…",
       "classes": "Classes d'estil…",
@@ -261,7 +268,8 @@
           "big": "Text més gran",
           "tt": "Text de màquina d'escriure",
           "acronym": "Acrònim"
-        }
+        },
+        "code": "Codi informàtic"
       },
       "makeGap": "Converteix en buit",
       "makeDropdown": "Converteix en llista desplegable",
@@ -285,7 +293,8 @@
         "mergeBelow": "Combina la cel·la amb la de sota",
         "split": "Divideix la cel·la",
         "headerColumn": "Activa o desactiva la columna de capçalera",
-        "delete": "Suprimeix la taula"
+        "delete": "Suprimeix la taula",
+        "footerRow": "Activa o desactiva la fila de peu"
       }
     },
     "item": {
@@ -459,7 +468,8 @@
       "test": "Prova",
       "sharedText": "Text compartit",
       "package": "Paquet",
-      "accessibility": "Accessibilitat"
+      "accessibility": "Accessibilitat",
+      "includedFile": "Fitxer inclòs"
     },
     "nothing": "No hi ha res seleccionat.",
     "itemProperties": "Propietats de l'ítem",
@@ -588,7 +598,8 @@
       "scoring": "Puntuació",
       "preview": "Previsualització"
     },
-    "pageZoom": "Zoom de la pàgina {{percent}} %"
+    "pageZoom": "Zoom de la pàgina {{percent}} %",
+    "positionFile": "Fitxer inclòs"
   },
   "dialog": {
     "save": {

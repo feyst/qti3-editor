@@ -13,9 +13,7 @@ import {
 // texts and the dialogs' wording are tested in src/shell (shellFlows.test.tsx, menuKeys.test.ts).
 
 test.describe('shell, keyboard only', () => {
-  test('from Start: new item, multiple choice, problems, preview, save, search', async ({
-    page,
-  }) => {
+  test('from Start: new item, multiple choice, problems, search', async ({ page }) => {
     await openApp(page);
     await expect.poll(async () => (await active(page)).tag).toBe('BUTTON');
 
@@ -38,39 +36,7 @@ test.describe('shell, keyboard only', () => {
       await expect(page.getByRole('button', { name: /to do/i })).toBeVisible();
       await expect(page.getByRole('button', { name: '1 error' })).toHaveCount(0);
 
-      // Preview: focus on the first choice in the player, the choices come from the item.
-      await press(page, 'Control+F2');
-      await expect.poll(async () => (await active(page)).tag).toBe('QTI-SIMPLE-CHOICE');
-      await press(page, 'Space');
-      await page.getByRole('button', { name: 'Submit' }).focus();
-      await press(page, 'Enter');
-      await expect(
-        page.getByRole('complementary', { name: 'What happened' }).locator('[data-attempt="1"]'),
-      ).toContainText('Score:');
-
-      // Esc returns to the page; the question is still there.
-      await press(page, 'Escape');
-      await expect(
-        page.getByRole('main', { name: 'Document' }).locator('[data-qe-object="interaction"]'),
-      ).toBeVisible();
-      await expect.poll(async () => (await active(page)).tag).not.toBe('BODY');
-
-      // Ctrl+S: dialog with name field focused; Enter saves.
-      await press(page, 'Control+s');
-      await expect(page.getByRole('dialog')).toBeVisible();
-      await expect.poll(async () => (await active(page)).tag).toBe('INPUT');
-      // The memory platform answers the save picker with this path.
-      await page.evaluate(() => {
-        window.__qti3?.controller.nextPick('/Documents/pigment.zip');
-      });
-      await press(page, 'Enter');
-      await expect(page.getByRole('dialog')).toBeHidden();
-      await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
-      await expectFocusNotBody(page, 'after save');
-
-      // Saving does not turn work not done yet into errors: the same words as before (L3).
-      await expect(page.getByRole('button', { name: /to do/i })).toBeVisible();
-      await expect(page.getByRole('button', { name: '1 error' })).toHaveCount(0);
+      // Preview and save by keyboard are in keyboard-first-use.spec.ts.
       // F8 goes to the note of the first problem in the margin (ADR 0052).
       await press(page, 'F8');
       await expect.poll(async () => (await active(page)).label).toMatch(/^To do: /);

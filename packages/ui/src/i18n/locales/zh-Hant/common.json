@@ -212,7 +212,10 @@
         "ruler": "直尺",
         "protractor": "量角器",
         "other": "其他工具…"
-      }
+      },
+      "horizontalLine": "水平線",
+      "lineBreak": "換行",
+      "figure": "附圖說的圖表"
     },
     "format": {
       "title": "格式",
@@ -228,7 +231,11 @@
         "bulleted": "項目符號清單",
         "numbered": "編號清單",
         "indent": "清單項目降一層",
-        "outdent": "清單項目升一層"
+        "outdent": "清單項目升一層",
+        "quote": "引文",
+        "code": "程式碼",
+        "definitionList": "定義清單",
+        "address": "地址"
       },
       "language": "選取範圍的語言…",
       "classes": "樣式類別…",
@@ -261,7 +268,8 @@
           "big": "較大文字",
           "tt": "打字機文字",
           "acronym": "首字母縮寫"
-        }
+        },
+        "code": "電腦程式碼"
       },
       "makeGap": "設為空格",
       "makeDropdown": "設為下拉式清單",
@@ -285,7 +293,8 @@
         "mergeBelow": "與下方儲存格合併",
         "split": "分割儲存格",
         "headerColumn": "開啟或關閉標題欄",
-        "delete": "刪除表格"
+        "delete": "刪除表格",
+        "footerRow": "開啟或關閉合計列"
       }
     },
     "item": {
@@ -453,7 +462,8 @@
       "test": "測驗",
       "sharedText": "共用文字",
       "package": "套件",
-      "accessibility": "無障礙"
+      "accessibility": "無障礙",
+      "includedFile": "引入的檔案"
     },
     "nothing": "未選取任何項目。",
     "itemProperties": "試題屬性",
@@ -566,7 +576,8 @@
       "scoring": "計分",
       "preview": "預覽"
     },
-    "pageZoom": "頁面縮放 {{percent}}%"
+    "pageZoom": "頁面縮放 {{percent}}%",
+    "positionFile": "引入的檔案"
   },
   "dialog": {
     "save": {

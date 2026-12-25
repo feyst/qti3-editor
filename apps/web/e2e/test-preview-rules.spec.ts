@@ -136,7 +136,7 @@ test('another attempt, the rule in words and in place, and a free part without i
   // The condition of Extra skips it, in words.
   await page.locator('[data-test-next]').click();
   await expect(margin).toContainText(
-    'Section Extra: Only if the score of Smallest planet is at least 1 — Score of Smallest planet = 0 → skipped Extra one',
+    'Section Extra: Only if: the score of Smallest planet is at least 1 — Score of Smallest planet = 0 → skipped Extra one',
   );
   await expect(margin).not.toContainText('a.SCORE');
   await expect(margin).not.toContainText('skipped; skipped');
@@ -145,7 +145,7 @@ test('another attempt, the rule in words and in place, and a free part without i
   const show = margin.getByRole('button', { name: 'Show the rule' }).first();
   await show.click();
   await expect(margin.locator('[data-rule-shown]')).toContainText(
-    'Condition: Only if the score of Smallest planet is at least 1',
+    'Condition: Only if: the score of Smallest planet is at least 1',
   );
   await expect(margin.getByRole('button', { name: 'Edit in Structure' })).toBeVisible();
   await expect(margin.getByRole('button', { name: 'Hide the rule' })).toHaveAttribute(
@@ -165,7 +165,7 @@ test('another attempt, the rule in words and in place, and a free part without i
   await page.locator('[data-test-finish]').click();
   await page.getByRole('dialog').getByRole('button', { name: 'Finish test' }).click();
   await expect(page.locator('[data-test-end-questions]')).toContainText(
-    'Extra one: skipped: Only if the score of Smallest planet is at least 1',
+    'Extra one: skipped: Only if: the score of Smallest planet is at least 1',
   );
   // Each question once, with its last attempt.
   await expect(page.locator('[data-test-end-questions] li', { hasText: 'Two tries' })).toHaveText(

@@ -212,7 +212,10 @@
         "ruler": "Riglă",
         "protractor": "Raportor",
         "other": "Alt instrument…"
-      }
+      },
+      "horizontalLine": "Linie orizontală",
+      "lineBreak": "Întrerupere de rând",
+      "figure": "Figură cu legendă"
     },
     "format": {
       "title": "Formatare",
@@ -228,7 +231,11 @@
         "bulleted": "Listă cu marcatori",
         "numbered": "Listă numerotată",
         "indent": "Mutare element cu un nivel mai jos",
-        "outdent": "Mutare element cu un nivel mai sus"
+        "outdent": "Mutare element cu un nivel mai sus",
+        "quote": "Citat",
+        "code": "Cod",
+        "definitionList": "Listă de definiții",
+        "address": "Adresă"
       },
       "language": "Limba selecției…",
       "classes": "Clase de stil…",
@@ -261,7 +268,8 @@
           "big": "Text mai mare",
           "tt": "Text de mașină de scris",
           "acronym": "Acronim"
-        }
+        },
+        "code": "Cod de computer"
       },
       "makeGap": "Creare spațiu liber",
       "makeDropdown": "Creare listă verticală",
@@ -285,7 +293,8 @@
         "mergeBelow": "Îmbinare celulă cu celula de dedesubt",
         "split": "Scindare celulă",
         "headerColumn": "Coloană de antet activată sau dezactivată",
-        "delete": "Ștergere tabel"
+        "delete": "Ștergere tabel",
+        "footerRow": "Rând de total activat sau dezactivat"
       }
     },
     "item": {
@@ -459,7 +468,8 @@
       "test": "Test",
       "sharedText": "Text comun",
       "package": "Pachet",
-      "accessibility": "Accesibilitate"
+      "accessibility": "Accesibilitate",
+      "includedFile": "Fișier inclus"
     },
     "nothing": "Nimic selectat.",
     "itemProperties": "Proprietățile itemului",
@@ -588,7 +598,8 @@
       "scoring": "Punctare",
       "preview": "Previzualizare"
     },
-    "pageZoom": "Zoom pagină {{percent}}%"
+    "pageZoom": "Zoom pagină {{percent}}%",
+    "positionFile": "Fișier inclus"
   },
   "dialog": {
     "save": {

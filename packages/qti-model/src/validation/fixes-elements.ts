@@ -1,3 +1,4 @@
+import type { XmlDocument } from '../xml/nodes';
 /**
  * More fixes (group 2: elements to move, unwrap or delete, and values to repair). A fix that takes
  * something away says so in its button and is shown disabled (`blocked`) when what would go has
@@ -9,7 +10,16 @@
  */
 import type { XmlElement, XmlNode, XmlText } from '../xml/nodes';
 import { attr, isQ, qDescendants } from './context';
-import { def, drop, elements, parentOf, remove, type FixDef, type Maker } from './fix-kit';
+import {
+  allElements,
+  def,
+  drop,
+  elements,
+  parentOf,
+  remove,
+  type FixDef,
+  type Maker,
+} from './fix-kit';
 import { pictureFromObject } from './picture';
 import { QUOTE_MARKS, refIdentifierDifferences } from './rules/normative';
 
@@ -320,9 +330,12 @@ export const ELEMENT_MAKERS: Readonly<Record<string, Maker>> = {
       ),
     ];
   },
-  'TEST-04': (el, _doc, problem) => {
-    if (variantOf(problem.messageKey) !== 'dot-in-identifier') return [];
+  'TEST-04': (el, doc, problem) => {
     const old = attr(el, 'identifier') ?? '';
+    if (variantOf(problem.messageKey) !== 'dot-in-identifier') {
+      // A duplicate that came in with a referenced section file is renamed in that file.
+      return old !== '' && old === problem.params['identifier'] ? renameSecond(old, doc) : [];
+    }
     return [
       def(
         'replace-dot',
@@ -351,6 +364,36 @@ export const ELEMENT_MAKERS: Readonly<Record<string, Maker>> = {
   },
 };
 
+/**
+ * TEST-04: the second of two parts with one identifier gets one of its own. What points at the
+ * identifier stays with the first one, except a jump that only this one is ahead of (info§2.8.3.2:
+ * a jump goes forward).
+ */
+function renameSecond(old: string, doc: XmlDocument): FixDef[] {
+  const taken = new Set(allElements(doc.root).map((x) => attr(x, 'identifier')));
+  let n = 2;
+  while (taken.has(`${old}_${String(n)}`)) n += 1;
+  const next = `${old}_${String(n)}`;
+  return [
+    def(
+      'rename-duplicate',
+      'TEST-04',
+      (e, d) => {
+        const all = allElements(d.root);
+        const first = all.findIndex((x) => x !== e && attr(x, 'identifier') === old);
+        const own = all.indexOf(e);
+        all.forEach((x, at) => {
+          if (x.attributes['target'] === old && at >= first && at < own)
+            x.attributes['target'] = next;
+        });
+        e.attributes['identifier'] = next;
+        return undefined;
+      },
+      { params: { value: next }, all: true },
+    ),
+  ];
+}
+
 export const ELEMENT_MESSAGES_EN: Readonly<Record<string, string>> = {
   'fix.HOT-01.move-to-end': 'Move the default hotspot to the end',
   'fix.COORDS-01.close-polygon': 'Close the polygon',
@@ -376,6 +419,7 @@ export const ELEMENT_MESSAGES_EN: Readonly<Record<string, string>> = {
   'fix.EXPR-04.remove-anchors': 'Take the ^ and $ off',
   'fix.IDREF-01.new-id': 'Give it an identifier of its own',
   'fix.TEST-04.replace-dot': 'Make it "{value}"',
+  'fix.TEST-04.rename-duplicate': 'Rename this one to "{value}"',
   'fix.MEDIA-03.use-picture': 'Use a picture instead',
   'fix.TEST-10.use-item-identifier': 'Use the identifier of the question: "{value}"',
   'fix.TEST-10.use-item-identifier_one': 'Use the identifier of the question: "{value}"',

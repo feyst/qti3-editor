@@ -393,7 +393,7 @@ test.describe('Test outline', () => {
     await dialog.getByLabel('Value').fill('2');
     await dialog.getByLabel('Then go to').selectOption({ label: 'the end of the test part' });
     await expect(dialog.locator('[data-rule-preview]')).toHaveText(
-      'If the score of Section A is less than 2, go to the end of the test part',
+      'Go to: the end of the test part. If: the score of Section A is less than 2',
     );
     await expect(dialog.locator('[data-rule-skips]')).toHaveText('Skips: Section B (2 items)');
     await press(page, 'Enter');
@@ -411,7 +411,7 @@ test.describe('Test outline', () => {
         '3:Section A',
         '4:q1',
         '4:q2',
-        '3:If the score of Section A is less than 2, go to the end of the test part',
+        '3:Go to: the end of the test part. If: the score of Section A is less than 2',
         '3:Section B',
         '4:q3',
         '4:q4',
@@ -446,7 +446,7 @@ test.describe('Test outline', () => {
     await settings.getByLabel('Answers').selectOption('wrong');
     await settings.getByRole('button', { name: 'Run to the end' }).click();
     const route = page.locator('[data-try-route]');
-    await expect(route).toContainText('If the score of Section A is less than 2');
+    await expect(route).toContainText('If: the score of Section A is less than 2');
     await expect(route).toContainText(/(Score of Section A|SCORE_A) = 0/);
     await expect(route).toContainText('jumped');
     // Section B chooses one of two; whichever was chosen, the jump skipped it.

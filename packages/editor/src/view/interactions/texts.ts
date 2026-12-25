@@ -4,10 +4,11 @@ export const INTERACTION_TEXTS = {
     'This text has more than plain text (formatting, a picture or collapsible text), so it cannot be changed in this field. Change it in the XML view.',
   'editor.interaction.promptLabel': 'Question or instruction (optional prompt)',
   'editor.interaction.promptPlaceholder': 'Question or instruction (optional prompt)',
-  'editor.interaction.choice.summary_one':
-    'Multiple choice, {{count}} correct · students pick {{pick}}',
-  'editor.interaction.choice.summary':
-    'Multiple choice, {{count}} correct · students pick {{pick}}',
+  'editor.interaction.choice.answerSummary_one':
+    'Multiple choice, {{count}} correct · picks per student: {{pick}}',
+  'editor.interaction.choice.answerSummary':
+    'Multiple choice, {{count}} correct · picks per student: {{pick}}',
+
   'editor.interaction.choice.pickOne': 'one',
   'editor.interaction.choice.pickAny': 'any number',
   'editor.interaction.choice.pickUpTo': 'up to {{count}}',

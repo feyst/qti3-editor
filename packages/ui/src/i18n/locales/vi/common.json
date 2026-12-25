@@ -212,7 +212,10 @@
         "ruler": "Thước kẻ",
         "protractor": "Thước đo góc",
         "other": "Công cụ khác…"
-      }
+      },
+      "horizontalLine": "Đường kẻ ngang",
+      "lineBreak": "Ngắt dòng",
+      "figure": "Hình có chú thích"
     },
     "format": {
       "title": "Định dạng",
@@ -228,7 +231,11 @@
         "bulleted": "Danh sách dấu đầu dòng",
         "numbered": "Danh sách đánh số",
         "indent": "Thụt mục vào một cấp",
-        "outdent": "Đưa mục ra một cấp"
+        "outdent": "Đưa mục ra một cấp",
+        "quote": "Trích dẫn",
+        "code": "Mã",
+        "definitionList": "Danh sách định nghĩa",
+        "address": "Địa chỉ"
       },
       "language": "Ngôn ngữ của vùng chọn…",
       "classes": "Lớp kiểu…",
@@ -261,7 +268,8 @@
           "big": "Chữ lớn hơn",
           "tt": "Chữ máy đánh chữ",
           "acronym": "Từ viết tắt"
-        }
+        },
+        "code": "Mã máy tính"
       },
       "makeGap": "Tạo chỗ trống",
       "makeDropdown": "Tạo danh sách thả xuống",
@@ -285,7 +293,8 @@
         "mergeBelow": "Phối ô với ô bên dưới",
         "split": "Tách ô",
         "headerColumn": "Bật hoặc tắt cột tiêu đề",
-        "delete": "Xóa bảng"
+        "delete": "Xóa bảng",
+        "footerRow": "Bật hoặc tắt hàng tổng"
       }
     },
     "item": {
@@ -453,7 +462,8 @@
       "test": "Bài kiểm tra",
       "sharedText": "Văn bản dùng chung",
       "package": "Gói",
-      "accessibility": "Trợ năng"
+      "accessibility": "Trợ năng",
+      "includedFile": "Tệp được nhúng"
     },
     "nothing": "Chưa chọn gì.",
     "itemProperties": "Thuộc tính mục",
@@ -566,7 +576,8 @@
       "scoring": "Chấm điểm",
       "preview": "Xem trước"
     },
-    "pageZoom": "Thu phóng trang {{percent}}%"
+    "pageZoom": "Thu phóng trang {{percent}}%",
+    "positionFile": "Tệp được nhúng"
   },
   "dialog": {
     "save": {

@@ -92,7 +92,7 @@ describe('inserting a hotspot', () => {
     page.run('insert.interaction', { kind: 'hotspot', ...picture });
     const frame = mount.querySelector('[data-qe-object="interaction"]');
     expect(frame?.getAttribute('role')).toBe('group');
-    expect(frame?.getAttribute('aria-label')).toContain('editor.graphic.hotspot.summary');
+    expect(frame?.getAttribute('aria-label')).toContain('editor.graphic.hotspot.areaSummary');
     expect(mount.querySelectorAll('.qe-gx-row')).toHaveLength(1);
     expect(mount.querySelector('.qe-gx-row [data-gx="mark"]')).toBeNull();
     expect(mount.querySelector('.qe-gx-row')?.textContent).toContain('editor.graphic.row.notDrawn');

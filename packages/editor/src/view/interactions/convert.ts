@@ -543,7 +543,7 @@ export function convertObject(
   }
   const count = result.dropped;
   const t = env.t;
-  const text = t('editor.convert.changed', {
+  const text = t('editor.convert.typeChanged', {
     from: t(`editor.convert.kind.${kindOf(source.xml.name)?.id ?? ''}`),
     to: t(`editor.convert.kind.${to}`),
     key: [t(result.keyNote), count > 0 ? t('editor.convert.dropped', { count }) : '']

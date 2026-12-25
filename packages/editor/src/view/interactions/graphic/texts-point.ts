@@ -3,8 +3,9 @@ export const POINT_TEXTS = {
   'editor.graphic.pprops.accessibility': 'Accessibility',
   'editor.graphic.pprops.screenReaderLabel': 'Screen reader label',
   'editor.graphic.select-point.rows': 'Correct points and their areas',
-  'editor.graphic.selectPoint.summary':
-    'Select point. {{picture}} Areas: {{areas}}, correct points: {{points}} · students click {{pick}}',
+  'editor.graphic.selectPoint.pointSummary':
+    'Select point. {{picture}} Areas: {{areas}}, correct points: {{points}} · clicks per student: {{pick}}',
+
   'editor.graphic.pointPick.one': 'one point',
   'editor.graphic.pointPick.any': 'any number of points',
   'editor.graphic.pointPick.upTo_one': 'up to {{count}} point',
@@ -53,8 +54,9 @@ export const POINT_TEXTS = {
   'editor.graphic.pprops.noObject': 'Choose an object on the picture or in the list.',
   'editor.page.object.interaction.position-object-stage': 'Place an object on a picture',
   'editor.graphic.position.rows': 'Objects and their correct places',
-  'editor.graphic.position.summary':
-    'Position object. {{picture}} Objects: {{objects}}, placed: {{placed}} · students place {{pick}}',
+  'editor.graphic.position.objectSummary':
+    'Position object. {{picture}} Objects: {{objects}}, placed: {{placed}} · placements per student: {{pick}}',
+
   'editor.graphic.positionPick.once': 'it once',
   'editor.graphic.positionPick.upTo_one': 'it up to {{count}} time',
   'editor.graphic.positionPick.upTo': 'it up to {{count}} times',

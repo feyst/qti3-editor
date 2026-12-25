@@ -26,22 +26,27 @@ export const VIEW_TEXTS = {
   'editor.page.undo.undone': 'Undone',
   'editor.page.undo.redone': 'Redone',
   'editor.page.undo.typing': '{{head}}: typing or formatting.',
-  'editor.page.undo.came': '{{head}}: {{label}} is back.',
-  'editor.page.undo.went': '{{head}}: {{label}} is gone.',
-  'editor.page.undo.changed': '{{head}}: change to {{label}}.',
+  'editor.page.undo.backNamed': '{{head}}. Back: {{label}}.',
+
+  'editor.page.undo.goneNamed': '{{head}}. Gone: {{label}}.',
+
+  'editor.page.undo.changedNamed': '{{head}}. Changed: {{label}}.',
+
   'editor.page.undo.changedMany_one': '{{head}}: a change in {{count}} place.',
   'editor.page.undo.changedMany_other': '{{head}}: changes in {{count}} places.',
   'editor.page.undo.item': '{{head}}: a change outside the text (settings, scoring or catalog).',
   'editor.page.undo.nothing': '{{head}}.',
   'editor.page.undo.replace': '{{head}}: Replace.',
   'editor.page.undo.replaceAll': '{{head}}: Replace all.',
-  'editor.page.announce.atomSelected': '{{label}}, selected. Enter to edit.',
+  'editor.page.announce.atomChosen': 'Selected: {{label}}. Enter to edit.',
+
   'editor.page.announce.entering': 'Entering: {{label}}.',
   'editor.page.announce.situationAuthor': 'Page shows everything again, with editor labels.',
   'editor.page.announce.situation_other': 'Page now shows: {{situation}}. {{count}} blocks hidden.',
   'editor.page.announce.situation_one': 'Page now shows: {{situation}}. {{count}} block hidden.',
   'editor.page.announce.tableRowAdded': 'Row added.',
-  'editor.page.announce.nothingToEdit': '{{label}} has no text to edit here. Use Properties.',
+  'editor.page.announce.noTextHere': 'No text to edit here: {{label}}. Use Properties.',
+
   'editor.page.margin.block': '{{label}}. Block. Enter to select.',
   'editor.page.show.showEverything': 'Show everything',
   'editor.page.object.roledescription.interaction': 'question',
@@ -81,7 +86,8 @@ export const VIEW_TEXTS = {
   'editor.page.object.include': 'Included file: {{href}}',
   'editor.page.object.includeNone': 'Included file: none chosen',
   'editor.page.object.printedVariableOf': 'Value shown in the text: {{name}}',
-  'editor.page.object.printedVariableShown': '{{value}}, the value of {{name}} in this draw',
+  'editor.page.object.printedVariableDraw': 'Value in this draw: {{value}} ({{name}})',
+
   'editor.template.show.correct': 'Draw {{n}}: the correct answer is {{value}}',
   'editor.template.show.hidden': 'not in this draw: {{list}}',
   'editor.template.show.notInDraw': 'Not in draw {{n}}',

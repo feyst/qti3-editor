@@ -26,10 +26,13 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.movedDown': 'Moved down. Block {{n}} of {{count}}.',
   'editor.page.cmd.alreadyTop': 'Already at the top.',
   'editor.page.cmd.alreadyBottom': 'Already at the bottom.',
-  'editor.page.cmd.deleted': '{{label}} deleted. Ctrl+Z restores it.',
-  'editor.page.cmd.questionInserted': '{{kind}} inserted.',
-  'editor.page.cmd.questionInsertedWithAnswers':
-    '{{kind}} inserted. Type the question, Enter goes to the first answer.',
+  'editor.page.cmd.removed': 'Deleted: {{label}}. Ctrl+Z restores it.',
+
+  'editor.page.cmd.questionAdded': 'Inserted: {{kind}}.',
+
+  'editor.page.cmd.questionAddedWithAnswers':
+    'Inserted: {{kind}}. Type the question, Enter goes to the first answer.',
+
   'editor.page.cmd.formulaInserted': 'Equation inserted.',
   'editor.page.cmd.horizontalLineInserted': 'Horizontal line inserted.',
   'editor.page.cmd.definitionList': 'Definition list.',

@@ -39,52 +39,50 @@ const drag = (page: Page, events: string[], name: string, content: string) =>
     [events, name, content] as const,
   );
 
-test(
-  '[ADR 0063] a dropped file opens the same way, on a page and on the desktop window; the report is a download',
-  { tag: '@webkit' },
-  async ({ page }) => {
-    const overlay = page.locator('[data-drop-overlay]');
-    await test.step('on the page of a browser', async () => {
-      await openApp(page, 'browser:firefox');
-      await drag(page, ['dragenter', 'drop'], 'notes.docx', 'not a package');
-      await expect
-        .poll(() => page.evaluate(() => window.__qti3?.controller.messages.map((m) => m.message)))
-        .toEqual(['That file is not a QTI item or package. Open or drop a .xml or .zip file.']);
-      await drag(page, ['dragenter', 'dragover'], 'old.xml', MARKED);
-      await expect(overlay).toContainText('Drop the file to open it');
-      await drag(page, ['drop'], 'old.xml', MARKED);
-      await expect(overlay).toHaveCount(0);
-      // The prompt of the overlay does not stay behind in the live region.
-      await expect(
-        page.locator('[aria-live]').filter({ hasText: 'Drop the file to open it' }),
-      ).toHaveCount(0);
-      await expect(bar(page)).toContainText('Converted from QTI 2.2.');
-      await expect(page.locator('.qe-sheet .import-marker')).toContainText(
-        'Not converted from QTI 2.x',
-      );
-      await expectNoAxeViolations(page, 'import bar');
-      await bar(page).getByRole('button', { name: 'Save report…' }).click();
-      await expect
-        .poll(() => page.evaluate(() => window.__qti3?.controller.downloads.map((d) => d.fileName)))
-        .toEqual(['import-report.txt']);
-    });
-    await test.step('on the desktop window', async () => {
-      await openApp(page, 'runtime:tauri');
-      await page.evaluate(
-        ([where, data]) => {
-          window.__qti3?.controller.disk.set(where, new Uint8Array(data));
-          window.__qti3?.controller.dragOver(true);
-          window.__qti3?.controller.dragOver(true); // `over` repeats while the pointer moves
-        },
-        [DOC, [...enc.encode(MARKED)]] as const,
-      );
-      await expect(overlay).toBeVisible();
-      await page.evaluate((where) => {
-        window.__qti3?.controller.dragOver(false);
-        window.__qti3?.controller.drop(where);
-      }, DOC);
-      await expect(overlay).toHaveCount(0);
-      await expect(bar(page)).toContainText('Converted from QTI 2.2.');
-    });
-  },
-);
+test('[ADR 0063] a dropped file opens the same way, on a page and on the desktop window; the report is a download', async ({
+  page,
+}) => {
+  const overlay = page.locator('[data-drop-overlay]');
+  await test.step('on the page of a browser', async () => {
+    await openApp(page, 'browser:firefox');
+    await drag(page, ['dragenter', 'drop'], 'notes.docx', 'not a package');
+    await expect
+      .poll(() => page.evaluate(() => window.__qti3?.controller.messages.map((m) => m.message)))
+      .toEqual(['That file is not a QTI item or package. Open or drop a .xml or .zip file.']);
+    await drag(page, ['dragenter', 'dragover'], 'old.xml', MARKED);
+    await expect(overlay).toContainText('Drop the file to open it');
+    await drag(page, ['drop'], 'old.xml', MARKED);
+    await expect(overlay).toHaveCount(0);
+    // The prompt of the overlay does not stay behind in the live region.
+    await expect(
+      page.locator('[aria-live]').filter({ hasText: 'Drop the file to open it' }),
+    ).toHaveCount(0);
+    await expect(bar(page)).toContainText('Converted from QTI 2.2.');
+    await expect(page.locator('.qe-sheet .import-marker')).toContainText(
+      'Not converted from QTI 2.x',
+    );
+    await expectNoAxeViolations(page, 'import bar');
+    await bar(page).getByRole('button', { name: 'Save report…' }).click();
+    await expect
+      .poll(() => page.evaluate(() => window.__qti3?.controller.downloads.map((d) => d.fileName)))
+      .toEqual(['import-report.txt']);
+  });
+  await test.step('on the desktop window', async () => {
+    await openApp(page, 'runtime:tauri');
+    await page.evaluate(
+      ([where, data]) => {
+        window.__qti3?.controller.disk.set(where, new Uint8Array(data));
+        window.__qti3?.controller.dragOver(true);
+        window.__qti3?.controller.dragOver(true); // `over` repeats while the pointer moves
+      },
+      [DOC, [...enc.encode(MARKED)]] as const,
+    );
+    await expect(overlay).toBeVisible();
+    await page.evaluate((where) => {
+      window.__qti3?.controller.dragOver(false);
+      window.__qti3?.controller.drop(where);
+    }, DOC);
+    await expect(overlay).toHaveCount(0);
+    await expect(bar(page)).toContainText('Converted from QTI 2.2.');
+  });
+});

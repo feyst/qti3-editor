@@ -212,7 +212,10 @@
         "ruler": "Linjal",
         "protractor": "Gradskiva",
         "other": "Annat verktyg…"
-      }
+      },
+      "horizontalLine": "Vågrät linje",
+      "lineBreak": "Radbrytning",
+      "figure": "Figur med bildtext"
     },
     "format": {
       "title": "Format",
@@ -228,7 +231,11 @@
         "bulleted": "Punktlista",
         "numbered": "Numrerad lista",
         "indent": "Flytta listpunkt en nivå in",
-        "outdent": "Flytta listpunkt en nivå ut"
+        "outdent": "Flytta listpunkt en nivå ut",
+        "quote": "Citat",
+        "code": "Kod",
+        "definitionList": "Definitionslista",
+        "address": "Adress"
       },
       "language": "Språk för markeringen…",
       "classes": "Stilklasser…",
@@ -261,7 +268,8 @@
           "big": "Större text",
           "tt": "Skrivmaskinstext",
           "acronym": "Akronym"
-        }
+        },
+        "code": "Datorkod"
       },
       "makeGap": "Gör till lucka",
       "makeDropdown": "Gör till listruta",
@@ -285,7 +293,8 @@
         "mergeBelow": "Sammanfoga cellen med cellen nedanför",
         "split": "Dela cell",
         "headerColumn": "Rubrikkolumn på eller av",
-        "delete": "Ta bort tabell"
+        "delete": "Ta bort tabell",
+        "footerRow": "Summarad på eller av"
       }
     },
     "item": {
@@ -456,7 +465,8 @@
       "test": "Prov",
       "sharedText": "Gemensam text",
       "package": "Paket",
-      "accessibility": "Tillgänglighet"
+      "accessibility": "Tillgänglighet",
+      "includedFile": "Inkluderad fil"
     },
     "nothing": "Inget markerat.",
     "itemProperties": "Uppgiftsegenskaper",
@@ -577,7 +587,8 @@
       "scoring": "Poängsättning",
       "preview": "Förhandsgranskning"
     },
-    "pageZoom": "Sidzoom {{percent}} %"
+    "pageZoom": "Sidzoom {{percent}} %",
+    "positionFile": "Inkluderad fil"
   },
   "dialog": {
     "save": {

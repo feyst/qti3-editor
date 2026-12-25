@@ -212,7 +212,10 @@
         "ruler": "Pravítko",
         "protractor": "Uhlomer",
         "other": "Iný nástroj…"
-      }
+      },
+      "horizontalLine": "Vodorovná čiara",
+      "lineBreak": "Zalomenie riadka",
+      "figure": "Obrázok s popisom"
     },
     "format": {
       "title": "Formát",
@@ -228,7 +231,11 @@
         "bulleted": "Zoznam s odrážkami",
         "numbered": "Číslovaný zoznam",
         "indent": "Posunúť položku o úroveň nižšie",
-        "outdent": "Posunúť položku o úroveň vyššie"
+        "outdent": "Posunúť položku o úroveň vyššie",
+        "quote": "Citát",
+        "code": "Kód",
+        "definitionList": "Zoznam definícií",
+        "address": "Adresa"
       },
       "language": "Jazyk výberu…",
       "classes": "Triedy štýlu…",
@@ -261,7 +268,8 @@
           "big": "Väčší text",
           "tt": "Text písacieho stroja",
           "acronym": "Akronym"
-        }
+        },
+        "code": "Počítačový kód"
       },
       "makeGap": "Vytvoriť medzeru",
       "makeDropdown": "Vytvoriť rozbaľovací zoznam",
@@ -285,7 +293,8 @@
         "mergeBelow": "Zlúčiť bunku s bunkou pod ňou",
         "split": "Rozdeliť bunku",
         "headerColumn": "Stĺpec hlavičky zapnúť alebo vypnúť",
-        "delete": "Odstrániť tabuľku"
+        "delete": "Odstrániť tabuľku",
+        "footerRow": "Riadok súhrnu zapnúť alebo vypnúť"
       }
     },
     "item": {
@@ -462,7 +471,8 @@
       "test": "Test",
       "sharedText": "Zdieľaný text",
       "package": "Balík",
-      "accessibility": "Prístupnosť"
+      "accessibility": "Prístupnosť",
+      "includedFile": "Vložený súbor"
     },
     "nothing": "Nič nie je vybraté.",
     "itemProperties": "Vlastnosti úlohy",
@@ -599,7 +609,8 @@
       "scoring": "Hodnotenie",
       "preview": "Náhľad"
     },
-    "pageZoom": "Lupa stránky {{percent}} %"
+    "pageZoom": "Lupa stránky {{percent}} %",
+    "positionFile": "Vložený súbor"
   },
   "dialog": {
     "save": {

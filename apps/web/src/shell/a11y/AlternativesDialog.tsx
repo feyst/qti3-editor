@@ -122,7 +122,7 @@ export function AlternativesDialog({ doc, onClose }: { doc: Doc; onClose: () => 
                         type="button"
                         className="qe-btn qe-a11y-btn"
                         disabled={!first && !popup}
-                        aria-label={editorT('a11y.catalog.table.editNamed', {
+                        aria-label={editorT('a11y.catalog.table.editEntry', {
                           kind: kindName(card.support),
                           name,
                         })}

@@ -130,7 +130,7 @@ test('clocks, leaving a part, a handed-in question, time up and the end of the t
     await page.clock.fastForward(70_000);
     const timeUp = page.locator('[data-test-time-up]');
     await expect(timeUp).toHaveText(
-      'Time is up for the section “Against the clock”. Answers are no longer accepted: go on with Next question.',
+      'Time is up: the section “Against the clock”. Answers are no longer accepted: go on with Next question.',
     );
     await expect(timeUp).toHaveRole('status');
     await expect(submit).toBeDisabled();

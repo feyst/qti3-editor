@@ -212,7 +212,10 @@
         "ruler": "Pembaris",
         "protractor": "Protraktor",
         "other": "Alat lain…"
-      }
+      },
+      "horizontalLine": "Garis mendatar",
+      "lineBreak": "Pemisah baris",
+      "figure": "Rajah dengan kapsyen"
     },
     "format": {
       "title": "Format",
@@ -228,7 +231,11 @@
         "bulleted": "Senarai berbulet",
         "numbered": "Senarai bernombor",
         "indent": "Alih perkara ke dalam satu aras",
-        "outdent": "Alih perkara ke luar satu aras"
+        "outdent": "Alih perkara ke luar satu aras",
+        "quote": "Petikan",
+        "code": "Kod",
+        "definitionList": "Senarai definisi",
+        "address": "Alamat"
       },
       "language": "Bahasa pilihan…",
       "classes": "Kelas gaya…",
@@ -261,7 +268,8 @@
           "big": "Teks lebih besar",
           "tt": "Teks mesin taip",
           "acronym": "Akronim"
-        }
+        },
+        "code": "Kod komputer"
       },
       "makeGap": "Jadikan ruang kosong",
       "makeDropdown": "Jadikan senarai juntai bawah",
@@ -285,7 +293,8 @@
         "mergeBelow": "Cantum sel dengan sel di bawah",
         "split": "Pisah sel",
         "headerColumn": "Lajur pengepala hidup atau mati",
-        "delete": "Padam jadual"
+        "delete": "Padam jadual",
+        "footerRow": "Baris pengaki hidup atau mati"
       }
     },
     "item": {
@@ -453,7 +462,8 @@
       "test": "Ujian",
       "sharedText": "Teks kongsi",
       "package": "Pakej",
-      "accessibility": "Kebolehcapaian"
+      "accessibility": "Kebolehcapaian",
+      "includedFile": "Fail yang disertakan"
     },
     "nothing": "Tiada apa-apa dipilih.",
     "itemProperties": "Sifat item",
@@ -566,7 +576,8 @@
       "scoring": "Pemarkahan",
       "preview": "Pratonton"
     },
-    "pageZoom": "Zum halaman {{percent}}%"
+    "pageZoom": "Zum halaman {{percent}}%",
+    "positionFile": "Fail yang disertakan"
   },
   "dialog": {
     "save": {

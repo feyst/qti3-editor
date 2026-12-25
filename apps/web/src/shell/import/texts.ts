@@ -1,4 +1,4 @@
-import { PLAIN_TEXTS } from '@qti3-editor/qti-import';
+import { PLAIN_TEXTS, type PlainKey } from '@qti3-editor/qti-import';
 import { editorT } from '../editorTexts';
 
 /**
@@ -122,7 +122,17 @@ export type ImportTextKey = keyof typeof IMPORT_TEXTS extends `importReport.${in
 export const ir = (key: ImportTextKey, params?: Record<string, string | number>): string =>
   editorT(`importReport.${key}`, params);
 
+/**
+ * The UI key of a sentence of the converter. A sentence with a noun before the colon has its own
+ * group: the older translations put the noun inside the sentence.
+ */
+export function plainUiKey(key: PlainKey): string {
+  return /\{\{(What|Place)\}\}/.test(PLAIN_TEXTS[key])
+    ? `importPlain.labelled.${key}`
+    : `importPlain.${key}`;
+}
+
 /** The catalogue of the converter's sentences for a teacher, as UI texts (`importPlain.*`). */
 export const IMPORT_PLAIN_TEXTS: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(PLAIN_TEXTS).map(([key, text]) => [`importPlain.${key}`, text]),
+  Object.entries(PLAIN_TEXTS).map(([key, text]) => [plainUiKey(key as PlainKey), text]),
 );

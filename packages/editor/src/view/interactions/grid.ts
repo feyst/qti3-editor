@@ -372,15 +372,18 @@ export const quotedName = (t: Translate, xml: XmlElement, id: string): string =>
   return text ? `“${text}”` : placeholderName(t, xml, id);
 };
 
+const newLeftText = (t: Translate, n: number, max: number): string =>
+  max === 0
+    ? t('editor.interaction.match.newLeftFree', { n })
+    : t('editor.interaction.match.newLeftLimit', { n, max });
+
 export function summary(t: Translate, xml: XmlElement, key: readonly string[]): string {
   const max = maxAssociations(xml);
-  const p = max === 0 ? t('editor.interaction.pairs.any') : String(max);
-  if (isMatch(xml))
-    return t(
-      max === 0 ? 'editor.interaction.match.summaryFree' : 'editor.interaction.match.summary',
-      { count: key.length, max: p },
-    );
-  return t('editor.interaction.associate.summary', { count: key.length, max: p });
+  // A limit and no limit are two sentences: a word for "any number" cannot be put into one.
+  const kind = isMatch(xml) ? 'match' : 'associate';
+  return max === 0
+    ? t(`editor.interaction.${kind}.pairSummaryFree`, { count: key.length })
+    : t(`editor.interaction.${kind}.pairSummary`, { count: key.length, max: String(max) });
 }
 
 // ---- rendering --------------------------------------------------------------------------------
@@ -447,10 +450,7 @@ function build(host: HTMLElement): HTMLElement {
     const announce = !isMatch(c.xml)
       ? c.t('editor.interaction.associate.newItem', { n: rows.length + 1 })
       : set === 0
-        ? c.t('editor.interaction.match.newLeft', {
-            n: rows.length + 1,
-            max: maxAssociations(change.xml ?? c.xml) || c.t('editor.interaction.pairs.any'),
-          })
+        ? newLeftText(c.t, rows.length + 1, maxAssociations(change.xml ?? c.xml))
         : c.t('editor.interaction.match.newRight', { letter: letter(rows.length) });
     c.edit({ ...change, focus: rowInput(id), announce });
   };

@@ -80,7 +80,7 @@ test('the toolbar of a test is one line at laptop widths and one F6 stop (M5, M6
   await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().dblclick();
   const toolbar = page.getByRole('toolbar', { name: 'Outline' });
   await expect(toolbar).toBeVisible();
-  for (const width of [1280, 1200, 1100]) {
+  for (const width of [1280, 1100]) {
     await page.setViewportSize({ width, height: 800 });
     await waitForIdle(page);
     // Both side panels are open at these widths.

@@ -235,7 +235,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
           !tr.docChanged
         ) {
           callbacks.announce(
-            t('editor.page.announce.atomSelected', { label: nodeLabel(t, sel.node) }),
+            t('editor.page.announce.atomChosen', { label: nodeLabel(t, sel.node) }),
           );
         }
       }

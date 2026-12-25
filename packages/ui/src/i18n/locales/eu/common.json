@@ -212,7 +212,10 @@
         "ruler": "Erregela",
         "protractor": "Garraiagailua",
         "other": "Beste tresna bat…"
-      }
+      },
+      "horizontalLine": "Marra horizontala",
+      "lineBreak": "Lerro-jauzia",
+      "figure": "Figura epigrafearekin"
     },
     "format": {
       "title": "Formatua",
@@ -228,7 +231,11 @@
         "bulleted": "Buletdun zerrenda",
         "numbered": "Zenbakidun zerrenda",
         "indent": "Eraman elementua maila bat barrura",
-        "outdent": "Eraman elementua maila bat kanpora"
+        "outdent": "Eraman elementua maila bat kanpora",
+        "quote": "Aipua",
+        "code": "Kodea",
+        "definitionList": "Definizio-zerrenda",
+        "address": "Helbidea"
       },
       "language": "Hautapenaren hizkuntza…",
       "classes": "Estilo-klaseak…",
@@ -261,7 +268,8 @@
           "big": "Testu handiagoa",
           "tt": "Idazmakina-testua",
           "acronym": "Akronimoa"
-        }
+        },
+        "code": "Ordenagailu-kodea"
       },
       "makeGap": "Bihurtu hutsune",
       "makeDropdown": "Bihurtu goitibeherako zerrenda",
@@ -285,7 +293,8 @@
         "mergeBelow": "Batu gelaxka azpiko gelaxkarekin",
         "split": "Zatitu gelaxka",
         "headerColumn": "Goiburu-zutabea aktibatu edo desaktibatu",
-        "delete": "Ezabatu taula"
+        "delete": "Ezabatu taula",
+        "footerRow": "Oin-errenkada aktibatu edo desaktibatu"
       }
     },
     "item": {
@@ -456,7 +465,8 @@
       "test": "Proba",
       "sharedText": "Testu partekatua",
       "package": "Paketea",
-      "accessibility": "Irisgarritasuna"
+      "accessibility": "Irisgarritasuna",
+      "includedFile": "Fitxategi txertatua"
     },
     "nothing": "Ez dago ezer hautatuta.",
     "itemProperties": "Itemaren propietateak",
@@ -577,7 +587,8 @@
       "scoring": "Puntuaketa",
       "preview": "Aurrebista"
     },
-    "pageZoom": "Orriaren zooma: %{{percent}}"
+    "pageZoom": "Orriaren zooma: %{{percent}}",
+    "positionFile": "Fitxategi txertatua"
   },
   "dialog": {
     "save": {

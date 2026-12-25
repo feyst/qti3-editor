@@ -15,11 +15,11 @@ describe('the sentence of a teacher for an import message', () => {
   afterEach(() => i18n.changeLanguage('en'));
 
   it('is in the language of the UI, with the words that fill it', async () => {
-    expect(plainOf(message)).toMatch(/^A block of instructions is not converted/);
+    expect(plainOf(message)).toMatch(/^A block of instructions: not converted/);
     await loadLanguage('nl');
     await i18n.changeLanguage('nl');
     expect(plainOf({ ...message, plain: undefined } as unknown as ImportMessage)).toMatch(
-      /^Een instructieblok is niet omgezet/,
+      /^Een instructieblok: niet omgezet/,
     );
   });
 

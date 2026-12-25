@@ -5,13 +5,7 @@ const frame = (page: Page) => page.locator('#qe-doc-panel [data-qe-object="inter
 const field = (page: Page, name: string) => frame(page).locator(`[data-ix="${name}"]`);
 const thumb = (page: Page, name: string) => frame(page).locator(`[data-thumb="${name}"]`);
 
-const xmlView = async (page: Page) => {
-  await press(page, 'Control+Shift+3');
-  const text = await page.locator('[data-xml-view]').inputValue();
-  await press(page, 'Control+Shift+1');
-  return text;
-};
-
+// What a new slider is in XML is vitest (editor/test/interactions/slider).
 async function insertSlider(page: Page): Promise<void> {
   await openApp(page);
   await newItem(page);
@@ -33,9 +27,6 @@ test('a slider from insert to Try it: thumbs by keyboard and mouse, a range, one
       frame(page).getByRole('group', { name: 'What happens, as a sentence with fields' }),
     ).toContainText('A slider from');
     await expectNoAxeViolations(page, 'slider');
-    const xml = await xmlView(page);
-    expect(xml).toContain('<qti-slider-interaction');
-    expect(xml).toContain('base-type="integer"');
   });
   await test.step('arrows, Page keys, Home, End and Delete on the thumb', async () => {
     await field(page, 'step').fill('5');

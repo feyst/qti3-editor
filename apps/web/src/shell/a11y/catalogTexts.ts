@@ -5,7 +5,8 @@
  */
 export const CATALOG_VIEW_TEXTS = {
   // ---- alternative dialog ----
-  'a11y.catalog.alt.title': 'Alternative for {{name}}',
+  'a11y.catalog.alt.heading': 'Alternative: {{name}}',
+
   'a11y.catalog.alt.intro':
     'Shown only to students whose profile asks for it, next to or instead of “{{text}}”.',
   'a11y.catalog.alt.introWord':
@@ -37,12 +38,17 @@ export const CATALOG_VIEW_TEXTS = {
   'a11y.catalog.alt.save': 'Save',
   'a11y.catalog.alt.remove': 'Delete this alternative',
   'a11y.catalog.alt.here': 'Already here',
-  'a11y.catalog.alt.edit': 'Edit {{kind}}',
-  'a11y.catalog.alt.added':
-    '{{kind}} added to {{name}}. It is shown only to students whose profile asks for it.',
-  'a11y.catalog.alt.saved': '{{kind}} saved for {{name}}.',
-  'a11y.catalog.alt.removed': '{{kind}} deleted from {{name}}.',
-  'a11y.catalog.alt.removedAll': '{{kind}} deleted from {{name}}. It has no alternatives left.',
+  'a11y.catalog.alt.editKind': 'Edit: {{kind}}',
+
+  'a11y.catalog.alt.addedEntry':
+    'Added: {{kind}} ({{name}}). It is shown only to students whose profile asks for it.',
+
+  'a11y.catalog.alt.savedEntry': 'Saved: {{kind}} ({{name}}).',
+
+  'a11y.catalog.alt.deletedEntry': 'Deleted: {{kind}} ({{name}}).',
+
+  'a11y.catalog.alt.deletedLast': 'Deleted: {{kind}} ({{name}}). It has no alternatives left.',
+
   // ---- glossary dialog ----
   'a11y.catalog.glossary.title': 'Add “{{word}}” to the glossary',
   'a11y.catalog.glossary.titleEdit': 'Glossary entry of “{{word}}”',
@@ -92,7 +98,8 @@ export const CATALOG_VIEW_TEXTS = {
   'a11y.catalog.lang.none': 'Choose a language',
   // ---- Properties > Accessibility > Alternatives ----
   'a11y.catalog.section.title': 'Alternatives',
-  'a11y.catalog.section.forBlock': 'Alternatives for {{name}}',
+  'a11y.catalog.section.listFor': 'Alternatives: {{name}}',
+
   'a11y.catalog.section.forWord': 'Alternatives for “{{word}}”',
   'a11y.catalog.section.none': 'No alternatives yet.',
   'a11y.catalog.section.add': 'Add an alternative…',
@@ -114,7 +121,8 @@ export const CATALOG_VIEW_TEXTS = {
   'a11y.catalog.table.count_one': '{{count}} alternative',
   'a11y.catalog.table.count': '{{count}} alternatives',
   'a11y.catalog.table.countOne': '1 alternative',
-  'a11y.catalog.table.editNamed': 'Edit {{kind}} for {{name}}',
+  'a11y.catalog.table.editEntry': 'Edit: {{kind}} ({{name}})',
+
   'a11y.catalog.table.showOnly': 'Show only',
   'a11y.catalog.table.all': 'All kinds',
   'a11y.catalog.table.colFor': 'For',

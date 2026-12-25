@@ -49,7 +49,7 @@ describe('Try it on a multiple choice object', () => {
     const frame = mount.querySelector<HTMLElement>('[data-qe-object="interaction"]');
     expect(frame?.classList.contains('qe-trying')).toBe(true);
     expect(frame?.querySelector('.qe-object-tab')?.textContent).toContain('try.tabSuffix');
-    expect(announced.at(-1)).toContain('editor.interaction.try.start');
+    expect(announced.at(-1)).toContain('editor.interaction.try.started');
     const radios = frame?.querySelectorAll<HTMLInputElement>('.qe-try input[type=radio]');
     expect(radios).toHaveLength(3);
 

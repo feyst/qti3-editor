@@ -91,9 +91,9 @@ const typeName = (t: Translate, mime: string): string => {
 
 function facts(t: Translate, xml: XmlElement, state: Readonly<Record<string, unknown>>): string {
   const types = typesOf(xml);
-  return t('editor.ix.upload.facts', {
+  return t('editor.ix.upload.factList', {
     types: types.length > 0 ? types.join(', ') : t('editor.ix.upload.anyType'),
-    scoring: t(`editor.ix.scoring.${scoringOf(xml, state)}`),
+    scoring: t(`editor.ix.scoring.is.${scoringOf(xml, state)}`),
   });
 }
 
@@ -144,7 +144,7 @@ function build(frame: Frame): Parts {
     c.edit({
       xml: next.xml,
       step: true,
-      announce: c.t('editor.ix.upload.typeAdded', { type: added }),
+      announce: c.t('editor.ix.upload.addedType', { type: added }),
       focus: `[data-ix='add-type']`,
     });
   };
@@ -161,7 +161,7 @@ function build(frame: Frame): Parts {
     c.edit({
       xml: addType(c.xml, value).xml,
       step: true,
-      announce: c.t('editor.ix.upload.typeAdded', { type: typeName(c.t, value) }),
+      announce: c.t('editor.ix.upload.addedType', { type: typeName(c.t, value) }),
       focus: `[data-ix='add-type']`,
     });
   });
@@ -225,7 +225,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
       if (!label || !btn) return;
       setText(label, typeName(t, mime));
       setText(btn, '×');
-      setAttr(btn, 'aria-label', t('editor.ix.upload.removeType', { type: typeName(t, mime) }));
+      setAttr(btn, 'aria-label', t('editor.ix.upload.deleteType', { type: typeName(t, mime) }));
     },
   );
   setAttr(p.select, 'aria-label', t('editor.ix.upload.addType'));

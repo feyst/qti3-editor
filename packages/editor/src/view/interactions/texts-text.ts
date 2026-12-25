@@ -46,8 +46,9 @@ export const TEXT_TEXTS = {
   'editor.interaction.gap.changePicture': 'Change picture, {{alt}}',
   'editor.interaction.gap.removePicture': 'Delete picture, {{alt}}',
   'editor.interaction.gap.correctWord': 'Correct word for gap {{k}}: “{{w}}”.',
-  'editor.interaction.hottext.summary':
-    'Select words in a text. Selectable words: {{words}} · correct: {{correct}} · students pick {{pick}}',
+  'editor.interaction.hottext.textSummary':
+    'Select words in a text. Selectable words: {{words}} · correct: {{correct}} · picks per student: {{pick}}',
+
   'editor.interaction.hottext.name': 'Mark correct, selectable word “{{w}}”',
   'editor.interaction.hottext.namePicture':
     'Mark correct, selectable word “{{w}}”, with a picture: {{alt}}',

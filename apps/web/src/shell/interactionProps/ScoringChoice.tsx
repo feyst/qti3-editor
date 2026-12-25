@@ -46,9 +46,7 @@ export function ScoringChoice({ ctx }: { ctx: InteractionPropsContext }) {
                   next,
                   next === 'human' || next === 'externalMachine' ? pointsOf(state) : undefined,
                 ),
-                announce: editorT('editor.ix.scoring.chosen', {
-                  how: editorT(`editor.ix.scoring.${next}`),
-                }),
+                announce: editorT(`editor.ix.scoring.chosen.${next}`),
               });
             }}
           >

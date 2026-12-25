@@ -181,15 +181,22 @@ export const TEST_VIEW_TEXTS = {
   'testView.kind.rule': 'Rule',
   'testView.rule.jump': 'Jump',
   'testView.rule.condition': 'Condition',
-  'testView.rule.if': 'If {{condition}}, go to {{target}}',
-  'testView.rule.onlyIf': 'Only if {{condition}}',
+  'testView.rule.jumpWhen': 'Go to: {{target}}. If: {{condition}}',
+
+  'testView.rule.onlyWhen': 'Only if: {{condition}}',
+
   'testView.rule.sectionScore': 'the score of {{title}}',
   'testView.rule.op.lt': 'is less than',
   'testView.rule.op.lte': 'is at most',
   'testView.rule.op.gt': 'is more than',
   'testView.rule.op.gte': 'is at least',
   'testView.rule.op.equal': 'is',
-  'testView.rule.cond': '{{what}} {{op}} {{value}}',
+  'testView.rule.compare.lt': '{{what}} is less than {{value}}',
+  'testView.rule.compare.lte': '{{what}} is at most {{value}}',
+  'testView.rule.compare.gt': '{{what}} is more than {{value}}',
+  'testView.rule.compare.gte': '{{what}} is at least {{value}}',
+  'testView.rule.compare.equal': '{{what}} is {{value}}',
+
   'testView.rule.target.EXIT_SECTION': 'the end of this section',
   'testView.rule.target.EXIT_TESTPART': 'the end of the test part',
   'testView.rule.target.EXIT_TEST': 'the end of the test',
@@ -331,9 +338,11 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.end.skippedByThisRule': 'skipped: {{rule}}',
   'testView.preview.handedInAlready':
     'You handed this question in. In this part each question is handed in on its own, so the answer cannot change any more.',
-  'testView.preview.timeUp':
-    'Time is up for {{scope}}. Answers are no longer accepted: go on with {{button}}.',
-  'testView.preview.timeUpLate': 'Time is up for {{scope}}. A late answer is still accepted.',
+  'testView.preview.expired':
+    'Time is up: {{scope}}. Answers are no longer accepted: go on with {{button}}.',
+
+  'testView.preview.expiredLate': 'Time is up: {{scope}}. A late answer is still accepted.',
+
   'testView.preview.scope.test': 'the test',
   'testView.preview.scope.part': 'part {{n}}',
   'testView.preview.scope.section': 'the section “{{title}}”',

@@ -137,7 +137,7 @@ const spec: GraphicSpec = {
     const picture = model.image.alt.trim()
       ? t('editor.graphic.pictureOf', { alt: altInSentence(model.image.alt) })
       : t('editor.graphic.pictureNoAlt');
-    return t('editor.graphic.hotspot.summary', {
+    return t('editor.graphic.hotspot.areaSummary', {
       picture,
       areas: model.rows.length,
       correct: key.length,

@@ -436,7 +436,7 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
         placed.model = spec.withPoint(placed.model, placed.id, correctPoint, api.order);
       const n = placed.model.rows.findIndex((r) => r.id === placed.id) + 1;
       api.commit(placed.model, {
-        announce: api.ctx.t('editor.graphic.drawn', {
+        announce: api.ctx.t('editor.graphic.areaDrawn', {
           shape: api.ctx.t(describeShape(area).key, describeShape(area).params),
           n,
         }),
@@ -771,7 +771,7 @@ function openShapeMenu(api: PanelApi, row: AreaRow, button: HTMLElement): void {
           return;
         }
         api.commit(result.model, {
-          announce: t('editor.graphic.row.shapeChanged', {
+          announce: t('editor.graphic.row.newShape', {
             name: api.rowName(row),
             shape: t(`editor.graphic.shape.name.${id.slice(6)}`),
           }),

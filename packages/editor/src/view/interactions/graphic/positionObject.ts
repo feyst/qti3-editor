@@ -422,7 +422,7 @@ export const positionSpec: GraphicSpec = {
       ? t('editor.graphic.pictureOf', { alt: altInSentence(model.image.alt) })
       : t('editor.graphic.pictureNoAlt');
     const max = Number.parseInt(objectsOf(model.xml)[0]?.attributes['max-choices'] ?? '1', 10);
-    return t('editor.graphic.position.summary', {
+    return t('editor.graphic.position.objectSummary', {
       picture,
       objects: model.rows.length,
       placed: model.rows.filter((r) => r.placed).length,

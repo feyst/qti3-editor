@@ -319,7 +319,7 @@ function renderModules(p: Parts, ctx: RenderContext): void {
       }
       if (item.fallback) {
         const fb = h('span', 'qe-pci-fallback');
-        fb.textContent = `(${t('editor.ix.pci.fallbackStatus', { status: statusLabel(t, item.fallback) })})`;
+        fb.textContent = `(${t('editor.ix.pci.fallbackState', { status: statusLabel(t, item.fallback) })})`;
         li.append(' ', fb);
       }
     },

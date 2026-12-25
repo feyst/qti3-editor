@@ -81,11 +81,11 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.ID-01.clashes-with-variable':
     'The identifier "{identifier}" is also the name of a variable of this item.',
   'validation.SHOW-01.undeclared':
-    'The {kind} variable "{identifier}" does not exist in this item. Choose one that exists.',
+    'The {kind} variable "{identifier}" does not exist in this item. Choose one that exists. For a pop-up, change "Feedback variable" under "Pop-ups after submitting" below the page; for other feedback, select it and change "Shown when" in Properties.',
   'validation.SHOW-01.wrong-base-type':
-    'The variable "{identifier}" holds {found}; showing and hiding needs a variable that holds answer codes. Choose another variable.',
+    'The variable "{identifier}" holds {found}; showing and hiding needs a variable that holds answer codes. Choose another variable. For a pop-up, change "Feedback variable" under "Pop-ups after submitting" below the page; for other feedback, select it and change "Shown when" in Properties.',
   'validation.SHOW-01.wrong-cardinality':
-    'The variable "{identifier}" has room for {found}; showing and hiding needs room for one value or several values. Choose another variable.',
+    'The variable "{identifier}" has room for {found}; showing and hiding needs room for one value or several values. Choose another variable. For a pop-up, change "Feedback variable" under "Pop-ups after submitting" below the page; for other feedback, select it and change "Shown when" in Properties.',
   'validation.SHOW-02.interaction-in-feedback':
     'Feedback ({container}) in a non-adaptive item cannot contain a question. Move the question out of the feedback.',
   'validation.SHOW-02.interaction-in-template':
@@ -178,7 +178,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.PKG-07.foreign-element':
     'The packing list has extra information about the file "{path}" ({element}) that the package format does not know.',
   'validation.DECL-03.undeclared':
-    'The variable "{identifier}" does not exist in this item. Add it, or use another one.',
+    'The variable "{identifier}" does not exist in this item. Add it, or use another one. The variables are on the "Variables" tab of the Scoring view.',
   'validation.DECL-03.not-a-response':
     '"{identifier}" exists, but it is not an answer variable; {element} needs an answer variable. Choose an answer variable there.',
   'validation.DECL-03.no-mapping':
@@ -194,11 +194,11 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.RP-03.not-boolean':
     'The condition must give one yes or no, found {found}. Change the condition.',
   'validation.EXPR-01.operand-count':
-    '{operator} needs {expected} inputs, found {found}. Add or delete inputs.',
+    '{operator} needs {expected} inputs, found {found}. Add or delete inputs. Rules are on the "Rules" tab of the Scoring view, or under "Test score rules" in a test; a jump or condition has "Edit…" in the test outline.',
   'validation.EXPR-01.operand-type':
-    'Input {position} of {operator} must be {expected}, found {found}. Change that input.',
+    'Input {position} of {operator} must be {expected}, found {found}. Change that input. Rules are on the "Rules" tab of the Scoring view, or under "Test score rules" in a test; a jump or condition has "Edit…" in the test outline.',
   'validation.EXPR-01.operand-mismatch':
-    'The inputs of {operator} must hold the same kind of value ({first} and {second}). Change one of them.',
+    'The inputs of {operator} must hold the same kind of value ({first} and {second}). Change one of them. Rules are on the "Rules" tab of the Scoring view, or under "Test score rules" in a test; a jump or condition has "Edit…" in the test outline.',
   'validation.EXPR-02.test-level-expression':
     '{expression} only works in the score rules of a test, not inside {host}. Move it to the score rules of the test.',
   'validation.EXPR-03.duration-operand':
@@ -303,7 +303,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TIME-01.duration-needs-time-dependent':
     'The duration can only be used in a time-dependent item.',
   'validation.TEST-02.exit-section-at-top':
-    'A jump to the end of the section has no section to leave here: this section is directly in a test part.',
+    'A jump to the end of the section has no section to leave here: this section is directly in a test part. Select the part, section or question with this jump in the test outline: under "Conditions and jumps" you can delete it, or select the jump itself and choose "Edit…".',
   'validation.TEST-09.during-feedback':
     'This feedback is set to show during the test, but the test part {element} is submitted all at once: its results only exist after submitting, so the feedback shows at the end. Show it at the end, or submit the part item by item.',
   'validation.TEST-09.reads-outcome-before-submission':
@@ -311,15 +311,15 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TEST-01.nonlinear-ignored':
     '{rule} is ignored in a test part with non-linear navigation.',
   'validation.TEST-02.unknown-target':
-    'The jump target "{target}" does not exist. Choose another target.',
+    'The jump target "{target}" does not exist. Choose another target. Select the part, section or question with this jump in the test outline: under "Conditions and jumps" you can delete it, or select the jump itself and choose "Edit…".',
   'validation.TEST-02.part-target':
-    'The jump target "{target}" is a part of the test. A question or section can only jump to a question or section further on in the same part. Choose another target, or jump to the end of this part.',
+    'The jump target "{target}" is a part of the test. A question or section can only jump to a question or section further on in the same part. Choose another target, or jump to the end of this part. Select the part, section or question with this jump in the test outline: under "Conditions and jumps" you can delete it, or select the jump itself and choose "Edit…".',
   'validation.TEST-02.other-part':
-    'The jump target "{target}" is in another part of the test. A question or section can only jump within its own part. Choose a target in the same part, or set the jump on the part itself.',
+    'The jump target "{target}" is in another part of the test. A question or section can only jump within its own part. Choose a target in the same part, or set the jump on the part itself. Select the part, section or question with this jump in the test outline: under "Conditions and jumps" you can delete it, or select the jump itself and choose "Edit…".',
   'validation.TEST-02.needs-part':
-    'The jump target "{target}" is not a part of the test. A part of the test can only jump to another part. Choose a later part.',
+    'The jump target "{target}" is not a part of the test. A part of the test can only jump to another part. Choose a later part. Select the part, section or question with this jump in the test outline: under "Conditions and jumps" you can delete it, or select the jump itself and choose "Edit…".',
   'validation.TEST-02.not-forward':
-    'The jump target "{target}" is not further on in the test; jumping back is not allowed. Choose a target further on.',
+    'The jump target "{target}" is not further on in the test; jumping back is not allowed. Choose a target further on. Select the part, section or question with this jump in the test outline: under "Conditions and jumps" you can delete it, or select the jump itself and choose "Edit…".',
   'validation.TEST-03.required-exceeds-select':
     'More parts must be included ({required}) than are selected ({select}).',
   'validation.TEST-03.select-exceeds-children':

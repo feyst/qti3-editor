@@ -152,7 +152,8 @@ export const CONVERT_TEXTS: Record<string, string> = {
   'editor.convert.dropped_one': '{{count}} pair could not keep its direction and was dropped.',
   'editor.convert.dropped_other':
     '{{count}} pairs could not keep their direction and were dropped.',
-  'editor.convert.changed': '{{from}} changed into {{to}}. {{key}} Ctrl+Z undoes.',
+  'editor.convert.typeChanged': 'Question type changed: {{from}} → {{to}}. {{key}} Ctrl+Z undoes.',
+
   'editor.convert.keyNote.currentOrder':
     'The correct order is the current order of the answers. Check it.',
   'editor.convert.keyNote.none': 'No correct answer yet.',

@@ -1,3 +1,4 @@
+import { normalMaximumOf } from '../rp/maximum';
 /**
  * More fixes (group 3: things the document is missing and that follow from what is there).
  *
@@ -58,7 +59,54 @@ function preferredCardinality(el: XmlElement, allowed: readonly string[]): strin
   return allowed[0];
 }
 
+/** The outcome names whose type the specification fixes (info§4.5). */
+const FIXED_OUTCOMES: Readonly<Record<string, string>> = {
+  SCORE: 'float',
+  MAXSCORE: 'float',
+  PASSED: 'boolean',
+};
+
 export const CREATE_MAKERS: Readonly<Record<string, Maker>> = {
+  'DECL-03': (el, _doc, problem) => {
+    const identifier = attr(el, 'identifier') ?? '';
+    const baseType = FIXED_OUTCOMES[identifier];
+    if (variantOf(problem.messageKey) !== 'undeclared' || !baseType) return [];
+    return [
+      def(
+        'declare-outcome',
+        'DECL-03',
+        (_e, doc) => {
+          // What SCORE says its maximum is, is what MAXSCORE holds (info§4.5.7).
+          const maximum = identifier === 'MAXSCORE' ? normalMaximumOf(doc.root) : null;
+          const value =
+            maximum === null
+              ? []
+              : [
+                  qel(doc, 'qti-default-value', {}, [
+                    qel(doc, 'qti-value', {}, [{ kind: 'text', value: String(maximum) }]),
+                  ]),
+                ];
+          let at = 0;
+          doc.root.children.forEach((c, i) => {
+            if (c.kind === 'element' && /^qti-(context|response|outcome)-declaration$/.test(c.name))
+              at = i + 1;
+          });
+          doc.root.children.splice(
+            at,
+            0,
+            qel(
+              doc,
+              'qti-outcome-declaration',
+              { identifier, cardinality: 'single', 'base-type': baseType },
+              value,
+            ),
+          );
+          return undefined;
+        },
+        { params: { identifier } },
+      ),
+    ];
+  },
   'BIND-01': (el) => {
     const binding = INTERACTION_BINDINGS[el.name];
     const identifier = attr(el, 'response-identifier');
@@ -190,6 +238,7 @@ export const CREATE_MAKERS: Readonly<Record<string, Maker>> = {
 };
 
 export const CREATE_MESSAGES_EN: Readonly<Record<string, string>> = {
+  'fix.DECL-03.declare-outcome': 'Add the result "{identifier}"',
   'fix.BIND-01.declare-response': 'Set up where the answer to "{identifier}" is kept',
   'fix.ADAPT-01.complete-after-first-answer': 'Complete the item after the first answer',
   'fix.AUTH-06.start-at-zero': 'Let "{identifier}" start at 0',

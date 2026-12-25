@@ -212,7 +212,10 @@
         "ruler": "定規",
         "protractor": "分度器",
         "other": "その他のツール…"
-      }
+      },
+      "horizontalLine": "水平線",
+      "lineBreak": "改行",
+      "figure": "キャプション付きの図"
     },
     "format": {
       "title": "書式",
@@ -228,7 +231,11 @@
         "bulleted": "箇条書き",
         "numbered": "段落番号",
         "indent": "項目のレベルを下げる",
-        "outdent": "項目のレベルを上げる"
+        "outdent": "項目のレベルを上げる",
+        "quote": "引用",
+        "code": "コード",
+        "definitionList": "定義リスト",
+        "address": "連絡先"
       },
       "language": "選択範囲の言語…",
       "classes": "スタイルクラス…",
@@ -261,7 +268,8 @@
           "big": "大きい文字",
           "tt": "タイプライター体",
           "acronym": "頭字語"
-        }
+        },
+        "code": "コンピューターのコード"
       },
       "makeGap": "空欄にする",
       "makeDropdown": "ドロップダウンにする",
@@ -285,7 +293,8 @@
         "mergeBelow": "下のセルと結合",
         "split": "セルの分割",
         "headerColumn": "見出し列のオン/オフ",
-        "delete": "表の削除"
+        "delete": "表の削除",
+        "footerRow": "集計行のオン/オフ"
       }
     },
     "item": {
@@ -453,7 +462,8 @@
       "test": "テスト",
       "sharedText": "共有テキスト",
       "package": "パッケージ",
-      "accessibility": "アクセシビリティ"
+      "accessibility": "アクセシビリティ",
+      "includedFile": "インクルードしたファイル"
     },
     "nothing": "何も選択されていません。",
     "itemProperties": "アイテムのプロパティ",
@@ -566,7 +576,8 @@
       "scoring": "採点",
       "preview": "プレビュー"
     },
-    "pageZoom": "ページのズーム {{percent}}%"
+    "pageZoom": "ページのズーム {{percent}}%",
+    "positionFile": "インクルードしたファイル"
   },
   "dialog": {
     "save": {

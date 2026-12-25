@@ -161,7 +161,7 @@ export function createBlockKeymap(env: CommandEnv): Plugin {
     if (view.state.selection === before && before instanceof NodeSelection) {
       // An atom without text: nothing to edit here; say so and keep the object focused.
       env.callbacks.announce(
-        env.t('editor.page.announce.nothingToEdit', { label: nodeLabel(env.t, before.node) }),
+        env.t('editor.page.announce.noTextHere', { label: nodeLabel(env.t, before.node) }),
       );
       focusSelection(view);
       return;

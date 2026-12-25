@@ -212,7 +212,10 @@
         "ruler": "Linjal",
         "protractor": "Gradskive",
         "other": "Annet verktøy…"
-      }
+      },
+      "horizontalLine": "Vannrett linje",
+      "lineBreak": "Linjeskift",
+      "figure": "Figur med bildetekst"
     },
     "format": {
       "title": "Format",
@@ -228,7 +231,11 @@
         "bulleted": "Punktliste",
         "numbered": "Nummerert liste",
         "indent": "Flytt listepunkt ett nivå inn",
-        "outdent": "Flytt listepunkt ett nivå ut"
+        "outdent": "Flytt listepunkt ett nivå ut",
+        "quote": "Sitat",
+        "code": "Kode",
+        "definitionList": "Definisjonsliste",
+        "address": "Adresse"
       },
       "language": "Språk for utvalget…",
       "classes": "Stilklasser…",
@@ -261,7 +268,8 @@
           "big": "Større tekst",
           "tt": "Skrivemaskintekst",
           "acronym": "Akronym"
-        }
+        },
+        "code": "Datamaskinkode"
       },
       "makeGap": "Gjør til luke",
       "makeDropdown": "Gjør til nedtrekksliste",
@@ -285,7 +293,8 @@
         "mergeBelow": "Slå sammen cellen med cellen under",
         "split": "Del celle",
         "headerColumn": "Overskriftskolonne av eller på",
-        "delete": "Slett tabell"
+        "delete": "Slett tabell",
+        "footerRow": "Bunnrad av eller på"
       }
     },
     "item": {
@@ -456,7 +465,8 @@
       "test": "Prøve",
       "sharedText": "Felles tekst",
       "package": "Pakke",
-      "accessibility": "Tilgjengelighet"
+      "accessibility": "Tilgjengelighet",
+      "includedFile": "Inkludert fil"
     },
     "nothing": "Ingenting er merket.",
     "itemProperties": "Oppgaveegenskaper",
@@ -577,7 +587,8 @@
       "scoring": "Poengsetting",
       "preview": "Forhåndsvisning"
     },
-    "pageZoom": "Sidezoom {{percent}} %"
+    "pageZoom": "Sidezoom {{percent}} %",
+    "positionFile": "Inkludert fil"
   },
   "dialog": {
     "save": {

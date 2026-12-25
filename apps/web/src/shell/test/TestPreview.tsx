@@ -1078,7 +1078,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
         {/* The model locks a scope whose time is up (rp test-session 6c); say so at once. */}
         {position && timeUp && phase === 'ready' ? (
           <p className="qe-sitting-sentence" role="status" data-test-time-up>
-            {tt(timeUp.lateAllowed ? 'preview.timeUpLate' : 'preview.timeUp', {
+            {tt(timeUp.lateAllowed ? 'preview.expiredLate' : 'preview.expired', {
               scope: scopeName(timeUp),
               button: tt(lastQuestion ? 'preview.finishTest' : 'preview.next'),
             })}

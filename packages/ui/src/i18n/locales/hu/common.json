@@ -212,7 +212,10 @@
         "ruler": "Vonalzó",
         "protractor": "Szögmérő",
         "other": "Egyéb eszköz…"
-      }
+      },
+      "horizontalLine": "Vízszintes vonal",
+      "lineBreak": "Sortörés",
+      "figure": "Ábra képaláírással"
     },
     "format": {
       "title": "Formátum",
@@ -228,7 +231,11 @@
         "bulleted": "Felsorolás",
         "numbered": "Számozott lista",
         "indent": "Listaelem egy szinttel lejjebb",
-        "outdent": "Listaelem egy szinttel feljebb"
+        "outdent": "Listaelem egy szinttel feljebb",
+        "quote": "Idézet",
+        "code": "Kód",
+        "definitionList": "Definíciós lista",
+        "address": "Cím"
       },
       "language": "A kijelölés nyelve…",
       "classes": "Stílusosztályok…",
@@ -261,7 +268,8 @@
           "big": "Nagyobb szöveg",
           "tt": "Írógépes szöveg",
           "acronym": "Betűszó"
-        }
+        },
+        "code": "Számítógépes kód"
       },
       "makeGap": "Hézag létrehozása",
       "makeDropdown": "Legördülő lista létrehozása",
@@ -285,7 +293,8 @@
         "mergeBelow": "Cella egyesítése az alatta lévő cellával",
         "split": "Cella felosztása",
         "headerColumn": "Fejlécoszlop be/ki",
-        "delete": "Táblázat törlése"
+        "delete": "Táblázat törlése",
+        "footerRow": "Láblécsor be/ki"
       }
     },
     "item": {
@@ -456,7 +465,8 @@
       "test": "Teszt",
       "sharedText": "Közös szöveg",
       "package": "Csomag",
-      "accessibility": "Akadálymentesség"
+      "accessibility": "Akadálymentesség",
+      "includedFile": "Beillesztett fájl"
     },
     "nothing": "Nincs kijelölve semmi.",
     "itemProperties": "Item tulajdonságai",
@@ -577,7 +587,8 @@
       "scoring": "Pontozás",
       "preview": "Előnézet"
     },
-    "pageZoom": "Oldal nagyítása: {{percent}}%"
+    "pageZoom": "Oldal nagyítása: {{percent}}%",
+    "positionFile": "Beillesztett fájl"
   },
   "dialog": {
     "save": {

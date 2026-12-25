@@ -329,7 +329,7 @@ function summary(t: Translate, xml: XmlElement, key: readonly string[]): string 
       : max === 0
         ? t('editor.interaction.choice.pickAny')
         : t('editor.interaction.choice.pickUpTo', { count: max });
-  return t('editor.interaction.hottext.summary', {
+  return t('editor.interaction.hottext.textSummary', {
     words: countWords(xml),
     correct: key.length,
     pick,

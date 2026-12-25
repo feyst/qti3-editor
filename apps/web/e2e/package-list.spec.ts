@@ -1,6 +1,7 @@
 // The packing list (ADR 0051, variant C "De paklijst"): the arrival report that stays, "Not right yet" with
 // its solutions, Contents with a line per file, and the file actions. Packages are opened through the
-// in-memory disk of the e2e platform; what is saved is checked against the XSDs (impl§6, CP 3.0.1).
+// in-memory disk of the e2e platform; what is saved is checked against the XSDs (impl§6, CP 3.0.1). Copy
+// and paste of questions is vitest (src/shell/package/paste.test.ts, listClipboard.test.ts).
 import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
@@ -156,7 +157,7 @@ async function saveAndCheck(page: Page): Promise<Map<string, string>> {
   return files;
 }
 
-test('the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies', async ({
+test('the packing list of a package that was brought in: the report, Not right yet with its solutions', async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -225,31 +226,6 @@ test('the packing list of a package that was brought in: the report, Not right y
     await expect(
       page.locator('[data-attn][data-rule="PKG-01"]', { hasText: /Moon\.png/ }),
     ).toHaveCount(1);
-  });
-  await test.step('copy and paste questions, one step to undo, saved valid', async () => {
-    await lineButton(page, 'items/q1.xml').focus();
-    await press(page, 'Control+v');
-    await expect(
-      page.locator('[data-live], [aria-live]').filter({ hasText: 'Nothing to paste' }).first(),
-    ).toBeAttached();
-    await press(page, 'Shift+ArrowDown');
-    await press(page, 'Control+c');
-    await expect(
-      page.locator('[aria-live]').filter({ hasText: '2 items copied' }).first(),
-    ).toBeAttached();
-    await press(page, 'Control+v');
-    await expect(line(page, 'items/q1-copy.xml')).toBeVisible();
-    await expect(line(page, 'items/q2-copy.xml')).toBeVisible();
-    await expect(lineButton(page, 'items/q1-copy.xml')).toBeFocused();
-    await press(page, 'Control+z');
-    await expect(line(page, 'items/q1-copy.xml')).toHaveCount(0);
-    await expect(line(page, 'items/q2-copy.xml')).toHaveCount(0);
-    await press(page, 'Control+Shift+z');
-    await expect(line(page, 'items/q2-copy.xml')).toBeVisible();
-    const files = await saveAndCheck(page);
-    expectXsdValid(files.get('items/q1-copy.xml') ?? '', 'q1-copy.xml');
-    expect(files.get('items/q2-copy.xml')).toContain('title="Question 2 copy"');
-    expect(files.get('imsmanifest.xml')).toContain('items/q2-copy.xml');
   });
 });
 

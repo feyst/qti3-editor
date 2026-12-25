@@ -212,7 +212,10 @@
         "ruler": "Linijka",
         "protractor": "Kątomierz",
         "other": "Inne narzędzie…"
-      }
+      },
+      "horizontalLine": "Linia pozioma",
+      "lineBreak": "Podział wiersza",
+      "figure": "Ilustracja z podpisem"
     },
     "format": {
       "title": "Format",
@@ -228,7 +231,11 @@
         "bulleted": "Lista punktowana",
         "numbered": "Lista numerowana",
         "indent": "Przenieś element poziom niżej",
-        "outdent": "Przenieś element poziom wyżej"
+        "outdent": "Przenieś element poziom wyżej",
+        "quote": "Cytat",
+        "code": "Kod",
+        "definitionList": "Lista definicji",
+        "address": "Adres"
       },
       "language": "Język zaznaczenia…",
       "classes": "Klasy stylu…",
@@ -261,7 +268,8 @@
           "big": "Większy tekst",
           "tt": "Tekst maszynowy",
           "acronym": "Akronim"
-        }
+        },
+        "code": "Kod komputerowy"
       },
       "makeGap": "Utwórz lukę",
       "makeDropdown": "Utwórz listę rozwijaną",
@@ -285,7 +293,8 @@
         "mergeBelow": "Scal komórkę z komórką poniżej",
         "split": "Podziel komórkę",
         "headerColumn": "Włącz/wyłącz kolumnę nagłówka",
-        "delete": "Usuń tabelę"
+        "delete": "Usuń tabelę",
+        "footerRow": "Włącz/wyłącz wiersz stopki"
       }
     },
     "item": {
@@ -462,7 +471,8 @@
       "test": "Test",
       "sharedText": "Tekst wspólny",
       "package": "Pakiet",
-      "accessibility": "Dostępność"
+      "accessibility": "Dostępność",
+      "includedFile": "Dołączony plik"
     },
     "nothing": "Nic nie zaznaczono.",
     "itemProperties": "Właściwości zadania",
@@ -599,7 +609,8 @@
       "scoring": "Punktacja",
       "preview": "Podgląd"
     },
-    "pageZoom": "Powiększenie strony {{percent}}%"
+    "pageZoom": "Powiększenie strony {{percent}}%",
+    "positionFile": "Dołączony plik"
   },
   "dialog": {
     "save": {

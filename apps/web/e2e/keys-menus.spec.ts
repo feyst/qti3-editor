@@ -32,8 +32,9 @@ test('a gap from a selected word by Ctrl+G and the context group; Mark correct a
     await expect(page.getByRole('button', { name: /^Gap 1/ })).toBeVisible();
     await expectFocusNotBody(page, 'Ctrl+G');
   });
-  await openApp(page);
-  await newItem(page);
+  // A second item in the running app, without a new start.
+  await runCommand(page, 'New item');
+  await expect.poll(async () => (await active(page)).role).toBe('document');
   await page.keyboard.type('The leaf is green');
   await test.step('without a selected word the gallery says why', async () => {
     await page.getByRole('button', { name: 'Insert question' }).click();
@@ -57,8 +58,8 @@ test('a gap from a selected word by Ctrl+G and the context group; Mark correct a
     if (size) await page.setViewportSize(size);
   });
   await test.step('Alt+Q: Mark correct and Add answer work on the answer of the cursor', async () => {
-    await openApp(page);
-    await newItem(page);
+    await runCommand(page, 'New item');
+    await expect.poll(async () => (await active(page)).role).toBe('document');
     await insertChoice(page);
     await page.keyboard.type('Which pigment?');
     await press(page, 'Enter');

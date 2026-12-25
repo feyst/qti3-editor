@@ -82,16 +82,16 @@ export function sliderFacts(
     lowest: fmt(m.lo),
     highest: fmt(m.hi),
     step: fmt(m.step),
-    scoring: t(`editor.ix.scoring.${scoringOf(xml, state)}`),
+    scoring: t(`editor.ix.scoring.is.${scoringOf(xml, state)}`),
   };
   if (m.range)
-    return t('editor.ix.slider.facts.range', {
+    return t('editor.ix.slider.factList.range', {
       ...base,
       from: fmt(m.range[0]),
       to: fmt(m.range[1]),
     });
-  if (m.key === null) return t('editor.ix.slider.facts.none', base);
-  return t('editor.ix.slider.facts.exact', { ...base, correct: fmt(m.key) });
+  if (m.key === null) return t('editor.ix.slider.factList.none', base);
+  return t('editor.ix.slider.factList.exact', { ...base, correct: fmt(m.key) });
 }
 
 const live = new WeakMap<HTMLElement, RenderContext>();

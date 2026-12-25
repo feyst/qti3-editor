@@ -148,9 +148,9 @@ const declare = (): Binding => ({ baseType: 'file', cardinality: 'single' });
 
 function facts(t: Translate, xml: XmlElement, state: Readonly<Record<string, unknown>>): string {
   const p = pictureOf(xml);
-  return t('editor.ix.drawing.facts', {
+  return t('editor.ix.drawing.factList', {
     picture: p.description || t('editor.ix.drawing.undescribed'),
-    scoring: t(`editor.ix.scoring.${scoringOf(xml, state)}`),
+    scoring: t(`editor.ix.scoring.is.${scoringOf(xml, state)}`),
   });
 }
 

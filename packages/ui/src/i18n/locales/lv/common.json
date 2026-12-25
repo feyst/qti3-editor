@@ -1,0 +1,798 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Neviens dokuments nav atvērts. Lai sāktu, izveidojiet jaunu uzdevumu vai atveriet esošu."
+  },
+  "regions": {
+    "menubar": "Galvenā izvēlne",
+    "toolbar": "Rediģēšana un ievietošana",
+    "tabs": "Atvērtie dokumenti",
+    "package": "Pakotne",
+    "document": "Dokuments",
+    "properties": "Rekvizīti",
+    "result": "Rezultāts",
+    "problems": "Problēmas",
+    "statusBar": "Statusa josla"
+  },
+  "common": {
+    "close": "Aizvērt",
+    "cancel": "Atcelt",
+    "ok": "Labi",
+    "none": "— nav",
+    "unsavedChanges": "Nesaglabātas izmaiņas",
+    "closeTab": "Aizvērt {{title}}",
+    "moreTabs": "Citas cilnes",
+    "closeDocument": "Aizvērt {{title}}",
+    "gotIt": "Skaidrs"
+  },
+  "menu": {
+    "collapsed": "Izvēlne",
+    "focusMenubar": "Izvēļņu josla",
+    "file": {
+      "title": "Fails",
+      "new": "Jauns uzdevums",
+      "newMenu": {
+        "title": "Jauns",
+        "item": "Uzdevums",
+        "multipleChoice": "Atbilžu izvēle",
+        "stimulus": "Kopīgais teksts",
+        "test": "Tests",
+        "emptyPackage": "Tukša pakotne"
+      },
+      "open": "Atvērt…",
+      "openAny": "Atvērt failu vai pakotni…",
+      "openFolder": "Atvērt pakotnes mapi…",
+      "openRecent": "Atvērt nesen izmantoto",
+      "noRecent": "Nekas nav nesen atvērts",
+      "save": "Saglabāt",
+      "download": "Lejupielādēt pakotni (.zip)",
+      "saveAs": "Saglabāt kā…",
+      "saveAsFolder": "Saglabāt kā mapi…",
+      "saveAsSingle": "Saglabāt kā atsevišķu jautājumu…",
+      "exportDelivery": "Eksportēt kārtošanai…",
+      "exportMenu": {
+        "title": "Eksportēt",
+        "item": "Šo uzdevumu kā .xml…"
+      },
+      "packageProperties": "Pakotnes rekvizīti…",
+      "checkPackage": "Pārbaudīt pakotni",
+      "close": "Aizvērt dokumentu",
+      "closePackage": "Aizvērt pakotni",
+      "newWindow": "Jauns logs",
+      "exit": "Iziet"
+    },
+    "edit": {
+      "title": "Rediģēt",
+      "undo": "Atsaukt",
+      "undoTyping": "Atsaukt rakstīšanu",
+      "redo": "Atcelt atsaukšanu",
+      "redoTyping": "Atcelt rakstīšanas atsaukšanu",
+      "cut": "Izgriezt",
+      "copy": "Kopēt",
+      "paste": "Ielīmēt",
+      "editXml": "Rediģēt atlases XML…",
+      "pastePlain": "Ielīmēt kā vienkāršu tekstu",
+      "find": "Atrast…",
+      "findNext": "Atrast nākamo",
+      "findPrevious": "Atrast iepriekšējo",
+      "replace": "Aizstāt…",
+      "findInPackage": "Atrast visā pakotnē…",
+      "settings": "Iestatījumi…",
+      "moveUp": "Pārvietot uz augšu",
+      "moveDown": "Pārvietot uz leju"
+    },
+    "view": {
+      "title": "Skats",
+      "page": "Lapa",
+      "structure": "Struktūra",
+      "xml": "XML",
+      "scoring": "Vērtēšana",
+      "preview": "Priekšskatījums",
+      "sharedSheet": "Kopīgie teksti un rīki",
+      "packageList": "Pakotnes saturs",
+      "panelsMenu": {
+        "title": "Rūtis",
+        "package": "Pakotne",
+        "properties": "Rekvizīti",
+        "problems": "Problēmas"
+      },
+      "nextRegion": "Nākamā loga daļa",
+      "previousRegion": "Iepriekšējā loga daļa",
+      "showHidden": "Rādīt paslēpto",
+      "showQtiNames": "Rādīt QTI nosaukumus",
+      "whoSees": "Kurš ko redz",
+      "themeMenu": {
+        "title": "Motīvs",
+        "system": "Kā sistēmā",
+        "light": "Gaišs",
+        "dark": "Tumšs"
+      },
+      "darkPage": "Tumša lapa",
+      "darkPageWhy": "Tikai tumšajā motīvā.",
+      "readAloud": "Lasīt skaļi",
+      "outlineMenu": {
+        "title": "Testa kopskats",
+        "showAll": "Rādīt visu",
+        "showHeadings": "Rādīt tikai daļas un sadaļas",
+        "showSettings": "Rādīt iestatījumus"
+      },
+      "interfaceLarger": "Saskarnes lielums: lielāks",
+      "interfaceSmaller": "Saskarnes lielums: mazāks",
+      "interfaceReset": "Saskarnes lielums: atiestatīt"
+    },
+    "insert": {
+      "title": "Ievietot",
+      "picture": "Attēls…",
+      "table": "Tabula…",
+      "equation": "Vienādojums",
+      "media": "Audio vai video…",
+      "link": "Saite…",
+      "glossary": "Glosārija termins…",
+      "include": "Ievietot no faila…",
+      "question": {
+        "title": "Jautājums",
+        "multipleChoice": "Atbilžu izvēle",
+        "shortAnswer": "Īsa atbilde",
+        "longAnswer": "Gara atbilde",
+        "dropdown": "Nolaižamais saraksts tekstā",
+        "order": "Sakārtot secībā",
+        "match": "Saskaņot pārus",
+        "associate": "Savienot pārus",
+        "gapMatch": "Vilkt vārdus tukšajās vietās",
+        "hottext": "Atlasīt vārdus tekstā",
+        "hotspot": "Noklikšķināt uz attēla apgabaliem",
+        "selectPoint": "Noklikšķināt uz punkta attēlā",
+        "positionObject": "Novietot objektu attēlā",
+        "graphicOrder": "Sakārtot attēla apgabalus secībā",
+        "graphicAssociate": "Savienot attēla apgabalus",
+        "graphicGapMatch": "Vilkt attēlus uz attēla",
+        "pci": "Pielāgots jautājums",
+        "drawing": "Zīmēšana uz attēla",
+        "upload": "Faila augšupielāde",
+        "slider": "Slīdnis",
+        "hintButton": "Norādes poga",
+        "group": {
+          "choose": "Izvēlēties",
+          "write": "Rakstīt",
+          "orderMatch": "Sakārtot un saskaņot",
+          "picture": "Attēlā",
+          "other": "Cits"
+        },
+        "hint": {
+          "multipleChoice": "Skolēni izvēlas vienu vai vairākas no jūsu dotajām atbildēm.",
+          "dropdown": "Vārds tekstā kļūst par sarakstu, no kura izvēlēties.",
+          "hottext": "Skolēni noklikšķina uz teksta vārdiem, kas atbilst jautājumam.",
+          "slider": "Skolēni ar slīdni iestata skaitli.",
+          "shortAnswer": "Īsa atbilde lodziņā: vārds vai skaitlis.",
+          "longAnswer": "Garāks teksts, ko vērtējat paši.",
+          "order": "Skolēni sakārto atbildes pareizā secībā.",
+          "match": "Skolēni katram elementam piemeklē pāri no cita saraksta.",
+          "associate": "Skolēni savieno elementus, kas iet kopā.",
+          "gapMatch": "Skolēni velk vārdus teksta tukšajās vietās.",
+          "hotspot": "Skolēni noklikšķina uz pareizajiem attēla apgabaliem.",
+          "selectPoint": "Skolēni noklikšķina uz viena punkta attēlā.",
+          "positionObject": "Skolēni novieto objektu pareizajā vietā attēlā.",
+          "graphicOrder": "Skolēni sakārto attēla apgabalus secībā.",
+          "graphicAssociate": "Skolēni savieno attēla apgabalus.",
+          "graphicGapMatch": "Skolēni velk attēlus uz vietām attēlā.",
+          "drawing": "Skolēni zīmē uz attēla.",
+          "upload": "Skolēni iesniedz failu.",
+          "pci": "Jautājums, kas darbina pats savu skriptu. Pieredzējušiem lietotājiem.",
+          "hintButton": "Poga, ko skolēni nospiež, lai saņemtu norādi."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Atgriezeniskā saite",
+        "add": "Pievienot atgriezenisko saiti…",
+        "inline": "Atgriezeniskā saite tekstā",
+        "block": "Atgriezeniskās saites bloks",
+        "modal": "Uznirstošā atgriezeniskā saite"
+      },
+      "moreMenu": {
+        "title": "Vairāk",
+        "object": "Iegults objekts (novecojis)…",
+        "custom": "Pielāgots jautājums (novecojis)…"
+      },
+      "rubric": "Norādījumi lomai…",
+      "templateMenu": {
+        "title": "Atšķiras katram skolēnam",
+        "block": "Teksts, kas redzams tikai tad, ja…",
+        "inline": "Vārdi, kas redzami tikai tad, ja… (teikuma iekšpusē)",
+        "printed": "Izlozētā vērtība…",
+        "printedInTest": "Testa vērtība…"
+      },
+      "stimulus": "Kopīgais teksts…",
+      "stimulusMake": "Izveidot kopīgo tekstu…",
+      "toolsMenu": {
+        "title": "Rīks skolēniem",
+        "calculator": "Kalkulators",
+        "ruler": "Lineāls",
+        "protractor": "Transportieris",
+        "other": "Cits rīks…"
+      },
+      "horizontalLine": "Horizontāla līnija",
+      "lineBreak": "Rindiņas pārtraukums",
+      "figure": "Figūra ar parakstu"
+    },
+    "format": {
+      "title": "Formatēt",
+      "bold": "Treknraksts",
+      "italic": "Slīpraksts",
+      "underline": "Pasvītrojums",
+      "subscript": "Apakšraksts",
+      "superscript": "Augšraksts",
+      "styleMenu": {
+        "title": "Rindkopas stils",
+        "normal": "Parasts teksts",
+        "heading": "Virsraksts",
+        "bulleted": "Aizzīmju saraksts",
+        "numbered": "Numurēts saraksts",
+        "indent": "Pārvietot elementu līmeni zemāk",
+        "outdent": "Pārvietot elementu līmeni augstāk",
+        "quote": "Citāts",
+        "code": "Kods",
+        "definitionList": "Definīciju saraksts",
+        "address": "Adrese"
+      },
+      "language": "Atlases valoda…",
+      "classes": "Stila klases…",
+      "speechMenu": {
+        "title": "Runa",
+        "pronounce": "Izrunāt kā…",
+        "pause": "Pauze",
+        "emphasis": "Uzsvars"
+      },
+      "screenReaderLabel": "Ekrāna lasītāja apzīmējums…",
+      "moreMenu": {
+        "title": "Papildu formatējums",
+        "abbr": "Saīsinājums",
+        "dfn": "Definīcija",
+        "cite": "Atsauce (nosaukums)",
+        "q": "Īss citāts…",
+        "kbd": "Tastatūras ievade",
+        "samp": "Datora izvade",
+        "var": "Mainīgā nosaukums",
+        "bdi": "Izolēt teksta virzienu",
+        "bdo": "Ignorēt teksta virzienu…",
+        "small": "Mazāks teksts",
+        "b": "Treknraksts bez uzsvara",
+        "i": "Slīpraksts bez uzsvara",
+        "html_label": "Lauka apzīmējums",
+        "ruby": "Ruby anotācija…",
+        "collapsible": "Sakļaujams teksts",
+        "oldMenu": {
+          "title": "Vecais HTML",
+          "big": "Lielāks teksts",
+          "tt": "Rakstāmmašīnas teksts",
+          "acronym": "Akronīms"
+        },
+        "code": "Datora kods"
+      },
+      "makeGap": "Izveidot tukšo vietu",
+      "makeDropdown": "Izveidot nolaižamo sarakstu",
+      "makeAnswerBox": "Izveidot atbildes lauku",
+      "makeSelectable": "Padarīt atlasāmu",
+      "itemStylesheets": "Uzdevuma stilu lapas…",
+      "tableMenu": {
+        "title": "Tabula",
+        "rowAbove": "Ievietot rindu augšpusē",
+        "rowBelow": "Ievietot rindu apakšpusē",
+        "columnLeft": "Ievietot kolonnu pa kreisi",
+        "columnRight": "Ievietot kolonnu pa labi",
+        "deleteRow": "Dzēst rindu",
+        "deleteColumn": "Dzēst kolonnu",
+        "selectCell": "Atlasīt šūnu",
+        "selectRow": "Atlasīt rindu",
+        "selectColumn": "Atlasīt kolonnu",
+        "selectTable": "Atlasīt tabulu",
+        "merge": "Sapludināt šūnas",
+        "mergeRight": "Sapludināt šūnu ar šūnu pa labi",
+        "mergeBelow": "Sapludināt šūnu ar šūnu zemāk",
+        "split": "Sadalīt šūnu",
+        "headerColumn": "Galvenes kolonna ieslēgta vai izslēgta",
+        "delete": "Dzēst tabulu",
+        "footerRow": "Kājenes rinda ieslēgta vai izslēgta"
+      }
+    },
+    "item": {
+      "title": "Uzdevums",
+      "check": "Pārbaudīt uzdevumu",
+      "tryIt": "Izmēģināt",
+      "nextProblem": "Nākamā problēma",
+      "previousProblem": "Iepriekšējā problēma",
+      "scoring": "Vērtēšana…",
+      "draws": "Izlozes",
+      "drawAgain": "Izlozēt vēlreiz",
+      "showDraw": "Rādīt izlozes vērtības",
+      "calculateScore": "Aprēķināt punktu skaitu",
+      "wrapRule": "Ievietot kārtulu konstrukcijā „Ja … citādi”",
+      "readRule": "Nolasīt šo kārtulu",
+      "insertFunction": "Ievietot funkciju…",
+      "changeType": "Mainīt jautājuma tipu…",
+      "feedback": "Atgriezeniskā saite…",
+      "accessibility": "Pieejamība…",
+      "settings": "Uzdevuma rekvizīti…",
+      "metadata": "Metadati…",
+      "markDraft": "Iestatīt etiķetes statusu uz melnrakstu",
+      "advancedMenu": {
+        "title": "Papildu",
+        "variables": "Mainīgie",
+        "responseProcessing": "Atbilžu apstrāde",
+        "templateProcessing": "Kārtulas pirms jautājuma",
+        "catalog": "Katalogs",
+        "companion": "Rīki skolēniem"
+      }
+    },
+    "help": {
+      "title": "Palīdzība",
+      "help": "Palīdzība: $t(app.name)",
+      "search": "Meklēt komandas un iestatījumus…",
+      "shortcuts": "Īsinājumtaustiņi",
+      "spec": "QTI 3 specifikācija (atver 1EdTech vietni)",
+      "checkUpdates": "Meklēt atjauninājumus…",
+      "about": "Par lietotni $t(app.name)"
+    },
+    "contextMenu": "Konteksta izvēlne"
+  },
+  "toolbar": {
+    "save": "Saglabāt",
+    "saveText": "Saglabāt",
+    "download": "Lejupielādēt pakotni (.zip)",
+    "downloadText": "Lejupielādēt",
+    "undo": "Atsaukt",
+    "undoTyping": "Atsaukt rakstīšanu",
+    "redo": "Atcelt atsaukšanu",
+    "redoTyping": "Atcelt rakstīšanas atsaukšanu",
+    "paragraphStyle": "Rindkopas stils",
+    "bold": "Treknraksts",
+    "italic": "Slīpraksts",
+    "underline": "Pasvītrojums",
+    "bulletedList": "Aizzīmju saraksts",
+    "picture": "Attēls",
+    "table": "Tabula",
+    "equation": "Vienādojums",
+    "insertQuestion": "Ievietot jautājumu",
+    "check": "Pārbaudīt",
+    "preview": "Priekšskatījums"
+  },
+  "context": {
+    "multipleChoice": "Atbilžu izvēle",
+    "markCorrect": "Atzīmēt kā pareizu",
+    "addAnswer": "Pievienot atbildi",
+    "moveUp": "Pārvietot uz augšu",
+    "moveDown": "Pārvietot uz leju",
+    "fromSelection": "Izveidot no atlasītā teksta"
+  },
+  "search": {
+    "title": "Meklēt komandas un iestatījumus",
+    "placeholder": "Meklēt komandas…",
+    "noResults": "Nekas netika atrasts.",
+    "results_zero": "{{count}} rezultāti",
+    "results_one": "{{count}} rezultāts",
+    "results_other": "{{count}} rezultāti",
+    "kind": {
+      "command": "Komanda",
+      "property": "Iestatījums",
+      "structure": "Struktūra"
+    }
+  },
+  "start": {
+    "title": "Sākums",
+    "new": "Jauns",
+    "open": "Atvērt",
+    "openButton": "Atvērt failu vai pakotni…",
+    "recent": "Nesen izmantotie",
+    "noRecent": "Nekas nav nesen atvērts.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Zip fails",
+      "folder": "Mape",
+      "xml": "Atsevišķs jautājums"
+    },
+    "recoveredIn": "{{name}} (pakotnē {{package}})",
+    "recoveredMore": "{{names}} un vēl {{count}}",
+    "kept": "Glabājas šajā pārlūkprogrammā",
+    "keptHelp": "Šīs kopijas glabā šī pārlūkprogramma, nevis jūsu lejupielāžu mape.",
+    "keptLastChange": "Pēdējās izmaiņas: {{time}} · jaunākas par pēdējo lejupielādi",
+    "keptNotDownloaded": "Pēdējās izmaiņas: {{time}} · vēl nav lejupielādēts",
+    "recoveryPending": "Nesaglabāts darbs no nesena brīža: {{names}}. To varēsiet atvērt pēc dažām sekundēm.",
+    "recoveredTitle": "Atkopts: {{title}}",
+    "recoveredText": "Šis darbs bija atvērts un nesaglabāts, kad redaktors pēdējo reizi tika aizvērts. Ir pieejama atkopta kopija.",
+    "openRecovered": "Atvērt atkopto versiju",
+    "discard": "Atmest",
+    "goodToKnow": "Der zināt",
+    "goodToKnowText": "Jūsu darbs tiek saglabāts failos, ko var nolasīt citas testēšanas sistēmas (QTI 3). Nepabeigtu darbu vienmēr var saglabāt; problēmas tiek parādītas sarakstā un bloķē tikai eksportēšanu.",
+    "tiles": {
+      "item": "Uzdevums",
+      "itemHint": "Tukša lapa vienam vai vairākiem jautājumiem",
+      "multipleChoice": "Atbilžu izvēle",
+      "shortAnswer": "Īsa atbilde",
+      "test": "Tests",
+      "stimulus": "Kopīgais teksts",
+      "emptyPackage": "Tukša pakotne"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Uzdevums bez nosaukuma",
+    "untitledItem": "Uzdevums bez nosaukuma",
+    "placeholder": "Ierakstiet šeit jautājuma tekstu.",
+    "paragraphLabel": "Uzdevuma teksts",
+    "howAnswer": "Kā skolēniem jāatbild?",
+    "answerRow": "Atbilžu tipi",
+    "multipleChoice": "Atbilžu izvēle",
+    "shortAnswer": "Īsa atbilde",
+    "putInOrder": "Sakārtot secībā",
+    "matchPairs": "Saskaņot pārus",
+    "allTypes": "Visi jautājumu tipi…",
+    "prompt": "Jautājums",
+    "promptPlaceholder": "Ierakstiet jautājumu",
+    "answerLabel": "Atbilde {{letter}}",
+    "answerPlaceholder": "Ierakstiet atbildi",
+    "correct": "✓ Pareizi",
+    "markCorrect": "Atzīmēt kā pareizu",
+    "addAnswer": "Pievienot atbildi",
+    "structureTitle": "Uzdevuma struktūra",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Atzīmēt kā pareizu, atbilde {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Atpakaļ uz rediģēšanu",
+    "startAgain": "Sākt no jauna",
+    "bar": "Priekšskatījums",
+    "noQuestion": "Vēl nav jautājuma, ko izmēģināt.",
+    "submit": "Iesniegt",
+    "player": {
+      "adjustedContext": "Šis atskaņotājs nevar nolasīt ārējas vērtības. Šajā priekšskatījumā tās tika nodotas kā fiksētas vērtības: {{list}}.",
+      "adjustedUndeclared": "Jautājumā izmantoti nosaukumi, kas tajā nav deklarēti: {{list}}. Atskaņotājs tos saņēma bez vērtības, lai tas neapstātos.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} bez vērtības",
+      "adjustedPicture": "Šis atskaņotājs novieto apgabalus un objektus tikai uz attēla savā formā. Šajā priekšskatījumā tas saņēma jautājuma attēlu šajā formā.",
+      "adjustedObject_zero": "Priekšskatījumā netiek rādīti: {{list}}. Kā objektu var parādīt tikai attēlus.",
+      "adjustedObject_one": "Priekšskatījumā netiek rādīts: {{list}}. Kā objektu var parādīt tikai attēlus.",
+      "adjustedObject_other": "Priekšskatījumā netiek rādīti: {{list}}. Kā objektu var parādīt tikai attēlus.",
+      "adjustedUnchanged": "Pats jautājums netiek mainīts.",
+      "logged_zero": "Šajā sesijā priekšskatījums novērtēja {{count}} mēģinājumus citādi nekā redaktors. Pārbaudiet jautājuma vērtēšanu.",
+      "logged_one": "Šajā sesijā priekšskatījums novērtēja {{count}} mēģinājumu citādi nekā redaktors. Pārbaudiet jautājuma vērtēšanu.",
+      "logged_other": "Šajā sesijā priekšskatījums novērtēja {{count}} mēģinājumus citādi nekā redaktors. Pārbaudiet jautājuma vērtēšanu."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Atlase",
+      "item": "Uzdevums",
+      "test": "Tests",
+      "sharedText": "Kopīgais teksts",
+      "package": "Pakotne",
+      "accessibility": "Pieejamība",
+      "includedFile": "Iekļautais fails"
+    },
+    "nothing": "Nekas nav atlasīts.",
+    "itemProperties": "Uzdevuma rekvizīti",
+    "breadcrumb": "Atlase",
+    "section": {
+      "general": "Vispārīgi",
+      "scoring": "Vērtēšana",
+      "itemAttributes": "Uzdevums",
+      "language": "Valoda"
+    },
+    "item": {
+      "title": "Nosaukums",
+      "label": "Etiķete jūsu pašu vajadzībām",
+      "labelHint": "Dažas sistēmas to rāda sarakstos. Skolēni to neredz.",
+      "language": "Valoda",
+      "adaptive": "Skolēns var iesniegt vairāk nekā vienu reizi (adaptīvs)",
+      "adaptiveHint": "Vērtēšana nosaka, kad jautājums ir pabeigts. Tas nepieciešams norādes pogām un atkārtotiem mēģinājumiem.",
+      "tryAgain": "Pēc nepareizas atbildes skolēns var mēģināt vēlreiz",
+      "tryAgainOff": "Izslēgts: pirmā skolēna iesniegtā atbilde pabeidz jautājumu.",
+      "tryAgainOn": "Atgriezeniskā saite par atbildi tiek rādīta tikai pēdējam mēģinājumam; norāde paliek. Uzdevums ir adaptīvs.",
+      "tryAgainEndsRight": "Jautājums beidzas, kad visas atbildes ir pareizas.",
+      "tryAgainEndsLimit_zero": "Jautājums beidzas, kad visas atbildes ir pareizas, vai pēc mēģinājumiem: {{count}}.",
+      "tryAgainEndsLimit_one": "Jautājums beidzas, kad visas atbildes ir pareizas, vai pēc {{count}} mēģinājuma.",
+      "tryAgainEndsLimit_other": "Jautājums beidzas, kad visas atbildes ir pareizas, vai pēc mēģinājumiem: {{count}}.",
+      "tryAgainOwnRules": "Vērtēšanai ir pašai savas kārtulas, tāpēc šeit to nevar iestatīt. Vispirms skatā Vērtēšana atgriezieties pie standarta vērtēšanas.",
+      "tryAgainTurnedOn": "Pēc nepareizas atbildes skolēni var mēģināt vēlreiz. Uzdevums tagad ir adaptīvs. Ar Ctrl+Z to var atsaukt.",
+      "tryAgainTurnedOff": "Skolēni atkal iesniedz vienreiz: pirmā atbilde pabeidz jautājumu.",
+      "tryAgainLimit": "Apturēt pēc",
+      "tryAgainUntilRight": "Bez ierobežojuma: līdz viss ir pareizi",
+      "tryAgainAttempts_zero": "{{count}} mēģinājumi",
+      "tryAgainAttempts_one": "{{count}} mēģinājums",
+      "tryAgainAttempts_other": "{{count}} mēģinājumi",
+      "tryAgainNoLimit": "Bez ierobežojuma skolēns, kuram nekad neizdodas atbildēt pareizi, nevar pabeigt jautājumu.",
+      "timeDependent": "Atkarīgs no laika",
+      "toolName": "Rīka nosaukums",
+      "toolVersion": "Rīka versija",
+      "titleRequired": "Piešķiriet uzdevumam nosaukumu, lai to varētu atrast pakotnē.",
+      "titleHint": "Tiek rādīts pakotnes rūtī un testa kopskatos. Ja lauks ir tukšs, cilnē un pakotnes rūtī tiek izmantota jautājuma pirmā rinda."
+    },
+    "choice": {
+      "maxChoices": "Maksimālais atbilžu skaits",
+      "maxChoicesHint": "Ar 0 skolēni var atlasīt tik daudz atbilžu, cik vēlas.",
+      "minChoices": "Minimālais atbilžu skaits",
+      "shuffle": "Jaukt atbildes",
+      "correctAnswer": "Pareizā atbilde",
+      "noCorrect": "— nav izvēlēta",
+      "points": "Punkti",
+      "answerName": "Atbildes nosaukums"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "XML skatā redzams viss uzdevums. Atgriezieties lapā, lai redzētu atlasītā elementa rekvizītus."
+  },
+  "problems": {
+    "title": "Problēmas",
+    "close": "Aizvērt problēmu rūti",
+    "none": "Šajā uzdevumā nav problēmu.",
+    "severity": {
+      "error": "Kļūda",
+      "warning": "Brīdinājums",
+      "note": "Padoms"
+    },
+    "todo": "Jāpaveic",
+    "noCorrect": "Skolēni nekad nevarēs iegūt šo punktu.",
+    "noCorrectPlace": "Atbilžu izvēle, nav pareizās atbildes",
+    "emptyPrompt": "Skolēni nezinās, ko atbildēt.",
+    "emptyPromptPlace": "Atbilžu izvēle, jautājums",
+    "emptyAnswer": "Tukšu atbildi nevar atšķirt no pārējām.",
+    "emptyAnswerPlace": "Atbilžu izvēle, atbilde {{letter}}",
+    "titleMissing": "Bez nosaukuma šo uzdevumu ir grūti atrast pakotnē.",
+    "titleMissingPlace": "Uzdevums, nosaukums"
+  },
+  "status": {
+    "more": "Statuss",
+    "region": "Statusa josla",
+    "position": "Uzdevums {{n}} no {{total}}",
+    "positionStimulus": "Kopīgais teksts {{n}} no {{total}}",
+    "positionTest": "Tests {{n}} no {{total}}",
+    "noDocument": "Nav dokumenta",
+    "todo": "Jāpaveic: {{count}}",
+    "problemsHint": "Parāda tās problēmu rūtī",
+    "errors_zero": "{{count}} kļūdas",
+    "errors_one": "{{count}} kļūda",
+    "errors_other": "{{count}} kļūdas",
+    "warnings_zero": "{{count}} brīdinājumi",
+    "warnings_one": "{{count}} brīdinājums",
+    "warnings_other": "{{count}} brīdinājumi",
+    "tips_zero": "{{count}} padomi",
+    "tips_one": "{{count}} padoms",
+    "tips_other": "{{count}} padomi",
+    "noProblems": "Nav problēmu",
+    "views": "Skats",
+    "zoom": "Tālummaiņa {{percent}} %",
+    "language": "Valoda",
+    "save": {
+      "never": "Vēl nav saglabāts",
+      "saved": "Saglabāts: {{time}}",
+      "dirty": "Nesaglabātas izmaiņas · glabājas atkopšanai",
+      "dirtyNotKept": "Nesaglabātas izmaiņas",
+      "otherTabs": "Saglabāts · citās cilnēs ir izmaiņas",
+      "partial_zero": "Saglabāts: {{time}} · {{count}} izmaiņas nav saglabātas: {{reason}}",
+      "partial_one": "Saglabāts: {{time}} · {{count}} izmaiņa nav saglabāta: {{reason}}",
+      "partial": "Saglabāts: {{time}} · {{count}} izmaiņas nav saglabātas: {{reason}}",
+      "savedNoTime": "Saglabāts"
+    },
+    "kept": {
+      "never": "Glabājas šajā pārlūkprogrammā · vēl nav lejupielādēts",
+      "clean": "Glabājas šajā pārlūkprogrammā · lejupielādēts: {{time}}, kopš tā laika bez izmaiņām",
+      "dirty_zero": "Glabājas šajā pārlūkprogrammā · {{count}} izmaiņas kopš pēdējās lejupielādes ({{time}})",
+      "dirty_one": "Glabājas šajā pārlūkprogrammā · {{count}} izmaiņa kopš pēdējās lejupielādes ({{time}})",
+      "dirty_other": "Glabājas šajā pārlūkprogrammā · {{count}} izmaiņas kopš pēdējās lejupielādes ({{time}})",
+      "dirtyNever_zero": "Glabājas šajā pārlūkprogrammā · {{count}} izmaiņas, vēl nav lejupielādēts",
+      "dirtyNever_one": "Glabājas šajā pārlūkprogrammā · {{count}} izmaiņa, vēl nav lejupielādēts",
+      "dirtyNever_other": "Glabājas šajā pārlūkprogrammā · {{count}} izmaiņas, vēl nav lejupielādēts"
+    },
+    "download": "Lejupielādēt .zip",
+    "view": {
+      "page": "Lapa",
+      "structure": "Struktūra",
+      "xml": "XML",
+      "scoring": "Vērtēšana",
+      "preview": "Priekšskatījums"
+    },
+    "pageZoom": "Lapas tālummaiņa {{percent}} %",
+    "positionFile": "Iekļautais fails"
+  },
+  "dialog": {
+    "save": {
+      "title": "Saglabāt",
+      "name": "Nosaukums",
+      "saveAs": "Saglabāt kā",
+      "package": "Viens fails (.zip)",
+      "packageHelp": "Viss vienā failā, ko varat kopīgot vai atkal atvērt.",
+      "folder": "Failu mape",
+      "folderHelp": "Mape ar atsevišķiem failiem. Vislabāk piemērota versiju kontrolei.",
+      "single": "Tikai šis jautājums (.xml)",
+      "singleHelp": "Tikai šis jautājums, bez pakotnes. Pieejams tikai tad, ja ir viens jautājums.",
+      "save": "Saglabāt"
+    },
+    "download": {
+      "title": "Lejupielādējiet savu pakotni",
+      "intro": "Šī pārlūkprogramma nevar saglabāt atpakaļ jūsu failos.",
+      "point1": "Rediģēšanas laikā jūsu darbs glabājas šajā pārlūkprogrammā.",
+      "point2": "Komanda „Lejupielādēt pakotni” saglabā .zip kopiju, ko varat paturēt, kopīgot vai atkal atvērt.",
+      "fileName": "Faila nosaukums",
+      "example": "Lejupielādēts kā: {{name}}",
+      "dontExplain": "Šajā datorā vairs nepaskaidrot",
+      "download": "Lejupielādēt"
+    },
+    "closeConfirm": {
+      "title": "Vai saglabāt izmaiņas?",
+      "text": "Dokumentā „{{title}}” ir nesaglabātas izmaiņas.",
+      "save": "Saglabāt",
+      "dontSave": "Nesaglabāt",
+      "cancel": "Atcelt",
+      "windowText": "Šajos dokumentos ir nesaglabātas izmaiņas:",
+      "andMore_zero": "un vēl {{count}}",
+      "andMore_one": "un vēl {{count}}",
+      "andMore_other": "un vēl {{count}}"
+    },
+    "closePackage": {
+      "text": "Pakotnē „{{name}}” ir nesaglabātas izmaiņas."
+    },
+    "closeBrowser": {
+      "title": "Vai lejupielādēt pirms aizvēršanas?",
+      "text_zero": "Kopš pēdējās lejupielādes ir {{count}} izmaiņas. Ja aizvērsiet, jūsu darbs joprojām glabāsies šajā pārlūkprogrammā.",
+      "text_one": "Kopš pēdējās lejupielādes ir {{count}} izmaiņa. Ja aizvērsiet, jūsu darbs joprojām glabāsies šajā pārlūkprogrammā.",
+      "text_other": "Kopš pēdējās lejupielādes ir {{count}} izmaiņas. Ja aizvērsiet, jūsu darbs joprojām glabāsies šajā pārlūkprogrammā.",
+      "download": "Lejupielādēt…",
+      "close": "Aizvērt, paturēt pārlūkprogrammā",
+      "cancel": "Atcelt"
+    },
+    "shortcuts": {
+      "title": "Īsinājumtaustiņi",
+      "command": "Komanda",
+      "shortcut": "Īsinājumtaustiņš",
+      "none": "Tikai izvēlnē"
+    },
+    "about": {
+      "title": "Par lietotni $t(app.name)",
+      "text": "Tekstapstrādes programmai līdzīgs redaktors QTI 3.0.1 vērtēšanas materiāliem.",
+      "player": "Priekšskatījums rāda jautājumus ar Citolab qti-components atskaņotāju. Cits atskaņotājs tos var parādīt citādi."
+    },
+    "updates": {
+      "title": "Meklēt atjauninājumus",
+      "checking": "Notiek jaunākas versijas meklēšana…",
+      "latest": "Jums ir jaunākā versija.",
+      "found": "Ir pieejama versija {{version}}.",
+      "notes": "Jaunumi:",
+      "restart": "Vispirms saglabājiet darbu: lai instalētu atjauninājumu, $t(app.name) tiks aizvērts un palaists no jauna.",
+      "failed": "Neizdevās pārbaudīt atjauninājumus. Pārbaudiet interneta savienojumu un vēlāk mēģiniet vēlreiz.",
+      "installing": "Notiek atjauninājuma lejupielāde un instalēšana…",
+      "installFailed": "Atjauninājumu neizdevās instalēt. Nekas nav mainīts.",
+      "install": "Instalēt un restartēt",
+      "later": "Vēlāk"
+    }
+  },
+  "infobar": {
+    "label": "Paziņojums",
+    "browserCannotSave": "Šī pārlūkprogramma nevar saglabāt atpakaļ jūsu failos. Jūsu darbs glabājas šajā pārlūkprogrammā; komanda „Lejupielādēt pakotni” saglabā .zip kopiju."
+  },
+  "package": {
+    "title": "Pakotne",
+    "untitled": "Pakotne bez nosaukuma",
+    "notSavedYet": "Vēl nav saglabāta",
+    "newInPackage": "Jauns šajā pakotnē",
+    "filter": "Filtrēt uzdevumus",
+    "filterPlaceholder": "Filtrēt uzdevumus",
+    "count": "{{shown}} no {{total}}",
+    "items": "Uzdevumi",
+    "stimuli": "Kopīgie teksti",
+    "tests": "Testi",
+    "media": "Multivide",
+    "properties": "Pakotnes rekvizīti",
+    "draft": "Melnraksts",
+    "empty": "Nekas nav atvērts.",
+    "noMatches": "Neviens uzdevums neatbilst.",
+    "where": {
+      "browser": "Glabājas šajā pārlūkprogrammā",
+      "unsaved": "Vēl nav saglabāta"
+    },
+    "sampleName": "Bioloģijas eksāmens"
+  },
+  "structure": {
+    "question": "Jautājums {{n}}",
+    "feedbackBlock": "Atgriezeniskās saites bloks",
+    "feedbackInline": "Atgriezeniskā saite tekstā",
+    "node": {
+      "item": "Uzdevums",
+      "variables": "Mainīgie",
+      "itemText": "Uzdevuma teksts",
+      "responseProcessing": "Atbilžu apstrāde",
+      "templateProcessing": "Kārtulas pirms jautājuma",
+      "feedback": "Uznirstošā atgriezeniskā saite",
+      "stylesheets": "Stilu lapas",
+      "catalog": "Katalogs",
+      "companion": "Rīki skolēniem",
+      "metadata": "Metadati"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI pakotne vai uzdevums",
+      "zip": "QTI pakotne (.zip)",
+      "xml": "QTI uzdevums (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Atvērt",
+      "openFolder": "Atvērt pakotnes mapi",
+      "savePackage": "Saglabāt kā",
+      "saveFolder": "Saglabāt pakotnes mapi",
+      "exportPackage": "Eksportēt kārtošanai",
+      "saveReport": "Saglabāt pārskatu"
+    },
+    "appMenu": {
+      "about": "Par lietotni {{app}}",
+      "services": "Pakalpojumi",
+      "hide": "Paslēpt {{app}}",
+      "hideOthers": "Paslēpt citus",
+      "showAll": "Rādīt visus",
+      "quit": "Iziet no lietotnes {{app}}",
+      "selectAll": "Atlasīt visu",
+      "fullscreen": "Pilnekrāna režīms",
+      "window": "Logs",
+      "minimize": "Minimizēt",
+      "maximize": "Tālummaiņa"
+    }
+  },
+  "announce": {
+    "checkNone": "Pārbaude pabeigta: nav problēmu.",
+    "checkDone": "Pārbaude pabeigta: {{summary}}.",
+    "problem": "{{severity}} {{n}} no {{total}}: {{message}}",
+    "moved": "Atbilde {{letter}} pārvietota uz vietu {{n}} no {{total}}."
+  },
+  "documentFailed": {
+    "title": "Šo dokumentu nevar parādīt",
+    "what": "Redaktorā radās kļūda, rādot šo dokumentu. Pārējie jūsu dokumenti joprojām darbojas.",
+    "kept": "Jūsu izmaiņas joprojām glabājas atkopšanai. Varat apskatīt šī dokumenta XML vai to aizvērt.",
+    "openXml": "Atvērt XML skatā",
+    "close": "Aizvērt"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Radās kļūda",
+      "what": "Redaktoram radās problēma, un tas nevar turpināt darbu. Lai turpinātu, ielādējiet to atkārtoti."
+    },
+    "packageList": {
+      "title": "Pakotnes saturu nevar parādīt",
+      "what": "Redaktorā radās kļūda, rādot sarakstu. Jūsu atvērtais dokuments joprojām darbojas."
+    },
+    "kept": "Nesaglabātais darbs tiks piedāvāts vēlreiz pēc atkārtotas ielādes.",
+    "reload": "Ielādēt atkārtoti"
+  },
+  "shell": {
+    "commands": "Komandas",
+    "skipDocument": "Pāriet uz dokumentu",
+    "skipPackage": "Pāriet uz pakotni",
+    "more": "Vairāk",
+    "package": "Pakotne",
+    "properties": "Rekvizīti",
+    "splitterHint": "Velciet, lai mainītu lielumu, vai veiciet dubultklikšķi, lai rūts būtu visplatākā vai visšaurākā",
+    "splitter": "Mainīt rūts lielumu"
+  },
+  "settings": {
+    "title": "Iestatījumi",
+    "interfaceSize": "Saskarnes lielums",
+    "interfaceSizeHelp": "Mērogo visu redaktora tekstu un vadīklas. Lapai ir sava tālummaiņa statusa joslā.",
+    "theme": "Motīvs",
+    "close": "Aizvērt",
+    "language": "Lietotnes valoda",
+    "languageSystem": "Kā sistēmā",
+    "languageSearch": "Meklēt valodas",
+    "languageNone": "Neviena valoda nav atrasta.",
+    "languageNote": "Stāsies spēkā, nākamreiz startējot redaktoru vai atkārtoti ielādējot lapu. Jūsu jautājumu valoda nemainās."
+  },
+  "loadFailed": {
+    "title": "Neizdevās ielādēt",
+    "text": "Šo lietotnes daļu neizdevās ielādēt. Pārbaudiet savienojumu vai atkārtoti ielādējiet lapu, ja ir iznākusi jauna versija.",
+    "retry": "Mēģināt vēlreiz"
+  }
+}

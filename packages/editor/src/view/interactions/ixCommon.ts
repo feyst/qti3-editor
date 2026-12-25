@@ -144,7 +144,7 @@ export function scoringSelect(
           mode,
           mode === 'human' || mode === 'externalMachine' ? pointsOf(state) : undefined,
         ),
-        announce: c.t('editor.ix.scoring.chosen', { how: c.t(`editor.ix.scoring.${mode}`) }),
+        announce: c.t(`editor.ix.scoring.chosen.${mode}`),
       });
     }),
   );

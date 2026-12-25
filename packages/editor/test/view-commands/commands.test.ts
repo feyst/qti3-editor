@@ -24,7 +24,7 @@ describe('insert.choice', () => {
     expect(runCommand(h.view, 'insert.choice', h.env)).toEqual({ ok: true });
     expect(names(h)).toEqual(['interaction', 'paragraph']);
     expect(h.view.state.selection).toBeInstanceOf(NodeSelection);
-    expect(h.announced.at(-1)).toContain('editor.page.cmd.questionInsertedWithAnswers');
+    expect(h.announced.at(-1)).toContain('editor.page.cmd.questionAddedWithAnswers');
     h.undo();
     expect(names(h)).toEqual(['paragraph']);
   });
@@ -172,7 +172,7 @@ describe('headings, marks and blocks', () => {
     expect(h.announced.at(-1)).toContain('editor.page.cmd.movedDown');
     runCommand(h.view, 'block.delete', h.env);
     expect(names(h)).toEqual(['paragraph']);
-    expect(h.announced.at(-1)).toContain('editor.page.cmd.deleted');
+    expect(h.announced.at(-1)).toContain('editor.page.cmd.removed');
     h.undo();
     expect(names(h)).toEqual(['paragraph', 'interaction']);
   });

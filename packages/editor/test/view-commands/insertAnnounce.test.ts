@@ -36,7 +36,7 @@ describe('the announcement of an inserted question names that question', () => {
     ['slider', {}, 'Slider'],
     ['upload', {}, 'File upload'],
   ])('%s', (kind, args, name) => {
-    expect(insert({ kind, ...args })).toBe(`${name} inserted.`);
+    expect(insert({ kind, ...args })).toBe(`Inserted: ${name}.`);
   });
 
   it.each([
@@ -46,7 +46,7 @@ describe('the announcement of an inserted question names that question', () => {
     ['associate', 'Connect pairs'],
   ])('%s says where Enter goes', (kind, name) => {
     expect(insert({ kind })).toBe(
-      `${name} inserted. Type the question, Enter goes to the first answer.`,
+      `Inserted: ${name}. Type the question, Enter goes to the first answer.`,
     );
   });
 });

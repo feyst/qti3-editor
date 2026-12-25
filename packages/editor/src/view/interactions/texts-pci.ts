@@ -31,7 +31,8 @@ export const PCI_TEXTS: Record<string, string> = {
   'editor.ix.pci.status.internet': 'from the internet',
   'editor.ix.pci.status.missing': 'not in the package',
   'editor.ix.pci.status.unknown': 'no package open',
-  'editor.ix.pci.fallbackStatus': 'fallback {{status}}',
+  'editor.ix.pci.fallbackState': 'fallback: {{status}}',
+
   'editor.ix.pci.rows.heading': 'Settings the module receives',
   'editor.ix.pci.rows.none': 'No settings yet.',
   'editor.ix.pci.row.name': 'Setting name',
