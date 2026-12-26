@@ -49,6 +49,13 @@ const isQti = (n: XmlNode, name?: string): boolean =>
 
 const isBlank = (n: XmlNode) => n.kind === 'text' && n.value.trim() === '';
 
+/**
+ * White space as XML has it (XML 1.0, 2.3). In mixed content only this is layout: a non-breaking or
+ * em space, which `trim()` also takes away, is text of the author (a cell with only `&#160;`).
+ */
+const isLayout = (value: string) => /^[ \t\r\n]*$/.test(value);
+const isLayoutNode = (n: XmlNode) => n.kind === 'text' && isLayout(n.value);
+
 const clone = <T>(value: T): T => structuredClone(value);
 
 // ---------------------------------------------------------------------------------------------
@@ -145,7 +152,7 @@ function blocksFrom(children: readonly XmlNode[], context: Context): PMNode[] {
   const out: PMNode[] = [];
   let run: PMNode[] = [];
   const hasContent = () =>
-    run.some((n) => !(n.isText && (n.text ?? '').trim() === '' && n.marks.length === 0));
+    run.some((n) => !(n.isText && isLayout(n.text ?? '') && n.marks.length === 0));
   const flush = () => {
     if (hasContent()) {
       out.push(nodeType('paragraph').create({ implicit: true }, run));
@@ -464,8 +471,8 @@ function blockSentences(
   if (lead) {
     while (i < el.children.length && isInlineNode(el.children[i] as XmlNode, special)) i += 1;
     const run = el.children.slice(0, i);
-    while (run.length && isBlank(run.at(-1) as XmlNode)) run.pop();
-    if (run.some((c) => !isBlank(c))) {
+    while (run.length && isLayoutNode(run.at(-1) as XmlNode)) run.pop();
+    if (run.some((c) => !isLayoutNode(c))) {
       // A gap straight in an item or a cell is not valid QTI (LIDType, TDHDType): kept generic.
       if (special === 'qti-gap' && run.some((c) => c.kind === 'element' && isQti(c, special)))
         return null;
@@ -850,13 +857,15 @@ export interface WriteOptions {
   /** Called for every XML element written for a node (and for stored atoms), with the document position. */
   onElement?: (el: XmlElement, pos: number, node: PMNode) => void;
   /**
-   * Write every paragraph as `<p>`, also the implicit ones read from loose text. For a body that
-   * is not mixed content (`StimulusBodyDType`), where text may not stand between the blocks.
+   * Write every paragraph directly in the body as `<p>`, also the implicit ones read from loose text.
+   * For a body that is not mixed content (`StimulusBodyDType`), where text may not stand between the
+   * blocks. Text in a `div`, list item or table cell of that body is allowed and stays as it is.
    */
   explicitParagraphs?: boolean;
   /**
    * Write a paragraph that holds a `qti-printed-variable` as `<p>`: directly in a rubric or test
-   * feedback body the element is not allowed (TestRubricBlockContentBodyDType, info§5.161).
+   * feedback body the element is not allowed (TestRubricBlockContentBodyDType, info§5.161). In a
+   * `div` of that body it is, so there the text stays as it is.
    */
   explicitWithPrinted?: boolean;
 }
@@ -926,8 +935,8 @@ function blocksToXml(parent: PMNode, parentPos: number, options: WriteOptions): 
     const isImplicit =
       child.type.name === 'paragraph' &&
       child.attrs['implicit'] === true &&
-      options.explicitParagraphs !== true &&
-      !(options.explicitWithPrinted === true && hasPrinted(child)) &&
+      !(options.explicitParagraphs === true && parent.type.name === 'doc') &&
+      !(options.explicitWithPrinted === true && parent.type.name === 'doc' && hasPrinted(child)) &&
       !lastUnwrapped &&
       attributeCountOf(child) === 0;
     if (isImplicit) {
