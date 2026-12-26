@@ -1239,23 +1239,44 @@ function sameElement(a: XmlElement, b: XmlElement): boolean {
   return x.length === y.length && x.every(([k, v]) => b.attributes[k] === v);
 }
 
+const alike = (a: Mark, b: Mark): boolean => a.eq(b) || sameElement(markElement(a), markElement(b));
+
+/** How many of the nodes from `index` on carry `mark`, without a gap. */
+function runOf(content: Fragment, index: number, mark: Mark): number {
+  let end = index;
+  while (end < content.childCount && content.child(end).marks.some((m) => alike(m, mark))) end += 1;
+  return end - index;
+}
+
+/**
+ * The page keeps marks as a set in a fixed order, not nested. Around text that is only partly bold, a span is
+ * the outer element: the mark that goes on longest is opened first, so an element is not cut up where it can
+ * stay whole. Where marks overlap a cut is unavoidable; then only the first piece keeps the `id`, which may
+ * stand once in a file (xs:ID, IDREF-01).
+ */
 function inlineToXml(content: Fragment, basePos: number, options: WriteOptions): XmlNode[] {
   const root: XmlNode[] = [];
   const stack: { mark: Mark; el: XmlElement }[] = [];
   const target = () => stack.at(-1)?.el.children ?? root;
-  content.forEach((node, offset) => {
+  content.forEach((node, offset, index) => {
     const pos = basePos + offset;
-    // keep the marks the node shares with the open elements, close the rest, open the new ones
+    // keep the open elements whose mark the node has too, close the rest, open the new ones
+    const fresh = [...node.marks];
     let keep = 0;
-    while (keep < stack.length && keep < node.marks.length) {
-      const open = stack[keep];
-      const next = node.marks[keep];
-      if (!open || !next || !(open.mark.eq(next) || sameElement(open.el, markElement(next)))) break;
+    for (const open of stack) {
+      const at = fresh.findIndex((m) => alike(m, open.mark));
+      if (at < 0) break;
+      fresh.splice(at, 1);
       keep += 1;
     }
     stack.length = keep;
-    for (const mark of node.marks.slice(keep)) {
+    const opening = fresh
+      .map((mark) => ({ mark, run: fresh.length > 1 ? runOf(content, index, mark) : 1 }))
+      .sort((a, b) => b.run - a.run);
+    for (const { mark } of opening) {
       const el = markElement(mark);
+      const continued = index > 0 && content.child(index - 1).marks.some((m) => alike(m, mark));
+      if (continued) Reflect.deleteProperty(el.attributes, 'id');
       target().push(el);
       stack.push({ mark, el });
       options.onElement?.(el, pos, node);

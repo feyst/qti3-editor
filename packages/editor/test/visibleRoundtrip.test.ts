@@ -35,7 +35,28 @@ const flowBodies = (node: XmlElement): XmlElement[] =>
     ? [node]
     : node.children.flatMap((c) => (c.kind === 'element' ? flowBodies(c) : []));
 
+/** The values of `id` that stand on more elements than in `before`. */
+const newDuplicates = (before: XmlElement, after: XmlElement): string[] => {
+  const count = (node: XmlElement, into = new Map<string, number>()): Map<string, number> => {
+    const id = node.attributes['id'];
+    if (id !== undefined) into.set(id, (into.get(id) ?? 0) + 1);
+    for (const c of node.children) if (c.kind === 'element') count(c, into);
+    return into;
+  };
+  const was = count(before);
+  return [...count(after)].filter(([id, n]) => n > (was.get(id) ?? 0)).map(([id]) => id);
+};
+
 describe('the official examples look the same after a save', () => {
+  it('[info§4.1] no element is cut into pieces that share its id', () => {
+    const bad = examples
+      .filter((e) => e.root === 'qti-assessment-item')
+      .flatMap((e) =>
+        newDuplicates(el(e.xml), el(saveItem(e.xml))).map((id) => `${e.name}: ${id}`),
+      );
+    expect(bad).toEqual([]);
+  });
+
   it('[info§4.1] every item', () => {
     const items = examples.filter((e) => e.root === 'qti-assessment-item');
     expect(items.length).toBeGreaterThanOrEqual(300);
@@ -141,5 +162,39 @@ describe('loose text in a block of a shared text or a rubric', () => {
     const variable = '<qti-printed-variable identifier="SCORE"/>';
     same(body('qti-content-body', `<div>Score: ${variable}</div>`));
     expect(visibleForm(saveFlow(body('qti-content-body', `Score: ${variable}`)))).toContain('<p ');
+  });
+});
+
+describe('marks that overlap', () => {
+  const page = (inner: string): string =>
+    `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" time-dependent="false"><qti-item-body><p>${inner}</p></qti-item-body></qti-assessment-item>`;
+  const saved = (inner: string): string => /<p>(.*)<\/p>/s.exec(saveItem(page(inner)))?.[1] ?? '';
+
+  it.each([
+    'color <span class="a" id="s1">(<strong>G</strong>)</span> is',
+    'see <a href="x.html" id="s2">the <em>whole</em> page</a> now',
+    '<strong>all <span id="s3">of <em>this</em></span> bold</strong>',
+    '<em id="s4">one <strong id="s5">two</strong></em><strong id="s6"> three</strong>',
+  ])('[info§5.20.1#DataCharacteristic_BaseSequenceXBase.Attr_id] %s stays as it is', (inner) => {
+    expect(saved(inner)).toBe(inner);
+  });
+
+  it('[info§5.20.1#DataCharacteristic_BaseSequenceXBase.Attr_id] bold over the edge of an element with an id: cut once, and the id stays on one piece', () => {
+    const item = parseItem(page('one <span class="a" id="s1">two three</span> four'));
+    const doc = initialDoc(item);
+    const strong = doc.type.schema.marks['strong'];
+    if (!strong) throw new Error('no strong');
+    // From the start of the line up to and with "two".
+    const { tr } = EditorState.create({ doc });
+    let start = -1;
+    doc.descendants((n, pos) => {
+      if (start < 0 && n.isText) start = pos;
+    });
+    const xml = serializeItem(writeItem(item, tr.addMark(start, start + 7, strong.create()).doc), {
+      asiVersion: 'preserve',
+    });
+    expect(xml).toContain(
+      '<strong>one <span class="a" id="s1">two</span></strong><span class="a"> three</span> four',
+    );
   });
 });
