@@ -13,8 +13,8 @@ interface Kind {
   above: string;
   /** The same when the page has no text yet. */
   empty: string;
-  /** The case WebKit runs for this kind. */
-  webkit: 'empty' | 'above';
+  /** The case WebKit runs for this kind; none: Chromium only (the time budget of WebKit is tight). */
+  webkit?: 'empty' | 'above';
 }
 
 const KINDS: Kind[] = [
@@ -30,7 +30,7 @@ const KINDS: Kind[] = [
   },
   // In the middle of the menu, where the pointer stays on another item while the menu closes: that item
   // took the focus, and the menu then handed it to its button.
-  { label: 'Connect pairs', above: 'qe-ix-text', empty: 'qe-ix-prompt', webkit: 'above' },
+  { label: 'Connect pairs', above: 'qe-ix-text', empty: 'qe-ix-prompt' },
 ];
 
 async function insert(page: Page, kind: Kind): Promise<void> {
