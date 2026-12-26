@@ -1,12 +1,10 @@
 /**
- * What the adapter needs from `@citolab/qti-components`, written so that it works with the version
- * we pin (9.6.2) and with the 10.0 line that is on its way (tried with 10.0.0-next.97, see
- * `scripts/citolab-watch.mjs`). Each helper takes the 9.x way when it is there and the 10.0 way
- * otherwise, so the switch to 10.0 is a version bump, not a rewrite.
+ * What the adapter needs from `@citolab/qti-components` 10.0 (pinned; tried with 10.0.0-next.106,
+ * see `native.test.ts`, which asks the real player for each of these). The 9.x ways are gone:
  *
- * What changed in 10.0 (release notes of next.94):
- * - the `cito-test-*` notifications are renamed `qc-test-*`;
- * - `qti-test.testContext` is gone; a host reads an outcome with `getOutcome(identifier)`;
+ * - the test notifications are `qc-test-*` (9.x: `cito-test-*`);
+ * - a host reads a test outcome with `getOutcome(identifier)` (9.x: `testContext`, which `qti-test`
+ *   no longer has);
  * - the item's `processResponse()` is internal; a host ends an attempt with `endAttempt()` on the
  *   `qti-item` that wraps the item (it calls `processResponse()` itself);
  * - the test runs its outcome processing itself after every item of an individual part, so an
@@ -15,40 +13,27 @@
  */
 import { parseXsBoolean } from '@qti3-editor/qti-model';
 
-/** The four test notifications the adapter listens to, under both names. */
+/** The four test notifications the adapter listens to. */
 export const TEST_NOTIFICATIONS = {
-  skipped: ['cito-test-items-skipped', 'qc-test-items-skipped'],
-  navigated: ['cito-test-navigated', 'qc-test-navigated'],
-  endReached: ['cito-test-end-reached', 'qc-test-end-reached'],
-  navigationFailed: ['cito-test-navigation-failed', 'qc-test-navigation-failed'],
+  skipped: 'qc-test-items-skipped',
+  navigated: 'qc-test-navigated',
+  endReached: 'qc-test-end-reached',
+  navigationFailed: 'qc-test-navigation-failed',
 } as const;
 
-type Family = 'cito' | 'qc';
-const familyOf = (type: string): Family | null =>
-  type.startsWith('cito-') ? 'cito' : type.startsWith('qc-') ? 'qc' : null;
-
-/**
- * Listens to each notification under its 9.x and its 10.0 name. The first one that arrives decides
- * which family the player speaks; the other family is ignored from then on, so a player that sends
- * both (an alias during a migration) is not heard twice.
- */
+/** Listens to each notification; the returned function stops listening. */
 export function listenToTest(
   target: EventTarget,
   handlers: { [K in keyof typeof TEST_NOTIFICATIONS]: (e: Event) => void },
 ): () => void {
-  let family: Family | null = null;
   const added: Array<[string, (e: Event) => void]> = [];
   for (const key of Object.keys(TEST_NOTIFICATIONS) as Array<keyof typeof TEST_NOTIFICATIONS>) {
-    for (const type of TEST_NOTIFICATIONS[key]) {
-      const listener = (e: Event): void => {
-        const from = familyOf(e.type);
-        family ??= from;
-        if (from !== family) return;
-        handlers[key](e);
-      };
-      target.addEventListener(type, listener);
-      added.push([type, listener]);
-    }
+    const type = TEST_NOTIFICATIONS[key];
+    const listener = (e: Event): void => {
+      handlers[key](e);
+    };
+    target.addEventListener(type, listener);
+    added.push([type, listener]);
   }
   return () => {
     for (const [type, listener] of added) target.removeEventListener(type, listener);
@@ -57,25 +42,15 @@ export function listenToTest(
 
 /** What the adapter reads of `qti-test` for its outcomes. */
 export interface OutcomeSource {
-  testContext?: {
-    testOutcomeVariables?: Array<{ identifier: string; value: string | string[] | null }>;
-  };
   getOutcome?(
     identifier: string,
   ): { value: string | string[] | number | boolean | null } | null | undefined;
   _testElement?: Element;
 }
 
-/**
- * The test outcomes: from `testContext` (9.x) or, when that is gone (10.0), per declared outcome
- * of the test through `getOutcome()`.
- */
+/** The test outcomes: per declared outcome of the test, through `getOutcome()`. */
 export function readTestOutcomes(test: OutcomeSource): Record<string, string | string[] | null> {
   const values: Record<string, string | string[] | null> = {};
-  if (test.testContext) {
-    for (const v of test.testContext.testOutcomeVariables ?? []) values[v.identifier] = v.value;
-    return values;
-  }
   if (typeof test.getOutcome !== 'function') return values;
   for (const d of Array.from(
     test._testElement?.querySelectorAll('qti-outcome-declaration') ?? [],
@@ -132,8 +107,8 @@ interface ItemHost extends Element {
 
 /**
  * Ends an attempt the way the player asks a host to: `endAttempt()` on the `qti-item` around the
- * item when there is one that has it (10.0), else the item's own `processResponse()` (9.x, and a
- * bare item in 10.0, where `qti-item.endAttempt()` does no more than that).
+ * item when there is one that has it, else the item's own `processResponse()` (a bare item, which
+ * is all `qti-item.endAttempt()` does as well).
  */
 export function endAttemptOn(item: AttemptTarget): void {
   const host = item.closest<ItemHost>('qti-item');

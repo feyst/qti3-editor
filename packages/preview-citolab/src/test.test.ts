@@ -11,14 +11,8 @@ vi.mock('./renderer', () => ({
   ensureStyles: () => Promise.resolve(),
 }));
 
-type Transform = (
-  transformer: { fn(f: (d: Document) => void): unknown },
-  itemRef: Element,
-) => unknown;
-
 class FakeTest extends HTMLElement {
   static fails = false;
-  postLoadTransformCallback: Transform | null = null;
   outcomeProcessing(): boolean {
     if (FakeTest.fails) throw new TypeError('i.calculate is not a function');
     return true;
@@ -92,25 +86,24 @@ describe('rubric blocks in the test preview (info§5.120.2, §5.160.1: view is a
     ]);
   });
 
-  it('gives each item copy the same treatment, without catalog cards and stimulus refs', async () => {
+  it('gives each item copy the same treatment, without stimulus refs', async () => {
     const { player } = await mount();
     const copy = new DOMParser().parseFromString(
-      `<qti-assessment-item xmlns="${NS}" identifier="q1" title="q"><qti-assessment-stimulus-ref identifier="s" href="s.xml"/><qti-item-body><qti-rubric-block view="candidate tutor" use="instructions"><qti-content-body><p>x</p></qti-content-body></qti-rubric-block><qti-catalog-info/></qti-item-body></qti-assessment-item>`,
+      `<qti-assessment-item xmlns="${NS}" identifier="q1" title="q"><qti-assessment-stimulus-ref identifier="s" href="s.xml"/><qti-item-body><qti-rubric-block view="candidate tutor" use="instructions"><qti-content-body><p>x</p></qti-content-body></qti-rubric-block></qti-item-body></qti-assessment-item>`,
       'application/xml',
     );
     const ref = document.createElement('qti-assessment-item-ref');
     ref.setAttribute('identifier', 'q1');
-    player.postLoadTransformCallback?.(
-      {
-        fn(f) {
-          f(copy);
-          return this;
-        },
+    const transformer = {
+      fn(f: (d: Document) => void) {
+        f(copy);
+        return this;
       },
-      ref,
+    };
+    player.dispatchEvent(
+      new CustomEvent('qc-item-transform', { detail: { transformer, itemRef: ref } }),
     );
     expect(copy.querySelector('qti-rubric-block')?.getAttribute('view')).toBe('candidate');
-    expect(copy.querySelector('qti-catalog-info')).toBeNull();
     expect(copy.querySelector('qti-assessment-stimulus-ref')).toBeNull();
   });
 });

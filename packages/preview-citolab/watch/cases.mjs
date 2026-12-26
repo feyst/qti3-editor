@@ -216,6 +216,21 @@ export const cases = [
     fixed: (r) => r.placed.length === 2 && r.placed.every(Boolean),
   },
   {
+    id: 'C9',
+    title: 'a rectangle of a graphic associate is centred on its first corner',
+    spec: 'info§5.29',
+    file: 'c9-associate-rect.xml',
+    score: false,
+    probe: async (page) => {
+      await page.waitForTimeout(500);
+      const img = await page.locator('qti-graphic-associate-interaction img').boundingBox();
+      const area = await page.locator('qti-associable-hotspot[identifier="A"]').boundingBox();
+      // From the picture: the rectangle starts at 30,40.
+      return { left: Math.round(area.x - img.x), top: Math.round(area.y - img.y) };
+    },
+    fixed: (r) => Math.abs(r.left - 30) <= 2 && Math.abs(r.top - 40) <= 2,
+  },
+  {
     id: 'C1',
     title: 'a context declaration is not a variable of the item',
     spec: 'info§5.34, §2.11.1.2',

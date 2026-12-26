@@ -18,51 +18,32 @@ const handlers = () => ({
   navigationFailed: vi.fn(),
 });
 
-describe('the player of 9.x and of 10.0 behind one adapter', () => {
-  it('hears a test notification under its 9.x name and under its 10.0 name', () => {
-    for (const type of ['cito-test-navigated', 'qc-test-navigated']) {
-      const target = new EventTarget();
-      const h = handlers();
-      listenToTest(target, h);
-      target.dispatchEvent(new CustomEvent(type));
-      expect(h.navigated).toHaveBeenCalledTimes(1);
-    }
-  });
-
-  it('hears a player that sends both names only once, in the family it spoke first', () => {
+describe('the player of 10.0 behind the adapter', () => {
+  it('hears a test notification under its 10.0 name', () => {
     const target = new EventTarget();
     const h = handlers();
     listenToTest(target, h);
     target.dispatchEvent(new CustomEvent('qc-test-navigated'));
-    target.dispatchEvent(new CustomEvent('cito-test-navigated'));
-    target.dispatchEvent(new CustomEvent('qc-test-end-reached'));
-    target.dispatchEvent(new CustomEvent('cito-test-end-reached'));
     expect(h.navigated).toHaveBeenCalledTimes(1);
-    expect(h.endReached).toHaveBeenCalledTimes(1);
   });
 
-  it('stops listening to both names', () => {
+  it('does not hear the 9.x names any more', () => {
+    const target = new EventTarget();
+    const h = handlers();
+    listenToTest(target, h);
+    target.dispatchEvent(new CustomEvent('cito-test-navigated'));
+    expect(h.navigated).not.toHaveBeenCalled();
+  });
+
+  it('stops listening', () => {
     const target = new EventTarget();
     const h = handlers();
     listenToTest(target, h)();
-    target.dispatchEvent(new CustomEvent('cito-test-items-skipped'));
     target.dispatchEvent(new CustomEvent('qc-test-items-skipped'));
     expect(h.skipped).not.toHaveBeenCalled();
   });
 
-  it('reads the test outcomes from testContext (9.x)', () => {
-    const values = readTestOutcomes({
-      testContext: {
-        testOutcomeVariables: [
-          { identifier: 'SCORE', value: '2' },
-          { identifier: 'FEEDBACK', value: null },
-        ],
-      },
-    });
-    expect(values).toEqual({ SCORE: '2', FEEDBACK: null });
-  });
-
-  it('reads each declared test outcome with getOutcome() when testContext is gone (10.0)', () => {
+  it('reads each declared test outcome with getOutcome() (10.0)', () => {
     const test = document.createElement('qti-assessment-test');
     test.innerHTML =
       '<qti-outcome-declaration identifier="SCORE"></qti-outcome-declaration>' +
@@ -80,7 +61,7 @@ describe('the player of 9.x and of 10.0 behind one adapter', () => {
     expect(values).toEqual({ SCORE: '3', FEEDBACK: null, TAGS: ['A', 'B'] });
   });
 
-  it('ends an attempt through the player element when 10.0 offers that, else on the item (9.x)', () => {
+  it('ends an attempt through the player element when there is one, else on the bare item', () => {
     const bare = document.createElement('qti-assessment-item') as unknown as AttemptTarget;
     const own = vi.fn(() => true);
     Object.assign(bare, { processResponse: own });

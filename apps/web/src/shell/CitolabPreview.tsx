@@ -565,6 +565,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
           <div
             ref={host}
             className="qe-player-host"
+            data-qti-theme=""
             data-player-state={state}
             data-feedback={noFeedback ? 'off' : 'on'}
             inert={closed}

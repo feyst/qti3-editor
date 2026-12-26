@@ -60,19 +60,6 @@ describe('keys and names the player does not give', () => {
     expect(key(slider, 'Tab')).toBe(true);
   });
 
-  it('[info§5.107] position object: the stage keeps room under the picture for its objects', async () => {
-    const host = player(
-      '<qti-position-object-stage><img alt="Room"><qti-position-object-interaction response-identifier="O"><img alt="Pot"></qti-position-object-interaction></qti-position-object-stage>',
-    );
-    const stage = one(host, 'qti-position-object-stage');
-    expect(stage.style.marginBottom).toBe('');
-    const pot = one(host, 'qti-position-object-interaction > img');
-    Object.defineProperty(pot, 'offsetHeight', { value: 100 });
-    pot.dispatchEvent(new Event('load'));
-    await new Promise((done) => requestAnimationFrame(done));
-    expect(stage.style.marginBottom).toBe('100px');
-  });
-
   it('[info§5.107] select point: a tab stop on the picture, arrows move, Enter places, Delete removes', () => {
     const host = player(
       '<qti-select-point-interaction response-identifier="P" max-choices="2"><img width="300" height="200" alt="A map"></qti-select-point-interaction>',
@@ -93,10 +80,10 @@ describe('keys and names the player does not give', () => {
     expect(interaction.response).toEqual(['160 101']);
   });
 
-  it('[info§5.29] areas without a label are numbered; a graphic associate takes keys', () => {
+  it('[info§5.29] areas without a label are numbered; Delete removes the lines of an area', () => {
     const host = player(
       `<qti-hotspot-interaction response-identifier="H" max-choices="1"><qti-prompt>Where?</qti-prompt><qti-hotspot-choice identifier="A"></qti-hotspot-choice><qti-hotspot-choice identifier="B" aria-label="Harbour"></qti-hotspot-choice></qti-hotspot-interaction>
-       <qti-graphic-associate-interaction response-identifier="G"><qti-associable-hotspot identifier="U"></qti-associable-hotspot><qti-associable-hotspot identifier="V"></qti-associable-hotspot></qti-graphic-associate-interaction>`,
+       <qti-graphic-associate-interaction response-identifier="G"><qti-associable-hotspot identifier="U" aria-label="U"></qti-associable-hotspot><qti-associable-hotspot identifier="V"></qti-associable-hotspot></qti-graphic-associate-interaction>`,
     );
     const hotspot = one(host, 'qti-hotspot-interaction');
     expect(hotspot.getAttribute('role')).toBe('radiogroup');
@@ -105,15 +92,31 @@ describe('keys and names the player does not give', () => {
       Array.from(host.querySelectorAll('qti-hotspot-choice'), (a) => a.getAttribute('aria-label')),
     ).toEqual(['Area 1', 'Harbour']);
     const u = one(host, '[identifier="U"]');
-    const clicks: string[] = [];
-    u.addEventListener('click', () => clicks.push('U'));
-    expect([u.getAttribute('role'), u.getAttribute('tabindex')]).toEqual(['button', '0']);
-    key(u, 'Enter');
-    expect(clicks).toEqual(['U']);
+    // The player names it after its identifier; that is no name. It has its own Enter to join.
+    expect(u.getAttribute('aria-label')).toBe('Area 1');
+    expect(u.getAttribute('aria-pressed')).toBe('false');
     const associate = one(host, 'qti-graphic-associate-interaction') as Answering;
     associate.response = ['U V'];
     key(u, 'Delete');
     expect(associate.response).toEqual([]);
+  });
+
+  it('[info§5.29] an area of a graphic associate is centred on its shape, not on its first coords', () => {
+    const area = (id: string, shape: string, coords: string) =>
+      `<qti-associable-hotspot identifier="${id}" shape="${shape}" coords="${coords}" style="left: ${String(coords.split(',')[0])}px; top: ${String(coords.split(',')[1])}px"></qti-associable-hotspot>`;
+    const host = player(
+      `<qti-graphic-associate-interaction response-identifier="G"><img width="600" alt="">${area('R', 'rect', '30,40,140,150')}${area('C', 'circle', '200,90,30')}${area('P', 'poly', '300,10,360,10,330,70')}</qti-graphic-associate-interaction>`,
+    );
+    expect(
+      Array.from(host.querySelectorAll<HTMLElement>('qti-associable-hotspot'), (a) => [
+        a.style.left,
+        a.style.top,
+      ]),
+    ).toEqual([
+      ['85px', '95px'],
+      ['200px', '90px'],
+      ['330px', '40px'],
+    ]);
   });
 
   it('[info§5.12] choices and places of a gap match have names; the stop function removes what was added', () => {

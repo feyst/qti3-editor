@@ -144,11 +144,16 @@ test('[asi-3.0.1:qti-slider-interaction | asi-3.0.1:qti-gap-match-interaction] e
   });
 
   await test.step('position object and graphic associate', async () => {
-    const chair = player.getByRole('application', { name: /^A chair/ });
-    await chair.focus();
-    const left = await chair.evaluate((e: HTMLElement) => e.offsetLeft);
-    await press(page, 'ArrowRight');
-    expect(await chair.evaluate((e: HTMLElement) => e.offsetLeft)).toBe(left + 10);
+    // The player's own keys: Enter places a copy on the picture, the arrows move it, Delete takes it.
+    await player.getByRole('button', { name: 'Place A chair' }).focus();
+    await press(page, 'Enter');
+    const placed = player.getByRole('button', { name: /^A chair at / });
+    await expect(placed).toBeFocused();
+    const before = await placed.getAttribute('alt');
+    await press(page, 'Shift+ArrowRight');
+    await expect(placed).not.toHaveAttribute('alt', before ?? '');
+    await press(page, 'Delete');
+    await expect(placed).toHaveCount(0);
     const u = player.locator('qti-associable-hotspot[identifier="U"]');
     await u.focus();
     await press(page, 'Enter');
@@ -162,9 +167,7 @@ test('[asi-3.0.1:qti-slider-interaction | asi-3.0.1:qti-gap-match-interaction] e
 
   await test.step('media can be played; every control is named', async () => {
     await expect(player.locator('audio')).toHaveAttribute('controls', '');
-    // The player reflects `aria-ordervalue`, which is no ARIA attribute, on a picked area of a
-    // graphic order; the area's name says the number. Everything else is clean.
-    const results = await axeOn(page).disableRules(['aria-valid-attr']).analyze();
+    const results = await axeOn(page).analyze();
     expect(
       results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`),
     ).toEqual([]);

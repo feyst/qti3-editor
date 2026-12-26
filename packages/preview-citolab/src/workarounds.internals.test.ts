@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * What the adapter does for the Citolab player that the player does not do itself
- * (`docs/team/citolab-10-overstap.md`, rows 8, 12 and 13; citolab-issues.md, issue 23), in the real
+ * (`docs/team/citolab-10-overstap.md`, rows 12 and 13; citolab-issues.md, issue 23), in the real
  * player: red when a workaround is gone or an upgrade of qti-components changes what it leans on.
  * What needs layout (empty table rows) is in apps/web/e2e/citolab-preview.spec.ts.
  */
@@ -12,7 +12,7 @@ import { loadPreviewRenderer } from './renderer';
 
 fakeInternals();
 
-/** A glossary entry: support content, shown only on request (impl§3.7.10), never as item text. */
+/** Blocks for two audiences, and a glossary entry that the player hides itself (e2e citolab-preview). */
 const GLOSSARY = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="glossary1" title="Glossary" adaptive="false" time-dependent="false" xml:lang="en">
   <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"/>
@@ -144,13 +144,6 @@ async function mounted(
 }
 
 describe('the adapter around the player', () => {
-  it('[info§5.29 | impl§3.7.10] a glossary entry is not text of the question', () =>
-    mounted(GLOSSARY, (host) => {
-      expect(host.textContent).toContain('is not the top speed');
-      expect(host.textContent).not.toContain('How far you go in one hour.');
-      expect(host.querySelector('qti-catalog-info')).toBeNull();
-    }));
-
   it('[info§5.120.2] the preview is a student: a block for scorers is left out and reported', () =>
     mounted(GLOSSARY, (host, player) => {
       const shown = [...host.querySelectorAll('qti-rubric-block')].map((el) =>

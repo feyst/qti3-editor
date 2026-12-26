@@ -350,8 +350,6 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.notDrawn': 'Not drawn: {{items}}.',
   'testView.preview.differTemplates':
     'The player draws its own values in questions with drawn values or shuffled answers, so the points here can differ from what the student sees.',
-  'testView.preview.differFreeRules':
-    'A part where the student picks the order ignores its conditions and jumps; this player would follow them, so it got the test without them.',
   'testView.preview.differTimeLimits':
     'The player does not keep time limits; the clock above the question is the one that counts.',
   'testView.preview.stopped': 'The player stopped: {{error}}',

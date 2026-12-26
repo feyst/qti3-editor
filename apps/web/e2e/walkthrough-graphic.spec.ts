@@ -279,8 +279,7 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
     const spots = gap.locator('qti-associable-hotspot');
     await gap.locator('qti-gap-text', { hasText: 'Sunlight' }).dragTo(spots.nth(0));
     await gap.locator('qti-gap-text', { hasText: 'Water' }).dragTo(spots.nth(1));
-    // Citolab puts an associable hotspot at its first two coords (concept C9): a click on the element
-    // itself hits it.
+    // The areas of the graphic associate stand on their shape (`areas.ts`, concept C9).
     for (const id of ['A1', 'A2', 'A3', 'A4'])
       await host(page)
         .locator(`qti-graphic-associate-interaction qti-associable-hotspot[identifier="${id}"]`)
@@ -288,20 +287,8 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
     for (const x of [300, 100, 500])
       await clickPicture(page, 'qti-graphic-order-interaction', x, 180);
     await clickPicture(page, 'qti-select-point-interaction', 470, 90);
-    // Position object: only that it is drawn. Citolab 9.6.2 gives no response for it (P1 in
-    // docs/externe-meldingen; next.106 does, watched by conformance/citolab-watch). An object lying
-    // where Submit is does not keep the student from clicking it: the player hangs the objects under
-    // the picture without taking room for them.
-    const pot = host(page).locator('qti-position-object-interaction img').first();
-    await expect(pot).toBeVisible();
-    const to = await page.getByRole('button', { name: 'Submit' }).boundingBox();
-    if (!to) throw new Error('no Submit');
-    await pot.evaluate((el: HTMLElement, at) => {
-      const now = el.getBoundingClientRect();
-      el.style.left = `${String(el.offsetLeft + at.x - now.x)}px`;
-      el.style.top = `${String(el.offsetTop + at.y - now.y)}px`;
-    }, to);
-    // The click on Submit gets through with the object lying there.
+    // Position object: only that it is drawn; its keys are in a11y-try-it.spec.ts.
+    await expect(host(page).locator('qti-position-object-interaction img').first()).toBeVisible();
     await submitted(page, 1, 4);
   });
 });

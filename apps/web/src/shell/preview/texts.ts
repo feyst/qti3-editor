@@ -46,7 +46,6 @@ export const TRY_VIEW_TEXTS = {
   'tryView.access.pointRemoved': 'Point removed.',
   'tryView.access.pointsFull': 'No more points. Delete removes one.',
   'tryView.access.removePoint': 'Remove the point at {x} across, {y} down',
-  'tryView.access.move': '{name}. Arrow keys move it, with Shift in small steps.',
   'tryView.access.chooseAnswer': 'Choose an answer',
   'tryView.access.nothingChosen': 'nothing chosen',
   'tryView.sentence.lead': 'You preview this as a student with {{attempts}}, {{feedback}}.',

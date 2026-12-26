@@ -2468,6 +2468,9 @@ span.qe-flagged.qe-flag-error {
  * lines of a bordered table are missing in Preview.
  */
 .qe-player-host {
+  /* The page is light in every theme; from 10.0 the player follows the colour scheme. Its
+     tokens are worked out on an element with `data-qti-theme`, which the host has. */
+  color-scheme: light;
   --table-border-color: #888888;
 }
 

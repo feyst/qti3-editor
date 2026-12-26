@@ -1,9 +1,11 @@
 /**
  * Changes to the copy of an item that goes to the player, so that the player can run it.
  *
- * Citolab qti-components 9.6.2 does not register `qti-context-declaration` as a variable, has no
- * `QTI_CONTEXT`, and throws from `processResponse()` when a `qti-variable` names something it
- * does not know (see `docs/ontwerpen/11-preview-validatie/citolab-issues.md`, issue 1). The
+ * Citolab qti-components 10.0.0-next.106 still does not register `qti-context-declaration` as a
+ * variable (it only keeps the element) and does not give an item on its own the `QTI_CONTEXT` record,
+ * so a `qti-variable` on them is NULL (`native.test.ts` pins both; issue 1). It no longer throws from
+ * `processResponse()` for a `qti-variable` that names something unknown (9.x did), so step 3 only
+ * declares such a variable for the note to the author, not to keep the player going. The
  * values of context variables come from outside the item and do not change during a session, so
  * the copy can carry them as outcome variables with a default value:
  *
@@ -337,27 +339,4 @@ export function adaptForPlayer(
     }
   }
   return out;
-}
-
-/**
- * Removes from the player's copy of a test the pre-conditions and branch rules inside a nonlinear
- * test part: the standard ignores them there (info§2.8.3; for a section §4.2.9, for an item ref
- * §5.6.8), but the player applies them and skips a section, or ends the test where the editor goes
- * on (citolab-issues.md, issue 24; walkthrough branch rules, H3). A pre-condition of the part
- * itself still counts (§5.159.7) and stays. Returns how many rules went.
- */
-export function dropRulesOfNonlinearParts(root: Element): number {
-  let dropped = 0;
-  for (const part of elementsNamed(root, 'qti-test-part')) {
-    if (part.getAttribute('navigation-mode') !== 'nonlinear') continue;
-    for (const rule of [
-      ...elementsNamed(part, 'qti-pre-condition'),
-      ...elementsNamed(part, 'qti-branch-rule'),
-    ]) {
-      if (rule.parentElement === part) continue;
-      rule.remove();
-      dropped++;
-    }
-  }
-  return dropped;
 }

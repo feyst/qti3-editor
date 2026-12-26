@@ -248,19 +248,12 @@ export async function mountPreviewItem(
       // A module only runs in a sandboxed frame, from data: addresses (ADR 0071).
       adjustments = adaptForPlayer(doc, options.contextValues, pciForPlayer(options.pci));
     })
-    // The player shows catalog cards as ordinary text; they are support content, not item text.
-    .fn((doc) => {
-      for (const el of Array.from(doc.querySelectorAll('qti-catalog-info'))) el.remove();
-    })
     .htmlDoc();
   // The stimuli of the package, made into elements the same way as the item.
   const stimuli: StimulusContent[] = [];
   for (const { refIdentifier, xml: stimulusXml } of options.stimuli ?? []) {
     const root = qtiTransformItem()
       .parse(stimulusXml)
-      .fn((doc) => {
-        for (const el of Array.from(doc.querySelectorAll('qti-catalog-info'))) el.remove();
-      })
       .htmlDoc()
       .querySelector('qti-assessment-stimulus');
     if (root) stimuli.push({ refIdentifier, root });

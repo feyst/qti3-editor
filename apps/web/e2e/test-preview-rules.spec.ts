@@ -156,9 +156,7 @@ test('another attempt, the rule in words and in place, and a free part without i
 
   // The free part ignores the same condition, and the player goes there too.
   await expect(where).toContainText('Part 2 · Section “Free” · Question 4 of 4');
-  await expect(page.locator('[data-test-preview]')).toContainText(
-    'A part where the student picks the order ignores its conditions and jumps',
-  );
+  await expect(page.locator('[data-test-preview]')).not.toContainText('this player would follow');
   await expect(margin.locator('[data-happened-route]')).toHaveCount(0);
 
   // The end names the rule that skipped Extra one.

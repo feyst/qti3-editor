@@ -14,12 +14,7 @@
  * made, and shared texts are placed here (as in the item preview), not loaded by the player.
  */
 
-import {
-  adaptForPlayer,
-  dropRulesOfNonlinearParts,
-  type ContextValues,
-  type PreviewAdjustment,
-} from './adapt';
+import { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
 import { exposeInteractions, type AccessWords } from './access';
 import { exposeChoices } from './choice-roles';
 import { clickToPlace } from './click-place';
@@ -134,16 +129,10 @@ interface PlayerTest extends HTMLElement {
     navPartId?: string | null;
     navSectionId?: string | null;
   };
-  /** 9.x only; 10.0 has `getOutcome()` (see `compat.ts`). */
-  testContext?: {
-    testOutcomeVariables?: Array<{ identifier: string; value: string | string[] | null }>;
-  };
   getOutcome?(
     identifier: string,
   ): { value: string | string[] | number | boolean | null } | null | undefined;
   _testElement?: HTMLElement;
-  postLoadTransformCallback:
-    ((transformer: ItemTransformer, itemRef: PlayerItemRef) => ItemTransformer) | null;
   navigateTo(type: 'item' | 'section', id?: string): void;
   outcomeProcessing(): boolean;
   getTestFeedback(access?: 'atEnd' | 'during'): Element[];
@@ -181,13 +170,7 @@ export async function mountPreviewTest(
   for (const [id, item] of Object.entries(options.items ?? {})) {
     const list: StimulusContent[] = [];
     for (const { refIdentifier, xml } of item.stimuli ?? []) {
-      const root = qtiTransformItem()
-        .parse(xml)
-        .fn((d) => {
-          for (const el of Array.from(d.querySelectorAll('qti-catalog-info'))) el.remove();
-        })
-        .htmlDoc()
-        .querySelector('qti-assessment-stimulus');
+      const root = qtiTransformItem().parse(xml).htmlDoc().querySelector('qti-assessment-stimulus');
       if (root) list.push({ refIdentifier, root });
     }
     stimuli.set(id, list);
@@ -205,17 +188,24 @@ export async function mountPreviewTest(
       seed: options.seed,
     },
   };
-  // The copy of each item, as for one item: context variables made outcomes, catalog cards out,
+  // The copy of each item, as for one item: context variables made outcomes,
   // and the stimulus refs out (the player would fetch them and wait for them; they are placed below).
-  test.postLoadTransformCallback = (transformer, itemRef) => {
+  const transformItem = (transformer: ItemTransformer, itemRef: PlayerItemRef): ItemTransformer => {
     const id = itemRef.identifier ?? itemRef.getAttribute('identifier') ?? '';
     return transformer.fn((d) => {
       adjusted.set(id, adaptForPlayer(d, options.items?.[id]?.contextValues));
       hidden.set(id, narrowViews(d.documentElement));
-      for (const el of Array.from(d.querySelectorAll('qti-catalog-info'))) el.remove();
       for (const el of Array.from(d.querySelectorAll('qti-assessment-stimulus-ref'))) el.remove();
     });
   };
+  // 10.0 sends `qc-item-transform` for each item, with the transformer and the item-ref in
+  // `detail` (the changes are made in place).
+  const onItemTransform = (e: Event): void => {
+    const detail = (e as CustomEvent<{ transformer: ItemTransformer; itemRef?: PlayerItemRef }>)
+      .detail;
+    if (detail.itemRef) transformItem(detail.transformer, detail.itemRef);
+  };
+  test.addEventListener('qc-item-transform', onItemTransform);
   const navigation = doc.createElement('test-navigation');
   const container = doc.createElement('test-container') as PlayerContainer;
   navigation.append(container);
@@ -325,12 +315,10 @@ export async function mountPreviewTest(
   });
   // The test's own blocks get the same narrowing as the items' (citolab-issues issue 22); a test
   // without `view` goes to the player as it is.
-  const testDoc =
-    /\sview="/.test(testXml) || /navigation-mode="nonlinear"/.test(testXml)
-      ? new DOMParser().parseFromString(testXml, 'application/xml')
-      : null;
+  const testDoc = /\sview="/.test(testXml)
+    ? new DOMParser().parseFromString(testXml, 'application/xml')
+    : null;
   const testHidden = testDoc ? narrowViews(testDoc.documentElement) : [];
-  if (testDoc) dropRulesOfNonlinearParts(testDoc.documentElement);
   // Before it connects: `test-container` reads `testXML` in its connectedCallback, and its watcher
   // ignores a change before the first update.
   container.testXML = testDoc ? new XMLSerializer().serializeToString(testDoc) : testXml;
@@ -342,6 +330,7 @@ export async function mountPreviewTest(
     stopChoiceRoles?.();
     stopAccess?.();
     test.removeEventListener('qti-interaction-response', onResponse, true);
+    test.removeEventListener('qc-item-transform', onItemTransform);
     processing.restore();
     abortPendingNavigation(test);
     host.replaceChildren();

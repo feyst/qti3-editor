@@ -7,13 +7,15 @@
  *   buttons, places named groups, and a status line says what is picked up and where it is;
  * - hotspot and graphic order: an area without a label of its own is "Area n";
  * - slider: the arrow, Page, Home and End keys of the slider pattern;
- * - select point, position object, graphic associate: a tab stop and keys, where the player only
+ * - select point, graphic associate: a tab stop and keys, where the player only
  *   listens to the mouse;
  * - media without `controls` gets them, so it can be played.
  *
  * It sets attributes on the player's elements and answers through the same `response` and
  * `saveResponse` the player uses itself. The item of the author is never touched.
  */
+
+import { placeAreas } from './areas';
 
 /** The words; `{n}`, `{m}`, `{name}`, `{x}` and `{y}` are filled in. */
 export interface AccessWords {
@@ -40,7 +42,6 @@ export interface AccessWords {
   pointRemoved: string;
   pointsFull: string;
   removePoint: string;
-  move: string;
   chooseAnswer: string;
   nothingChosen: string;
 }
@@ -70,7 +71,6 @@ export const DEFAULT_ACCESS_WORDS: AccessWords = {
   pointRemoved: 'Point removed.',
   pointsFull: 'No more points. Delete removes one.',
   removePoint: 'Remove the point at {x} across, {y} down',
-  move: '{name}. Arrow keys move it, with Shift in small steps.',
   chooseAnswer: 'Choose an answer',
   nothingChosen: 'nothing chosen',
 };
@@ -125,13 +125,22 @@ function textOf(el: Element): string {
 const focusOf = (el: HTMLElement): HTMLElement =>
   el.shadowRoot?.querySelector<HTMLElement>('[part~="control"][tabindex]') ?? el;
 
+// The player renamed these in 10: `qti-draggable` to `data-draggable`, the part `drag` of a chip in
+// a place to `chip`, and `hover` on the target to `drag-over`. Both names are read (as click-place).
 const isChip = (el: Element): boolean =>
   el.localName !== 'div' &&
-  (el.getAttribute('qti-draggable') === 'true' || el.hasAttribute('data-keyboard-dragging'));
+  (el.getAttribute('data-draggable') === 'true' ||
+    el.getAttribute('qti-draggable') === 'true' ||
+    el.hasAttribute('data-keyboard-dragging'));
 
 /** The chips put in a place. */
 const inPlace = (place: HTMLElement): HTMLElement[] =>
-  deep(place).filter((el) => el.getAttribute('part')?.split(' ').includes('drag'));
+  deep(place).filter((el) =>
+    el
+      .getAttribute('part')
+      ?.split(' ')
+      .some((part) => part === 'chip' || part === 'drag'),
+  );
 
 interface Place {
   el: HTMLElement;
@@ -197,7 +206,7 @@ export function exposeInteractions(
   const style = doc.createElement('style');
   style.textContent =
     '.qe-player-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}' +
-    'qti-associable-hotspot:focus-visible,qti-position-object-interaction img:focus-visible,.qe-player-point:focus-visible{outline:2px solid #000;box-shadow:0 0 0 4px #fff}' +
+    'qti-associable-hotspot:focus-visible,.qe-player-point:focus-visible{outline:2px solid #000;box-shadow:0 0 0 4px #fff}' +
     '.qe-player-point{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border:2px solid #000;border-radius:50%;box-shadow:0 0 0 2px #fff;pointer-events:none}';
   host.append(style, live);
   const say = (text: string): void => {
@@ -208,7 +217,6 @@ export function exposeInteractions(
   let frame = 0;
   let settle: ReturnType<typeof setTimeout> | undefined;
   /** The first of the two areas of a line in a graphic associate. */
-  const joining = new WeakMap<Element, Element>();
   /** The drag going on: the chip's name and identifier, and the place it is over. */
   let drag: { interaction: HTMLElement; name: string; id: string; over: Place | null } | null =
     null;
@@ -233,10 +241,15 @@ export function exposeInteractions(
       attributeFilter: [
         'disabled',
         'hover',
+        'drag-over',
         'filled',
         'qti-draggable',
+        'data-draggable',
         'data-keyboard-dragging',
+        // The player places the areas of a graphic associate once more when it first renders.
+        'style',
         'aria-ordervalue',
+        'data-order',
       ],
     });
   };
@@ -282,7 +295,8 @@ export function exposeInteractions(
         held ? fill(words.holds, { name, m: held }) : fill(words.empty, { name }),
       );
     }
-    const over = places.find((p) => p.el.hasAttribute('hover')) ?? null;
+    const over =
+      places.find((p) => p.el.hasAttribute('hover') || p.el.hasAttribute('drag-over')) ?? null;
     if (dragged) {
       const name = dragged.shadowRoot
         ? focusOf(dragged).getAttribute('aria-label')
@@ -321,8 +335,15 @@ export function exposeInteractions(
       interaction.querySelectorAll<HTMLElement>('qti-hotspot-choice, qti-associable-hotspot'),
     );
     const names = areas.map((area, i) => {
-      if (!area.dataset['qeName'])
-        area.dataset['qeName'] = area.getAttribute('aria-label') ?? fill(words.area, { n: i + 1 });
+      if (!area.dataset['qeName']) {
+        // From 10 the player names an area of a graphic associate after its identifier: no name.
+        const own = area.getAttribute('aria-label');
+        area.dataset['qeName'] =
+          area.getAttribute('hotspot-label') ??
+          (own === null || own === area.getAttribute('identifier')
+            ? fill(words.area, { n: i + 1 })
+            : own);
+      }
       return area.dataset['qeName'];
     });
     const lines = (): string[] => {
@@ -332,7 +353,7 @@ export function exposeInteractions(
     areas.forEach((area, i) => {
       const name = names[i] ?? '';
       if (interaction.localName === 'qti-graphic-order-interaction') {
-        const at = area.getAttribute('aria-ordervalue');
+        const at = area.getAttribute('data-order') ?? area.getAttribute('aria-ordervalue');
         set(area, 'aria-label', at ? fill(words.inOrder, { name, n: at }) : name);
       } else if (interaction.localName === 'qti-hotspot-interaction') {
         set(area, 'aria-label', name);
@@ -343,9 +364,9 @@ export function exposeInteractions(
           .filter((pair) => pair.includes(id))
           .map((pair) => pair.find((p) => p !== id) ?? id)
           .map((other) => names[areas.findIndex((a) => a.getAttribute('identifier') === other)]);
-        set(area, 'role', 'button');
-        set(area, 'tabindex', '0');
-        set(area, 'aria-pressed', String(joining.get(interaction) === area));
+        // The player keeps the start of a line as a state only (`checked`); say it as pressed.
+        const states = (area as { internals?: { states?: Set<string> } }).internals?.states;
+        set(area, 'aria-pressed', String(states?.has('checked') === true));
         set(
           area,
           'aria-label',
@@ -353,8 +374,10 @@ export function exposeInteractions(
         );
       }
     });
-    if (interaction.localName === 'qti-graphic-associate-interaction')
+    if (interaction.localName === 'qti-graphic-associate-interaction') {
       set(interaction, 'aria-description', words.joinHint);
+      placeAreas(interaction);
+    }
   };
 
   /** The size of the picture in the coordinates of the item. */
@@ -412,19 +435,6 @@ export function exposeInteractions(
     set(trigger, 'aria-label', `${name}: ${chosen && value ? value : words.nothingChosen}`);
   };
 
-  /**
-   * The player hangs the objects to place under the picture without taking room for them, so they
-   * lay over what follows the question (Submit). The stage keeps that room free itself.
-   */
-  function makeRoom(stage: HTMLElement): void {
-    const objects = stage.querySelectorAll<HTMLImageElement>(
-      'qti-position-object-interaction > img',
-    );
-    const height = Math.max(0, ...Array.from(objects, (img) => img.offsetHeight));
-    const margin = height > 0 ? `${String(height)}px` : '';
-    if (stage.style.marginBottom !== margin) stage.style.marginBottom = margin;
-  }
-
   function sync(): void {
     watch(host);
     for (const el of deep(host)) if (el.shadowRoot) watch(el.shadowRoot);
@@ -442,15 +452,6 @@ export function exposeInteractions(
       host.querySelectorAll<HTMLElement>('qti-inline-choice-interaction'),
     ))
       syncInline(el);
-    for (const img of Array.from(
-      host.querySelectorAll<HTMLImageElement>('qti-position-object-interaction > img'),
-    )) {
-      set(img, 'tabindex', '0');
-      set(img, 'role', 'application');
-      set(img, 'aria-label', fill(words.move, { name: img.alt || fill(words.answer, { n: 1 }) }));
-    }
-    for (const stage of Array.from(host.querySelectorAll<HTMLElement>('qti-position-object-stage')))
-      makeRoom(stage);
     for (const media of Array.from(host.querySelectorAll('audio, video'))) {
       set(media, 'controls', '');
       // The controls take the focus: the question is their name.
@@ -540,10 +541,6 @@ export function exposeInteractions(
   const onArea = (area: HTMLElement, e: KeyboardEvent): boolean => {
     const interaction = area.closest<Player>('qti-graphic-associate-interaction');
     if (!interaction) return false;
-    if (e.key === 'Enter' || e.key === ' ') {
-      area.click();
-      return true;
-    }
     if (e.key === 'Delete' || e.key === 'Backspace') {
       const id = area.getAttribute('identifier') ?? '';
       const lines = pointsOf(interaction);
@@ -564,47 +561,17 @@ export function exposeInteractions(
     if (slider) done = slide(slider as Player, e.key);
     else if (from.classList.contains('qe-player-point')) done = movePoint(from, e);
     else if (from.localName === 'qti-associable-hotspot') done = onArea(from, e);
-    else if (from.matches('qti-position-object-interaction > img')) {
-      const arrow = ARROWS[e.key];
-      if (arrow) {
-        const by = e.shiftKey ? 1 : 10;
-        from.style.left = `${String(from.offsetLeft + arrow[0] * by)}px`;
-        from.style.top = `${String(from.offsetTop + arrow[1] * by)}px`;
-        done = true;
-      }
-    }
     if (done) e.preventDefault();
   };
-  const onClick = (e: Event): void => {
-    const area = (e.target as Element).closest('qti-associable-hotspot');
-    const interaction = area?.closest('qti-graphic-associate-interaction');
-    if (area && interaction) {
-      // The player draws the line under way to the mouse, and throws when it never moved: by
-      // keyboard or screen reader it is said to stand on the area.
-      const box = area.getBoundingClientRect();
-      interaction.dispatchEvent(
-        new MouseEvent('mousemove', {
-          clientX: box.x + box.width / 2,
-          clientY: box.y + box.height / 2,
-        }),
-      );
-      if (joining.has(interaction)) joining.delete(interaction);
-      else joining.set(interaction, area);
-    }
-    later();
-  };
-
   host.addEventListener('keydown', onKeyDown);
-  host.addEventListener('click', onClick, true);
   // In the capture phase: the player's item stops its answer events on the way up.
   // `load`: the size of an object is known once its picture is in.
-  const events = ['keyup', 'focusin', 'load', 'qti-interaction-response'] as const;
+  const events = ['click', 'keyup', 'focusin', 'load', 'qti-interaction-response'] as const;
   for (const name of events) host.addEventListener(name, later, true);
   sync();
   later();
   return () => {
     host.removeEventListener('keydown', onKeyDown);
-    host.removeEventListener('click', onClick, true);
     for (const name of events) host.removeEventListener(name, later, true);
     observer.disconnect();
     clearTimeout(settle);

@@ -7,6 +7,48 @@ Dit is het ene document voor de overstap. Het vervangt `docs/team/citolab-overst
 hieronder, zijn bewijs per omweg zit in de tabellen. Zijn patch (de code) landt pas met 10.0.0; haal
 het oude document dan uit die patch.
 
+## Uitslag per omweg op 10.0.0-next.106 (voorbereide overstap, 26-12)
+
+Besluit van de gebruiker: niet op 10.0.0 wachten, maar overstappen op de nieuwste `next` zodra de rest
+af is. De patch `model-validatie-citolab-next106-switch-on-4e8bdf54.patch` doet dat en is nog niet
+geland. Hij gaat vóór de checklist hieronder en de kolom "next.106" in de tabellen.
+
+| # | Omweg | Uitslag |
+|---|---|---|
+| 1, 2 | context-variabele en `QTI_CONTEXT` | blijft |
+| 3 | niet-gedeclareerde variabele | blijft (voor de melding aan de auteur) |
+| 4 | `object` als afbeelding | blijft (watch 23 open) |
+| 5 | modules uit het pakket | blijft (ons beleid) |
+| 6 | `sandbox` op de PCI-frame | blijft: de eigen optie `pci-sandbox` vraagt een `qti-item` om het item; het wrappen werkt nog (`pci-sandbox`) |
+| 7 | CSP in de PCI-frame | blijft |
+| 8 | `qti-catalog-info` weghalen | **weg**; e2e `citolab-preview` "a glossary card is not shown …" |
+| 9, 10 | stimulus niet ophalen, zelf plaatsen | blijft |
+| 11 | template-waarden | blijft (next.106 vult ook `mi` niet) |
+| 12, 13, 14 | namen, slider, rollen | blijft |
+| 15 | `end-attempt` opvangen | blijft |
+| 16 | poging beëindigen | **aangepast**: alleen de weg van 10 |
+| 17, 18, 19, 20 | template processing, renderfouten, `view` | blijft |
+| 21 | itemkopie in de toets | **aangepast**: `qc-item-transform` |
+| 22 | events van de toets | **aangepast**: alleen `qc-test-*` |
+| 23 | uitkomsten van de toets | **aangepast**: alleen `getOutcome()` |
+| 24, 25 | onbekend element, Next over een part | blijft |
+| 26 | voorwaarden in een niet-lineair part | **weg**, met de kaart `preview.differFreeRules` |
+| 27, 29, 30 | eigen plan, outcome processing, `view` op de toets | blijft |
+| 28 | eigen klok | blijft (watch 8 open; `qc-test-time-up` gebruiken we niet) |
+| 31, 32 | sneltoetsen, stijl van de knop | blijft |
+| — | toetsen voor position object (`access.ts`), ruimte onder de stage | **weg**: de speler doet het zelf, maar met vaste Engelse namen ("Place …", "… at x, y") |
+| — | namen en meldingen bij slepen en graphic order (`access.ts`) | **aangepast** aan `data-draggable`, `drag-over`, part `chip`, `data-order` |
+
+**Nieuwe omweg (C9):** `areas.ts` `placeAreas` zet de gebieden van graphic associate op hun vorm (de
+speler centreert een rechthoek of polygoon op het eerste punt, ook in 9.6.2; in next.106 viel zo een
+gebied over de keuzes van de vraag erboven, doordat die hoger zijn geworden). Signaal: watch `C9`;
+e2e `walkthrough-graphic` sleept in het midden van de keuze. Wordt `C9` `fixed`, dan kan `areas.ts` weg.
+
+Niet door ons opgelost: vaste Engelse namen in de speler bij position object en bij de lijnen van
+graphic associate (concepten C10 en C11).
+
+Ook uit de citolab-issues: 17–21 zijn opgelost (verschiltest en `repro` bijgewerkt).
+
 ## Checklist op de dag van 10.0.0 (model-dev)
 1. `node packages/preview-citolab/watch/watch.mjs --check-release` meldt een nieuwe `latest` 10.0.0.
 2. Zet in `packages/preview-citolab/package.json` de versie van next.106 op `10.0.0`, haal `minimumReleaseAgeExclude` uit `pnpm-workspace.yaml` (of zet 10.0.0 erin als hij nog te jong is), `pnpm install` en werk `pnpm-lock.yaml` bij.
@@ -115,6 +157,9 @@ komt uit twee plaatsen, die allebei de kale player zonder adapter draaien:
 
 Nagegaan door gaps en watch ook op next.106 te draaien: de regels met "slaat aan" worden daar rood
 of `fixed`.
+
+De tabel hieronder is van vóór de overstap (9.6.2). Na de overstap zijn de gaps-tests van rij 6, 21, 22,
+23 en 26 verwijderd; die van rij 7 en 31 blijven.
 
 | # | Omweg | Test die rood wordt | Status |
 |---|---|---|---|

@@ -1,11 +1,12 @@
 [
   {
-    "id": "not-of-boolean-false",
+    "id": "map-response-of-no-answer",
     "item": "towns\\.xml$",
-    "outcome": "FEEDBACK",
-    "ours": "incorrectnonewrong",
-    "verdict": "player-differs",
-    "specRef": "info\u00a72.11.3.35 (qti-not), info\u00a75.117 (qti-response-if)",
-    "note": "qti-not of the boolean false gives false in the player: the value is the text 'false', which is truthy, so qti-not(qti-variable A) with A false does not fire (a minimal item, also with qti-base-value false; citolab-issues.md issue 21). The last qti-response-else-if of the QTI 2.1 item towns.xml (and(not ALLCORRECT, not SOMEWRONG)) therefore never runs. Ours is right."
+    "outcome": "SCORE",
+    "ours": "^NULL$",
+    "theirs": "^0$",
+    "verdict": "spec-silent",
+    "specRef": "info\u00a72.11.1.5 (qti-map-response), info\u00a77.22",
+    "note": "qti-map-response of a response without a value: the specification maps the values that are there and does not say what no value gives. Our engine gives NULL (policy mapNullResponse, cases qti-map-response/null-response), so the SCORE that is set from it stays NULL; the player gives 0. Neither is specified. Since next.106 the player no longer throws on a NULL operand, which is why this shows now (the earlier throw hid it)."
   }
 ]

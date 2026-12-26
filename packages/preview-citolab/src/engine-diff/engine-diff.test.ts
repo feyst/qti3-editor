@@ -81,7 +81,7 @@ interface Known {
   readonly outcome?: string;
   readonly ours?: string;
   readonly theirs?: string;
-  readonly verdict: 'ours-right' | 'player-differs' | 'invalid-item';
+  readonly verdict: 'ours-right' | 'player-differs' | 'invalid-item' | 'spec-silent';
   readonly specRef: string;
   readonly note: string;
 }

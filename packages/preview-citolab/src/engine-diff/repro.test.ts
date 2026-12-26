@@ -1,17 +1,20 @@
 // @vitest-environment jsdom
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { mountPreviewItem } from '../index';
 import { loadPreviewRenderer } from '../renderer';
 
 /**
  * Minimal items that show what the Citolab player does with a NULL operand and with the boolean
  * `false` (docs/ontwerpen/11-preview-validatie/citolab-issues.md, issues 17, 18, 20, 21), and which
- * `view` blocks its `qti-item` marks as shown (issue 22). The test pins
- * what the player does now: when it fails after an update of the player, the fault is fixed and
- * the verdicts in `known-differences*.json` and the issues can go. The right answers are in the
- * issues (and are what our engine gives); this is not a test of the specification.
+ * `view` blocks its `qti-item` marks as shown (issue 22). From 10.0.0-next.106 the cases for 17,
+ * 18, 20 and 21 require the right behaviour (what our engine gives; the right answers are in the
+ * issues), because those faults are fixed: no throw on a NULL operand, `qti-not` of NULL is NULL,
+ * `qti-not` of false is true. Issue 22 is still open and its case still pins the fault: when that
+ * one fails after an update of the player, the fault is fixed and `narrowViews` can go.
+ * `REPRO_UPDATE=1` writes what the player does now into the files. This is not a test of the
+ * specification.
  */
 
 const original: unknown = Reflect.get(HTMLElement.prototype, 'attachInternals');
@@ -102,12 +105,28 @@ for (const file of readdirSync(dir)
   .sort()) {
   const cases = JSON.parse(readFileSync(join(dir, file), 'utf8')) as Array<Case | ViewCase>;
   describe(`player behaviour, ${file}`, () => {
+    // REPRO_UPDATE=1 writes what the player does now into the file instead of comparing; read the
+    // diff before keeping it, every case says in its name what the right behaviour is.
+    const update = process.env['REPRO_UPDATE'] === '1';
+    afterAll(() => {
+      if (update) writeFileSync(join(dir, file), `${JSON.stringify(cases, null, 2)}\n`);
+    });
     it.each(cases.map((c) => [c.name, c] as const))('%s', async (_name, c) => {
       if (c.kind === 'view') {
-        expect(await runView(c)).toEqual(c.observed.shown);
+        const shown = await runView(c);
+        if (update) (c as { observed: unknown }).observed = { shown };
+        else expect(shown).toEqual(c.observed.shown);
         return;
       }
       const got = await run(c);
+      if (update) {
+        (c as { observed: unknown }).observed = {
+          threw: got.threw,
+          ...(c.observed.SCORE !== undefined ? { SCORE: got.SCORE } : {}),
+          ...(c.observed.F !== undefined ? { F: got.F } : {}),
+        };
+        return;
+      }
       expect(got.threw).toBe(c.observed.threw);
       if (c.observed.SCORE !== undefined) expect(got.SCORE).toBe(c.observed.SCORE);
       if (c.observed.F !== undefined) expect(got.F).toEqual(c.observed.F);

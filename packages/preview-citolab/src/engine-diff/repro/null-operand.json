@@ -26,7 +26,7 @@
     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-base-value base-type=\"string\">a</qti-base-value><qti-variable identifier=\"RESPONSE\"/></qti-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
     "responses": {},
     "observed": {
-      "threw": "Cannot read properties of null (reading 'toString')",
+      "threw": null,
       "SCORE": "0",
       "F": null
     }
@@ -72,7 +72,7 @@
       "RESPONSE": "a"
     },
     "observed": {
-      "threw": "Cannot read properties of undefined (reading 'toString')",
+      "threw": null,
       "SCORE": "0",
       "F": null
     }
@@ -92,7 +92,7 @@
     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-string-match case-sensitive=\"false\"><qti-variable identifier=\"RESPONSE\"/><qti-base-value base-type=\"string\">a</qti-base-value></qti-string-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
     "responses": {},
     "observed": {
-      "threw": "Cannot read properties of null (reading 'toLowerCase')",
+      "threw": null,
       "SCORE": "0",
       "F": null
     }
@@ -102,7 +102,7 @@
     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-string-match case-sensitive=\"false\"><qti-base-value base-type=\"string\">a</qti-base-value><qti-variable identifier=\"RESPONSE\"/></qti-string-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
     "responses": {},
     "observed": {
-      "threw": "Cannot read properties of null (reading 'toLowerCase')",
+      "threw": null,
       "SCORE": "0",
       "F": null
     }
@@ -135,7 +135,7 @@
     "responses": {},
     "observed": {
       "threw": null,
-      "SCORE": "1",
+      "SCORE": "0",
       "F": null
     }
   }

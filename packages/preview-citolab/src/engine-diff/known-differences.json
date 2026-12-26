@@ -14,45 +14,6 @@
     "note": "The item declares SCORE as integer and the template match_correct sets a float. The base-type of the value must be that of the variable, so the assignment is refused (rp.assignment-type-mismatch, shown to the author as a problem) and SCORE stays 0. The player converts quietly and gives 1. The example is an invalid item in this respect."
   },
   {
-    "id": "null-inside-multiple",
-    "theirs": "\\[object Object\\]",
-    "verdict": "player-differs",
-    "specRef": "info\u00a72.11.3.8 (qti-multiple)",
-    "note": "All sub-expressions with NULL values are ignored. The player puts an object where a NULL variable (a multiple-cardinality outcome that is still empty) was, so the container gets an extra element shown as [object Object]. Ours is right; feedback shown on such an outcome can differ."
-  },
-  {
-    "id": "container-in-container",
-    "item": "multi-input\\.xml$",
-    "outcome": "FEEDBACK",
-    "verdict": "player-differs",
-    "specRef": "info\u00a72.11.3.8 (qti-multiple)",
-    "note": "Sub-expressions with multiple cardinality have their individual values added to the result: containers cannot contain other containers. The player keeps a container as one element. Ours is right."
-  },
-  {
-    "id": "boolean-false-counts-as-true",
-    "item": "Example03-feedbackBlock-solution\\.xml$",
-    "verdict": "player-differs",
-    "specRef": "info\u00a75.117 (qti-response-if: an expression of base-type boolean and single cardinality)",
-    "note": "A qti-response-if whose expression is the boolean variable seenSolution (false) is taken as true by the player, probably because its value is the non-empty text 'false'. Ours is right. The same item then sets SCORE to 0 (the condition on seenSolution runs for every answer), so SCORE and FEEDBACK differ for a right answer."
-  },
-  {
-    "id": "player-throws-on-null-operand",
-    "outcome": "\\*",
-    "theirs": "^player threw: Cannot read properties of (null|undefined)",
-    "verdict": "player-differs",
-    "specRef": "info\u00a72.11.3.28 (qti-match), info\u00a72.11.3.45 (qti-string-match), info\u00a72.11.1.4 (qti-correct), info\u00a75.117 (qti-response-if)",
-    "note": "Cause found with minimal items (citolab-issues.md issues 17, 18, 20): qti-match only checks its first operand for null, so a NULL second operand (an unanswered qti-variable behind a qti-base-value) throws; qti-string-match throws on a NULL operand in either place; qti-match with qti-correct throws when no correct response is declared (the value is undefined). A NULL operand gives NULL, which skips the qti-response-if. The player throws and leaves all outcomes empty. Ours is right."
-  },
-  {
-    "id": "not-of-null-is-true",
-    "item": "Choicemultiple_871212949\\.xml$",
-    "outcome": "FEEDBACKMODAL",
-    "ours": "^NULL$",
-    "verdict": "player-differs",
-    "specRef": "info\u00a72.11.3.35 (qti-not), info\u00a72.11.3.29 (qti-member), info\u00a72.11.3.10 (qti-and), info\u00a75.117 (qti-response-if)",
-    "note": "With no answer the response is NULL, so qti-member is NULL, and so are qti-not and qti-and around it: 'If the sub-expression is NULL then the qti-not operator also results in NULL'. A NULL condition skips the qti-response-if, so FEEDBACKMODAL stays NULL. The player gets qti-member right (NULL) but takes qti-not of NULL as true, so it adds three feedback identifiers. Ours is right."
-  },
-  {
     "id": "map-response-without-mapping",
     "item": "slider-1\\.xml$",
     "verdict": "invalid-item",

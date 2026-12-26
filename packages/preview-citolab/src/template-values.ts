@@ -1,8 +1,9 @@
 /**
  * Template values in the content the player rendered (info§2.3.3, info§7.29.2; ADR 0054 §1).
  *
- * Citolab qti-components 9.6.2 expands `math-variable` itself, but only for `mi` (to `mn`); it
- * leaves `ci` (content MathML) as it is and does nothing with `param-variable`. The player draws
+ * Citolab qti-components 10.0.0-next.106 has code for `math-variable` (`mi` to `mn`) but the list of
+ * variables it keeps carries no `mathVariable` flag, so in `native.test.ts` it expands nothing: not
+ * `mi`, not `ci` (content MathML), and it does nothing with `param-variable` either. The player draws
  * the template values itself while it loads, so the values are only known afterwards: this runs
  * after the render and finishes what the player did not do, with the rules of the engine
  * (`rp.substituteTemplateValues` in qti-model is the same rule over the XML tree, for Draws):

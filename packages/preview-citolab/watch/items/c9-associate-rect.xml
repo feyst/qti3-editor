@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="c9-associate-rect" title="c9-associate-rect" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="pair"/>
+  <qti-item-body>
+    <qti-graphic-associate-interaction response-identifier="RESPONSE" max-associations="1">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2NjYyIvPjwvc3ZnPg==" width="200" height="200" alt="A map"/>
+      <qti-associable-hotspot identifier="A" shape="rect" coords="30,40,90,100" match-max="1"/>
+      <qti-associable-hotspot identifier="B" shape="rect" coords="110,120,170,180" match-max="1"/>
+    </qti-graphic-associate-interaction>
+  </qti-item-body>
+</qti-assessment-item>

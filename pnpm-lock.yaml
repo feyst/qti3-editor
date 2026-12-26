@@ -418,8 +418,8 @@ importers:
   packages/preview-citolab:
     dependencies:
       '@citolab/qti-components':
-        specifier: 9.6.2
-        version: 9.6.2
+        specifier: 10.0.0-next.106
+        version: 10.0.0-next.106
     devDependencies:
       '@qti3-editor/qti-import':
         specifier: workspace:*
@@ -618,8 +618,8 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@citolab/qti-components@9.6.2':
-    resolution: {integrity: sha512-p+1GMUs8ItVrvA5mkCCkH7KEQQFTIRqHSimcnGC214jTkKDSLfLjL6pICop+e8i3z69CIq9T27pQ6GN5c3iM5A==}
+  '@citolab/qti-components@10.0.0-next.106':
+    resolution: {integrity: sha512-WmSSEnwXaeNTbcBlZLrRCjm31JisXBSm0XvIfsw0JjGwRgXOeu9eGQC+fE8vwTscdpjlmT6pLQ0qNg5ltaa3xQ==}
 
   '@codemirror/autocomplete@6.20.4':
     resolution: {integrity: sha512-yF8RhOf2SXlg00+qtupzLhrglcas61boqaONiNcbPIebHCpJocpqTBA6dyrtUrQO47hqyTdeob/3XnYilT7TaQ==}
@@ -2435,7 +2435,7 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@citolab/qti-components@9.6.2':
+  '@citolab/qti-components@10.0.0-next.106':
     dependencies:
       '@heximal/templates': 0.1.5
       '@lit/context': 1.1.6

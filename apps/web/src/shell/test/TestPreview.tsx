@@ -376,18 +376,6 @@ export function fixedDiffers(test: XmlElement, files: ReturnType<typeof testFile
     elements(el, 'qti-time-limits').some((l) => l.attributes['max-time'] !== undefined),
   );
   if (timed) out.push(tt('preview.differTimeLimits'));
-  // Rules inside a nonlinear part: the standard ignores them (info§2.8.3), the player does not;
-  // its copy goes without them (citolab-issues.md, 24; walkthrough branch rules, H3).
-  const freeRules = elements(test, 'qti-test-part')
-    .filter((p) => p.attributes['navigation-mode'] === 'nonlinear')
-    .some((p) =>
-      allElements(p).some(
-        (el) =>
-          (el.name === 'qti-pre-condition' || el.name === 'qti-branch-rule') &&
-          !p.children.includes(el),
-      ),
-    );
-  if (freeRules) out.push(tt('preview.differFreeRules'));
   return out;
 }
 
@@ -897,7 +885,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       ...(timedOut.length ? [{ kind: 'timedOut' as const, items: timedOut }] : []),
     );
     expected.current = idOf(nav?.position);
-    // The player keeps no time limits; the editor's clock counts (preview.differTimeLimits). When the
+    // The player does not go on when time is up; the editor's clock counts (preview.differTimeLimits). When the
     // time took the student out of a section, part or the test, the player goes where the editor went.
     if ((locked || timedOut.length) && nav) {
       const to = idOf(nav.position);
@@ -1092,6 +1080,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
         <div
           ref={host}
           className="qe-player-host"
+          data-qti-theme=""
           data-player-state={phase}
           inert={phase !== 'ready' || handedIn}
           hidden={phase === 'ended'}

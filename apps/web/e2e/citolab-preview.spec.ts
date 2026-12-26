@@ -485,3 +485,30 @@ test('[info§2.3 | info§5.120.2 | info§7.1.5 | impl§5.1.1] the preview opens 
     .soft(page.locator('[data-player-adjusted]'))
     .toContainText('The question itself is not changed.');
 });
+
+/** A glossary entry: support content of the question, never text of it (impl§3.7.10). */
+const GLOSSARY = FEEDBACK.replace(
+  '<qti-item-body>',
+  '<qti-item-body>\n    <p>The <span data-catalog-idref="speed">average speed</span> is not the top speed.</p>',
+).replace(
+  '</qti-item-body>',
+  `</qti-item-body>
+  <qti-catalog-info>
+    <qti-catalog id="speed">
+      <qti-card support="glossary-on-screen">
+        <qti-html-content><p>How far you go in one hour.</p></qti-html-content>
+      </qti-card>
+    </qti-catalog>
+  </qti-catalog-info>`,
+);
+
+test(
+  '[info§5.29 | impl§3.7.10] a glossary card is not shown as text of the question',
+  { tag: '@webkit' },
+  async ({ page }) => {
+    await inPlayer(page, GLOSSARY);
+    const player = page.locator('.qe-player-host');
+    await expect(player.getByText('is not the top speed')).toBeVisible();
+    await expect(player.getByText('How far you go in one hour.')).toBeHidden();
+  },
+);
