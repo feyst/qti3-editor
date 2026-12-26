@@ -21,7 +21,7 @@ fail() {
 # Waits up to 30 s until the saved package has the text.
 saved() {
   for _ in $(seq 30); do
-    if unzip -p "$folder/leaf.zip" qe-item.xml 2> /dev/null | grep -q "$1"; then return; fi
+    if unzip -p "$folder/leaf.zip" question.xml 2> /dev/null | grep -q "$1"; then return; fi
     sleep 1
   done
   fail "leaf.zip does not have \"$1\""
