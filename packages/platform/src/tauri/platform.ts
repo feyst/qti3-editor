@@ -103,6 +103,27 @@ export function createTauriPlatformWith(
 
   /** An exit is asking around: a second Exit meanwhile does nothing. */
   let exiting = false;
+  /** Asks every window about unsaved work and then runs `end`, which ends the app; false after a Cancel. */
+  const endApp = async (end: () => Promise<void>): Promise<boolean> => {
+    if (exiting) return false;
+    exiting = true;
+    try {
+      // Every other window in turn, this one last; the first Cancel stops the exit. A window that
+      // answered closes at once and this one ends the app right after its answer, so there is no
+      // window left in which the author types on after saying "Don't save".
+      for (const label of await deps.window.otherWindowLabels())
+        if (!(await deps.window.askWindowToClose(label))) return false;
+      if (guard?.hasUnsavedWork()) {
+        await deps.window.focus();
+        if (!(await guard.confirmClose())) return false;
+        await guard.discardUnsaved?.();
+      }
+      await end();
+      return true;
+    } finally {
+      exiting = false;
+    }
+  };
 
   const lifecycle: PlatformLifecycle = {
     setTitle: (title, opts) => deps.window.setTitle(`${opts?.modified ? '• ' : ''}${title}`),
@@ -121,23 +142,7 @@ export function createTauriPlatformWith(
       await deps.window.destroy();
     },
     async requestExit() {
-      if (exiting) return;
-      exiting = true;
-      try {
-        // Every other window in turn, this one last; the first Cancel stops the exit. A window that
-        // answered closes at once and this one ends the app right after its answer, so there is no
-        // window left in which the author types on after saying "Don't save".
-        for (const label of await deps.window.otherWindowLabels())
-          if (!(await deps.window.askWindowToClose(label))) return;
-        if (guard?.hasUnsavedWork()) {
-          await deps.window.focus();
-          if (!(await guard.confirmClose())) return;
-          await guard.discardUnsaved?.();
-        }
-        await deps.exitApp();
-      } finally {
-        exiting = false;
-      }
+      await endApp(() => deps.exitApp());
     },
     openNewWindow: () => deps.window.openWindow(`window-${newId()}`, win.location.href),
     openExternal: (url) => deps.openExternal(url),
@@ -183,7 +188,10 @@ export function createTauriPlatformWith(
     deps.updateInstall
       ? {
           check: () => deps.updateCheck?.() ?? Promise.resolve(null),
-          install: () => deps.updateInstall?.() ?? Promise.resolve(),
+          install: async () => {
+            await deps.updateDownload?.();
+            return endApp(() => deps.updateInstall?.() ?? Promise.resolve());
+          },
         }
       : undefined;
 

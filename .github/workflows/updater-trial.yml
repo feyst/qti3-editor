@@ -1,0 +1,91 @@
+name: Updater trial
+
+# Does an installed app really update itself? (ADR 0075) Builds two versions with a throwaway key,
+# installs the old one, lets it find the new one and chooses "Install and restart" in the app. On Windows
+# x64 and ARM; it publishes nothing and uses no secrets.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/updater-trial.yml
+      - apps/desktop/updater/**
+      - apps/desktop/src-tauri/src/updater.rs
+      - apps/desktop/src-tauri/tauri.updater.conf.json
+      - apps/desktop/src-tauri/Cargo.lock
+      - apps/web/src/shell/Update*
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  windows:
+    name: Windows (${{ matrix.platform }})
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-latest, windows-11-arm]
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - name: Build an old and a new version
+        run: |
+          set -euo pipefail
+          pnpm tauri signer generate --ci -w "$RUNNER_TEMP/trial.key" -p trial > /dev/null
+          export TAURI_SIGNING_PRIVATE_KEY="$(cat "$RUNNER_TEMP/trial.key")" TAURI_SIGNING_PRIVATE_KEY_PASSWORD=trial
+          for version in 0.0.1 0.0.2; do
+            node -e '
+              const [version, key, out] = process.argv.slice(1);
+              const { app } = require("./src-tauri/tauri.conf.json");
+              // trial.mjs works the app over this port. The environment variable of WebView2 for it does
+              // nothing here. The first argument is the default of Tauri, which this setting replaces.
+              const additionalBrowserArgs =
+                "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port=9222";
+              require("fs").writeFileSync(out, JSON.stringify({
+                version,
+                app: { windows: app.windows.map((window) => ({ ...window, additionalBrowserArgs })) },
+                plugins: { updater: {
+                  pubkey: require("fs").readFileSync(key, "utf8").trim(),
+                  endpoints: ["http://127.0.0.1:8123/latest.json"],
+                  dangerousInsecureTransportProtocol: true,
+                } },
+              }));' "$version" "$RUNNER_TEMP/trial.key.pub" "$RUNNER_TEMP/trial.json"
+            pnpm tauri build --bundles nsis --features updater \
+              --config src-tauri/tauri.updater.conf.json --config "$RUNNER_TEMP/trial.json"
+            mkdir -p "$RUNNER_TEMP/$version"
+            cp src-tauri/target/release/bundle/nsis/*_"$version"_*-setup.exe* "$RUNNER_TEMP/$version/"
+          done
+          node updater/latest-json.mjs --partial --assets "$RUNNER_TEMP/0.0.2" --version 0.0.2 \
+            --url http://127.0.0.1:8123 --out "$RUNNER_TEMP/0.0.2/latest.json"
+          cat "$RUNNER_TEMP/0.0.2/latest.json"
+      - name: Install the old version and let it update itself
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-ChildItem "$env:RUNNER_TEMP\0.0.1\*-setup.exe"
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $program = "$env:LOCALAPPDATA\QTI 3 Editor\qti3-editor-desktop.exe"
+          $version = { (Get-Item $program).VersionInfo.ProductVersion }
+          "Installed: $(& $version)"
+          if ((& $version) -ne '0.0.1') { throw 'The old version is not installed' }
+          node updater/trial.mjs $program 0.0.2 "$env:RUNNER_TEMP\0.0.2"
+          if ($LASTEXITCODE) { throw 'The app did not update itself' }
+          foreach ($i in 1..90) {
+            Start-Sleep 1
+            $process = Get-Process qti3-editor-desktop -ErrorAction SilentlyContinue
+            if ($process -and (& $version) -eq '0.0.2') { break }
+          }
+          "Installed: $(& $version); running: $([bool]$process)"
+          if ((& $version) -ne '0.0.2' -or -not $process) { throw 'The new version does not run' }

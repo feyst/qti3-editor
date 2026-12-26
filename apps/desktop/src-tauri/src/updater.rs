@@ -26,6 +26,11 @@ pub fn plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R, tauri_plugin
 pub fn flag<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("qti3-updater-flag")
         .js_init_script(FLAG_SCRIPT)
+        .setup(|app, _| {
+            use tauri::Manager;
+            app.manage(Downloaded::default());
+            Ok(())
+        })
         .build()
 }
 
@@ -46,10 +51,20 @@ pub async fn update_check(app: tauri::AppHandle) -> Result<Option<UpdateInfo>, S
     }))
 }
 
-/// Downloads the update, checks its signature against the public key, installs it and restarts.
+/// The update that `update_download` fetched, until `update_install` takes it.
+#[cfg(feature = "updater")]
+#[derive(Default)]
+pub struct Downloaded(std::sync::Mutex<Option<(tauri_plugin_updater::Update, Vec<u8>)>>);
+
+/// Downloads the update and checks its signature against the public key. Apart from the install, which
+/// ends the app: the windows ask about unsaved work in between, when nothing can go wrong any more
+/// with the connection.
 #[cfg(feature = "updater")]
 #[tauri::command]
-pub async fn update_install(app: tauri::AppHandle) -> Result<(), String> {
+pub async fn update_download(
+    app: tauri::AppHandle,
+    downloaded: tauri::State<'_, Downloaded>,
+) -> Result<(), String> {
     use tauri_plugin_updater::UpdaterExt;
     let update = app
         .updater()
@@ -58,10 +73,28 @@ pub async fn update_install(app: tauri::AppHandle) -> Result<(), String> {
         .await
         .map_err(|e| e.to_string())?
         .ok_or_else(|| "no update".to_string())?;
-    update
-        .download_and_install(|_, _| {}, || {})
+    let bytes = update
+        .download(|_, _| {}, || {})
         .await
         .map_err(|e| e.to_string())?;
+    *downloaded.0.lock().map_err(|e| e.to_string())? = Some((update, bytes));
+    Ok(())
+}
+
+/// Installs the downloaded update and restarts. On Windows the installer ends the app and starts it.
+#[cfg(feature = "updater")]
+#[tauri::command]
+pub async fn update_install(
+    app: tauri::AppHandle,
+    downloaded: tauri::State<'_, Downloaded>,
+) -> Result<(), String> {
+    let (update, bytes) = downloaded
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .take()
+        .ok_or_else(|| "nothing downloaded".to_string())?;
+    update.install(bytes).map_err(|e| e.to_string())?;
     app.restart()
 }
 
@@ -69,6 +102,12 @@ pub async fn update_install(app: tauri::AppHandle) -> Result<(), String> {
 #[tauri::command]
 pub fn update_check() -> Option<UpdateInfo> {
     None
+}
+
+#[cfg(not(feature = "updater"))]
+#[tauri::command]
+pub fn update_download() -> Result<(), String> {
+    Err("this build has no updater".to_string())
 }
 
 #[cfg(not(feature = "updater"))]
@@ -95,6 +134,7 @@ mod tests {
     #[test]
     fn without_the_feature_there_is_no_update() {
         assert_eq!(super::update_check(), None);
+        assert!(super::update_download().is_err());
         assert!(super::update_install().is_err());
     }
 

@@ -2,7 +2,13 @@ import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
 import { XmlAttributes } from './SharedAttributes';
-import { ITEM_GENERAL, bodyAttrs, bodyElement, itemElement, withItemData } from './itemAttributes';
+import {
+  ITEM_GENERAL,
+  bodyAttrs,
+  bodyElement,
+  itemElement,
+  withItemData,
+} from './itemAttributeEdits';
 
 /**
  * Item › Attributes (ADR 0056): the attributes of the item (`qti-assessment-item/@data-*`; title,

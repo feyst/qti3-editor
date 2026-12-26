@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { act } from 'react';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { ShellContextProvider } from './context';
 import { ObjectMenu } from './ObjectMenu';
 import { activeDoc } from './store';
@@ -13,10 +13,13 @@ beforeAll(() => {
   Range.prototype.getBoundingClientRect = () => rect;
   Element.prototype.scrollIntoView = () => undefined;
 });
-afterEach(cleanup);
-// ProseMirror looks at the selection 20 ms after the focus; without this the document can be gone by then,
-// and the run fails on "document is not defined".
-afterAll(() => new Promise((r) => setTimeout(r, 40)));
+const mounted: { destroy: () => void }[] = [];
+afterEach(() => {
+  cleanup();
+  // ProseMirror syncs the selection 20 ms after a focus: a view that is left would do so after the
+  // last test, when there is no document any more.
+  for (const editor of mounted.splice(0)) editor.destroy();
+});
 
 function setup() {
   const { runtime, wrapper } = createTestRuntime();
@@ -25,6 +28,7 @@ function setup() {
   document.body.append(host);
   const editor = runtime.controller.page.mount(id, host);
   if (!editor) throw new Error('no editor');
+  mounted.push(editor);
   const doc = activeDoc(runtime.store.getState());
   if (!doc) throw new Error('no doc');
   render(

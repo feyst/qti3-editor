@@ -13,6 +13,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,6 +57,25 @@ export function unzipText(zip, entry) {
   return r.stdout;
 }
 
+const isFree = (port) =>
+  new Promise((done) => {
+    const server = createServer();
+    server.once('error', () => done(false));
+    server.listen(port, '127.0.0.1', () => server.close(() => done(true)));
+  });
+
+/**
+ * The first of two neighbouring ports that are both free. Below 32768: from there on Linux hands out
+ * ports to any outgoing connection, also between this check and the start of the driver.
+ */
+async function freePorts() {
+  for (let i = 0; i < 50; i += 1) {
+    const port = 20_000 + Math.floor(Math.random() * 12_000);
+    if ((await isFree(port)) && (await isFree(port + 1))) return port;
+  }
+  throw new Error('No two neighbouring free ports between 20000 and 32000');
+}
+
 /** Waits until the display is empty: what is left of an earlier scenario is reported, not inherited. */
 export async function cleanDisplay(h) {
   const left = () => [...h.displayWindows()].map(([id, name]) => `${id} "${name}"`);
@@ -87,6 +107,10 @@ export class Harness {
       GDK_BACKEND: 'x11',
       WAYLAND_DISPLAY: '',
       WEBKIT_DISABLE_COMPOSITING_MODE: '1',
+      // No session bus: on a CI runner the app waited 30 s at every start for desktop services (portal,
+      // accessibility) that never come up there.
+      DBUS_SESSION_BUS_ADDRESS: 'disabled:',
+      NO_AT_BRIDGE: '1',
     };
     this.driver = null;
   }
@@ -102,7 +126,7 @@ export class Harness {
   async start() {
     // Own process group and ports: stop() ends the driver, the native driver and the app together, and a
     // leftover of an earlier run cannot take the port.
-    this.port = 20_000 + Math.floor(Math.random() * 20_000);
+    this.port = await freePorts();
     this.driver = spawn(
       join(tools, 'bin/tauri-driver'),
       [
