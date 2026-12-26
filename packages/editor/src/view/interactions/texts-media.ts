@@ -106,13 +106,13 @@ export const MEDIA_TEXTS: Record<string, string> = {
   'editor.ix.dialog.media.title': 'Audio or video',
   'editor.ix.dialog.media.src': 'File in the package (path)',
   'editor.ix.dialog.media.srcHint':
-    'Type the path of the file in the package, for example media/rainforest.mp4.',
+    'Choose a file, or type the path of a file in the package, for example media/rainforest.mp4.',
   'editor.ix.dialog.media.kind': 'Shown as',
   'editor.ix.dialog.drawing.title': 'Drawing on a picture',
   'editor.ix.dialog.drawing.src': 'Picture file or address',
   'editor.ix.dialog.drawing.alt': 'Description for people who cannot see the picture',
   'editor.ix.dialog.drawing.needsDescription': 'Describe the picture to continue.',
-  'editor.ix.dialog.needsFile': 'Give the path of the file first.',
+  'editor.ix.dialog.needsFile': 'Choose a file or give its path first.',
   'editor.ix.dialog.insert': 'Insert',
   'editor.ix.insert.mediaInserted':
     'Audio or video question inserted. Type the question or instruction.',

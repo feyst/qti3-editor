@@ -1,5 +1,6 @@
 import { Fragment, useRef } from 'react';
 import { Button, Menu, MenuItem, MenuTrigger, Popover, Separator } from 'react-aria-components';
+import { runAfterMenuClosed } from '../focus/afterMenuClosed';
 
 export interface PointMenuItem {
   readonly id: string;
@@ -58,10 +59,8 @@ export function PointMenu({
             const item = items.find((i) => i.id === key);
             if (!item) return;
             chosen.current = true;
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                item.onAction();
-              });
+            runAfterMenuClosed(() => {
+              item.onAction();
             });
           }}
         >

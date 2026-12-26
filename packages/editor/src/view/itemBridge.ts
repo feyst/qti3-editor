@@ -16,7 +16,7 @@ import { type PageProblem, pageProblems } from '../page/problems';
 import { bodyOf, interactionIdentifiers } from './choice';
 import { editorProblems, scoringProblems } from './interactions/problems';
 import { kindOf } from './interactions/registry';
-import { defaultScoring } from './interactions/scoringModel';
+import { defaultScoring, type ScoringMode } from './interactions/scoringModel';
 import { elementsOf, sameList, textOf } from './interactions/model';
 import './interactions';
 import { pciProblems } from './interactions/pciProblems';
@@ -77,12 +77,13 @@ function withReadState(
     for (const rid of objects) {
       const obj = stage ? interactionWith(stage, rid) : undefined;
       const own = obj ? readScoringState(root, obj, questions) : null;
-      const auto = obj && !own ? readAutoState(root, obj) : null;
+      const auto = obj && !isExternalState(own) ? readAutoState(root, obj) : null;
       if (own || auto) state = withObjectScoring(state ?? {}, rid, { ...own, ...auto });
     }
     const read = xml && objects.length === 0 ? readScoringState(root, xml, questions) : null;
     if (read) state = { ...state, ...read };
-    const auto = xml && objects.length === 0 && !read ? readAutoState(root, xml) : null;
+    const auto =
+      xml && objects.length === 0 && !isExternalState(read) ? readAutoState(root, xml) : null;
     if (auto) state = { ...state, ...auto };
     // ---- 3c pci ----
     if (state && xml?.name === 'qti-portable-custom-interaction' && extra.pciCheck)
@@ -96,6 +97,10 @@ function withReadState(
   });
   return tr.doc;
 }
+
+/** A person or another system scores the question: its points are not those of a rule. */
+const isExternalState = (read: { scoring: ScoringMode } | null | undefined): boolean =>
+  read?.scoring === 'human' || read?.scoring === 'externalMachine';
 
 /** The object `rid` of a stage. */
 function interactionWith(stage: XmlElement, rid: string): XmlElement | undefined {
@@ -125,7 +130,7 @@ function scoringStateChanged(
   const chosen = state['scoring'];
   if (typeof chosen === 'string' && chosen !== (read?.scoring ?? defaultScoring(old.name)))
     return true;
-  const auto = read ? null : readAutoState(root, old);
+  const auto = isExternalState(read) ? null : readAutoState(root, old);
   if (JSON.stringify(state['margin'] ?? null) !== JSON.stringify(auto?.margin ?? null)) return true;
   const points = state['points'];
   return typeof points === 'number' && points !== (read?.points ?? auto?.points);

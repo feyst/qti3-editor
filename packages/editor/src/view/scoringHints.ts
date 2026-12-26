@@ -203,7 +203,7 @@ function unpressedTest(ids: readonly string[]): XmlElement {
  * cycle of an adaptive item only stops at `completed` (info§2.2.2.3). Without hint buttons every
  * submission completes.
  */
-function completionRule(ids: readonly string[]): XmlElement {
+export function completionRule(ids: readonly string[]): XmlElement {
   return q('qti-response-condition', {}, [
     q('qti-response-if', {}, [
       ids.length > 0

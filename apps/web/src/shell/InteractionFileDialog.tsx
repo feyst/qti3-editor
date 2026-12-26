@@ -1,10 +1,12 @@
 import type { DialogRequest } from '@qti3-editor/editor';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useShell } from './context';
 import { editorT } from './editorTexts';
 import type { Doc } from './store';
 import { afterDialogFrame } from './focus';
+import { readablePath } from './media';
+import { useMediaStep } from './useMediaStep';
 
 type Request = Extract<DialogRequest, { kind: 'interactionFile' }>;
 
@@ -17,6 +19,16 @@ export function InteractionFileDialog({ doc, request }: { doc: Doc; request: Req
   const drawing = request.which === 'drawing';
   const [src, setSrc] = useState('');
   const [alt, setAlt] = useState('');
+  // "Choose file…", as for the other pictures: the file goes into the package, its name is said.
+  const media = useMediaStep(doc);
+  const filePicker = useRef<HTMLInputElement>(null);
+  const [chosen, setChosen] = useState<{ name: string; path: string } | null>(null);
+  const choose = async (file: File | undefined) => {
+    if (!file) return;
+    const href = drawing ? await media.addMedia(file) : await media.addMedia(file, 'media');
+    setSrc(href);
+    setChosen({ name: file.name, path: readablePath(href) });
+  };
   const [attempted, setAttempted] = useState(false);
   const noFile = attempted && src.trim() === '';
   const noAlt = attempted && drawing && alt.trim() === '';
@@ -41,7 +53,7 @@ export function InteractionFileDialog({ doc, request }: { doc: Doc; request: Req
     // After the dialog is gone, so the focus lands on the first control of the new object (not on the opener).
     controller.page.closeDialog(doc.id);
     window.requestAnimationFrame(() => {
-      controller.page.run(doc.id, 'insert.interaction', insertion);
+      media.run('insert.interaction', insertion);
     });
   };
   const buttons: DialogButton[] = [
@@ -78,9 +90,34 @@ export function InteractionFileDialog({ doc, request }: { doc: Doc; request: Req
           value={src}
           onChange={(e) => {
             setSrc(e.target.value);
+            setChosen(null);
           }}
         />
       </label>
+      <div className="qe-graphic-file">
+        <button
+          type="button"
+          className="qe-btn"
+          data-control-id="interactionFile.chooseFile"
+          onClick={() => filePicker.current?.click()}
+        >
+          {editorT('editor.graphic.dialog.chooseFile')}
+        </button>
+        <input
+          ref={filePicker}
+          type="file"
+          accept={drawing ? 'image/*' : 'audio/*,video/*'}
+          hidden
+          tabIndex={-1}
+          aria-hidden="true"
+          data-control-id="interactionFile.file"
+          onChange={(e) => {
+            void choose(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+        <span role="status">{chosen ? editorT('editor.graphic.dialog.chosen', chosen) : ''}</span>
+      </div>
       {drawing ? null : <p className="qe-hint">{editorT('editor.ix.dialog.media.srcHint')}</p>}
       {drawing ? (
         <label className="qe-field">
