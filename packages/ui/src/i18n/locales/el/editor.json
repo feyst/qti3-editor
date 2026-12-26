@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "Το {{name}} δεν γίνεται δεκτό. Επιτρεπόμενοι τύποι: {{types}}.",
   "editor.ix.dialog.media.title": "Ήχος ή βίντεο",
   "editor.ix.dialog.media.src": "Αρχείο στο πακέτο (διαδρομή)",
-  "editor.ix.dialog.media.srcHint": "Πληκτρολογήστε τη διαδρομή του αρχείου στο πακέτο, για παράδειγμα media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Επιλέξτε ένα αρχείο ή πληκτρολογήστε τη διαδρομή ενός αρχείου στο πακέτο, για παράδειγμα media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Εμφάνιση ως",
   "editor.ix.dialog.drawing.title": "Σχεδίαση πάνω σε εικόνα",
   "editor.ix.dialog.drawing.src": "Αρχείο ή διεύθυνση εικόνας",
   "editor.ix.dialog.drawing.alt": "Περιγραφή για όσους δεν μπορούν να δουν την εικόνα",
   "editor.ix.dialog.drawing.needsDescription": "Περιγράψτε την εικόνα για να συνεχίσετε.",
-  "editor.ix.dialog.needsFile": "Δώστε πρώτα τη διαδρομή του αρχείου.",
+  "editor.ix.dialog.needsFile": "Πρώτα επιλέξτε ένα αρχείο ή δώστε τη διαδρομή του.",
   "editor.ix.dialog.insert": "Εισαγωγή",
   "editor.ix.insert.mediaInserted": "Η ερώτηση ήχου ή βίντεο εισήχθη. Πληκτρολογήστε την ερώτηση ή την οδηγία.",
   "editor.ix.insert.drawingInserted": "Η σχεδίαση πάνω σε εικόνα εισήχθη. Πληκτρολογήστε την ερώτηση ή την οδηγία.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "Δεύτερη γραμμή ανάγνωσης",
   "page.attr.part.rubyBracket": "Παρένθεση γύρω από την προφορά",
   "page.attr.part.lineBreak": "Αλλαγή γραμμής",
-  "page.attr.part.other": "Μέρος αυτού του αντικειμένου"
+  "page.attr.part.other": "Μέρος αυτού του αντικειμένου",
+  "editor.page.cmd.pastedCopy": "Η επικόλληση έγινε.",
+  "editor.page.cmd.pasteNotHere": "Αυτό δεν μπορεί να επικολληθεί εδώ.",
+  "editor.ix.scoring.reason.longAnswer": "Μια μεγάλη απάντηση δεν έχει σταθερή σωστή απάντηση προς έλεγχο."
 }

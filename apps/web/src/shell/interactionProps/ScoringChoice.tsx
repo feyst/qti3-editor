@@ -26,7 +26,6 @@ export function ScoringChoice({ ctx }: { ctx: InteractionPropsContext }) {
   const mode = scoringOf(xml, state);
   const options = scoringOptions(xml.name);
   const external = mode === 'human' || mode === 'externalMachine';
-  const reason = options.find((o) => o.mode === mode)?.reasonKey;
   const rid = xml.attributes['response-identifier'] ?? '';
   const showQtiNames = useShellState((st) => st.showQtiNames);
   const rubric = hasScorerRubric(sel.editor.view, sel.pos);
@@ -63,7 +62,6 @@ export function ScoringChoice({ ctx }: { ctx: InteractionPropsContext }) {
           {editorT(`editor.ix.scoring.p.${o.mode}`)}: {editorT(o.reasonKey ?? '')}
         </p>
       ))}
-      {reason ? <p className="qe-hint">{editorT(reason)}</p> : null}
       {external ? (
         <>
           <Row id="scoring.points" label={editorT('page.props.scoring.points')}>

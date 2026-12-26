@@ -1184,13 +1184,13 @@
   "editor.ix.upload.try.rejected": "{{name}} no s'accepta. Tipus permesos: {{types}}.",
   "editor.ix.dialog.media.title": "Àudio o vídeo",
   "editor.ix.dialog.media.src": "Fitxer del paquet (camí)",
-  "editor.ix.dialog.media.srcHint": "Escriu el camí del fitxer dins del paquet, per exemple media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Tria un fitxer o escriu el camí d'un fitxer del paquet, per exemple media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Es mostra com a",
   "editor.ix.dialog.drawing.title": "Dibuix sobre una imatge",
   "editor.ix.dialog.drawing.src": "Fitxer o adreça de la imatge",
   "editor.ix.dialog.drawing.alt": "Descripció per a les persones que no poden veure la imatge",
   "editor.ix.dialog.drawing.needsDescription": "Descriu la imatge per continuar.",
-  "editor.ix.dialog.needsFile": "Primer indica el camí del fitxer.",
+  "editor.ix.dialog.needsFile": "Primer tria un fitxer o indica'n el camí.",
   "editor.ix.dialog.insert": "Insereix",
   "editor.ix.insert.mediaInserted": "S'ha inserit una pregunta d'àudio o vídeo. Escriu la pregunta o la instrucció.",
   "editor.ix.insert.drawingInserted": "S'ha inserit un dibuix sobre una imatge. Escriu la pregunta o la instrucció.",
@@ -7060,5 +7060,8 @@
   "page.attr.part.rubyReadings": "Segona fila de lectura",
   "page.attr.part.rubyBracket": "Parèntesi al voltant de la pronúncia",
   "page.attr.part.lineBreak": "Salt de línia",
-  "page.attr.part.other": "Part d'aquest objecte"
+  "page.attr.part.other": "Part d'aquest objecte",
+  "editor.page.cmd.pastedCopy": "S'ha enganxat.",
+  "editor.page.cmd.pasteNotHere": "Això no es pot enganxar aquí.",
+  "editor.ix.scoring.reason.longAnswer": "Una resposta llarga no té cap resposta correcta fixa per comprovar."
 }

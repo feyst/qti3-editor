@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "{{name}} kabul edilmedi. İzin verilen türler: {{types}}.",
   "editor.ix.dialog.media.title": "Ses veya video",
   "editor.ix.dialog.media.src": "Paketteki dosya (yol)",
-  "editor.ix.dialog.media.srcHint": "Dosyanın paketteki yolunu yazın, örneğin media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Bir dosya seçin veya paketteki bir dosyanın yolunu yazın, örneğin media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Gösterim biçimi",
   "editor.ix.dialog.drawing.title": "Resim üzerinde çizim",
   "editor.ix.dialog.drawing.src": "Resim dosyası veya adresi",
   "editor.ix.dialog.drawing.alt": "Resmi göremeyenler için açıklama",
   "editor.ix.dialog.drawing.needsDescription": "Devam etmek için resmi açıklayın.",
-  "editor.ix.dialog.needsFile": "Önce dosyanın yolunu verin.",
+  "editor.ix.dialog.needsFile": "Önce bir dosya seçin veya yolunu verin.",
   "editor.ix.dialog.insert": "Ekle",
   "editor.ix.insert.mediaInserted": "Ses veya video sorusu eklendi. Soruyu veya yönergeyi yazın.",
   "editor.ix.insert.drawingInserted": "Resim üzerinde çizim eklendi. Soruyu veya yönergeyi yazın.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "İkinci okunuş satırı",
   "page.attr.part.rubyBracket": "Okunuşu saran ayraç",
   "page.attr.part.lineBreak": "Satır sonu",
-  "page.attr.part.other": "Bu nesnenin parçası"
+  "page.attr.part.other": "Bu nesnenin parçası",
+  "editor.page.cmd.pastedCopy": "Yapıştırıldı.",
+  "editor.page.cmd.pasteNotHere": "Bu buraya yapıştırılamaz.",
+  "editor.ix.scoring.reason.longAnswer": "Uzun bir yanıtın denetlenecek sabit bir doğru yanıtı yoktur."
 }

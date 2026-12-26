@@ -1086,13 +1086,13 @@
   "editor.ix.upload.try.rejected": "{{name}} không được chấp nhận. Loại cho phép: {{types}}.",
   "editor.ix.dialog.media.title": "Âm thanh hoặc video",
   "editor.ix.dialog.media.src": "Tệp trong gói (đường dẫn)",
-  "editor.ix.dialog.media.srcHint": "Nhập đường dẫn của tệp trong gói, ví dụ media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Chọn một tệp, hoặc nhập đường dẫn của tệp trong gói, ví dụ media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Hiển thị dưới dạng",
   "editor.ix.dialog.drawing.title": "Vẽ lên hình ảnh",
   "editor.ix.dialog.drawing.src": "Tệp hoặc địa chỉ hình ảnh",
   "editor.ix.dialog.drawing.alt": "Mô tả cho người không nhìn thấy hình ảnh",
   "editor.ix.dialog.drawing.needsDescription": "Hãy mô tả hình ảnh để tiếp tục.",
-  "editor.ix.dialog.needsFile": "Trước tiên hãy nhập đường dẫn của tệp.",
+  "editor.ix.dialog.needsFile": "Trước tiên hãy chọn một tệp hoặc nhập đường dẫn của tệp.",
   "editor.ix.dialog.insert": "Chèn",
   "editor.ix.insert.mediaInserted": "Đã chèn câu hỏi âm thanh hoặc video. Hãy nhập câu hỏi hoặc chỉ dẫn.",
   "editor.ix.insert.drawingInserted": "Đã chèn câu hỏi vẽ lên hình ảnh. Hãy nhập câu hỏi hoặc chỉ dẫn.",
@@ -6641,5 +6641,8 @@
   "page.attr.part.rubyReadings": "Hàng cách đọc thứ hai",
   "page.attr.part.rubyBracket": "Dấu ngoặc quanh cách đọc",
   "page.attr.part.lineBreak": "Ngắt dòng",
-  "page.attr.part.other": "Một phần của đối tượng này"
+  "page.attr.part.other": "Một phần của đối tượng này",
+  "editor.page.cmd.pastedCopy": "Đã dán.",
+  "editor.page.cmd.pasteNotHere": "Không thể dán nội dung này vào đây.",
+  "editor.ix.scoring.reason.longAnswer": "Câu trả lời dài không có đáp án đúng cố định để kiểm tra."
 }

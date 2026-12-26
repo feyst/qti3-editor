@@ -532,7 +532,9 @@ knop is die de voorwaarde test (`qti-variable H`, of de guardvorm `qti-and(qti-v
   geven AUTH-01 en AUTH-05 hun hints.
 - **Externe scoring** (ADR 0032 punt 1). Menselijk of extern gescoorde interacties (extended
   text, drawing, upload, of elke vraag die de auteur op "scored by a person/system" zet) krijgen
-  geen regel. Er zijn twee gevallen:
+  geen regel. Bij een lang antwoord is "scored automatically" niet te kiezen (besluit Mark,
+  2026-12-26): de editor heeft daar geen veld voor een goed antwoord. Een geopend item dat al een
+  sleutel en een regel heeft, houdt die en blijft "scored automatically". Er zijn twee gevallen:
   - **Niets scoort automatisch** (geen enkele regel uit §2): SCORE zelf krijgt
     `external-scored="human"` (of `externalMachine`). `normal-maximum` is de som van de punten
     van die vragen, en er is geen `qti-default-value` en geen response processing. MAXSCORE is
@@ -549,6 +551,18 @@ knop is die de voorwaarde test (`qti-variable H`, of de guardvorm `qti-and(qti-v
     - verdwijnt de laatste, dan gaan alle `SCORE_<rid>`'s op in SCORE `external-scored`, met de
       som als `normal-maximum`. De uitsplitsing per vraag vervalt; de melding zegt dat, en
       Ctrl+Z draait het terug. Zo telt geen punt dubbel.
+  - **Teruglezen** (aangevuld 2026-12-26). QTI kent geen kenmerk voor "niet gescoord". Bij openen
+    leest de editor de keuze daarom uit de vorm:
+    - "niet gescoord": de vraag heeft een sleutel (of wordt standaard door een mens gescoord), maar
+      geen regel en geen `SCORE_<rid>`, terwijl de rest de standaardvorm heeft; of het item heeft
+      geen RP en geen SCORE. Staat alles op "niet gescoord", dan schrijft de editor dus ook geen
+      SCORE;
+    - staat `external-scored` op SCORE en is er geen RP, dan geldt dat ook voor vragen die een regel
+      had kunnen scoren (bijvoorbeeld een choice), maar niet voor media, PCI en knoppen naast een
+      vraag die wel gescoord wordt;
+    - bij eigen regels zegt de editor niets.
+    - Niet te onderscheiden blijft "niet gescoord" naast een vraag die een mens scoort, zonder
+      automatische vraag: beide lezen dan als door een mens gescoord.
   - Een rubric voor de beoordelaar volgt AUTH-12: `use="scoring" view="scorer"`.
   - Hoe het automatische en het menselijke deel samen één itemscore worden, legt de spec niet
     vast: dat is outcome processing in de toets of het scoringssysteem. Dat punt is open voor

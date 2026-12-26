@@ -1184,13 +1184,13 @@
   "editor.ix.upload.try.rejected": "{{name}} netiek pieņemts. Atļautie tipi: {{types}}.",
   "editor.ix.dialog.media.title": "Audio vai video",
   "editor.ix.dialog.media.src": "Fails pakotnē (ceļš)",
-  "editor.ix.dialog.media.srcHint": "Ierakstiet faila ceļu pakotnē, piemēram, media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Izvēlieties failu vai ierakstiet pakotnē esoša faila ceļu, piemēram, media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Rādīts kā",
   "editor.ix.dialog.drawing.title": "Zīmēšana uz attēla",
   "editor.ix.dialog.drawing.src": "Attēla fails vai adrese",
   "editor.ix.dialog.drawing.alt": "Apraksts cilvēkiem, kuri neredz attēlu",
   "editor.ix.dialog.drawing.needsDescription": "Lai turpinātu, aprakstiet attēlu.",
-  "editor.ix.dialog.needsFile": "Vispirms norādiet faila ceļu.",
+  "editor.ix.dialog.needsFile": "Vispirms izvēlieties failu vai norādiet tā ceļu.",
   "editor.ix.dialog.insert": "Ievietot",
   "editor.ix.insert.mediaInserted": "Audio vai video jautājums ievietots. Ierakstiet jautājumu vai norādījumu.",
   "editor.ix.insert.drawingInserted": "Zīmēšana uz attēla ievietota. Ierakstiet jautājumu vai norādījumu.",
@@ -7060,5 +7060,8 @@
   "page.attr.part.rubyReadings": "Otrā lasījuma rinda",
   "page.attr.part.rubyBracket": "Iekava ap izrunu",
   "page.attr.part.lineBreak": "Rindiņas pārtraukums",
-  "page.attr.part.other": "Šī objekta daļa"
+  "page.attr.part.other": "Šī objekta daļa",
+  "editor.page.cmd.pastedCopy": "Ielīmēts.",
+  "editor.page.cmd.pasteNotHere": "Šo šeit nevar ielīmēt.",
+  "editor.ix.scoring.reason.longAnswer": "Garai atbildei nav noteiktas pareizās atbildes, ko pārbaudīt."
 }

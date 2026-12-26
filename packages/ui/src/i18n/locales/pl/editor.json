@@ -1233,13 +1233,13 @@
   "editor.ix.upload.try.rejected": "{{name}} nie jest akceptowany. Dozwolone typy: {{types}}.",
   "editor.ix.dialog.media.title": "Dźwięk lub wideo",
   "editor.ix.dialog.media.src": "Plik w pakiecie (ścieżka)",
-  "editor.ix.dialog.media.srcHint": "Wpisz ścieżkę pliku w pakiecie, na przykład media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Wybierz plik lub wpisz ścieżkę pliku w pakiecie, na przykład media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Pokazywane jako",
   "editor.ix.dialog.drawing.title": "Rysowanie na obrazie",
   "editor.ix.dialog.drawing.src": "Plik lub adres obrazu",
   "editor.ix.dialog.drawing.alt": "Opis dla osób, które nie widzą obrazu",
   "editor.ix.dialog.drawing.needsDescription": "Opisz obraz, aby kontynuować.",
-  "editor.ix.dialog.needsFile": "Najpierw podaj ścieżkę pliku.",
+  "editor.ix.dialog.needsFile": "Najpierw wybierz plik lub podaj jego ścieżkę.",
   "editor.ix.dialog.insert": "Wstaw",
   "editor.ix.insert.mediaInserted": "Wstawiono pytanie z dźwiękiem lub wideo. Wpisz pytanie lub polecenie.",
   "editor.ix.insert.drawingInserted": "Wstawiono rysowanie na obrazie. Wpisz pytanie lub polecenie.",
@@ -7270,5 +7270,8 @@
   "page.attr.part.rubyReadings": "Drugi wiersz odczytu",
   "page.attr.part.rubyBracket": "Nawias wokół wymowy",
   "page.attr.part.lineBreak": "Podział wiersza",
-  "page.attr.part.other": "Część tego obiektu"
+  "page.attr.part.other": "Część tego obiektu",
+  "editor.page.cmd.pastedCopy": "Wklejono.",
+  "editor.page.cmd.pasteNotHere": "Tego nie można tutaj wkleić.",
+  "editor.ix.scoring.reason.longAnswer": "Długa odpowiedź nie ma stałej poprawnej odpowiedzi do sprawdzenia."
 }

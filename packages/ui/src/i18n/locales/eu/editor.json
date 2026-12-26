@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "{{name}} ez da onartzen. Onartutako motak: {{types}}.",
   "editor.ix.dialog.media.title": "Audioa edo bideoa",
   "editor.ix.dialog.media.src": "Paketeko fitxategia (bidea)",
-  "editor.ix.dialog.media.srcHint": "Idatzi fitxategiak paketean duen bidea, adibidez media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Aukeratu fitxategi bat, edo idatzi paketeko fitxategi baten bidea, adibidez media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Honela erakutsia",
   "editor.ix.dialog.drawing.title": "Marraztu irudi batean",
   "editor.ix.dialog.drawing.src": "Irudi-fitxategia edo helbidea",
   "editor.ix.dialog.drawing.alt": "Irudia ikusi ezin dutenentzako deskribapena",
   "editor.ix.dialog.drawing.needsDescription": "Deskribatu irudia jarraitzeko.",
-  "editor.ix.dialog.needsFile": "Eman lehenik fitxategiaren bidea.",
+  "editor.ix.dialog.needsFile": "Lehenik aukeratu fitxategi bat edo eman haren bidea.",
   "editor.ix.dialog.insert": "Txertatu",
   "editor.ix.insert.mediaInserted": "Audio edo bideo galdera txertatu da. Idatzi galdera edo jarraibidea.",
   "editor.ix.insert.drawingInserted": "“Marraztu irudi batean” galdera txertatu da. Idatzi galdera edo jarraibidea.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "Irakurketaren bigarren errenkada",
   "page.attr.part.rubyBracket": "Ahoskeraren inguruko parentesia",
   "page.attr.part.lineBreak": "Lerro-jauzia",
-  "page.attr.part.other": "Objektu honen zati bat"
+  "page.attr.part.other": "Objektu honen zati bat",
+  "editor.page.cmd.pastedCopy": "Itsatsita.",
+  "editor.page.cmd.pasteNotHere": "Hau ezin da hemen itsatsi.",
+  "editor.ix.scoring.reason.longAnswer": "Erantzun luze batek ez du egiaztatzeko erantzun zuzen finkorik."
 }

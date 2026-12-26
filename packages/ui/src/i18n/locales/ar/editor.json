@@ -1331,13 +1331,13 @@
   "editor.ix.upload.try.rejected": "لم يُقبل {{name}}. الأنواع المسموح بها: {{types}}.",
   "editor.ix.dialog.media.title": "صوت أو فيديو",
   "editor.ix.dialog.media.src": "ملف في الحزمة (المسار)",
-  "editor.ix.dialog.media.srcHint": "اكتب مسار الملف في الحزمة، مثلًا media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "اختر ملفًا، أو اكتب مسار ملف في الحزمة، مثلًا media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "يُعرض كـ",
   "editor.ix.dialog.drawing.title": "الرسم على صورة",
   "editor.ix.dialog.drawing.src": "ملف الصورة أو عنوانها",
   "editor.ix.dialog.drawing.alt": "وصف لمن لا يستطيع رؤية الصورة",
   "editor.ix.dialog.drawing.needsDescription": "صِف الصورة للمتابعة.",
-  "editor.ix.dialog.needsFile": "أدخل مسار الملف أولًا.",
+  "editor.ix.dialog.needsFile": "اختر ملفًا أو أدخل مساره أولًا.",
   "editor.ix.dialog.insert": "إدراج",
   "editor.ix.insert.mediaInserted": "أُدرج سؤال صوت أو فيديو. اكتب السؤال أو التعليمات.",
   "editor.ix.insert.drawingInserted": "أُدرج الرسم على صورة. اكتب السؤال أو التعليمات.",
@@ -7690,5 +7690,8 @@
   "page.attr.part.rubyReadings": "سطر القراءة الثاني",
   "page.attr.part.rubyBracket": "قوس حول طريقة النطق",
   "page.attr.part.lineBreak": "فاصل أسطر",
-  "page.attr.part.other": "جزء من هذا العنصر"
+  "page.attr.part.other": "جزء من هذا العنصر",
+  "editor.page.cmd.pastedCopy": "تم اللصق.",
+  "editor.page.cmd.pasteNotHere": "لا يمكن لصق هذا هنا.",
+  "editor.ix.scoring.reason.longAnswer": "ليس للإجابة الطويلة إجابة صحيحة ثابتة يمكن التحقق منها."
 }
