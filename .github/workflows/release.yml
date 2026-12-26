@@ -203,7 +203,8 @@ jobs:
         if: matrix.platform == 'macos-latest' && vars.QTI3_MACOS_SIGN == 'on'
         run: |
           dmg=$(ls apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg)
-          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$dmg"
+          # The dmg first shows the licence and asks whether you agree.
+          printf 'Y\n' | PAGER=cat hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$dmg" > /dev/null
           app="$RUNNER_TEMP/dmg/QTI 3 Editor.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           xcrun stapler validate "$app"

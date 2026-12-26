@@ -246,7 +246,7 @@ jobs:
 
   mac-publish:
     # A run by hand signs the package and lets Apple check it, but uploads nothing.
-    name: ${{ github.ref_type == 'tag' && 'Upload to App Store Connect' || 'Check with App Store Connect' }}
+    name: App Store Connect
     needs: mac-app
     if: github.event_name != 'pull_request' && vars.QTI3_APPSTORE == 'on'
     runs-on: macos-latest
