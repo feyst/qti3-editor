@@ -1282,13 +1282,13 @@
   "editor.ix.upload.try.rejected": "Ní ghlactar leis an gcomhad {{name}}. Cineálacha ceadaithe: {{types}}.",
   "editor.ix.dialog.media.title": "Fuaim nó físeán",
   "editor.ix.dialog.media.src": "Comhad sa phacáiste (conair)",
-  "editor.ix.dialog.media.srcHint": "Clóscríobh conair an chomhaid sa phacáiste, mar shampla media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Roghnaigh comhad, nó clóscríobh conair comhaid sa phacáiste, mar shampla media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Taispeántar mar",
   "editor.ix.dialog.drawing.title": "Líníocht ar phictiúr",
   "editor.ix.dialog.drawing.src": "Comhad nó seoladh an phictiúir",
   "editor.ix.dialog.drawing.alt": "Cur síos do dhaoine nach bhfeiceann an pictiúr",
   "editor.ix.dialog.drawing.needsDescription": "Déan cur síos ar an bpictiúr chun leanúint ar aghaidh.",
-  "editor.ix.dialog.needsFile": "Tabhair conair an chomhaid ar dtús.",
+  "editor.ix.dialog.needsFile": "Roghnaigh comhad nó tabhair a chonair ar dtús.",
   "editor.ix.dialog.insert": "Ionsáigh",
   "editor.ix.insert.mediaInserted": "Ceist fuaime nó físe ionsáite. Clóscríobh an cheist nó an treoir.",
   "editor.ix.insert.drawingInserted": "Líníocht ar phictiúr ionsáite. Clóscríobh an cheist nó an treoir.",
@@ -7480,5 +7480,8 @@
   "page.attr.part.rubyReadings": "An dara ró léimh",
   "page.attr.part.rubyBracket": "Lúibín timpeall an fhuaimnithe",
   "page.attr.part.lineBreak": "Briseadh líne",
-  "page.attr.part.other": "Cuid den oibiacht seo"
+  "page.attr.part.other": "Cuid den oibiacht seo",
+  "editor.page.cmd.pastedCopy": "Greamaíodh.",
+  "editor.page.cmd.pasteNotHere": "Ní féidir é seo a ghreamú anseo.",
+  "editor.ix.scoring.reason.longAnswer": "Níl aon fhreagra ceart seasta ar fhreagra fada le seiceáil."
 }

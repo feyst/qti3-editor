@@ -11,6 +11,7 @@ import { defaultScoring, SCORING_MODES, type ScoringMode } from './interactions/
 import {
   appendHintRules,
   ATTEMPT_FEEDBACK,
+  completionRule,
   dropUnusedAttemptFeedback,
   endBlockId,
   hasHintRules,
@@ -250,7 +251,8 @@ export function validTolerance(t: string): boolean {
 
 /**
  * What the opened item says about who scores this question: `external-scored` on `SCORE_<rid>`, or
- * on `SCORE` when the item has one question (its points). `null` when nothing is external.
+ * on `SCORE` when the item has one question (its points). Without it, "scored automatically" and
+ * "not scored" are read from the rules (`readRuleScoring`). `null`: the default of its kind.
  */
 export function readScoringState(
   root: XmlElement,
@@ -276,12 +278,68 @@ export function readScoringState(
       );
     });
   const total = outcomes.find((o) => o.attributes['identifier'] === RULE_SCORE);
-  const decl = own ?? (defaultScoring(xml.name) === 'auto' ? undefined : total);
-  if (!decl) return null;
+  const decl = own ?? (total && totalCovers(root, xml) ? total : undefined);
+  if (!decl) return readRuleScoring(root, xml);
   const scoring = decl.attributes['external-scored'] === 'human' ? 'human' : 'externalMachine';
   const n = Number(decl.attributes['normal-maximum']);
   const known = decl.attributes['normal-maximum'] !== undefined && Number.isFinite(n);
   return { scoring, ...(known && (own || questions === 1) ? { points: n } : {}) };
+}
+
+/** Every interaction in the body, a stage's objects included. */
+function interactionsIn(el: XmlElement): XmlElement[] {
+  return el.children.flatMap((c) =>
+    c.kind !== 'element'
+      ? []
+      : c.attributes['response-identifier'] !== undefined && c.name.endsWith('-interaction')
+        ? [c, ...interactionsIn(c)]
+        : interactionsIn(c),
+  );
+}
+
+/**
+ * Does `external-scored` on `SCORE` (the one total of the item) say something about this question?
+ * - A question a person scores by default: yes.
+ * - One a rule can check: only when no rule scores anything, so the whole item is scored outside.
+ * - One that is not scored by default (a video, a custom question): only when the item has nothing
+ *   else the total can be for. A hint button is never scored.
+ */
+function totalCovers(root: XmlElement, xml: XmlElement): boolean {
+  const fallback = defaultScoring(xml.name);
+  if (fallback === 'human') return true;
+  if (fallback === 'auto') return recognise(root.children, []).form === 'none';
+  return (
+    xml.name !== 'qti-end-attempt-interaction' &&
+    interactionsIn(root).every((i) => defaultScoring(i.name) === 'none')
+  );
+}
+
+/**
+ * The scoring of a question without `external-scored`, where it differs from the default of its kind:
+ * the author chose "scored automatically" for a long answer, or "not scored" for any question. QTI has
+ * no mark for "not scored": the question has no rule while the item is scored by the editor's own
+ * form, or the item has no response processing and no SCORE at all. Own rules and adaptive items say
+ * nothing about it (ADR 0029 section 4).
+ */
+function readRuleScoring(root: XmlElement, xml: XmlElement): { scoring: ScoringMode } | null {
+  const id = xml.attributes['response-identifier'];
+  const fallback = defaultScoring(xml.name);
+  if (id === undefined || fallback === 'none') return null;
+  const { children } = root;
+  if (parseXsBoolean(root.attributes['adaptive']) === true && !hasHintRules(children)) return null;
+  const known = recognise(
+    children,
+    elementsOf(root, 'qti-response-declaration').map((r) => r.attributes['identifier'] ?? ''),
+  );
+  if (known.form === 'custom') return null;
+  const ruled =
+    known.form === 'template' ? id === 'RESPONSE' : known.rules.some((r) => r.id === id);
+  if (ruled) return fallback === 'auto' ? null : { scoring: 'auto' };
+  if (known.form === 'none' && outcomeDecl(children, RULE_SCORE)) return null;
+  // A question that is still without a key has no rule either: that is not a choice.
+  if (fallback === 'auto' && !ruleKindOf(responseDecl(children, id), hasComputedKey(children, id)))
+    return null;
+  return { scoring: 'none' };
 }
 
 /**
@@ -957,9 +1015,11 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
     if (options.changed) upgradeHints(children, info);
     // ---- 3c endattempt ---- hint buttons added, removed or changed: the hint rules follow (2a).
     // Also when the rules are missing, as after "try again" is turned off.
+    // A changed question changes the scoring in front of them, as long as they are the editor's own.
     if (
       options.hintsChanged ||
-      (options.interactions.some(isHintButton) && !hasHintRules(children))
+      (options.interactions.some(isHintButton) &&
+        (!hasHintRules(children) || (options.changed && hintRulesAreStandard(children, options))))
     )
       syncHintRules(children, options, info);
     // ADR 0029 section 1: an adaptive item without hint buttons has rules of its own.
@@ -1275,6 +1335,9 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
   if (rules.length === 0 && before.tail.length === 0 && before.lookups.length === 0) {
     if (before.form === 'standard' || before.form === 'template') setRp(children, null);
     ensureMaxScoreOff(children);
+    // "Not scored" for everything: a SCORE that stays 0 would read as a question still to score.
+    if (automatic.length === 0 && external.length === 0 && interactions.some(chosenUnscored))
+      dropUnusedScore(children);
     return finish();
   }
   if (before.form === 'template') info.notices.push('editor.scoring.notice.templateToStandard');
@@ -1303,6 +1366,21 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
   return finish();
 }
 
+/** The author chose "not scored" for a question that is scored by default. */
+const chosenUnscored = (i: ScoredInteraction): boolean =>
+  i.state?.['scoring'] === 'none' && defaultScoring(i.xml.name) !== 'none';
+
+/** Removes SCORE when nothing in the item refers to it (a printed variable, feedback, a rule). */
+function dropUnusedScore(children: XmlNode[]): void {
+  const uses = (n: XmlNode): boolean =>
+    n.kind === 'element' &&
+    (Object.values(n.attributes).includes(RULE_SCORE) || n.children.some(uses));
+  const at = children.findIndex(
+    (c) => isEl(c, 'qti-outcome-declaration') && c.attributes['identifier'] === RULE_SCORE,
+  );
+  if (at >= 0 && !children.some((c, i) => i !== at && uses(c))) children.splice(at, 1);
+}
+
 function ensureMaxScoreOff(children: XmlNode[]): void {
   const at = children.findIndex(
     (c) => isEl(c, 'qti-outcome-declaration') && c.attributes['identifier'] === 'MAXSCORE',
@@ -1319,6 +1397,25 @@ function ensureMaxScoreOff(children: XmlNode[]): void {
 
 const isHintButton = (i: ScoredInteraction): boolean =>
   i.xml.name === 'qti-end-attempt-interaction';
+
+/**
+ * Are the hint and completion rules word for word what the editor writes for these buttons? An
+ * author's own rule can look like one (complete the item only at a score of 1): such an item
+ * keeps its rules when a question changes.
+ */
+function hintRulesAreStandard(children: readonly XmlNode[], options: SyncOptions): boolean {
+  const rpEl = children.find((c): c is XmlElement => isEl(c, 'qti-response-processing'));
+  if (!rpEl) return false;
+  const buttons = options.interactions.filter(isHintButton);
+  const hinted = buttons.filter((b) => b.hint === true).map((b) => b.id);
+  const ours = new Set([
+    ...hinted.map((id) => sig(hintRule(id))),
+    ...buttons.filter((b) => b.end === true).map((b) => sig(hintRule(b.id, endBlockId(b.id)))),
+    sig(completionRule(hinted)),
+  ]);
+  const found = meaningful(rpEl).filter(isHintRule);
+  return found.length === ours.size && found.every((r) => ours.has(sig(r)));
+}
 
 /**
  * Adaptive-safe form (ADR 0029 section 2a): the standard form of the questions that are not hint
@@ -1373,6 +1470,10 @@ function syncHintRules(children: XmlNode[], options: SyncOptions, info: ScoringI
     options.interactions.map((i) => i.id),
   );
   appendHintRules(children, list, known.form === 'standard' ? known.tail.length : 0);
+  // The same rules as before: the element as it was read, with its white space and comments.
+  const at = children.findIndex((c) => isEl(c, 'qti-response-processing'));
+  const written = children[at];
+  if (rpBefore && written && sig(rpBefore) === sig(written)) children[at] = rpBefore;
 }
 
 // ---- try again after a wrong answer (ADR 0029 section 2c) -------------------------------------

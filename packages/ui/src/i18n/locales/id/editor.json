@@ -1086,13 +1086,13 @@
   "editor.ix.upload.try.rejected": "{{name}} tidak diterima. Jenis yang diizinkan: {{types}}.",
   "editor.ix.dialog.media.title": "Audio atau video",
   "editor.ix.dialog.media.src": "File dalam paket (jalur)",
-  "editor.ix.dialog.media.srcHint": "Ketik jalur file dalam paket, misalnya media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Pilih file, atau ketik jalur file dalam paket, misalnya media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Ditampilkan sebagai",
   "editor.ix.dialog.drawing.title": "Menggambar pada gambar",
   "editor.ix.dialog.drawing.src": "File atau alamat gambar",
   "editor.ix.dialog.drawing.alt": "Deskripsi untuk orang yang tidak dapat melihat gambar",
   "editor.ix.dialog.drawing.needsDescription": "Deskripsikan gambar untuk melanjutkan.",
-  "editor.ix.dialog.needsFile": "Berikan jalur file terlebih dahulu.",
+  "editor.ix.dialog.needsFile": "Pilih file atau berikan jalurnya terlebih dahulu.",
   "editor.ix.dialog.insert": "Sisipkan",
   "editor.ix.insert.mediaInserted": "Soal audio atau video disisipkan. Ketik soal atau instruksinya.",
   "editor.ix.insert.drawingInserted": "Menggambar pada gambar disisipkan. Ketik soal atau instruksinya.",
@@ -6641,5 +6641,8 @@
   "page.attr.part.rubyReadings": "Baris bacaan kedua",
   "page.attr.part.rubyBracket": "Kurung di sekitar cara baca",
   "page.attr.part.lineBreak": "Pemisah baris",
-  "page.attr.part.other": "Bagian dari objek ini"
+  "page.attr.part.other": "Bagian dari objek ini",
+  "editor.page.cmd.pastedCopy": "Ditempel.",
+  "editor.page.cmd.pasteNotHere": "Ini tidak dapat ditempel di sini.",
+  "editor.ix.scoring.reason.longAnswer": "Jawaban panjang tidak memiliki jawaban benar yang tetap untuk diperiksa."
 }

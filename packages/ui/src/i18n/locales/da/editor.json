@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "{{name}} accepteres ikke. Tilladte typer: {{types}}.",
   "editor.ix.dialog.media.title": "Lyd eller video",
   "editor.ix.dialog.media.src": "Fil i pakken (sti)",
-  "editor.ix.dialog.media.srcHint": "Skriv stien til filen i pakken, for eksempel media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Vælg en fil, eller skriv stien til en fil i pakken, for eksempel media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Vises som",
   "editor.ix.dialog.drawing.title": "Tegning på et billede",
   "editor.ix.dialog.drawing.src": "Billedfil eller -adresse",
   "editor.ix.dialog.drawing.alt": "Beskrivelse til personer, der ikke kan se billedet",
   "editor.ix.dialog.drawing.needsDescription": "Beskriv billedet for at fortsætte.",
-  "editor.ix.dialog.needsFile": "Angiv først stien til filen.",
+  "editor.ix.dialog.needsFile": "Vælg først en fil, eller angiv stien til den.",
   "editor.ix.dialog.insert": "Indsæt",
   "editor.ix.insert.mediaInserted": "Spørgsmål med lyd eller video indsat. Skriv spørgsmålet eller instruktionen.",
   "editor.ix.insert.drawingInserted": "Tegning på et billede indsat. Skriv spørgsmålet eller instruktionen.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "Anden række med læsning",
   "page.attr.part.rubyBracket": "Parentes om udtalen",
   "page.attr.part.lineBreak": "Linjeskift",
-  "page.attr.part.other": "Del af dette objekt"
+  "page.attr.part.other": "Del af dette objekt",
+  "editor.page.cmd.pastedCopy": "Indsat.",
+  "editor.page.cmd.pasteNotHere": "Dette kan ikke sættes ind her.",
+  "editor.ix.scoring.reason.longAnswer": "Et langt svar har ikke noget fast rigtigt svar at kontrollere."
 }

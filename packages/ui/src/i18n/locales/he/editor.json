@@ -1165,13 +1165,13 @@
   "editor.ix.upload.try.rejected": "{{name}} לא מתקבל. סוגים מותרים: {{types}}.",
   "editor.ix.dialog.media.title": "שמע או וידאו",
   "editor.ix.dialog.media.src": "קובץ בחבילה (נתיב)",
-  "editor.ix.dialog.media.srcHint": "יש להקליד את הנתיב של הקובץ בחבילה, למשל media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "יש לבחור קובץ, או להקליד נתיב של קובץ בחבילה, למשל media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "מוצג בתור",
   "editor.ix.dialog.drawing.title": "ציור על תמונה",
   "editor.ix.dialog.drawing.src": "קובץ או כתובת של תמונה",
   "editor.ix.dialog.drawing.alt": "תיאור לאנשים שלא יכולים לראות את התמונה",
   "editor.ix.dialog.drawing.needsDescription": "כדי להמשיך, יש לתאר את התמונה.",
-  "editor.ix.dialog.needsFile": "יש לתת קודם את הנתיב של הקובץ.",
+  "editor.ix.dialog.needsFile": "יש לבחור קודם קובץ או לתת את הנתיב שלו.",
   "editor.ix.dialog.insert": "הוספה",
   "editor.ix.insert.mediaInserted": "נוספה שאלת שמע או וידאו. יש להקליד את השאלה או ההוראה.",
   "editor.ix.insert.drawingInserted": "נוסף ציור על תמונה. יש להקליד את השאלה או ההוראה.",
@@ -7060,5 +7060,8 @@
   "page.attr.part.rubyReadings": "שורה שנייה של הגייה",
   "page.attr.part.rubyBracket": "סוגריים סביב ההגייה",
   "page.attr.part.lineBreak": "מעבר שורה",
-  "page.attr.part.other": "חלק מהאובייקט הזה"
+  "page.attr.part.other": "חלק מהאובייקט הזה",
+  "editor.page.cmd.pastedCopy": "הודבק.",
+  "editor.page.cmd.pasteNotHere": "אי אפשר להדביק את זה כאן.",
+  "editor.ix.scoring.reason.longAnswer": "לתשובה ארוכה אין תשובה נכונה קבועה לבדיקה."
 }

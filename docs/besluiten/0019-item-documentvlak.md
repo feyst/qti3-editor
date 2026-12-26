@@ -155,3 +155,19 @@ niet toevoegen. Het invoegen krijgt **geen eigen ingang**: het wordt een keuze i
   punt 4).
 - **Menu:** in de toets blijft *Insert from file…* het enige item; *Include from file…* blijft voor blokken
   in items en stimuli.
+
+## Aanvulling 2026-12-26: knippen en plakken van wat geen HTML heeft
+
+Een vraag, formule, feedback, video of inklapbare tekst heeft geen vorm in HTML. Op het klembord stond
+alleen een leeg kader, dus wie een vraag knipte en ergens anders plakte, was de vraag kwijt.
+
+- De app bewaart zelf wat er gekopieerd is, precies zoals het was (de laatste tien kopieën, tot de app
+  sluit). De klembord-HTML krijgt het nummer van die kopie (`data-qe-copy`). Plakken van HTML met zo'n
+  nummer neemt de bewaarde kopie. Andere programma's krijgen dezelfde HTML als voorheen.
+- Dit gebeurt alleen als er iets in de selectie zit dat HTML niet kan bewaren. Gewone tekst gaat zoals
+  altijd door de omzettabel van punt 4.
+- Een vraag waarvan de antwoordvariabele al bestaat krijgt een vrije (info§2.2.2.2). Een `id` dat er al is
+  vervalt. Antwoord en punten gaan mee.
+- Kan het op die plek niet (een vraag in een vraag), dan verandert er niets en zegt de app dat.
+- *Edit › Paste* gaat nu door dezelfde stappen als Ctrl+V, met dezelfde melding.
+- **Nog niet:** cellen van een tabel (die gaan als HTML-tabel) en plakken in een tweede venster van de app.

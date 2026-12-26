@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "{{name}} не е приет. Разрешени типове: {{types}}.",
   "editor.ix.dialog.media.title": "Аудио или видео",
   "editor.ix.dialog.media.src": "Файл в пакета (път)",
-  "editor.ix.dialog.media.srcHint": "Въведете пътя на файла в пакета, например media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Изберете файл или въведете пътя на файл в пакета, например media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Показва се като",
   "editor.ix.dialog.drawing.title": "Рисуване върху изображение",
   "editor.ix.dialog.drawing.src": "Файл или адрес на изображението",
   "editor.ix.dialog.drawing.alt": "Описание за хора, които не виждат изображението",
   "editor.ix.dialog.drawing.needsDescription": "Опишете изображението, за да продължите.",
-  "editor.ix.dialog.needsFile": "Първо задайте пътя на файла.",
+  "editor.ix.dialog.needsFile": "Първо изберете файл или задайте пътя му.",
   "editor.ix.dialog.insert": "Вмъкни",
   "editor.ix.insert.mediaInserted": "Вмъкнат е въпрос с аудио или видео. Въведете въпроса или указанието.",
   "editor.ix.insert.drawingInserted": "Вмъкнато е рисуване върху изображение. Въведете въпроса или указанието.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "Втори ред на четенето",
   "page.attr.part.rubyBracket": "Скоба около произношението",
   "page.attr.part.lineBreak": "Прекъсване на ред",
-  "page.attr.part.other": "Част от този обект"
+  "page.attr.part.other": "Част от този обект",
+  "editor.page.cmd.pastedCopy": "Поставено.",
+  "editor.page.cmd.pasteNotHere": "Това не може да се постави тук.",
+  "editor.ix.scoring.reason.longAnswer": "Дългият отговор няма фиксиран верен отговор за проверка."
 }

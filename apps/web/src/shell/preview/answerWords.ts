@@ -12,6 +12,15 @@ const clean = (text: string): string => {
   return `${cut.slice(0, at > 0 ? at : LONGEST)}…`;
 };
 
+/**
+ * An order question has no points per answer, so the scoring has no list for it. Its answers are written
+ * as those of the question named here.
+ */
+const LIKE: Readonly<Record<string, string>> = {
+  'qti-order-interaction': 'qti-choice-interaction',
+  'qti-graphic-order-interaction': 'qti-hotspot-interaction',
+};
+
 /** The identifiers of the answers of an interaction, with the words a student reads for each. */
 function choiceTexts(root: XmlElement, responseId: string): Map<string, string> {
   const out = new Map<string, string>();
@@ -22,7 +31,10 @@ function choiceTexts(root: XmlElement, responseId: string): Map<string, string> 
   const interaction = find(root);
   if (!interaction) return out;
   // The editor's own list of answers (scoring); a pair says its halves.
-  for (const o of answerOptionsOf(interaction) ?? []) {
+  for (const o of answerOptionsOf({
+    ...interaction,
+    name: LIKE[interaction.name] ?? interaction.name,
+  }) ?? []) {
     const [a = '', b = ''] = o.key.split(' ');
     const text = clean(o.text);
     if (text !== '' && o.to === undefined && o.gap === undefined) out.set(o.key, text);

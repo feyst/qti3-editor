@@ -1233,13 +1233,13 @@
   "editor.ix.upload.try.rejected": "{{name}} nie je prijatý. Povolené typy: {{types}}.",
   "editor.ix.dialog.media.title": "Zvuk alebo video",
   "editor.ix.dialog.media.src": "Súbor v balíku (cesta)",
-  "editor.ix.dialog.media.srcHint": "Napíšte cestu k súboru v balíku, napríklad media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Vyberte súbor alebo napíšte cestu k súboru v balíku, napríklad media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Zobrazené ako",
   "editor.ix.dialog.drawing.title": "Kreslenie na obrázok",
   "editor.ix.dialog.drawing.src": "Súbor alebo adresa obrázka",
   "editor.ix.dialog.drawing.alt": "Popis pre ľudí, ktorí obrázok nevidia",
   "editor.ix.dialog.drawing.needsDescription": "Ak chcete pokračovať, opíšte obrázok.",
-  "editor.ix.dialog.needsFile": "Najprv zadajte cestu k súboru.",
+  "editor.ix.dialog.needsFile": "Najprv vyberte súbor alebo zadajte cestu k nemu.",
   "editor.ix.dialog.insert": "Vložiť",
   "editor.ix.insert.mediaInserted": "Otázka so zvukom alebo videom vložená. Napíšte otázku alebo pokyn.",
   "editor.ix.insert.drawingInserted": "Kreslenie na obrázok vložené. Napíšte otázku alebo pokyn.",
@@ -7270,5 +7270,8 @@
   "page.attr.part.rubyReadings": "Druhý riadok čítania",
   "page.attr.part.rubyBracket": "Zátvorka okolo výslovnosti",
   "page.attr.part.lineBreak": "Zalomenie riadka",
-  "page.attr.part.other": "Časť tohto objektu"
+  "page.attr.part.other": "Časť tohto objektu",
+  "editor.page.cmd.pastedCopy": "Prilepené.",
+  "editor.page.cmd.pasteNotHere": "Toto sem nemožno prilepiť.",
+  "editor.ix.scoring.reason.longAnswer": "Dlhá odpoveď nemá pevnú správnu odpoveď, ktorú by bolo možné skontrolovať."
 }

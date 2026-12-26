@@ -1233,13 +1233,13 @@
   "editor.ix.upload.try.rejected": "{{name}} ni sprejeta. Dovoljene vrste: {{types}}.",
   "editor.ix.dialog.media.title": "Zvok ali video",
   "editor.ix.dialog.media.src": "Datoteka v paketu (pot)",
-  "editor.ix.dialog.media.srcHint": "Vnesite pot datoteke v paketu, na primer media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Izberite datoteko ali vnesite pot datoteke v paketu, na primer media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Prikazano kot",
   "editor.ix.dialog.drawing.title": "Risanje na sliko",
   "editor.ix.dialog.drawing.src": "Datoteka ali naslov slike",
   "editor.ix.dialog.drawing.alt": "Opis za ljudi, ki slike ne vidijo",
   "editor.ix.dialog.drawing.needsDescription": "Za nadaljevanje opišite sliko.",
-  "editor.ix.dialog.needsFile": "Najprej vnesite pot datoteke.",
+  "editor.ix.dialog.needsFile": "Najprej izberite datoteko ali vnesite njeno pot.",
   "editor.ix.dialog.insert": "Vstavi",
   "editor.ix.insert.mediaInserted": "Vprašanje z zvokom ali videom vstavljeno. Vnesite vprašanje ali navodilo.",
   "editor.ix.insert.drawingInserted": "Risanje na sliko vstavljeno. Vnesite vprašanje ali navodilo.",
@@ -7270,5 +7270,8 @@
   "page.attr.part.rubyReadings": "Druga vrstica branja",
   "page.attr.part.rubyBracket": "Oklepaj okoli izgovorjave",
   "page.attr.part.lineBreak": "Prelom vrstice",
-  "page.attr.part.other": "Del tega predmeta"
+  "page.attr.part.other": "Del tega predmeta",
+  "editor.page.cmd.pastedCopy": "Prilepljeno.",
+  "editor.page.cmd.pasteNotHere": "Tega tukaj ni mogoče prilepiti.",
+  "editor.ix.scoring.reason.longAnswer": "Dolg odgovor nima stalnega pravilnega odgovora, ki bi ga lahko preverili."
 }

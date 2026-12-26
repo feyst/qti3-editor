@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "{{name}} haikubaliwi. Aina zinazoruhusiwa: {{types}}.",
   "editor.ix.dialog.media.title": "Sauti au video",
   "editor.ix.dialog.media.src": "Faili katika kifurushi (njia)",
-  "editor.ix.dialog.media.srcHint": "Andika njia ya faili katika kifurushi, kwa mfano media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Chagua faili, au andika njia ya faili iliyo katika kifurushi, kwa mfano media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Huonyeshwa kama",
   "editor.ix.dialog.drawing.title": "Kuchora kwenye picha",
   "editor.ix.dialog.drawing.src": "Faili au anwani ya picha",
   "editor.ix.dialog.drawing.alt": "Maelezo kwa watu wasioweza kuona picha",
   "editor.ix.dialog.drawing.needsDescription": "Eleza picha ili kuendelea.",
-  "editor.ix.dialog.needsFile": "Kwanza toa njia ya faili.",
+  "editor.ix.dialog.needsFile": "Kwanza chagua faili au toa njia yake.",
   "editor.ix.dialog.insert": "Chomeka",
   "editor.ix.insert.mediaInserted": "Swali la sauti au video limechomekwa. Andika swali au maelekezo.",
   "editor.ix.insert.drawingInserted": "Kuchora kwenye picha kumechomekwa. Andika swali au maelekezo.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "Mstari wa pili wa usomaji",
   "page.attr.part.rubyBracket": "Mabano yanayozunguka matamshi",
   "page.attr.part.lineBreak": "Kikatizo cha mstari",
-  "page.attr.part.other": "Sehemu ya kitu hiki"
+  "page.attr.part.other": "Sehemu ya kitu hiki",
+  "editor.page.cmd.pastedCopy": "Imebandikwa.",
+  "editor.page.cmd.pasteNotHere": "Hiki hakiwezi kubandikwa hapa.",
+  "editor.ix.scoring.reason.longAnswer": "Jibu refu halina jibu sahihi lisilobadilika la kukaguliwa."
 }

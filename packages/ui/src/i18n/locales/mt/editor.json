@@ -1187,13 +1187,13 @@
   "editor.ix.upload.try.rejected": "{{name}} mhuwiex aċċettat. Tipi permessi: {{types}}.",
   "editor.ix.dialog.media.title": "Awdjo jew vidjo",
   "editor.ix.dialog.media.src": "Fajl fil-pakkett (path)",
-  "editor.ix.dialog.media.srcHint": "Ikteb il-path tal-fajl fil-pakkett, pereżempju media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Agħżel fajl, jew ikteb il-path ta' fajl fil-pakkett, pereżempju media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Muri bħala",
   "editor.ix.dialog.drawing.title": "Tpinġija fuq stampa",
   "editor.ix.dialog.drawing.src": "Fajl jew indirizz tal-istampa",
   "editor.ix.dialog.drawing.alt": "Deskrizzjoni għal min ma jistax jara l-istampa",
   "editor.ix.dialog.drawing.needsDescription": "Iddeskrivi l-istampa biex tkompli.",
-  "editor.ix.dialog.needsFile": "L-ewwel agħti l-path tal-fajl.",
+  "editor.ix.dialog.needsFile": "L-ewwel agħżel fajl jew agħti l-path tiegħu.",
   "editor.ix.dialog.insert": "Daħħal",
   "editor.ix.insert.mediaInserted": "Mistoqsija tal-awdjo jew vidjo mdaħħla. Ikteb il-mistoqsija jew l-istruzzjoni.",
   "editor.ix.insert.drawingInserted": "Tpinġija fuq stampa mdaħħla. Ikteb il-mistoqsija jew l-istruzzjoni.",
@@ -7480,5 +7480,8 @@
   "page.attr.part.rubyReadings": "It-tieni ringiela tal-qari",
   "page.attr.part.rubyBracket": "Parentesi madwar il-pronunzja",
   "page.attr.part.lineBreak": "Qtugħ tal-linja",
-  "page.attr.part.other": "Parti minn dan l-oġġett"
+  "page.attr.part.other": "Parti minn dan l-oġġett",
+  "editor.page.cmd.pastedCopy": "Imwaħħal.",
+  "editor.page.cmd.pasteNotHere": "Dan ma jistax jitwaħħal hawn.",
+  "editor.ix.scoring.reason.longAnswer": "Tweġiba twila m'għandhiex tweġiba tajba fissa x'tiġi ċċekkjata."
 }

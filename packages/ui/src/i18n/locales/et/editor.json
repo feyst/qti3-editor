@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "{{name}} pole lubatud. Lubatud tüübid: {{types}}.",
   "editor.ix.dialog.media.title": "Heli või video",
   "editor.ix.dialog.media.src": "Fail paketis (tee)",
-  "editor.ix.dialog.media.srcHint": "Tippige faili tee paketis, näiteks media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Valige fail või tippige paketis oleva faili tee, näiteks media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Kuvatakse kui",
   "editor.ix.dialog.drawing.title": "Joonistamine pildile",
   "editor.ix.dialog.drawing.src": "Pildifail või -aadress",
   "editor.ix.dialog.drawing.alt": "Kirjeldus inimestele, kes pilti ei näe",
   "editor.ix.dialog.drawing.needsDescription": "Jätkamiseks kirjeldage pilti.",
-  "editor.ix.dialog.needsFile": "Andke kõigepealt faili tee.",
+  "editor.ix.dialog.needsFile": "Kõigepealt valige fail või andke selle tee.",
   "editor.ix.dialog.insert": "Lisa",
   "editor.ix.insert.mediaInserted": "Heli- või videoküsimus lisatud. Tippige küsimus või juhend.",
   "editor.ix.insert.drawingInserted": "Joonistamine pildile lisatud. Tippige küsimus või juhend.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "Häälduse teine rida",
   "page.attr.part.rubyBracket": "Sulg häälduse ümber",
   "page.attr.part.lineBreak": "Reavahetus",
-  "page.attr.part.other": "Selle objekti osa"
+  "page.attr.part.other": "Selle objekti osa",
+  "editor.page.cmd.pastedCopy": "Kleebitud.",
+  "editor.page.cmd.pasteNotHere": "Seda ei saa siia kleepida.",
+  "editor.ix.scoring.reason.longAnswer": "Pikal vastusel pole kindlat õiget vastust, mida kontrollida."
 }

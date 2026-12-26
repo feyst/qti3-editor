@@ -9,6 +9,7 @@ import {
   Tooltip,
   TooltipTrigger,
 } from 'react-aria-components';
+import { runAfterMenuClosed } from '../focus/afterMenuClosed';
 import { fitEntries, mustWrap, type FitEntry } from './overflow';
 import { ToolBar, ToolButton, ToolSeparator, type ToolButtonProps } from './Toolbar';
 
@@ -234,10 +235,8 @@ export function OverflowToolbar({
                   if (!row) return;
                   // The menu gives the focus back to its button a frame later; an action that moves
                   // the focus itself must come after that.
-                  requestAnimationFrame(() => {
-                    requestAnimationFrame(() => {
-                      row.act();
-                    });
+                  runAfterMenuClosed(() => {
+                    row.act();
                   });
                 }}
               >
@@ -306,10 +305,8 @@ function ChoiceButton({ entry }: { entry: OverflowChoiceEntry }) {
           disallowEmptySelection
           selectedKeys={entry.choices.filter((c) => c.checked).map((c) => c.id)}
           onAction={(key) => {
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                entry.onChoose(String(key));
-              });
+            runAfterMenuClosed(() => {
+              entry.onChoose(String(key));
             });
           }}
         >

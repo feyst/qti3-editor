@@ -1086,13 +1086,13 @@
   "editor.ix.upload.try.rejected": "{{name}} は受け付けられません。使用できる種類：{{types}}。",
   "editor.ix.dialog.media.title": "音声またはビデオ",
   "editor.ix.dialog.media.src": "パッケージ内のファイル（パス）",
-  "editor.ix.dialog.media.srcHint": "パッケージ内のファイルのパスを入力してください（例：media/rainforest.mp4）。",
+  "editor.ix.dialog.media.srcHint": "ファイルを選択するか、パッケージ内のファイルのパスを入力してください（例：media/rainforest.mp4）。",
   "editor.ix.dialog.media.kind": "表示形式",
   "editor.ix.dialog.drawing.title": "画像に描画",
   "editor.ix.dialog.drawing.src": "画像ファイルまたはアドレス",
   "editor.ix.dialog.drawing.alt": "画像が見えない人のための説明",
   "editor.ix.dialog.drawing.needsDescription": "続けるには画像を説明してください。",
-  "editor.ix.dialog.needsFile": "先にファイルのパスを指定してください。",
+  "editor.ix.dialog.needsFile": "先にファイルを選択するか、そのパスを指定してください。",
   "editor.ix.dialog.insert": "挿入",
   "editor.ix.insert.mediaInserted": "音声またはビデオの設問を挿入しました。設問または指示を入力してください。",
   "editor.ix.insert.drawingInserted": "画像に描画する設問を挿入しました。設問または指示を入力してください。",
@@ -6641,5 +6641,8 @@
   "page.attr.part.rubyReadings": "読みの 2行目",
   "page.attr.part.rubyBracket": "読みを囲む括弧",
   "page.attr.part.lineBreak": "改行",
-  "page.attr.part.other": "このオブジェクトの一部"
+  "page.attr.part.other": "このオブジェクトの一部",
+  "editor.page.cmd.pastedCopy": "貼り付けました。",
+  "editor.page.cmd.pasteNotHere": "ここには貼り付けられません。",
+  "editor.ix.scoring.reason.longAnswer": "長文の解答には、チェックできる決まった正解がありません。"
 }

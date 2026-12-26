@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "{{name}} wurdt net akseptearre. Tastiene typen: {{types}}.",
   "editor.ix.dialog.media.title": "Audio of fideo",
   "editor.ix.dialog.media.src": "Bestân yn it pakket (paad)",
-  "editor.ix.dialog.media.srcHint": "Typ it paad fan it bestân yn it pakket, bygelyks media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Kies in bestân, of typ it paad fan in bestân yn it pakket, bygelyks media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Toand as",
   "editor.ix.dialog.drawing.title": "Tekenje op in ôfbylding",
   "editor.ix.dialog.drawing.src": "Ôfbyldingsbestân of adres",
   "editor.ix.dialog.drawing.alt": "Beskriuwing foar minsken dy't de ôfbylding net sjen kinne",
   "editor.ix.dialog.drawing.needsDescription": "Beskriuw de ôfbylding om troch te gean.",
-  "editor.ix.dialog.needsFile": "Jou earst it paad fan it bestân.",
+  "editor.ix.dialog.needsFile": "Kies earst in bestân of jou it paad dêrfan.",
   "editor.ix.dialog.insert": "Ynfoegje",
   "editor.ix.insert.mediaInserted": "Fraach mei audio of fideo ynfoege. Typ de fraach of opdracht.",
   "editor.ix.insert.drawingInserted": "Tekenje op in ôfbylding ynfoege. Typ de fraach of opdracht.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "Twadde rige lêswize",
   "page.attr.part.rubyBracket": "Heakje om de útspraak",
   "page.attr.part.lineBreak": "Rigelein",
-  "page.attr.part.other": "Diel fan dit objekt"
+  "page.attr.part.other": "Diel fan dit objekt",
+  "editor.page.cmd.pastedCopy": "Plakt.",
+  "editor.page.cmd.pasteNotHere": "Dit kin hjir net plakt wurde.",
+  "editor.ix.scoring.reason.longAnswer": "In lang antwurd hat gjin fêst goed antwurd om te kontrolearjen."
 }

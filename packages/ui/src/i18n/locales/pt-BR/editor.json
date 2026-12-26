@@ -1184,13 +1184,13 @@
   "editor.ix.upload.try.rejected": "{{name}} não é aceito. Tipos permitidos: {{types}}.",
   "editor.ix.dialog.media.title": "Áudio ou vídeo",
   "editor.ix.dialog.media.src": "Arquivo no pacote (caminho)",
-  "editor.ix.dialog.media.srcHint": "Digite o caminho do arquivo no pacote, por exemplo media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Escolha um arquivo ou digite o caminho de um arquivo no pacote, por exemplo media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Mostrado como",
   "editor.ix.dialog.drawing.title": "Desenho em uma imagem",
   "editor.ix.dialog.drawing.src": "Arquivo ou endereço da imagem",
   "editor.ix.dialog.drawing.alt": "Descrição para quem não pode ver a imagem",
   "editor.ix.dialog.drawing.needsDescription": "Descreva a imagem para continuar.",
-  "editor.ix.dialog.needsFile": "Informe primeiro o caminho do arquivo.",
+  "editor.ix.dialog.needsFile": "Primeiro escolha um arquivo ou informe o caminho dele.",
   "editor.ix.dialog.insert": "Inserir",
   "editor.ix.insert.mediaInserted": "Questão de áudio ou vídeo inserida. Digite a pergunta ou instrução.",
   "editor.ix.insert.drawingInserted": "Desenho em uma imagem inserido. Digite a pergunta ou instrução.",
@@ -7060,5 +7060,8 @@
   "page.attr.part.rubyReadings": "Segunda linha de leitura",
   "page.attr.part.rubyBracket": "Parêntese em volta da pronúncia",
   "page.attr.part.lineBreak": "Quebra de linha",
-  "page.attr.part.other": "Parte deste objeto"
+  "page.attr.part.other": "Parte deste objeto",
+  "editor.page.cmd.pastedCopy": "Colado.",
+  "editor.page.cmd.pasteNotHere": "Não é possível colar isto aqui.",
+  "editor.ix.scoring.reason.longAnswer": "Uma resposta longa não tem uma resposta correta fixa para verificar."
 }

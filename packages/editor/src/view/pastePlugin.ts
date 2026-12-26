@@ -12,6 +12,8 @@ import {
 } from '../page/paste';
 import { flowRefusalFor, type FlowUse } from '../page/flowUse';
 import { nodeType } from '../page/schemaAccess';
+import { copyProps, freshFor, keptCopy } from './pageClipboard';
+import { questionFaults } from './questionGuard';
 import type { PageEditorCallbacks, Translate } from './types';
 
 /**
@@ -216,6 +218,43 @@ function applyPaste(
   env.callbacks.announce(pastedText(env.t, report.source, report.needDescription));
 }
 
+/**
+ * Pastes what the page itself copied, as it was. There is no report: nothing was changed or left out.
+ * Where it does not fit nothing happens, and it is said.
+ */
+function pasteKept(view: EditorView, kept: Slice, env: PasteEnv): void {
+  const said = (key: string) => {
+    env.callbacks.status(env.t(key));
+    env.callbacks.announce(env.t(key));
+  };
+  const { slice } = filterPaste({ slice: kept }, env);
+  if (slice.content.childCount === 0) return; // everything was refused, said so
+  const tr = closeHistory(view.state.tr);
+  if (!tr.selection.empty) tr.deleteSelection();
+  const content = freshFor(tr.doc, slice.content);
+  const inline = inlineOnly(content);
+  const { $from } = tr.selection;
+  if (inline && $from.parent.inlineContent) {
+    if (!$from.parent.canReplace($from.index(), $from.index(), inline)) {
+      said('editor.page.cmd.pasteNotHere');
+      return;
+    }
+    tr.replaceSelection(new Slice(inline, 0, 0));
+  } else {
+    const end = placeFragment(tr, content);
+    tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(end, tr.doc.content.size)), -1));
+  }
+  tr.setMeta(PASTE_META, true).setMeta('paste', true).setMeta('uiEvent', 'paste').scrollIntoView();
+  // No question goes inside another question (questionGuard.ts).
+  if (questionFaults(tr.doc) > questionFaults(view.state.doc)) {
+    said('editor.page.cmd.pasteNotHere');
+    return;
+  }
+  view.dispatch(tr);
+  env.callbacks.onPasteReport(null);
+  env.callbacks.announce(env.t('editor.page.cmd.pastedCopy'));
+}
+
 /** Reads the plain text of the clipboard and pastes it as text only (Ctrl+Shift+V). */
 export function pasteTextOnlyFromClipboard(view: EditorView): void {
   const env = pasteKey.getState(view.state)?.env;
@@ -250,6 +289,7 @@ export function createPastePlugin(env: PasteEnv): PasteHandle {
       },
     },
     props: {
+      ...copyProps,
       handleDOMEvents: {
         keydown(_view, event) {
           const e = event;
@@ -266,6 +306,12 @@ export function createPastePlugin(env: PasteEnv): PasteHandle {
         if (!html && !text) return false;
         const plain = Date.now() < textOnlyUntil;
         textOnlyUntil = 0;
+        const kept = plain ? null : keptCopy(html);
+        if (kept) {
+          event.preventDefault();
+          pasteKept(view, kept, env);
+          return true;
+        }
         const options = { itemLang: env.itemLanguage };
         const refusedHtml = new Set<string>();
         const clean = env.flow && !plain ? stripRefusedHtml(html, env.flow, refusedHtml) : html;

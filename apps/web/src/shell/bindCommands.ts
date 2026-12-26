@@ -12,7 +12,7 @@ import { useTestStore } from './test/state';
 import { controlEl, focusSoon } from './focus';
 import { editorT } from './editorTexts';
 import { activeXmlEditor } from './xml/active';
-import { pasteFromClipboard } from './clipboard';
+import { cutOrCopy, pasteFromClipboard } from './clipboard';
 import { pasteInTest } from './test/pasteInTest';
 import {
   canPasteIntoList,
@@ -681,8 +681,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
         const xml = xmlView() ? activeXmlEditor() : null;
         if (xml) xml.focus();
         else c.page.editor(doc()?.id ?? '')?.focus();
-        // eslint-disable-next-line @typescript-eslint/no-deprecated -- the only way to cut and copy from a menu item
-        document.execCommand(verb);
+        cutOrCopy(xml ? null : pageView(), verb);
       },
       () =>
         pageView() !== null ||

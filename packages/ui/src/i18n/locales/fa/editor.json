@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "{{name}} پذیرفته نشد. نوع‌های مجاز: {{types}}.",
   "editor.ix.dialog.media.title": "صدا یا ویدئو",
   "editor.ix.dialog.media.src": "فایل در بسته (مسیر)",
-  "editor.ix.dialog.media.srcHint": "مسیر فایل در بسته را بنویسید، مثلاً media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "فایلی را انتخاب کنید، یا مسیر فایلی در بسته را بنویسید، مثلاً media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "نمایش به‌صورت",
   "editor.ix.dialog.drawing.title": "طراحی روی تصویر",
   "editor.ix.dialog.drawing.src": "فایل یا نشانی تصویر",
   "editor.ix.dialog.drawing.alt": "توضیح برای کسانی که تصویر را نمی‌بینند",
   "editor.ix.dialog.drawing.needsDescription": "برای ادامه، تصویر را توضیح دهید.",
-  "editor.ix.dialog.needsFile": "ابتدا مسیر فایل را بدهید.",
+  "editor.ix.dialog.needsFile": "ابتدا فایلی را انتخاب کنید یا مسیر آن را بدهید.",
   "editor.ix.dialog.insert": "درج",
   "editor.ix.insert.mediaInserted": "سؤال صدا یا ویدئو درج شد. سؤال یا دستور را بنویسید.",
   "editor.ix.insert.drawingInserted": "طراحی روی تصویر درج شد. سؤال یا دستور را بنویسید.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "سطر دوم خوانش",
   "page.attr.part.rubyBracket": "پرانتز دور تلفظ",
   "page.attr.part.lineBreak": "شکستن خط",
-  "page.attr.part.other": "بخشی از این شیء"
+  "page.attr.part.other": "بخشی از این شیء",
+  "editor.page.cmd.pastedCopy": "جای‌گذاری شد.",
+  "editor.page.cmd.pasteNotHere": "این را نمی‌توان اینجا جای‌گذاری کرد.",
+  "editor.ix.scoring.reason.longAnswer": "پاسخ بلند پاسخ درست ثابتی برای بررسی ندارد."
 }

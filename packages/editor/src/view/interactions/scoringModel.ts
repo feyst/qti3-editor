@@ -58,6 +58,10 @@ export function scoringOptions(element: string): ScoringOption[] {
     if (mode === 'auto') {
       if (element === 'qti-drawing-interaction' || element === 'qti-upload-interaction')
         return no(mode, 'editor.ix.scoring.reason.cannotCheck');
+      // The editor has no field for the correct answer of a long answer. An opened item that has a
+      // key and a rule keeps them, and still shows as scored automatically.
+      if (element === 'qti-extended-text-interaction')
+        return no(mode, 'editor.ix.scoring.reason.longAnswer');
       if (element === 'qti-media-interaction') return no(mode, 'editor.ix.scoring.reason.media');
       if (element === 'qti-portable-custom-interaction' || element === 'qti-custom-interaction')
         return no(mode, 'editor.ix.scoring.reason.pci');

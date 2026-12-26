@@ -1233,13 +1233,13 @@
   "editor.ix.upload.try.rejected": "{{name}} не прийнято. Дозволені типи: {{types}}.",
   "editor.ix.dialog.media.title": "Аудіо або відео",
   "editor.ix.dialog.media.src": "Файл у пакеті (шлях)",
-  "editor.ix.dialog.media.srcHint": "Введіть шлях до файлу в пакеті, наприклад media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Виберіть файл або введіть шлях до файлу в пакеті, наприклад media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Показувати як",
   "editor.ix.dialog.drawing.title": "Малювання на зображенні",
   "editor.ix.dialog.drawing.src": "Файл або адреса зображення",
   "editor.ix.dialog.drawing.alt": "Опис для людей, які не бачать зображення",
   "editor.ix.dialog.drawing.needsDescription": "Опишіть зображення, щоб продовжити.",
-  "editor.ix.dialog.needsFile": "Спершу вкажіть шлях до файлу.",
+  "editor.ix.dialog.needsFile": "Спершу виберіть файл або вкажіть шлях до нього.",
   "editor.ix.dialog.insert": "Вставити",
   "editor.ix.insert.mediaInserted": "Запитання з аудіо чи відео вставлено. Введіть запитання або інструкцію.",
   "editor.ix.insert.drawingInserted": "Малювання на зображенні вставлено. Введіть запитання або інструкцію.",
@@ -7270,5 +7270,8 @@
   "page.attr.part.rubyReadings": "Другий рядок читання",
   "page.attr.part.rubyBracket": "Дужка навколо вимови",
   "page.attr.part.lineBreak": "Розрив рядка",
-  "page.attr.part.other": "Частина цього об’єкта"
+  "page.attr.part.other": "Частина цього об’єкта",
+  "editor.page.cmd.pastedCopy": "Вставлено.",
+  "editor.page.cmd.pasteNotHere": "Це не можна вставити сюди.",
+  "editor.ix.scoring.reason.longAnswer": "Довга відповідь не має сталої правильної відповіді для перевірки."
 }

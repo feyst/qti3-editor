@@ -1233,13 +1233,13 @@
   "editor.ix.upload.try.rejected": "{{name}} nepriimtas. Leidžiami tipai: {{types}}.",
   "editor.ix.dialog.media.title": "Garso arba vaizdo įrašas",
   "editor.ix.dialog.media.src": "Failas pakete (kelias)",
-  "editor.ix.dialog.media.srcHint": "Įveskite failo kelią pakete, pavyzdžiui, media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Pasirinkite failą arba įveskite failo pakete kelią, pavyzdžiui, media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Rodoma kaip",
   "editor.ix.dialog.drawing.title": "Piešimas ant paveikslėlio",
   "editor.ix.dialog.drawing.src": "Paveikslėlio failas arba adresas",
   "editor.ix.dialog.drawing.alt": "Aprašas žmonėms, kurie nemato paveikslėlio",
   "editor.ix.dialog.drawing.needsDescription": "Norėdami tęsti, aprašykite paveikslėlį.",
-  "editor.ix.dialog.needsFile": "Pirmiausia nurodykite failo kelią.",
+  "editor.ix.dialog.needsFile": "Pirmiausia pasirinkite failą arba nurodykite jo kelią.",
   "editor.ix.dialog.insert": "Įterpti",
   "editor.ix.insert.mediaInserted": "Garso arba vaizdo įrašas įterptas. Įveskite klausimą arba nurodymą.",
   "editor.ix.insert.drawingInserted": "Piešimas ant paveikslėlio įterptas. Įveskite klausimą arba nurodymą.",
@@ -7270,5 +7270,8 @@
   "page.attr.part.rubyReadings": "Antra tarimo eilutė",
   "page.attr.part.rubyBracket": "Skliaustas aplink tarimą",
   "page.attr.part.lineBreak": "Eilutės lūžis",
-  "page.attr.part.other": "Šio objekto dalis"
+  "page.attr.part.other": "Šio objekto dalis",
+  "editor.page.cmd.pastedCopy": "Įklijuota.",
+  "editor.page.cmd.pasteNotHere": "Šito čia įklijuoti negalima.",
+  "editor.ix.scoring.reason.longAnswer": "Ilgas atsakymas neturi nustatyto teisingo atsakymo, kurį būtų galima patikrinti."
 }

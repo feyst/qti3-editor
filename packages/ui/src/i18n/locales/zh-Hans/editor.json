@@ -1086,13 +1086,13 @@
   "editor.ix.upload.try.rejected": "{{name}} 不被接受。允许的类型：{{types}}。",
   "editor.ix.dialog.media.title": "音频或视频",
   "editor.ix.dialog.media.src": "资源包中的文件（路径）",
-  "editor.ix.dialog.media.srcHint": "输入文件在资源包中的路径，例如 media/rainforest.mp4。",
+  "editor.ix.dialog.media.srcHint": "选择一个文件，或输入资源包中某个文件的路径，例如 media/rainforest.mp4。",
   "editor.ix.dialog.media.kind": "显示为",
   "editor.ix.dialog.drawing.title": "在图片上绘图",
   "editor.ix.dialog.drawing.src": "图片文件或地址",
   "editor.ix.dialog.drawing.alt": "为看不到图片的人提供的描述",
   "editor.ix.dialog.drawing.needsDescription": "请描述图片以继续。",
-  "editor.ix.dialog.needsFile": "请先提供文件路径。",
+  "editor.ix.dialog.needsFile": "请先选择文件或提供其路径。",
   "editor.ix.dialog.insert": "插入",
   "editor.ix.insert.mediaInserted": "已插入音频或视频题目。请输入题目或说明。",
   "editor.ix.insert.drawingInserted": "已插入“在图片上绘图”。请输入题目或说明。",
@@ -6642,5 +6642,8 @@
   "page.attr.part.rubyReadings": "第二行读音",
   "page.attr.part.rubyBracket": "读音两侧的括号",
   "page.attr.part.lineBreak": "换行符",
-  "page.attr.part.other": "此对象的一部分"
+  "page.attr.part.other": "此对象的一部分",
+  "editor.page.cmd.pastedCopy": "已粘贴。",
+  "editor.page.cmd.pasteNotHere": "无法粘贴到此处。",
+  "editor.ix.scoring.reason.longAnswer": "长答案没有可供检查的固定正确答案。"
 }

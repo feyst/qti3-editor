@@ -23,6 +23,7 @@ export const SCORING_TEXTS: Record<string, string> = {
   'editor.ix.scoring.p.externalMachine': 'Scored by another system',
   'editor.ix.scoring.p.none': 'Not scored',
   'editor.ix.scoring.reason.cannotCheck': 'A drawing or a file cannot be checked by a rule.',
+  'editor.ix.scoring.reason.longAnswer': 'A long answer has no fixed correct answer to check.',
   'editor.ix.scoring.reason.media':
     'Needs your own rule on the number of plays: Rules tab of the Scoring view.',
   'editor.ix.scoring.reason.pci': 'Needs your own scoring rule: Rules tab of the Scoring view.',

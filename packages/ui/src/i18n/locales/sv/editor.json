@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "{{name}} godkänns inte. Tillåtna typer: {{types}}.",
   "editor.ix.dialog.media.title": "Ljud eller video",
   "editor.ix.dialog.media.src": "Fil i paketet (sökväg)",
-  "editor.ix.dialog.media.srcHint": "Skriv sökvägen till filen i paketet, till exempel media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Välj en fil eller skriv sökvägen till en fil i paketet, till exempel media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Visas som",
   "editor.ix.dialog.drawing.title": "Rita på en bild",
   "editor.ix.dialog.drawing.src": "Bildfil eller adress",
   "editor.ix.dialog.drawing.alt": "Beskrivning för personer som inte kan se bilden",
   "editor.ix.dialog.drawing.needsDescription": "Beskriv bilden för att fortsätta.",
-  "editor.ix.dialog.needsFile": "Ange först sökvägen till filen.",
+  "editor.ix.dialog.needsFile": "Välj först en fil eller ange sökvägen till den.",
   "editor.ix.dialog.insert": "Infoga",
   "editor.ix.insert.mediaInserted": "Fråga med ljud eller video infogad. Skriv frågan eller instruktionen.",
   "editor.ix.insert.drawingInserted": "Rita på en bild infogad. Skriv frågan eller instruktionen.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "Andra raden med läsning",
   "page.attr.part.rubyBracket": "Parentes runt uttalet",
   "page.attr.part.lineBreak": "Radbrytning",
-  "page.attr.part.other": "Del av det här objektet"
+  "page.attr.part.other": "Del av det här objektet",
+  "editor.page.cmd.pastedCopy": "Inklistrat.",
+  "editor.page.cmd.pasteNotHere": "Det här kan inte klistras in här.",
+  "editor.ix.scoring.reason.longAnswer": "Ett långt svar har inget fast rätt svar att kontrollera."
 }

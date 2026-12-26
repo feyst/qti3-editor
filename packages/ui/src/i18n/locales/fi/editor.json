@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "{{name}} ei kelpaa. Sallitut tyypit: {{types}}.",
   "editor.ix.dialog.media.title": "Ääni tai video",
   "editor.ix.dialog.media.src": "Tiedosto paketissa (polku)",
-  "editor.ix.dialog.media.srcHint": "Kirjoita tiedoston polku paketissa, esimerkiksi media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Valitse tiedosto tai kirjoita paketissa olevan tiedoston polku, esimerkiksi media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Näytetään muodossa",
   "editor.ix.dialog.drawing.title": "Piirtäminen kuvaan",
   "editor.ix.dialog.drawing.src": "Kuvatiedosto tai -osoite",
   "editor.ix.dialog.drawing.alt": "Kuvaus niille, jotka eivät näe kuvaa",
   "editor.ix.dialog.drawing.needsDescription": "Jatka kuvailemalla kuva.",
-  "editor.ix.dialog.needsFile": "Anna ensin tiedoston polku.",
+  "editor.ix.dialog.needsFile": "Valitse ensin tiedosto tai anna sen polku.",
   "editor.ix.dialog.insert": "Lisää",
   "editor.ix.insert.mediaInserted": "Ääni- tai videokysymys lisätty. Kirjoita kysymys tai ohje.",
   "editor.ix.insert.drawingInserted": "Piirtäminen kuvaan lisätty. Kirjoita kysymys tai ohje.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "Lukutavan toinen rivi",
   "page.attr.part.rubyBracket": "Sulje ääntämisohjeen ympärillä",
   "page.attr.part.lineBreak": "Rivinvaihto",
-  "page.attr.part.other": "Osa tätä objektia"
+  "page.attr.part.other": "Osa tätä objektia",
+  "editor.page.cmd.pastedCopy": "Liitetty.",
+  "editor.page.cmd.pasteNotHere": "Tätä ei voi liittää tähän.",
+  "editor.ix.scoring.reason.longAnswer": "Pitkällä vastauksella ei ole kiinteää oikeaa vastausta, jota voisi tarkistaa."
 }

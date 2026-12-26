@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "{{name}} nem fogadható el. Engedélyezett típusok: {{types}}.",
   "editor.ix.dialog.media.title": "Hang vagy videó",
   "editor.ix.dialog.media.src": "Fájl a csomagban (elérési út)",
-  "editor.ix.dialog.media.srcHint": "Írja be a fájl elérési útját a csomagban, például media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Válasszon fájlt, vagy írja be egy csomagbeli fájl elérési útját, például media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Megjelenítés módja",
   "editor.ix.dialog.drawing.title": "Rajzolás a képre",
   "editor.ix.dialog.drawing.src": "Képfájl vagy cím",
   "editor.ix.dialog.drawing.alt": "Leírás azoknak, akik nem látják a képet",
   "editor.ix.dialog.drawing.needsDescription": "A folytatáshoz írja le a képet.",
-  "editor.ix.dialog.needsFile": "Előbb adja meg a fájl elérési útját.",
+  "editor.ix.dialog.needsFile": "Előbb válasszon fájlt, vagy adja meg az elérési útját.",
   "editor.ix.dialog.insert": "Beszúrás",
   "editor.ix.insert.mediaInserted": "Hang- vagy videókérdés beszúrva. Írja be a kérdést vagy az utasítást.",
   "editor.ix.insert.drawingInserted": "Rajzolás a képre beszúrva. Írja be a kérdést vagy az utasítást.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "Az olvasat második sora",
   "page.attr.part.rubyBracket": "Zárójel a kiejtés körül",
   "page.attr.part.lineBreak": "Sortörés",
-  "page.attr.part.other": "Az objektum része"
+  "page.attr.part.other": "Az objektum része",
+  "editor.page.cmd.pastedCopy": "Beillesztve.",
+  "editor.page.cmd.pasteNotHere": "Ez ide nem illeszthető be.",
+  "editor.ix.scoring.reason.longAnswer": "A hosszú válasznak nincs rögzített helyes válasza, amelyet ellenőrizni lehetne."
 }

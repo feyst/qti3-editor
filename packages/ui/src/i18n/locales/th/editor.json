@@ -1086,13 +1086,13 @@
   "editor.ix.upload.try.rejected": "ไม่ยอมรับ {{name}} ชนิดที่อนุญาต: {{types}}",
   "editor.ix.dialog.media.title": "เสียงหรือวิดีโอ",
   "editor.ix.dialog.media.src": "ไฟล์ในแพ็กเกจ (เส้นทาง)",
-  "editor.ix.dialog.media.srcHint": "พิมพ์เส้นทางของไฟล์ในแพ็กเกจ เช่น media/rainforest.mp4",
+  "editor.ix.dialog.media.srcHint": "เลือกไฟล์ หรือพิมพ์เส้นทางของไฟล์ในแพ็กเกจ เช่น media/rainforest.mp4",
   "editor.ix.dialog.media.kind": "แสดงเป็น",
   "editor.ix.dialog.drawing.title": "วาดบนรูปภาพ",
   "editor.ix.dialog.drawing.src": "ไฟล์หรือที่อยู่ของรูปภาพ",
   "editor.ix.dialog.drawing.alt": "คำอธิบายสำหรับผู้ที่มองไม่เห็นรูปภาพ",
   "editor.ix.dialog.drawing.needsDescription": "อธิบายรูปภาพเพื่อดำเนินการต่อ",
-  "editor.ix.dialog.needsFile": "ระบุเส้นทางของไฟล์ก่อน",
+  "editor.ix.dialog.needsFile": "เลือกไฟล์หรือระบุเส้นทางของไฟล์ก่อน",
   "editor.ix.dialog.insert": "แทรก",
   "editor.ix.insert.mediaInserted": "แทรกคำถามเสียงหรือวิดีโอแล้ว พิมพ์คำถามหรือคำสั่ง",
   "editor.ix.insert.drawingInserted": "แทรกวาดบนรูปภาพแล้ว พิมพ์คำถามหรือคำสั่ง",
@@ -6642,5 +6642,8 @@
   "page.attr.part.rubyReadings": "คำอ่านแถวที่สอง",
   "page.attr.part.rubyBracket": "วงเล็บรอบคำอ่าน",
   "page.attr.part.lineBreak": "ตัวแบ่งบรรทัด",
-  "page.attr.part.other": "ส่วนหนึ่งของออบเจกต์นี้"
+  "page.attr.part.other": "ส่วนหนึ่งของออบเจกต์นี้",
+  "editor.page.cmd.pastedCopy": "วางแล้ว",
+  "editor.page.cmd.pasteNotHere": "วางสิ่งนี้ที่นี่ไม่ได้",
+  "editor.ix.scoring.reason.longAnswer": "คำตอบแบบยาวไม่มีคำตอบที่ถูกต้องตายตัวให้ตรวจสอบ"
 }

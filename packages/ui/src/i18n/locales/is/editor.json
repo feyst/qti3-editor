@@ -1135,13 +1135,13 @@
   "editor.ix.upload.try.rejected": "{{name}} er ekki samþykkt. Leyfðar gerðir: {{types}}.",
   "editor.ix.dialog.media.title": "Hljóð eða myndskeið",
   "editor.ix.dialog.media.src": "Skrá í pakkanum (slóð)",
-  "editor.ix.dialog.media.srcHint": "Sláðu inn slóð skrárinnar í pakkanum, til dæmis media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Veldu skrá eða sláðu inn slóð skrár í pakkanum, til dæmis media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Sýnt sem",
   "editor.ix.dialog.drawing.title": "Teikning á mynd",
   "editor.ix.dialog.drawing.src": "Myndskrá eða slóð",
   "editor.ix.dialog.drawing.alt": "Lýsing fyrir fólk sem sér ekki myndina",
   "editor.ix.dialog.drawing.needsDescription": "Lýstu myndinni til að halda áfram.",
-  "editor.ix.dialog.needsFile": "Gefðu fyrst upp slóð skrárinnar.",
+  "editor.ix.dialog.needsFile": "Veldu fyrst skrá eða gefðu upp slóð hennar.",
   "editor.ix.dialog.insert": "Setja inn",
   "editor.ix.insert.mediaInserted": "Hljóð- eða myndskeiðsspurning sett inn. Sláðu inn spurninguna eða fyrirmælin.",
   "editor.ix.insert.drawingInserted": "Teikning á mynd sett inn. Sláðu inn spurninguna eða fyrirmælin.",
@@ -6850,5 +6850,8 @@
   "page.attr.part.rubyReadings": "Önnur lína framburðar",
   "page.attr.part.rubyBracket": "Svigi utan um framburðinn",
   "page.attr.part.lineBreak": "Línuskil",
-  "page.attr.part.other": "Hluti þessa hlutar"
+  "page.attr.part.other": "Hluti þessa hlutar",
+  "editor.page.cmd.pastedCopy": "Límt.",
+  "editor.page.cmd.pasteNotHere": "Ekki er hægt að líma þetta hér.",
+  "editor.ix.scoring.reason.longAnswer": "Langt svar hefur ekkert fast rétt svar til að athuga."
 }

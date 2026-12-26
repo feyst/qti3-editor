@@ -206,6 +206,8 @@ export const COMMAND_TEXTS = {
     'Pasted from plain text. {{count}} pictures need a description. Report above the page (F6).',
   'editor.page.cmd.pastedClean.plainText': 'Pasted from plain text. Report above the page (F6).',
   'editor.page.cmd.pasteUndone': 'Paste undone.',
+  'editor.page.cmd.pastedCopy': 'Pasted.',
+  'editor.page.cmd.pasteNotHere': 'This cannot be pasted here.',
 } as const;
 
 export type CommandTextKey = keyof typeof COMMAND_TEXTS;

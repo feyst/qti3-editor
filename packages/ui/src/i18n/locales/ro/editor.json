@@ -1184,13 +1184,13 @@
   "editor.ix.upload.try.rejected": "{{name}} nu este acceptat. Tipuri permise: {{types}}.",
   "editor.ix.dialog.media.title": "Audio sau video",
   "editor.ix.dialog.media.src": "Fișier din pachet (cale)",
-  "editor.ix.dialog.media.srcHint": "Tastați calea fișierului din pachet, de exemplu media/rainforest.mp4.",
+  "editor.ix.dialog.media.srcHint": "Alegeți un fișier sau tastați calea unui fișier din pachet, de exemplu media/rainforest.mp4.",
   "editor.ix.dialog.media.kind": "Afișat ca",
   "editor.ix.dialog.drawing.title": "Desen pe o imagine",
   "editor.ix.dialog.drawing.src": "Fișierul sau adresa imaginii",
   "editor.ix.dialog.drawing.alt": "Descriere pentru persoanele care nu pot vedea imaginea",
   "editor.ix.dialog.drawing.needsDescription": "Descrieți imaginea pentru a continua.",
-  "editor.ix.dialog.needsFile": "Dați mai întâi calea fișierului.",
+  "editor.ix.dialog.needsFile": "Alegeți mai întâi un fișier sau dați calea lui.",
   "editor.ix.dialog.insert": "Inserare",
   "editor.ix.insert.mediaInserted": "Întrebare audio sau video inserată. Tastați întrebarea sau instrucțiunea.",
   "editor.ix.insert.drawingInserted": "Desen pe o imagine inserat. Tastați întrebarea sau instrucțiunea.",
@@ -7060,5 +7060,8 @@
   "page.attr.part.rubyReadings": "Al doilea rând de citire",
   "page.attr.part.rubyBracket": "Paranteză în jurul pronunției",
   "page.attr.part.lineBreak": "Întrerupere de rând",
-  "page.attr.part.other": "Parte din acest obiect"
+  "page.attr.part.other": "Parte din acest obiect",
+  "editor.page.cmd.pastedCopy": "Lipit.",
+  "editor.page.cmd.pasteNotHere": "Acest conținut nu poate fi lipit aici.",
+  "editor.ix.scoring.reason.longAnswer": "Un răspuns lung nu are un răspuns corect fix care să poată fi verificat."
 }
