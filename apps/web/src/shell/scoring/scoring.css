@@ -318,7 +318,7 @@
 }
 /* "Set per answer" and "per answer, set on the question" stay on a few lines, not five. */
 .qe-sc-table td[data-scoring-points-of] {
-  min-width: 7rem;
+  min-width: 6rem;
 }
 /* The question column keeps a readable width, and its details button stands on its own line. */
 .qe-sc-table th[scope='row'] {
