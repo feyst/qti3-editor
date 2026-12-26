@@ -32,7 +32,11 @@ const lock = { files: {} };
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
 async function download(url) {
-  const res = await fetchWithRetry(url, { redirect: 'follow', headers: { 'user-agent': 'qti3-editor-spec-fetch' } });
+  const headers = { 'user-agent': 'qti3-editor-spec-fetch' };
+  // CI passes its token: without one GitHub's API soon answers "rate limit exceeded". Only to the API.
+  if (process.env.GITHUB_TOKEN && url.startsWith('https://api.github.com/'))
+    headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const res = await fetchWithRetry(url, { redirect: 'follow', headers });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${url}`);
   return Buffer.from(await res.arrayBuffer());
 }

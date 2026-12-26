@@ -35,7 +35,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+      # Type-aware lint of the whole repository needs more than Node's default heap on a runner.
       - run: pnpm lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
 
   gates:
     name: Format, licenses, generated files
