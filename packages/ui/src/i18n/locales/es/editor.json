@@ -1083,6 +1083,7 @@
   "editor.ix.scoring.p.externalMachine": "Puntuada por otro sistema",
   "editor.ix.scoring.p.none": "Sin puntuar",
   "editor.ix.scoring.reason.cannotCheck": "Un dibujo o un archivo no se puede comprobar con una regla.",
+  "editor.ix.scoring.reason.longAnswer": "Una respuesta larga no tiene una respuesta correcta fija que comprobar.",
   "editor.ix.scoring.reason.media": "Necesita una regla propia sobre el número de reproducciones: pestaña Reglas de la vista Puntuación.",
   "editor.ix.scoring.reason.pci": "Necesita una regla de puntuación propia: pestaña Reglas de la vista Puntuación.",
   "editor.ix.scoring.reason.button": "Un botón no tiene respuesta que puntuar.",

@@ -1085,6 +1085,7 @@
   "editor.ix.scoring.p.externalMachine": "Notée par un autre système",
   "editor.ix.scoring.p.none": "Non notée",
   "editor.ix.scoring.reason.cannotCheck": "Un dessin ou un fichier ne peut pas être vérifié par une règle.",
+  "editor.ix.scoring.reason.longAnswer": "Une réponse longue n’a pas de bonne réponse fixe à vérifier.",
   "editor.ix.scoring.reason.media": "Nécessite votre propre règle sur le nombre de lectures : onglet Règles de la vue Notation.",
   "editor.ix.scoring.reason.pci": "Nécessite votre propre règle de notation : onglet Règles de la vue Notation.",
   "editor.ix.scoring.reason.button": "Un bouton n'a pas de réponse à noter.",

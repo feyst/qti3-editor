@@ -530,7 +530,9 @@ knop is die de voorwaarde test (`qti-variable H`, of de guardvorm `qti-and(qti-v
   geven AUTH-01 en AUTH-05 hun hints.
 - **Externe scoring** (ADR 0032 punt 1). Menselijk of extern gescoorde interacties (extended
   text, drawing, upload, of elke vraag die de auteur op "scored by a person/system" zet) krijgen
-  geen regel. Er zijn twee gevallen:
+  geen regel. Bij een lang antwoord is "scored automatically" niet te kiezen (besluit Mark,
+  2026-12-26): de editor heeft daar geen veld voor een goed antwoord. Een geopend item dat al een
+  sleutel en een regel heeft, houdt die en blijft "scored automatically". Er zijn twee gevallen:
   - **Niets scoort automatisch** (geen enkele regel uit §2): SCORE zelf krijgt
     `external-scored="human"` (of `externalMachine`). `normal-maximum` is de som van de punten
     van die vragen, en er is geen `qti-default-value` en geen response processing. MAXSCORE is
