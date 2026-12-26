@@ -2,7 +2,7 @@
 
 Datum: 2026-11-26 · Status: besloten (lead, op advies van de qti-spec-analist)
 
-Audit 2026-12-26 (66da0455): geldt; aangevuld door ADR 0074. Zie `docs/team/adr-audit-2026-12-26.md`.
+Audit 2026-12-26 (66da0455): geldt; aangevuld door ADR 0076 (tabel G). Zie `docs/team/adr-audit-2026-12-26.md`.
 
 ## Context
 De dekkingsmatrix heeft 7279 attribuutrijen, waarvan 5499 `role`/`aria-*`: dezelfde attributen,
@@ -48,3 +48,10 @@ De dekkingsmatrix heeft 7279 attribuutrijen, waarvan 5499 `role`/`aria-*`: dezel
 - **Schrijven van opmaak.** De opmaak die het langst doorloopt, komt buitenaan, en bij overlap houdt alleen
   het eerste stuk het `id`. Anders zou `<em id="e">een <strong>twee</strong></em>` het `id` drie keer
   schrijven, en dat is geen geldige XML (`xs:ID`).
+- **Eén plek in het paneel** (26-12-2026, bij het samenvoegen met [ADR 0076](0076-dekkingsuitzonderingen-tabel-g.md)).
+  Tabel G had voor een deel van dezelfde attributen eigen secties: *Attributes of the formatting* in Properties en
+  *Attributes of a part* in Properties › Accessibility. Beide zijn vervallen; opmaak en delen van een vraag staan
+  alleen in *Set attributes of*. Die lijst biedt alle geërfde attributen (ook role, aria-live, id en data-\*, die
+  tabel G bij (c) hield, en lang, dir en data-ssml die daar onder Accessibility stonden), en `reach.json` meet het.
+  Daarmee vervallen de `excludes` en de uitzonderingsrijen van tabel G. De subset-secties van tabel G voor
+  qti-position-object-interaction en qti-stimulus-body blijven.

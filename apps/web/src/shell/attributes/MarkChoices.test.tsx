@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// The attributes of formatting in the text (ADR 0074 G1): style names on every mark, the ARIA
-// subset on a span.
+// The attributes of formatting in the text, set through "Set attributes of" (ADR 0008) and written
+// on the mark: style names on every mark, the ARIA subset on a span.
 import { TextSelection } from '@tiptap/pm/state';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -38,12 +38,21 @@ function setup(marks: string[]) {
     view.dispatch(tr.setSelection(TextSelection.create(tr.doc, end - 2)));
   });
   render(<Panel />, { wrapper: s.wrapper });
-  const section = () => document.querySelector<HTMLElement>('[data-mark-attributes]');
   const control = (id: string) =>
-    section()?.querySelector<HTMLInputElement>(`[data-control-id="${id}"]`) as HTMLInputElement;
+    [...document.querySelectorAll<HTMLInputElement>(`[data-control-id="${id}"]`)]
+      .filter((e) => !e.closest('[data-attributes-of]'))
+      .at(-1) as HTMLInputElement;
+  const choose = (label: string) => {
+    const select = control('page.attr.scope') as unknown as HTMLSelectElement;
+    const option = [...select.options].find((o) => o.textContent === label);
+    if (!option) throw new Error(`no choice ${label}`);
+    act(() => {
+      fireEvent.change(select, { target: { value: option.value } });
+    });
+  };
   return {
     ...s,
-    section,
+    choose,
     control,
     set: (name: string, value: string) => {
       const field = control(`page.attr.${name}`);
@@ -55,32 +64,33 @@ function setup(marks: string[]) {
   };
 }
 
-const MARKS: [string, string][] = [
-  ['strong', 'strong'],
-  ['em', 'em'],
-  ['b', 'b'],
-  ['i', 'i'],
-  ['sub', 'sub'],
-  ['sup', 'sup'],
-  ['code', 'code'],
-  ['kbd', 'kbd'],
-  ['samp', 'samp'],
-  ['var', 'var'],
-  ['cite', 'cite'],
-  ['dfn', 'dfn'],
-  ['abbr', 'abbr'],
-  ['acronym', 'acronym'],
-  ['q', 'q'],
-  ['small', 'small'],
-  ['big', 'big'],
-  ['tt', 'tt'],
-  ['span_attrs', 'span'],
-  ['link', 'a'],
+const MARKS: [string, string, string][] = [
+  ['strong', 'strong', 'Bold'],
+  ['em', 'em', 'Italic'],
+  ['b', 'b', 'Bold, without stress'],
+  ['i', 'i', 'Italic, without stress'],
+  ['sub', 'sub', 'Subscript'],
+  ['sup', 'sup', 'Superscript'],
+  ['code', 'code', 'Code'],
+  ['kbd', 'kbd', 'Keyboard input'],
+  ['samp', 'samp', 'Computer output'],
+  ['var', 'var', 'Variable name'],
+  ['cite', 'cite', 'Citation (a title)'],
+  ['dfn', 'dfn', 'Definition'],
+  ['abbr', 'abbr', 'Abbreviation'],
+  ['acronym', 'acronym', 'Acronym'],
+  ['q', 'q', 'Short quotation'],
+  ['small', 'small', 'Smaller text'],
+  ['big', 'big', 'Bigger text'],
+  ['tt', 'tt', 'Typewriter text'],
+  ['span_attrs', 'span', 'These words'],
+  ['link', 'a', 'Link'],
 ];
 
 describe('[info§2.3] the attributes of inline formatting: UI to XML', () => {
-  it.each(MARKS)('[vocab§1.1.6.1] a style name on %s', async (mark, element) => {
+  it.each(MARKS)('[vocab§1.1.6.1] a style name on %s', async (mark, element, label) => {
     const s = setup([mark]);
+    s.choose(label);
     s.set('class', 'qti-visually-hidden');
     expect(s.xml()).toMatch(
       new RegExp(`<${element}\\s[^>]*class="qti-visually-hidden"[^>]*>word</${element}>`),
@@ -90,6 +100,7 @@ describe('[info§2.3] the attributes of inline formatting: UI to XML', () => {
 
   it('[conf§3.3] a span takes the ARIA subset', async () => {
     const s = setup(['span_attrs']);
+    s.choose('These words');
     s.set('aria-label', 'Spoken');
     s.set('aria-labelledby', 'other');
     s.set('aria-describedby', 'note');
@@ -111,20 +122,9 @@ describe('[info§2.3] the attributes of inline formatting: UI to XML', () => {
 
   it('[info§2.3] with two marks on the words the list says which one is set', () => {
     const s = setup(['strong', 'em']);
-    const select = s.control('page.attr.scope') as unknown as HTMLSelectElement;
-    const em = [...select.options].findIndex((o) => o.textContent === 'em');
-    act(() => {
-      fireEvent.change(select, { target: { value: String(em) } });
-    });
+    s.choose('Italic');
     s.set('class', 'own');
     expect(s.xml()).toContain('<em class="own">');
     expect(s.xml()).not.toContain('<strong class');
-  });
-
-  it('[conf§3.3] other marks take no ARIA, id, label or language here', () => {
-    const s = setup(['strong']);
-    expect(s.control('page.attr.class')).toBeTruthy();
-    for (const name of ['aria-label', 'role', 'id', 'label', 'lang', 'dir'])
-      expect(s.control(`page.attr.${name}`)).toBeNull();
   });
 });

@@ -1,6 +1,10 @@
-# 0074: Dekkingsuitzonderingen voor geërfde attributen buiten de gedeelde dekking (tabel G)
+# 0076: Dekkingsuitzonderingen voor geërfde attributen buiten de gedeelde dekking (tabel G)
 
 Status: aangenomen (25 december 2026, spec-analist in opdracht van de lead). Vult [0008](0008-dekking-per-declaratie.md) aan.
+
+**Vervallen (26-12-2026)** voor de uitzonderingen en `excludes`: alle attributen van deze tabel zijn in te stellen via
+*Set attributes of*, zie de aanvulling "Eén plek in het paneel" in [0008](0008-dekking-per-declaratie.md). Het nummer was
+0074; dat is nu van de storepakketten. De tekst hieronder is de geschiedenis.
 
 Audit 2026-12-26 (66da0455): geldt; de genoemde telling `spec-balans-2026-12-25.md` staat niet in de repo. Zie `docs/team/adr-audit-2026-12-26.md`.
 

@@ -571,7 +571,7 @@
       "uiLocation": "Shared text › Properties › Attributes of the text › role",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)"
+        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0076 G5)"
       ],
       "status": "getest",
       "design": {
@@ -602,11 +602,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -634,7 +629,7 @@
       "uiLocation": "Shared text › Properties › Attributes of the text › aria-describedby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)"
+        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0076 G5)"
       ],
       "status": "getest",
       "design": {
@@ -665,11 +660,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -697,7 +687,7 @@
       "uiLocation": "Shared text › Properties › Attributes of the text › aria-label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)"
+        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0076 G5)"
       ],
       "status": "getest",
       "design": {
@@ -727,7 +717,7 @@
       "uiLocation": "Shared text › Properties › Attributes of the text › aria-labelledby",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)"
+        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0076 G5)"
       ],
       "status": "getest",
       "design": {
@@ -762,11 +752,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -799,7 +784,7 @@
       "uiLocation": "Shared text › Properties › Attributes of the text › aria-live",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)"
+        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0076 G5)"
       ],
       "status": "getest",
       "design": {
@@ -834,11 +819,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -867,11 +847,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -899,7 +874,7 @@
       "uiLocation": "Shared text › Properties › Attributes of the text › aria-hidden",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)"
+        "apps/web/src/shell/shared/sheetDialogs.test.tsx::Properties of a shared text (ADR 0057) > [conf§3.3] the text itself takes the ARIA subset (ADR 0076 G5)"
       ],
       "status": "getest",
       "design": {
@@ -930,11 +905,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -963,11 +933,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1002,11 +967,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1035,11 +995,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1074,11 +1029,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1107,11 +1057,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1145,11 +1090,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1178,11 +1118,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1217,11 +1152,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1250,11 +1180,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1283,11 +1208,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1320,11 +1240,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1359,11 +1274,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1392,11 +1302,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1436,11 +1341,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1469,11 +1369,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1507,11 +1402,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1540,11 +1430,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1579,11 +1464,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1612,11 +1492,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1645,11 +1520,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1678,11 +1548,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1711,11 +1576,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1744,11 +1604,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1787,11 +1642,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1820,11 +1670,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1853,11 +1698,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1886,11 +1726,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1919,11 +1754,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1952,11 +1782,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -1985,11 +1810,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -2018,11 +1838,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -2051,11 +1866,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -2084,11 +1894,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -2117,11 +1922,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -2150,11 +1950,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -2184,11 +1979,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -2221,11 +2011,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -2254,11 +2039,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -2333,11 +2113,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -2371,11 +2146,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -2439,11 +2209,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",
@@ -2475,11 +2240,6 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G5: taal op qti-assessment-stimulus (ADR 0057); richting en klassen op de blokken van de tekst."
-      },
       "design": {
         "adr": [
           "0050",

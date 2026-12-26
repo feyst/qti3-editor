@@ -34,12 +34,10 @@ De meldingen bij 1EdTech liggen klaar; de opdrachtgever dient ze in (`docs/specs
 | `xml:base` en de andere attributen van de manifest | De editor gebruikt ze om paden op te lossen, maar schrijft ze zelf niet | [ADR 0051](besluiten/0051-pakketten-en-metadata.md) |
 | QTI-metadata (`qtim:*`) | De editor leidt die bij export af uit het item en toont ze alleen-lezen. Alleen toolVendor en scoringMode zijn met de hand in te stellen | [ADR 0051](besluiten/0051-pakketten-en-metadata.md) |
 | De overige attributen van `col`/`colgroup` | Kolomgroepen, span en breedte zijn in te stellen; de rest is zeldzaam | [ADR 0055](besluiten/0055-eigen-attributen-en-meer-opmaak.md) |
-| Geërfde attributen op elementen die geen eigenschappenpaneel krijgen: de delen van ruby, bdi/bdo en label, br/source/track, audio/video binnen een mediavraag, ARIA anders dan de A-2a-subset op keuzes en inline-opmaak | Ze hebben daar geen functie die een auteur nodig heeft, of de speler bepaalt ze. Wie taal, richting of uitspraak voor een paar woorden wil vastleggen, doet dat met een span om die woorden of met bdi/bdo | [ADR 0074](besluiten/0074-dekkingsuitzonderingen-tabel-g.md), de (c)-regels |
 
 ## 3. Nog niet in de UI, wel gepland
 
-Dit staat in [ADR 0074](besluiten/0074-dekkingsuitzonderingen-tabel-g.md) als (b) en in de spec-balans als top 3–5.
-Zodra een punt gebouwd is, verdwijnt het hier. Sinds batch 53 staat hier niets meer: alle (b)-punten zijn gebouwd.
+Er staat hier niets meer: alle geërfde attributen zijn in te stellen ([ADR 0008](besluiten/0008-dekking-per-declaratie.md)).
 
 De sectie-elementen (`section`, `article`, `aside`, `header`, `footer`, `nav`, `div`) blijven bewust alleen gelezen en
 bewaard.

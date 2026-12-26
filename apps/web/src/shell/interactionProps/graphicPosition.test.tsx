@@ -155,7 +155,7 @@ describe('Position object Properties set the XML', () => {
     expect(t.xml()).not.toMatch(/<qti-position-object-stage[^>]* id="obj-1"/);
   });
 
-  it('[conf§3.3] the position object takes the ARIA subset (ADR 0074 G5)', () => {
+  it('[conf§3.3] the position object takes the ARIA subset (ADR 0076 G5)', () => {
     const t = setup();
     const own = '[data-attributes-of="qti-position-object-interaction"]';
     const values = {

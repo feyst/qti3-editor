@@ -39,9 +39,8 @@ const VERSIONS = ['2.1', '2.2'];
 // ---- spec references of the 3.0 side, from the coverage matrix ---------------------------------
 const refEl = new Map();
 const refAt = new Map();
-for (const f of readdirSync(join(SPEC, 'coverage'))) {
-  if (!f.endsWith('.json') || f === 'index.json') continue;
-  for (const e of read(`coverage/${f}`).entries ?? []) {
+for (const { file: f } of read('coverage/index.json').files) {
+  for (const e of read(`coverage/${f}`).entries) {
     if (e.schema !== 'asi-3.0.1') continue;
     if (e.kind === 'element') refEl.set(e.xsdPath.split('[')[0], e.specRef);
     else if (e.kind === 'attribute') refAt.set(`${e.element}/@${e.attribute}`, e.specRef);
