@@ -24,6 +24,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      trial:
+        description: Only try building, signing and notarising. The draft release and the stores stay as they are.
+        type: boolean
+        default: false
 
 env:
   TURBO_TELEMETRY_DISABLED: 1
@@ -59,6 +64,7 @@ jobs:
       - id: draft
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TRIAL: ${{ inputs.trial }}
           BODY: >-
             The Windows installers are not signed: choose "More info" and "Run anyway" in SmartScreen.
             ${{ vars.QTI3_MACOS_SIGN == 'on' && ' ' || 'The macOS app is not notarised: open it once, then allow it under System Settings > Privacy & Security.' }}
@@ -73,6 +79,8 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match tauri.conf.json version $version"
             exit 1
           fi
+          # Without a release id, tauri-action builds and uploads nothing.
+          if [ "$TRIAL" = true ]; then exit 0; fi
           releases="repos/$GITHUB_REPOSITORY/releases"
           found=$(gh api --paginate "$releases" --jq ".[] | select(.tag_name == \"v$version\") | \"\(.id) \(.draft)\"" | head -1)
           case "$found" in
@@ -190,10 +198,23 @@ jobs:
             ${{ matrix.args }}${{ vars.QTI3_UPDATER == 'on'
             && ' --features updater --config src-tauri/tauri.updater.conf.json --config src-tauri/updater-key.json' || '' }}
 
+      # What Gatekeeper checks on the computer of a user, also without a connection to Apple.
+      - name: Check the signature and the notarisation
+        if: matrix.platform == 'macos-latest' && vars.QTI3_MACOS_SIGN == 'on'
+        run: |
+          dmg=$(ls apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg)
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$dmg"
+          app="$RUNNER_TEMP/dmg/QTI 3 Editor.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          xcrun stapler validate "$app"
+          spctl --assess --type execute --verbose=2 "$app"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+
   # What needs all installers of the release: a SHA-256 checksum of each, as SHA256SUMS.txt (ADR 0004),
   # and with the updater on latest.json, the file in which installed apps see the new version (ADR 0075).
   checksums:
     needs: [draft, publish]
+    if: ${{ !inputs.trial }}
     name: Checksums and update file
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -48,11 +48,11 @@ export async function setUpUpdater({ github, files, say, makeUpdaterKey }) {
 
 /**
  * Asks for a downloaded file: a number from what is in Downloads, or a path. The person picks, because the
- * name of a key file does not say what the key may do. `except` is a file that is in use already.
+ * name of a key file does not say what the key may do. `usable` leaves out what can not be it.
  */
-async function askFile({ ask, files, downloads, say }, question, name, except) {
+async function askFile({ ask, files, downloads, say }, question, name, usable = () => true) {
   for (;;) {
-    const found = downloads(name).filter(({ path }) => path !== except);
+    const found = downloads(name).filter(({ path }) => usable(path));
     say(`\n${question}`);
     found.forEach(({ path, time }, i) =>
       say(`  ${i + 1}. ${path.split('/').pop()}, downloaded ${new Date(time).toLocaleString()}`),
@@ -70,7 +70,7 @@ async function askFile({ ask, files, downloads, say }, question, name, except) {
 /** Asks for the file of a key; Apple gives it the name AuthKey_<key id>.p8. */
 async function askApiKey(tools, question, issuer, except) {
   for (;;) {
-    const path = await askFile(tools, question, /^AuthKey_[A-Z0-9]+\.p8$/, except);
+    const path = await askFile(tools, question, /^AuthKey_[A-Z0-9]+\.p8$/, (p) => p !== except);
     const privateKey = tools.files.readPath(path);
     const keyId = /AuthKey_([A-Z0-9]+)\.p8$/.exec(path)?.[1];
     if (privateKey && keyId && isApiKey(privateKey)) {
@@ -219,13 +219,20 @@ Apple does not give this certificate to a script (${error.message}). Do this onc
   and download the certificate.`);
     open('https://developer.apple.com/account/resources/certificates/add');
   }
-  for (;;) {
-    const der = files.readPath(await askFile(tools, 'The certificate (.cer).', /\.cer$/), null);
+  // Also keeps out the certificates of Apple itself, which are on the same page.
+  const read = (path) => {
+    const der = files.readPath(path, null);
     try {
-      if (der && fits(der, key)) return der;
+      return der && fits(der, key) ? der : null;
     } catch {
-      // Not a certificate at all: ask again.
+      return null; // not a certificate at all
     }
+  };
+  for (;;) {
+    const der = read(
+      await askFile(tools, 'The certificate (.cer).', /\.cer$/, (p) => read(p) !== null),
+    );
+    if (der) return der;
     say('That is not the certificate for this request.');
   }
 }
@@ -233,9 +240,15 @@ Apple does not give this certificate to a script (${error.message}). Do this onc
 /** The Microsoft Store: checks the access and takes over the identity of the app. */
 export async function setUpMicrosoft({ ask, askSecret, github, say, open, fetch }, { config }) {
   const dashboard = 'https://partner.microsoft.com/dashboard';
-  say(
-    `\nMicrosoft: Partner Center opens in the browser. This needs an account there.\n  ${dashboard}`,
-  );
+  if (
+    !/^y/i.test(
+      await ask('\nHas Microsoft approved your developer account in Partner Center? (y/n)'),
+    )
+  ) {
+    say('The Microsoft Store stays off. Run this again when the account is approved.');
+    return;
+  }
+  say(`\nMicrosoft: Partner Center opens in the browser.\n  ${dashboard}`);
   open(dashboard);
   await ask(
     `Reserve the name "${config.productName}" for a new app. Press Enter when that is done:`,

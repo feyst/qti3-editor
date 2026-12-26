@@ -245,9 +245,10 @@ jobs:
           retention-days: 7
 
   mac-publish:
-    name: Upload to App Store Connect
+    # A run by hand signs the package and lets Apple check it, but uploads nothing.
+    name: ${{ github.ref_type == 'tag' && 'Upload to App Store Connect' || 'Check with App Store Connect' }}
     needs: mac-app
-    if: github.ref_type == 'tag' && vars.QTI3_APPSTORE == 'on'
+    if: github.event_name != 'pull_request' && vars.QTI3_APPSTORE == 'on'
     runs-on: macos-latest
     timeout-minutes: 45
     environment: mac-app-store
@@ -302,7 +303,9 @@ jobs:
 
           mkdir -p ~/.appstoreconnect/private_keys
           printf %s "$API_KEY" > ~/.appstoreconnect/private_keys/"AuthKey_$API_KEY_ID.p8"
-          for step in --validate-app --upload-app; do
+          steps=(--validate-app)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then steps+=(--upload-app); fi
+          for step in "${steps[@]}"; do
             xcrun altool "$step" --file qti3-editor.pkg --type macos --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER"
           done
       - name: Remove the keys
