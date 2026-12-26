@@ -674,12 +674,14 @@
       "latest": "Masz najnowszą wersję.",
       "found": "Dostępna jest wersja {{version}}.",
       "notes": "Co nowego:",
-      "restart": "Najpierw zapisz swoją pracę: $t(app.name) zamknie się i uruchomi ponownie, aby zainstalować aktualizację.",
+      "restart": "$t(app.name) zamknie się i uruchomi ponownie, aby zainstalować aktualizację. Najpierw możesz zapisać niezapisaną pracę.",
       "failed": "Nie można sprawdzić aktualizacji. Sprawdź połączenie z internetem i spróbuj ponownie później.",
       "installing": "Pobieranie i instalowanie aktualizacji…",
       "installFailed": "Nie można zainstalować aktualizacji. Nic nie zostało zmienione.",
       "install": "Zainstaluj i uruchom ponownie",
-      "later": "Później"
+      "later": "Później",
+      "onStart": "Sprawdzaj aktualizacje przy uruchamianiu programu $t(app.name)",
+      "show": "Pokaż aktualizację"
     },
     "addToPackage": {
       "title": "Dodaj do pakietu",

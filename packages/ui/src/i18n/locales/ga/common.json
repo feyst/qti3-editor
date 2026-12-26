@@ -687,12 +687,14 @@
       "latest": "Tá an leagan is déanaí agat.",
       "found": "Tá leagan {{version}} ar fáil.",
       "notes": "Cad atá nua:",
-      "restart": "Sábháil d'obair ar dtús: dúnfaidh $t(app.name) agus tosóidh sé arís chun an nuashonrú a shuiteáil.",
+      "restart": "Dúnfaidh $t(app.name) agus tosóidh sé arís chun an nuashonrú a shuiteáil. Is féidir leat obair nach bhfuil sábháilte a shábháil ar dtús.",
       "failed": "Níorbh fhéidir nuashonruithe a sheiceáil. Seiceáil an nasc idirlín agus bain triail eile as ar ball.",
       "installing": "Ag íoslódáil agus ag suiteáil an nuashonraithe…",
       "installFailed": "Níorbh fhéidir an nuashonrú a shuiteáil. Níl aon rud athraithe.",
       "install": "Suiteáil agus atosaigh",
-      "later": "Níos déanaí"
+      "later": "Níos déanaí",
+      "onStart": "Seiceáil le haghaidh nuashonruithe nuair a thosaíonn $t(app.name)",
+      "show": "Taispeáin an nuashonrú"
     },
     "addToPackage": {
       "title": "Cuir le pacáiste",

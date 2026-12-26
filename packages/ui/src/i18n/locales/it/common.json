@@ -661,12 +661,14 @@
       "latest": "Hai la versione più recente.",
       "found": "È disponibile la versione {{version}}.",
       "notes": "Novità:",
-      "restart": "Salva prima il tuo lavoro: $t(app.name) si chiude e si riavvia per installare l'aggiornamento.",
+      "restart": "$t(app.name) si chiude e si riavvia per installare l'aggiornamento. Prima puoi salvare il lavoro non salvato.",
       "failed": "Impossibile controllare gli aggiornamenti. Controlla la connessione a internet e riprova più tardi.",
       "installing": "Download e installazione dell'aggiornamento in corso…",
       "installFailed": "Impossibile installare l'aggiornamento. Non è cambiato nulla.",
       "install": "Installa e riavvia",
-      "later": "Più tardi"
+      "later": "Più tardi",
+      "onStart": "Controlla aggiornamenti all'avvio di $t(app.name)",
+      "show": "Mostra aggiornamento"
     },
     "addToPackage": {
       "title": "Aggiungi a un pacchetto",

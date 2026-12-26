@@ -648,12 +648,14 @@
       "latest": "Þú ert með nýjustu útgáfuna.",
       "found": "Útgáfa {{version}} er í boði.",
       "notes": "Hvað er nýtt:",
-      "restart": "Vistaðu vinnuna þína fyrst: $t(app.name) lokast og ræsist aftur til að setja upp uppfærsluna.",
+      "restart": "$t(app.name) lokast og ræsist aftur til að setja upp uppfærsluna. Þú getur vistað óvistaða vinnu fyrst.",
       "failed": "Ekki tókst að leita að uppfærslum. Athugaðu nettenginguna og reyndu aftur síðar.",
       "installing": "Sækir og setur upp uppfærsluna…",
       "installFailed": "Ekki tókst að setja upp uppfærsluna. Engu hefur verið breytt.",
       "install": "Setja upp og endurræsa",
-      "later": "Síðar"
+      "later": "Síðar",
+      "onStart": "Leita að uppfærslum þegar $t(app.name) ræsist",
+      "show": "Sýna uppfærslu"
     },
     "addToPackage": {
       "title": "Bæta í pakka",

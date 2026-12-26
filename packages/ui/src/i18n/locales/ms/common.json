@@ -635,12 +635,14 @@
       "latest": "Anda mempunyai versi terkini.",
       "found": "Versi {{version}} tersedia.",
       "notes": "Apa yang baharu:",
-      "restart": "Simpan kerja anda dahulu: $t(app.name) akan ditutup dan dimulakan semula untuk memasang kemas kini.",
+      "restart": "$t(app.name) akan ditutup dan dimulakan semula untuk memasang kemas kini. Anda boleh menyimpan kerja yang belum disimpan dahulu.",
       "failed": "Tidak dapat menyemak kemas kini. Semak sambungan internet dan cuba lagi kemudian.",
       "installing": "Memuat turun dan memasang kemas kini…",
       "installFailed": "Kemas kini tidak dapat dipasang. Tiada apa-apa yang berubah.",
       "install": "Pasang dan mula semula",
-      "later": "Kemudian"
+      "later": "Kemudian",
+      "onStart": "Cari kemas kini apabila $t(app.name) dimulakan",
+      "show": "Tunjukkan kemas kini"
     },
     "addToPackage": {
       "title": "Tambah ke pakej",

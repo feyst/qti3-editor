@@ -648,12 +648,14 @@
       "latest": "A legújabb verziót használja.",
       "found": "Elérhető verzió: {{version}}.",
       "notes": "Újdonságok:",
-      "restart": "Előbb mentse a munkáját: a frissítés telepítéséhez $t(app.name) bezárul, majd újraindul.",
+      "restart": "A frissítés telepítéséhez $t(app.name) bezárul, majd újraindul. A nem mentett munkát előbb elmentheti.",
       "failed": "Nem sikerült frissítéseket keresni. Ellenőrizze az internetkapcsolatot, és próbálja újra később.",
       "installing": "A frissítés letöltése és telepítése…",
       "installFailed": "A frissítést nem sikerült telepíteni. Semmi sem változott.",
       "install": "Telepítés és újraindítás",
-      "later": "Később"
+      "later": "Később",
+      "onStart": "Frissítések keresése a(z) $t(app.name) indításakor",
+      "show": "Frissítés megjelenítése"
     },
     "addToPackage": {
       "title": "Hozzáadás csomaghoz",

@@ -674,12 +674,14 @@
       "latest": "Máte najnovšiu verziu.",
       "found": "K dispozícii je verzia {{version}}.",
       "notes": "Novinky:",
-      "restart": "Najprv uložte prácu: $t(app.name) sa zavrie a znova spustí, aby nainštaloval aktualizáciu.",
+      "restart": "$t(app.name) sa zavrie a znova spustí, aby nainštaloval aktualizáciu. Neuloženú prácu môžete najprv uložiť.",
       "failed": "Aktualizácie sa nepodarilo vyhľadať. Skontrolujte internetové pripojenie a skúste to znova neskôr.",
       "installing": "Aktualizácia sa sťahuje a inštaluje…",
       "installFailed": "Aktualizáciu sa nepodarilo nainštalovať. Nič sa nezmenilo.",
       "install": "Nainštalovať a reštartovať",
-      "later": "Neskôr"
+      "later": "Neskôr",
+      "onStart": "Vyhľadávať aktualizácie pri spustení aplikácie $t(app.name)",
+      "show": "Zobraziť aktualizáciu"
     },
     "addToPackage": {
       "title": "Pridať do balíka",

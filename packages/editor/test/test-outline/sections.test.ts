@@ -140,7 +140,7 @@ describe('section files', () => {
   });
 
   // Right to left, the app writes its own pair of old and new identifier ("←").
-  it('[info§2.11#Main2p11 | WCAG 1.3.2] the renamed pairs are written by the caller', () => {
+  it('[info§2.11#Main2p11 | asi-3.0.1:qti-assessment-section-ref | WCAG 1.3.2] the renamed pairs are written by the caller', () => {
     const doc = T.addSectionRef(open(), at(open(), 'B'), '../sections/extra.xml', '').doc;
     const result = T.copySectionIntoTest(
       doc,

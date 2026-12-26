@@ -661,12 +661,14 @@
       "latest": "Aveți cea mai recentă versiune.",
       "found": "Versiunea {{version}} este disponibilă.",
       "notes": "Ce este nou:",
-      "restart": "Salvați mai întâi lucrul: $t(app.name) se închide și pornește din nou pentru a instala actualizarea.",
+      "restart": "$t(app.name) se închide și pornește din nou pentru a instala actualizarea. Puteți salva mai întâi lucrul nesalvat.",
       "failed": "Nu s-au putut căuta actualizări. Verificați conexiunea la internet și încercați din nou mai târziu.",
       "installing": "Se descarcă și se instalează actualizarea…",
       "installFailed": "Actualizarea nu a putut fi instalată. Nu s-a modificat nimic.",
       "install": "Instalare și repornire",
-      "later": "Mai târziu"
+      "later": "Mai târziu",
+      "onStart": "Caută actualizări la pornirea $t(app.name)",
+      "show": "Afișare actualizare"
     },
     "addToPackage": {
       "title": "Adăugare la pachet",

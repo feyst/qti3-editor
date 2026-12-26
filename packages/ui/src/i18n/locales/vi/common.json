@@ -635,12 +635,14 @@
       "latest": "Bạn đang dùng phiên bản mới nhất.",
       "found": "Đã có phiên bản {{version}}.",
       "notes": "Có gì mới:",
-      "restart": "Hãy lưu công việc trước: $t(app.name) sẽ đóng và khởi động lại để cài đặt bản cập nhật.",
+      "restart": "$t(app.name) sẽ đóng và khởi động lại để cài đặt bản cập nhật. Bạn có thể lưu trước phần công việc chưa lưu.",
       "failed": "Không thể kiểm tra bản cập nhật. Kiểm tra kết nối internet và thử lại sau.",
       "installing": "Đang tải xuống và cài đặt bản cập nhật…",
       "installFailed": "Không thể cài đặt bản cập nhật. Không có gì thay đổi.",
       "install": "Cài đặt và khởi động lại",
-      "later": "Để sau"
+      "later": "Để sau",
+      "onStart": "Kiểm tra bản cập nhật khi $t(app.name) khởi động",
+      "show": "Hiện bản cập nhật"
     },
     "addToPackage": {
       "title": "Thêm vào gói",

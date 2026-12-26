@@ -648,12 +648,14 @@
       "latest": "Du har den nyeste version.",
       "found": "Version {{version}} er tilgængelig.",
       "notes": "Nyheder:",
-      "restart": "Gem dit arbejde først: $t(app.name) lukker og starter igen for at installere opdateringen.",
+      "restart": "$t(app.name) lukker og starter igen for at installere opdateringen. Du kan gemme ikke-gemt arbejde først.",
       "failed": "Der kunne ikke søges efter opdateringer. Kontrollér internetforbindelsen, og prøv igen senere.",
       "installing": "Downloader og installerer opdateringen…",
       "installFailed": "Opdateringen kunne ikke installeres. Intet er ændret.",
       "install": "Installer og genstart",
-      "later": "Senere"
+      "later": "Senere",
+      "onStart": "Søg efter opdateringer, når $t(app.name) starter",
+      "show": "Vis opdatering"
     },
     "addToPackage": {
       "title": "Føj til pakke",

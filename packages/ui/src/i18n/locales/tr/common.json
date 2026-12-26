@@ -648,12 +648,14 @@
       "latest": "En son sürüme sahipsiniz.",
       "found": "Yeni sürüm kullanılabilir: {{version}}",
       "notes": "Yenilikler:",
-      "restart": "Önce çalışmanızı kaydedin: güncellemeyi yüklemek için $t(app.name) kapanıp yeniden başlar.",
+      "restart": "Güncellemeyi yüklemek için $t(app.name) kapanıp yeniden başlar. Kaydedilmemiş çalışmayı önce kaydedebilirsiniz.",
       "failed": "Güncellemeler denetlenemedi. İnternet bağlantısını denetleyip daha sonra yeniden deneyin.",
       "installing": "Güncelleme indiriliyor ve yükleniyor…",
       "installFailed": "Güncelleme yüklenemedi. Hiçbir şey değişmedi.",
       "install": "Yükle ve yeniden başlat",
-      "later": "Daha sonra"
+      "later": "Daha sonra",
+      "onStart": "$t(app.name) başlarken güncellemeleri denetle",
+      "show": "Güncellemeyi göster"
     },
     "addToPackage": {
       "title": "Pakete ekle",
