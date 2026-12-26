@@ -2,7 +2,7 @@
 
 Datum: 2026-12-25 · Status: **aanvaard** voor de Mac App Store, Microsoft Store later; gebouwd, maar uitgeschakeld. De opdrachtgever vroeg of een
 tag automatisch kan bouwen, ondertekenen en naar beide stores kan pushen. Vult
-[0004](0004-platformen-en-builds.md) aan.
+[0004](0004-platformen-en-builds.md) aan; ARM en updates staan in [0075](0075-updates-en-arm.md).
 
 ## Bevindingen
 

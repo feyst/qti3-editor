@@ -1,7 +1,7 @@
 // Lays out the folder that makeappx packs into the MSIX for the Microsoft Store (ADR 0074):
 // the program, the license files, the logos and AppxManifest.xml.
 //
-//   node store/msix-layout.mjs --exe <file> --icons <folder> --out <folder> [--trial]
+//   node store/msix-layout.mjs --exe <file> --icons <folder> --out <folder> --arch <x64|arm64> [--trial]
 //
 // The identity comes from Partner Center (Product identity) through the environment:
 // MSSTORE_IDENTITY_NAME, MSSTORE_PUBLISHER and MSSTORE_PUBLISHER_DISPLAY_NAME. `--trial` uses a
@@ -50,10 +50,13 @@ function main() {
       exe: { type: 'string' },
       icons: { type: 'string' },
       out: { type: 'string' },
+      arch: { type: 'string' },
       trial: { type: 'boolean', default: false },
     },
   });
-  if (!args.exe || !args.icons || !args.out) throw new Error('--exe, --icons and --out are needed');
+  if (!args.exe || !args.icons || !args.out || !args.arch) {
+    throw new Error('--exe, --icons, --out and --arch are needed');
+  }
 
   const config = JSON.parse(readFileSync(join(tauriDir, 'tauri.conf.json'), 'utf8'));
   const identity = args.trial
@@ -67,6 +70,7 @@ function main() {
   const manifest = fillManifest(template.replace(/<!--[^]*?-->\n?/, ''), {
     NAME: identity.name,
     PUBLISHER: identity.publisher,
+    ARCH: args.arch,
     PUBLISHER_DISPLAY_NAME: identity.publisherDisplayName,
     VERSION: args.trial ? '1.0.0.0' : storeVersion(config.version),
     DISPLAY_NAME: config.productName,

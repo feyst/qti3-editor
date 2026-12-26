@@ -9,11 +9,13 @@ staan in ADR 0004 (platformen en builds).
 2. Tag de commit met `v<versie>`, bijvoorbeeld `v0.2.0`, en push de tag.
 3. `.github/workflows/release.yml` controleert eerst Windows, macOS en Linux en bouwt dan de
    installers:
-   - Windows: NSIS en MSI;
-   - macOS: een universele dmg, ad-hoc ondertekend;
-   - Linux: deb en rpm. De AppImage (ongeveer 160 MiB) komt er alleen bij als de
+   - Windows: NSIS en MSI, voor x64 en ARM;
+   - macOS: één universele dmg voor Apple silicon en Intel, ad-hoc ondertekend;
+   - Linux: deb en rpm, voor x64 en ARM. De AppImage (ongeveer 160 MiB) komt er alleen bij als de
      repositoryvariabele `QTI3_APPIMAGE` op `on` staat (ADR 0004, aanvulling 2026-12-26).
-4. De installers komen in een **concept-release** (draft), met `SHA256SUMS.txt` erbij.
+4. De installers komen in een **concept-release** (draft), met `SHA256SUMS.txt` erbij. Een tweede run
+   voor dezelfde versie vervangt de bestanden in dat concept. Is de versie al gepubliceerd, dan stopt
+   de run.
 5. Controleer de concept-release en publiceer hem met de hand.
 
 Standaard zit er nergens een handtekening op. Wat de gebruiker daardoor ziet, staat in ADR 0004
@@ -27,7 +29,7 @@ and variables → Actions → Variables*). Alleen de waarde `on` zet iets aan.
 
 | Variabele | Wat een `v*`-tag dan ook doet |
 |---|---|
-| `QTI3_MSSTORE` | MSIX maken en indienen bij de Microsoft Store |
+| `QTI3_MSSTORE` | MSIX maken (x64 en ARM samen in één upload) en indienen bij de Microsoft Store |
 | `QTI3_APPSTORE` | app voor de Mac App Store maken, ondertekenen en uploaden naar App Store Connect |
 | `QTI3_MACOS_SIGN` | de dmg op GitHub ondertekenen (Developer ID) en laten notariseren |
 
@@ -113,7 +115,9 @@ nodig.
 
 ## De updater
 
-**Stand: klaargezet, niet aan.** Een gewone build heeft geen updater. Er wordt dan geen
+**Stand: klaargezet, niet aan.** De opdrachtgever wil de updater in de downloadversies
+([ADR 0075](besluiten/0075-updates-en-arm.md)); wat nog ontbreekt is de sleutel. De storepakketten krijgen
+hem nooit, want een store werkt zijn apps zelf bij. Zonder de vlag heeft een build geen updater. Er wordt dan geen
 updater-code meegecompileerd, er zijn geen updatebestanden en de app vraagt niets aan een server.
 
 ### Wat er al ligt
@@ -121,25 +125,32 @@ updater-code meegecompileerd, er zijn geen updatebestanden en de app vraagt niet
 | Onderdeel | Waar |
 |---|---|
 | Cargo-feature `updater`, met `tauri-plugin-updater` als optionele dependency | `apps/desktop/src-tauri/Cargo.toml` |
-| De commando's `update_check` en `update_install`. Zonder de feature vinden ze niets. | `apps/desktop/src-tauri/src/updater.rs` |
-| De configuratie, met de publieke sleutel en het endpoint als **placeholder** | `apps/desktop/src-tauri/tauri.updater.conf.json` |
+| De commando's `update_check`, `update_download` en `update_install`. Zonder de feature vinden ze niets. | `apps/desktop/src-tauri/src/updater.rs` |
+| De configuratie, met het endpoint op GitHub Releases en de publieke sleutel als **placeholder** | `apps/desktop/src-tauri/tauri.updater.conf.json` |
 | `platform.updates.check()` en `install()` voor de webview; `check()` geeft `null` als dit de nieuwste is en faalt als de check mislukt | `packages/platform/src/types.ts` (`PlatformUpdates`) |
 | De vlag `window.__QTI3_UPDATER__`, alleen in een build met de feature | `updater.rs` (`FLAG_SCRIPT`), `packages/platform/src/tauri/platform.ts` |
 | *Help › Check for updates…* en het venster met *Install and restart*, in en, nl, de, fr en es | `apps/web/src/shell/UpdatesDialog.tsx`, `menus.ts` |
+| De melding bij het starten (`UpdateBar`) en de keuze om die uit te zetten | `apps/web/src/shell/UpdateBar.tsx`, `UpdatesDialog.tsx` |
+| `latest.json` | `apps/desktop/updater/latest-json.mjs`, job `checksums` in `release.yml` |
 | De vlag in CI: repositoryvariabele `QTI3_UPDATER` | `.github/workflows/release.yml` |
 
-In een gewone build (en op het web) staat *Check for updates…* niet in het Help-menu. De app
-zoekt niet vanzelf naar updates: alleen als de gebruiker erom vraagt.
+In een build zonder updater (en op het web) staat *Check for updates…* niet in het Help-menu.
+
+Met de updater zoekt de app ook zelf: kort na het starten, hooguit één keer per dag. Is er een nieuwere
+versie, dan komt er een balk boven het document. De app downloadt pas iets als de gebruiker *Install and
+restart* kiest. Daarna vraagt elk venster met niet-opgeslagen werk of dat bewaard moet worden; bij
+*Cancel* wordt er niets geïnstalleerd. In het venster *Check for updates* kan het zoeken bij het starten
+uit.
 
 ### Wat de opdrachtgever moet doen
 
 Maak zelf de sleutels; het team doet dat niet.
 
 1. **Maak een sleutelpaar.** Dit is een minisign-paar, los van code-ondertekening voor Windows of
-   macOS. Draai in een checkout:
+   macOS. Met Node op je computer kan dat zonder checkout:
 
    ```sh
-   pnpm --filter @qti3-editor/desktop exec tauri signer generate -w ~/.tauri/qti3-editor.key
+   npx @tauri-apps/cli@2 signer generate -w qti3-editor.key
    ```
 
    Kies een sterk wachtwoord. Je krijgt twee bestanden:
@@ -158,22 +169,16 @@ Maak zelf de sleutels; het team doet dat niet.
    - `TAURI_SIGNING_PRIVATE_KEY`: de inhoud van `qti3-editor.key`;
    - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: het wachtwoord.
 
-4. **Kies het endpoint.** Dat is de https-URL van `latest.json`, het bestand waarin de app kijkt of
-   er een nieuwere versie is. Vervang de placeholder in `endpoints` door die URL. Er zijn twee
-   opties:
-   - **GitHub Releases**: `https://github.com/<eigenaar>/<repo>/releases/latest/download/latest.json`.
-     `tauri-action` zet `latest.json` dan bij elke release. Dit werkt alleen als:
-     - de repository **openbaar** is, want de app kan niet inloggen voor een privé-repo;
-     - de release **gepubliceerd** is, niet draft of prerelease.
-   - **Een eigen server**: zet `latest.json` en de updatebestanden op een https-adres dat je zelf
-     beheert. De URL's in `latest.json` moeten dan naar die bestanden wijzen. Gebruik dit bij een
-     privé-repository.
+4. **Het endpoint** staat al goed: `https://github.com/feyst/qti3-editor/releases/latest/download/latest.json`.
+   Dat werkt alleen zolang de repository **openbaar** is, en alleen voor een release die **gepubliceerd**
+   is, niet draft of prerelease. Een app die eenmaal verspreid is, blijft dit adres gebruiken.
 
 5. **Zet de vlag aan.** Ga naar *Settings → Secrets and variables → Actions → Variables* en maak
    `QTI3_UPDATER` met de waarde `on`. Dan doet de release-workflow het volgende:
    - hij bouwt met `--features updater --config src-tauri/tauri.updater.conf.json`;
    - hij ondertekent de updatebestanden met de privésleutel;
-   - hij zet `latest.json` bij de release;
+   - hij zet `latest.json` bij de release, voor elk systeem en elke processor. Ontbreekt er een, dan
+     mislukt de job;
    - hij maakt `THIRD-PARTY-NOTICES-RUST.txt` opnieuw, nu met de crates die de updater meebrengt.
 
 6. **Bouw de eerste versie mét updater** en verspreid die zoals altijd. Pas versies die na deze
@@ -184,7 +189,8 @@ Maak zelf de sleutels; het team doet dat niet.
    - publiceer versie N+1;
    - kijk of versie N de update vindt, installeert en herstart.
 
-   Doe dit op Windows, macOS en Linux.
+   Voor de NSIS-installer op Windows, x64 en ARM, doet `.github/workflows/updater-trial.yml` dit al bij
+   elke wijziging aan de updater, met een wegwerpsleutel. Doe het op macOS en Linux, en voor de MSI, met de hand.
 
 ### Lokaal bouwen met de updater
 
@@ -220,11 +226,8 @@ venster openen; zonder die vlag moet het item ontbreken.
   Fedora.
 - **Windows.** `installMode: "passive"` toont alleen een voortgangsbalk. Een MSI-update vraagt
   mogelijk om beheerdersrechten.
-- **Licenties.** `cargo-deny` in CI controleert alleen de standaardfeatures. De crates van de
-  updater zijn op 2026-12-25 met `cargo about generate --features updater` nagelopen; alle licenties
-  stonden op de lijst. Zet de updater aan, voeg dan `features = ["updater"]` toe onder `[graph]` in
-  `deny.toml`. Dan blijft CI ze controleren.
-- **Netwerk en privacy.** Met de updater aan vraagt de app `latest.json` op bij het endpoint. Dat
-  gebeurt alleen als de gebruiker *Check for updates* kiest. Of de app dit ook zelf bij het starten
-  doet, is een besluit voor later. Dat besluit hoort in de privacyverklaring.
+- **Licenties.** `cargo-deny` controleert in CI ook de crates van de updater.
+- **Netwerk en privacy.** Met de updater aan vraagt de app `latest.json` op bij GitHub: hooguit één
+  keer per dag bij het starten, en als de gebruiker *Check for updates* kiest. GitHub ziet dan het
+  IP-adres. Dat hoort in de privacyverklaring.
 - **De webapp** heeft geen updater nodig: na het herladen van de pagina draait de nieuwste versie al.

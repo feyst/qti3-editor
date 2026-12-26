@@ -3,10 +3,14 @@
 # Run: cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml check licenses bans
 # Only the systems we build for, as in about.toml. The crates for Android stay out (webpki-root-certs, with the
 # data license CDLA-Permissive-2.0).
+# With the updater, which the downloads have (ADR 0075).
 [graph]
+features = ["updater"]
 targets = [
   "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
   "x86_64-pc-windows-msvc",
+  "aarch64-pc-windows-msvc",
   "aarch64-apple-darwin",
   "x86_64-apple-darwin",
 ]
