@@ -4,7 +4,7 @@
 - Datum: 2026-12-24
 - Eigenaar: architect (hoe de module draait); model-dev (welke pakketbestanden de player krijgt)
 - Raakt: ADR 0032 punt 4 (PCI), ADR 0052 (preview), ADR 0004 (platformen), `packages/preview-citolab`, `apps/web/src/shell/CitolabPreview.tsx`, `apps/desktop/src-tauri`
-- Audit 2026-12-26 (66da0455): geldt; op 10.0.0-next.106 blijft het omwikkelen van `createIframe` nodig (zie de audit). Zie `docs/team/adr-audit-2026-12-26.md`.
+- Audit 2026-12-26 (66da0455): geldt; op 10.0.0-next.106 blijft het omwikkelen van `createIframe` nodig, omdat Citolab geen CSP en geen eigen pagina voor het frame kent (externe melding C5 staat open; zie de aanvulling 2026-12-26). Zie `docs/team/adr-audit-2026-12-26.md`.
 
 ## Context
 
@@ -212,6 +212,34 @@ De webapp had geen CSP (risico hierboven). Nu wel, zo streng als de desktop waar
 - **Risico.** Een host die zelf een CSP-header op alles zet, zet die ook op `pci-frame.html`. Dan
   draait geen module meer (fail closed). In de hostinghandleiding hoort: geen eigen CSP-header op
   `pci-frame.html`.
+
+## Aanvulling 2026-12-26: de wrapper blijft met Citolab 10.0.0-next.106
+
+Bij "Risico's" staat: "10.0.0-next.106 heeft zelf `pciIframe.sandbox`; daarmee kan het omwikkelen
+van `createIframe` voor de sandbox weg." Na de overstap (66da0455) blijkt dat niet zo te zijn. De
+wrapper in `packages/preview-citolab/src/pciSandbox.ts` blijft. Dat is omweg 6 in
+`docs/team/citolab-10-overstap.md`.
+
+**Waarom.**
+- Next.106 kent wel een eigen sandbox: de optie `pci-sandbox` (`pciSandbox`). Maar dat is een
+  delivery-optie op het hostelement. Hij werkt alleen als er een `qti-item` om het item staat.
+- De wrapper doet meer dan `sandbox` zetten. Bij elk frame doet hij drie dingen:
+  - hij zet de CSP als `<meta>` in de inhoud van het frame (`generateIframeContent`);
+  - hij laadt het frame uit een eigen pagina in plaats van `srcdoc` (`setPciFramePage`: een eigen
+    schema op desktop, `pci-frame.html` op het web);
+  - hij zet `sandbox="allow-scripts"` vóórdat het frame in het document komt.
+- Citolab biedt voor de CSP en voor die eigen pagina geen haak, ook niet in next.106. Daar gaat de
+  externe melding C5 over. Die staat nog open; de concepttekst staat niet in de repo, de gebruiker
+  dient meldingen in.
+- Zolang C5 open is, haalt de omweg alleen het sandbox-deel weg als hij de optie van Citolab
+  gebruikt. De CSP en de eigen pagina moeten dan toch in de wrapper blijven. Daarom blijft hij als
+  geheel. Eén plek die het frame maakt is eenvoudiger te bewaken dan twee.
+
+**Signaal.** De unittest op de echte Citolab-klasse wordt rood als `createIframe` of
+`generateIframeContent` verdwijnt of anders heet. De module draait dan niet (fail closed).
+
+**Wanneer opnieuw bekijken.** Als Citolab C5 oplost met een haak voor de CSP en de framepagina, of als
+de preview het item toch in een `qti-item` zet en Citolab daar de CSP toelaat.
 
 ## Waarom
 

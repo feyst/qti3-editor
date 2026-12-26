@@ -2,7 +2,7 @@
 
 Datum: 2026-11-26 · Status: aanvaard (2026-12-25; gebouwd: React, Tiptap/ProseMirror en de stack hieronder staan in main). Voorstel: architect
 
-Audit 2026-12-26 (66da0455): geldt; gebouwd met twee afwijkingen (gewone CSS in plaats van CSS Modules, geen `i18next-cli`). Zie `docs/team/adr-audit-2026-12-26.md`.
+Audit 2026-12-26 (66da0455): geldt; gebouwd met twee afwijkingen (gewone CSS in plaats van CSS Modules, geen `i18next-cli`), vastgelegd in de aanvulling 2026-12-26. Zie `docs/team/adr-audit-2026-12-26.md`.
 
 Versies en downloadcijfers zijn op 2026-11-26 opgehaald uit de npm-registry
 (`registry.npmjs.org/<pakket>/latest`, `api.npmjs.org/downloads/point/last-week/<pakket>`)
@@ -217,6 +217,43 @@ het deel dat per webview het meest gevoelig is.
     item-typografie-container stylen.
   - *React-node-views en prestaties*: veel interacties in één item betekent veel React-roots
     of portals. Meten in ontwerpstap 2/3 met een groot voorbeelditem.
+
+## Aanvulling 2026-12-26: wat de code anders doet dan hierboven
+
+Gevonden in de ADR-audit (`docs/team/adr-audit-2026-12-26.md`). De tekst hierboven blijft staan.
+Dit is wat main 66da0455 werkelijk doet.
+
+- **Styling: gewone CSS, geen CSS Modules.** De design-tokens staan als custom properties in
+  `packages/ui/src/tokens/tokens.css` (bron `tokens.json`). De componenten gebruiken gewone
+  `.css`-bestanden met klassen die vrijwel allemaal met `qe-` beginnen. Er is geen `*.module.css`.
+  Dat voorvoegsel voorkomt botsingen; bij de omvang van de app is dat genoeg.
+- **i18n-controle: geen `i18next-cli`.**
+  - Sleutels zijn getypeerd, zoals besloten (`packages/ui/src/i18n/i18next.d.ts`).
+  - Hardcoded tekst in JSX verbiedt `eslint-plugin-i18next` (`i18next/no-literal-string`,
+    `eslint.config.js`).
+  - Ontbrekende of overbodige vertalingen ziet `apps/web/src/shell/translations.test.ts`. Met
+    `I18N_STRICT=<taal>` is die test streng voor een taal.
+  - Een ontbrekende sleutel valt terug op Engels (`fallbackLng`, `packages/ui/src/i18n/index.ts`).
+- **Meldingen van het model** zijn codes met parameters, zoals besloten. Het veld heet `messageKey`,
+  met de vorm `validation.<REGEL>.<variant>` (bijvoorbeeld `validation.PKG-03.undeclared-dependency`),
+  plus `params` (`packages/qti-model/src/validation/types.ts`). `choice.maxChoicesExceeded` was
+  een voorbeeld.
+- **Attributen die de editor niet kent**, zonder een `extraAttributes`-zak:
+  - Een paginanode bewaart zijn attributen in een van drie vormen
+    (`packages/editor/src/page/sharedAttributes.ts`):
+    - `common`, met een `extra`-veld voor de rest;
+    - `xml`, het opgeslagen element als geheel (interacties, `audio`, `video`);
+    - `xmlAttrs`.
+  - Attributen uit een andere namespace op een interactie heten `foreignAttributes`
+    (`packages/editor/src/view/interactions/custom.ts`, ADR 0047).
+  - Een element dat de editor niet kent, wordt een `opaque`- of `opaque_inline`-node.
+- **Eén undo-geschiedenis**, zonder `DocAttrStep`. Hoe die werkt, staat in ADR 0062: één
+  geschiedenis per document, ook over bestanden, met `historyMark` in `apps/web/src/shell/pageHost.ts`.
+  ADR 0062 is daarvoor leidend.
+- **De scheiding met Citolab** loopt via het package `packages/preview-citolab`
+  (`loadPreviewRenderer`) en de ESLint-regel op `@citolab/*` (`LICENSING.md`). Er is geen
+  `InteractionRenderer`-interface. Die was voor het geval dat de editor zelf interacties met
+  Citolab zou tekenen, en dat gebeurt niet.
 
 ## Bronnen
 

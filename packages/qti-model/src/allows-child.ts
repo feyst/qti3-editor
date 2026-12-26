@@ -88,6 +88,20 @@ function matchesWildcard(wildcard: string, namespace: string): boolean {
   return wildcard.split(/\s+/).includes(namespace);
 }
 
+/** Whether the element of an `el` particle is next at one of the starts. */
+function nextAt(
+  name: string,
+  namespace: string,
+  starts: ReadonlySet<number>,
+  names: Names,
+): boolean {
+  for (const s of starts) {
+    const n = names[s];
+    if (n?.name === name && n.ns === namespace) return true;
+  }
+  return false;
+}
+
 /** Every position `names` can reach after one occurrence of the particle from each start. */
 type Names = readonly { name: string; ns: string }[];
 
@@ -116,7 +130,16 @@ function once(id: string, starts: ReadonlySet<number>, names: Names, loose: bool
     case 'choice':
     case 'all':
       // The XSD has no xs:all in QTI 3.0 ASI; if one appears it is read as a choice.
-      for (const item of p[3]) for (const e of repeat(item, starts, names, loose)) out.add(e);
+      for (const item of p[3]) {
+        // A choice of the flow has dozens of elements: one that is not next adds what it started
+        // with (when it may be left out) or nothing, without counting.
+        const q = PARTICLES[item];
+        if (q?.[0] === 'el' && !nextAt(q[1], q[4] ?? QTI_ASI_NAMESPACE, starts, names)) {
+          if (loose || q[2] === 0) for (const s of starts) out.add(s);
+          continue;
+        }
+        for (const e of repeat(item, starts, names, loose)) out.add(e);
+      }
       return out;
   }
 }
@@ -132,11 +155,7 @@ function repeat(
   const result = new Set<number>(min === 0 ? starts : []);
   // An element that is next at none of the positions occurs nowhere: nothing to count.
   const p = PARTICLES[id];
-  if (p?.[0] === 'el') {
-    const namespace = p[4] ?? QTI_ASI_NAMESPACE;
-    const next = (s: number) => names[s]?.name === p[1] && names[s].ns === namespace;
-    if (![...starts].some(next)) return result;
-  }
+  if (p?.[0] === 'el' && !nextAt(p[1], p[4] ?? QTI_ASI_NAMESPACE, starts, names)) return result;
   let cur: ReadonlySet<number> = starts;
   for (let k = 1; cur.size > 0 && (max === null || k <= max) && k <= names.length + min + 1; k++) {
     cur = once(id, cur, names, loose);

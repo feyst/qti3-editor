@@ -5,7 +5,7 @@ Datum: 2026-11-26 · Status: **besloten** door de opdrachtgever (2026-11-26): vo
 licentiecheck leverde iets anders op dan "gewoon MIT"
 ([0001](0001-uitgangspunten-opdrachtgever.md): "MIT, tenzij de licentiecheck … iets anders vraagt").
 
-Audit 2026-12-26 (66da0455): geldt; Citolab is nu 10.0.0-next.106, de licentie van die versie is niet opnieuw nagekeken. Zie `docs/team/adr-audit-2026-12-26.md`.
+Audit 2026-12-26 (66da0455): geldt; Citolab 10.0.0-next.106 is net als 9.6.2 `GPL-3.0-only`, met dezelfde vier afhankelijkheden (lit, lit-html, @lit/context: BSD-3-Clause; @heximal/templates: MIT) en dezelfde meegebundelde RequireJS 2.3.8; `scripts/check-licenses.mjs` slaagt. Zie `docs/team/adr-audit-2026-12-26.md`.
 
 ## Context
 

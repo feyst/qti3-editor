@@ -47,6 +47,7 @@ import { useFlowPlane } from './flowPlane';
 import { useLayout } from './useNarrow';
 import { galleryReason } from './gallery';
 import { buildMenus } from './menuModel';
+import { sharingPageEntries } from './menuOpens';
 import { QUESTION_GROUPS, menuContextsOf, menuSpecs } from './menus';
 import { OtherViews } from './OtherViews';
 import { useTestStore } from './test/state';
@@ -426,28 +427,30 @@ export function Shell() {
   // ---- menu model ----
   const menus = useMemo(
     () =>
-      buildMenus(
-        menuSpecs(env),
-        t,
-        services,
-        state,
-        {
-          reasonOf: (id) =>
-            id === 'view.darkPage'
-              ? t('menu.view.darkPageWhy')
-              : galleryReason(controller, doc, id),
-          onDisabled: (reason) => {
-            controller.announce(reason);
+      sharingPageEntries(() =>
+        buildMenus(
+          menuSpecs(env),
+          t,
+          services,
+          state,
+          {
+            reasonOf: (id) =>
+              id === 'view.darkPage'
+                ? t('menu.view.darkPageWhy')
+                : galleryReason(controller, doc, id),
+            onDisabled: (reason) => {
+              controller.announce(reason);
+            },
+            labelKeyNow: (id) =>
+              (id === 'edit.undo' && controller.undoesTyping('undo') && 'menu.edit.undoTyping') ||
+              (id === 'edit.redo' && controller.undoesTyping('redo') && 'menu.edit.redoTyping') ||
+              null,
           },
-          labelKeyNow: (id) =>
-            (id === 'edit.undo' && controller.undoesTyping('undo') && 'menu.edit.undoTyping') ||
-            (id === 'edit.redo' && controller.undoesTyping('redo') && 'menu.edit.redoTyping') ||
-            null,
-        },
-        (id) => {
-          void controller.openRecent(id);
-        },
-        menuContextsOf(doc?.view),
+          (id) => {
+            void controller.openRecent(id);
+          },
+          menuContextsOf(doc?.view),
+        ),
       ),
     // `state` and the command version change what the menus show: a view with state of its own
     // (the selected rule, the selected row of the test) tells the menus through `invalidate`.

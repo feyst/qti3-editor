@@ -70,6 +70,33 @@ function objectAtFocus(editor: PageEditor): { pos: number; anchor: HTMLElement }
   return found === null ? null : { pos: found, anchor };
 }
 
+/** The menus of the page made during the running {@link sharingPageEntries}, per place. */
+let shared: Map<string, MenuEntry[]> | null = null;
+
+/**
+ * Runs `build` with one menu of the page per place: the menu bar asks for many commands at once, and
+ * each menu of the page is worked out from the whole document. Nothing is kept afterwards.
+ */
+export function sharingPageEntries<T>(build: () => T): T {
+  const before = shared;
+  shared = new Map();
+  try {
+    return build();
+  } finally {
+    shared = before;
+  }
+}
+
+function menuAt(editor: PageEditor, pos: number, anchor: HTMLElement | null): MenuEntry[] {
+  const place = `${String(pos)} ${anchor === null ? 'selection' : 'focus'}`;
+  let entries = shared?.get(place);
+  if (!entries) {
+    entries = editor.menuFor(pos, anchor);
+    shared?.set(place, entries);
+  }
+  return entries;
+}
+
 /** The page's entry for the command, as the page offers it at the selection now, or `null`. */
 export function pageEntryFor(
   controller: ShellController,
@@ -84,8 +111,8 @@ export function pageEntryFor(
   if (wanted.atFocus) {
     const at = objectAtFocus(editor);
     if (!at) return null;
-    entries = editor.menuFor(at.pos, at.anchor);
-  } else entries = editor.menuFor(editor.view.state.selection.from, null);
+    entries = menuAt(editor, at.pos, at.anchor);
+  } else entries = menuAt(editor, editor.view.state.selection.from, null);
   const found = entries.find((e) => e.id === wanted.entry);
   return found && found.disabled !== true ? found : null;
 }

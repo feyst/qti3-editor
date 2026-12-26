@@ -54,6 +54,10 @@ const REJECTED: Readonly<Record<string, Readonly<Record<string, RegExp>>>> = {
     'packing list': /\bmanifest\b/i,
     instructions: /\brubri/i,
     'value from outside': /QTI_CONTEXT/,
+    // W17c and accepted answers (Dutch walkthrough 2026-12-26): one word for the maximum, and an
+    // answer that counts as right is not "approved".
+    maximum: /\bhoogste aantal punten\b/i,
+    'accepted answer': /goedgekeurd/i,
   },
   de: {
     student: /kandidat|\blernende/i,

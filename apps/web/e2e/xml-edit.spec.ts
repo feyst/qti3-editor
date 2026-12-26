@@ -17,7 +17,7 @@ async function write(page: Page, target: ReturnType<typeof editor>, xml: string)
 }
 
 test(
-  '[conf§4.2] XML is edited, kept while it is wrong and applied as one step',
+  '[conf§4.2 | WCAG 1.4.10 | WCAG 4.1.3] XML is edited, kept while it is wrong and applied as one step',
   { tag: '@webkit' },
   async ({ page }) => {
     // The editor is a chunk of its own (shell/xml/load.ts). Blocked, the browser must really ask
@@ -61,10 +61,25 @@ test(
         'aria-disabled',
         'true',
       );
+      // Said once, in a live region (4.1.3); the list itself does not take the focus.
+      await expect(page.getByRole('status').filter({ hasText: /^\d+ problems?$/ })).toBeAttached();
       await press(page, 'Control+Home');
       await press(page, 'F8');
       await expect(page.locator('.qe-xml-cursor')).toContainText(/Line [2-9]/);
       await expect(page.locator('[data-xml-pending]')).toHaveText('XML changes not applied');
+    });
+
+    await test.step('at 400% zoom the lines wrap and Apply can be reached (1.4.10)', async () => {
+      const size = page.viewportSize() ?? { width: 1280, height: 720 };
+      await page.setViewportSize({ width: 320, height: 256 });
+      const sideways = (el: Element) => el.scrollWidth - el.clientWidth;
+      const lines = page.locator('[data-xml-editor] .cm-scroller');
+      await expect.poll(() => lines.evaluate(sideways)).toBeLessThanOrEqual(1);
+      expect(await page.locator('html').evaluate(sideways)).toBeLessThanOrEqual(1);
+      const apply = page.getByRole('button', { name: 'Apply' });
+      await apply.scrollIntoViewIfNeeded();
+      await expect(apply).toBeInViewport({ ratio: 1 });
+      await page.setViewportSize(size);
     });
 
     await test.step('Ctrl+Z in the editor undoes the typing in the editor only', async () => {

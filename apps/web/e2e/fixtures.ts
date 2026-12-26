@@ -15,6 +15,13 @@ export const test = base.extend<{ pageErrors: undefined }>({
       // For waitForIdle (idle.ts): the page counts the timers the app still has to run.
       await page.addInitScript(trackTimers, SHORT_TIMER);
       page.on('pageerror', (error) => {
+        // Not a bug of the page: a ResizeObserver callback changed a size that is watched, and the
+        // browser hands that change over a frame later. Only WebKit reports it here (the tooltips of
+        // react-aria raise it). Exactly this text is passed over, nothing else.
+        if (
+          error.message.trim() === 'ResizeObserver loop completed with undelivered notifications.'
+        )
+          return;
         errors.push(`${error.name}: ${error.message}\n${error.stack ?? ''}`);
       });
       await use(undefined);

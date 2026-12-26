@@ -100,6 +100,9 @@ const GROUPS = [
   'qti-select-point-interaction',
 ];
 
+/** A match the player draws as a table of radios or checkboxes. */
+const isMatrix = (el: Element): boolean => el.classList.contains('qti-match-tabular');
+
 const fill = (text: string, values: Record<string, string | number>): string =>
   text.replace(/\{(\w+)\}/g, (all, key: string) => String(values[key] ?? all));
 
@@ -206,6 +209,8 @@ export function exposeInteractions(
   const style = doc.createElement('style');
   style.textContent =
     '.qe-player-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}' +
+    // The player takes the ring off the text field and leaves nothing to see in its place.
+    'qti-text-entry-interaction::part(input):focus-visible{outline:2px solid #000;outline-offset:1px}' +
     'qti-associable-hotspot:focus-visible,.qe-player-point:focus-visible{outline:2px solid #000;box-shadow:0 0 0 4px #fff}' +
     '.qe-player-point{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border:2px solid #000;border-radius:50%;box-shadow:0 0 0 2px #fff;pointer-events:none}';
   host.append(style, live);
@@ -263,6 +268,27 @@ export function exposeInteractions(
       (interaction.getAttribute('max-choices') ?? '1') === '1';
     set(interaction, 'role', single ? 'radiogroup' : 'group');
     set(interaction, 'aria-labelledby', prompt.id);
+  };
+
+  /**
+   * A tabular match is a table of radios or checkboxes, not something to drag. The player leaves
+   * each one without a name and draws a second one, its mark, beside it.
+   */
+  const syncMatrix = (interaction: HTMLElement): void => {
+    const names = new Map(
+      Array.from(interaction.querySelectorAll('qti-simple-associable-choice'), (el) => [
+        el.getAttribute('identifier') ?? '',
+        textOf(el),
+      ]),
+    );
+    for (const el of deep(interaction)) {
+      if (el.matches('span[role="radio"],span[role="checkbox"]')) set(el, 'aria-hidden', 'true');
+      else if (el.localName === 'input' && el.closest('[role="gridcell"]')) {
+        const [row = '', column = ''] = (el as HTMLInputElement).value.split(' ');
+        const name = [names.get(row), names.get(column)].filter(Boolean).join(', ');
+        if (name !== '') set(el, 'aria-label', name);
+      }
+    }
   };
 
   const syncDrag = (interaction: HTMLElement): void => {
@@ -439,7 +465,10 @@ export function exposeInteractions(
     watch(host);
     for (const el of deep(host)) if (el.shadowRoot) watch(el.shadowRoot);
     for (const el of Array.from(host.querySelectorAll<HTMLElement>(GROUPS.join(',')))) group(el);
-    for (const el of Array.from(host.querySelectorAll<HTMLElement>(DRAG.join(',')))) syncDrag(el);
+    for (const el of Array.from(host.querySelectorAll<HTMLElement>(DRAG.join(',')))) {
+      if (isMatrix(el)) syncMatrix(el);
+      else syncDrag(el);
+    }
     for (const el of Array.from(
       host.querySelectorAll<HTMLElement>(
         'qti-hotspot-interaction,qti-graphic-order-interaction,qti-graphic-associate-interaction',

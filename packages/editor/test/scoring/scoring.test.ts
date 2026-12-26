@@ -10,7 +10,7 @@ import { Fragment, type Node as PMNode } from '@tiptap/pm/model';
 import { describe, expect, it } from 'vitest';
 import { nodeType } from '../../src/page/schemaAccess';
 import { kindById } from '../../src/view/interactions';
-import { initialDoc, scoringStatus, writeItem } from '../../src/view/itemBridge';
+import { initialDoc, pageProblemsFor, scoringStatus, writeItem } from '../../src/view/itemBridge';
 import { scoreItem } from '../../src/view/scoreItem';
 import { scoringProblems } from '../../src/view/interactions/problems';
 import { formOf, maxOf, recognise } from '../../src/view/scoring';
@@ -189,6 +189,16 @@ describe('own response processing', () => {
     const status = scoringStatus(original, doc);
     expect(status.form).toBe('custom');
     expect(status.unreferenced).toEqual(['RESPONSE_2']);
+  });
+
+  it('[asi-3.0.1:qti-response-processing] the note says which question has no rule by its number, not by its identifier', () => {
+    const rp = `<qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">5</qti-base-value></qti-set-outcome-value></qti-response-processing>`;
+    const original = item({ decls: decl('RESPONSE', 'A'), body: choice('RESPONSE', 'A'), rp });
+    const doc = withNode(original, choiceNode('RESPONSE_2', ['B']));
+    const numbers = pageProblemsFor(original, doc)
+      .filter((p) => p.problem.messageKey === 'editor.scoring.customHint')
+      .map((p) => p.problem.params['rid']);
+    expect(numbers).toEqual([1, 2]);
   });
 });
 

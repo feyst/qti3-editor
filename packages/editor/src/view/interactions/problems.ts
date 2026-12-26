@@ -1,4 +1,4 @@
-import type { Problem } from '@qti3-editor/qti-model';
+import type { Problem, XmlElement } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { PageProblem } from '../../page/problems';
 import type { ScoringInfo } from '../scoring';
@@ -152,10 +152,34 @@ export function editorProblems(doc: PMNode, options: { draft?: boolean } = {}): 
 }
 
 /**
+ * The number a teacher knows each question by, per response identifier: its place among the
+ * interactions, as the Scoring view counts them (a button is no question).
+ */
+function questionNumbers(root: XmlElement): Map<string, number> {
+  const numbers = new Map<string, number>();
+  const walk = (el: XmlElement) => {
+    const id = el.attributes['response-identifier'];
+    if (
+      id !== undefined &&
+      el.name.endsWith('-interaction') &&
+      el.name !== 'qti-end-attempt-interaction' &&
+      !numbers.has(id)
+    )
+      numbers.set(id, numbers.size + 1);
+    for (const child of el.children) if (child.kind === 'element') walk(child);
+  };
+  walk(root);
+  return numbers;
+}
+
+/**
  * Notes about the scoring (ADR 0029): what changed in it, that it is custom, that its maximum is
  * unknown. They belong to the item, not to a place on the page (`pos: null`).
  */
-export function scoringProblems(info: ScoringInfo): PageProblem[] {
+export function scoringProblems(info: ScoringInfo, root?: XmlElement): PageProblem[] {
+  // The sentences say "Question {{rid}}": the number, not the identifier of its answer.
+  const numbers = root ? questionNumbers(root) : new Map<string, number>();
+  const named = (id: string): string | number => numbers.get(id) ?? id;
   const note = (
     ruleId: string,
     key: string,
@@ -169,10 +193,10 @@ export function scoringProblems(info: ScoringInfo): PageProblem[] {
   if (info.unreferenced.length > 0) {
     out.push(note('EDITOR-SCORING-CUSTOM', 'editor.scoring.custom'));
     for (const rid of info.unreferenced)
-      out.push(note('EDITOR-SCORING-CUSTOM', 'editor.scoring.customHint', { rid }));
+      out.push(note('EDITOR-SCORING-CUSTOM', 'editor.scoring.customHint', { rid: named(rid) }));
   }
   for (const rid of info.rangeOutside)
-    out.push(note('EDITOR-RANGE-KEY', 'editor.scoring.rangeKey', { rid }, 'warning'));
+    out.push(note('EDITOR-RANGE-KEY', 'editor.scoring.rangeKey', { rid: named(rid) }, 'warning'));
   if (info.maxMismatch)
     out.push(
       note('EDITOR-MAX-MISMATCH', 'editor.scoring.maxMismatch', {
@@ -185,7 +209,7 @@ export function scoringProblems(info: ScoringInfo): PageProblem[] {
       note(
         'EDITOR-SCORING-SPLIT',
         'editor.scoring.split',
-        { total: info.split.total, rid: info.split.question },
+        { total: info.split.total, rid: named(info.split.question) },
         'warning',
       ),
     );

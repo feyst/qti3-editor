@@ -604,7 +604,7 @@
       "folder": "Map met bestanden",
       "folderHelp": "Een map met losse bestanden. Het handigst voor versiebeheer.",
       "single": "Alleen deze vraag (.xml)",
-      "singleHelp": "Alleen deze vraag, zonder pakket. Kan alleen bij één vraag.",
+      "singleHelp": "Alleen deze vraag, zonder pakket. Alleen mogelijk bij één vraag.",
       "save": "Opslaan"
     },
     "download": {

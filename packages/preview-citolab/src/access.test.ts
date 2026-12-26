@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The names and keys the player does not give itself (WCAG 2.2 SC 2.1.1, 4.1.2), on elements built
 // as the player renders them; with the real player in apps/web/e2e/a11y-try-it.spec.ts.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { exposeInteractions } from './access';
 
 type Answering = HTMLElement & { response?: string | string[] | null; saved: unknown[] };
@@ -137,6 +137,26 @@ describe('keys and names the player does not give', () => {
       stop();
     });
     expect(host.querySelector('[role="status"]')).toBeNull();
+  });
+
+  it('[asi-3.0.1:qti-match-interaction] a tabular match names each cell by its row and column', async () => {
+    const host = player(
+      '<qti-match-interaction response-identifier="M" class="qti-match-tabular"><qti-simple-match-set><qti-simple-associable-choice identifier="C">Cat</qti-simple-associable-choice></qti-simple-match-set><qti-simple-match-set><qti-simple-associable-choice identifier="L">Land</qti-simple-associable-choice></qti-simple-match-set></qti-match-interaction>',
+    );
+    const interaction = one(host, 'qti-match-interaction');
+    const root = interaction.attachShadow({ mode: 'open' });
+    root.innerHTML =
+      '<div part="grid" role="grid"><label role="gridcell"><input type="radio" name="C" value="C L"><span part="control radio" role="radio" aria-checked="false"></span></label></div>';
+    interaction.dispatchEvent(new Event('qti-interaction-response', { bubbles: true }));
+    await vi.waitFor(() => {
+      expect(root.querySelector('input')?.getAttribute('aria-label')).toBe('Cat, Land');
+    });
+    // The mark beside the input is a second radio to a screen reader.
+    expect(root.querySelector('span')?.getAttribute('aria-hidden')).toBe('true');
+    // Nothing here is dragged: no drag hint, and the rows and columns keep their own roles.
+    expect(interaction.hasAttribute('aria-description')).toBe(false);
+    for (const choice of Array.from(host.querySelectorAll('qti-simple-associable-choice')))
+      expect(choice.getAttribute('role')).toBeNull();
   });
 
   it('[info§5.82] media without controls gets them', () => {

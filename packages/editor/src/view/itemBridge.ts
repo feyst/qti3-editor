@@ -624,7 +624,7 @@ export function pageProblemsFor(
     ...pageProblems(written, doc, options),
     ...editorProblems(doc, options),
     ...pciProblems(doc),
-    ...scoringProblems(scoring),
+    ...scoringProblems(scoring, written.root),
   ];
 }
 
