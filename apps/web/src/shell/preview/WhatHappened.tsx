@@ -146,7 +146,7 @@ function Attempt({
                     ? responseName(question.root, id, showQtiNames)
                     : { name: id, button: false };
                   if (button) return pt('happened.pressed', { button: name });
-                  return `${name} = ${answerWords(question, id, v, showQtiNames).join(' ')}`;
+                  return `${name} = ${answerWords(question, id, v, showQtiNames).join('; ')}`;
                 })
                 .join(', '),
             })}

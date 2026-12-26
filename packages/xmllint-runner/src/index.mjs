@@ -55,7 +55,10 @@ function attempt(job, script) {
     });
     child.once('exit', (code, signal) => {
       const how = signal ? `signal ${signal}` : `code ${String(code)}`;
-      resolve(reply ?? { crash: `child exited without a result (${how})` });
+      const finish = () => resolve(reply ?? { crash: `child exited without a result (${how})` });
+      // `exit` can come before the reply is read from the channel: `disconnect` comes after it.
+      if (reply || !child.connected) finish();
+      else child.once('disconnect', finish);
     });
     child.send(job, (e) => {
       if (e) resolve({ crash: `could not send the job: ${e.message}` });

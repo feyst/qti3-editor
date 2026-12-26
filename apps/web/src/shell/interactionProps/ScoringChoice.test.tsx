@@ -165,6 +165,30 @@ describe('The scoring choice in Properties sets the XML (overige.md section 3)',
     expect(t.xml()).not.toContain('qti-rubric-block');
   });
 
+  it('a long answer cannot be scored automatically and says why, but an opened rule stays', () => {
+    const auto = (t: ReturnType<typeof setup>) =>
+      [...(t.control('scoring.mode') as HTMLSelectElement).options].find((o) => o.value === 'auto');
+    const why = 'A long answer has no fixed correct answer to check.';
+    const t = setup();
+    expect(auto(t)?.disabled).toBe(true);
+    expect(document.body.textContent).toContain(why);
+    cleanup();
+    const opened = parseItem(
+      serializeItem(keyed('text-entry', 'string', 'Paris'))
+        .replace('<p>x ', '')
+        .replace(
+          /<qti-text-entry-interaction[^>]*>(<\/qti-text-entry-interaction>)?<\/p>/,
+          '<qti-extended-text-interaction response-identifier="RESPONSE"/>',
+        ),
+    );
+    const o = setup('extended-text', opened);
+    expect((o.control('scoring.mode') as HTMLSelectElement).value).toBe('auto');
+    expect(document.body.textContent.split(why)).toHaveLength(2);
+    o.change('scoring.autoPoints', '2');
+    expect(o.xml()).toContain('<qti-value>Paris</qti-value>');
+    expect(o.xml()).toMatch(/<qti-base-value base-type="float">2</);
+  });
+
   it('"Stored in" names the QTI variable only with Show QTI names (woordenlijst rule 3)', () => {
     const t = setup();
     const hint = () =>

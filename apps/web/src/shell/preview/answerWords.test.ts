@@ -31,6 +31,19 @@ describe('answerWords', () => {
   it('says each of a pair', () => {
     expect(answerWords(item, 'RESPONSE', ['A B'], false)).toEqual(['Xanthophyll – Chlorophyll a']);
   });
+  it('says the words of an order question, in the order given', () => {
+    const order = parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" identifier="a4" title="Order" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="ordered" base-type="identifier"/>
+  <qti-item-body>
+    <qti-order-interaction response-identifier="RESPONSE">
+      <qti-simple-choice identifier="A">Seed</qti-simple-choice>
+      <qti-simple-choice identifier="B">Plant</qti-simple-choice>
+    </qti-order-interaction>
+  </qti-item-body>
+</qti-assessment-item>`);
+    expect(answerWords(order, 'RESPONSE', ['B', 'A'], false)).toEqual(['Plant', 'Seed']);
+  });
   it('has nothing to say without an item', () => {
     expect(answerWords(null, 'RESPONSE', ['B'], false)).toEqual(['B']);
   });
