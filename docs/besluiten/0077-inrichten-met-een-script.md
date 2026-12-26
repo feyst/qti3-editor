@@ -17,6 +17,9 @@ gescript is, "dat ik dat niet allemaal handmatig hoef te klikken". Vult [0074](0
 
 `apps/desktop/setup/setup.mjs`, een Node-script dat de opdrachtgever zelf draait.
 
+- **Eén commando, `start.sh`.** De opdrachtgever wil één stap, geen lijst. Het haalt Node en de GitHub CLI op in
+  een eigen map en controleert hun checksums; het systeem verandert niet. Het werkt zonder kopie van de
+  repository en in WSL, met de browser en de downloads van Windows.
 - **Niet in GitHub Actions.** Het token van een workflow kan geen secrets schrijven, en de Admin-sleutel zou
   dan in GitHub moeten staan.
 - **Twee Apple-sleutels.** De Admin-sleutel blijft op de eigen computer en kan daarna weg. GitHub krijgt een

@@ -38,21 +38,19 @@ maar dient hij niets in. De pakketten staan dan als artifact bij de run.
 
 ### Eenmalig inrichten met het script
 
-Het script maakt de sleutels en certificaten, regelt wat Apple en Microsoft via hun API toestaan, en zet
-alle secrets en variabelen in GitHub. Het werkt op Windows, macOS en Linux; een Mac is niet nodig.
-
-Nodig: [Node](https://nodejs.org) 24, [pnpm](https://pnpm.io/installation), en de
-[GitHub CLI](https://cli.github.com), ingelogd met `gh auth login`.
+Eén commando regelt alles wat een script mag regelen. Het werkt in Linux, in WSL op Windows en op een Mac:
 
 ```sh
-git clone https://github.com/feyst/qti3-editor
-cd qti3-editor
-pnpm install --filter @qti3-editor/desktop
-pnpm --filter @qti3-editor/desktop setup:release
+bash <(curl -fsSL https://raw.githubusercontent.com/feyst/qti3-editor/main/apps/desktop/setup/start.sh)
 ```
 
-Het script vraagt per onderdeel of je het wilt. Je kunt ook meteen kiezen: `setup:release updater
-appstore dmg microsoft`. Je mag het opnieuw draaien: wat er al is, blijft. Het trekt nooit een certificaat in.
+Het haalt zelf Node en de GitHub CLI op als die ontbreken, in `~/.cache/qti3-editor-setup`, en laat je inloggen
+bij GitHub. Daarna maakt het de sleutels en certificaten en zet het alle secrets en variabelen in GitHub.
+Wat je zelf moet doen, vraagt het stap voor stap; het opent de pagina en vindt gedownloade bestanden
+zelf in *Downloads*, in WSL ook die van Windows.
+
+Eén onderdeel kiezen kan met `updater`, `appstore`, `dmg` of `microsoft` achter het commando. Je mag het opnieuw
+draaien: wat er al is, blijft. Het trekt nooit een certificaat in.
 
 De privésleutels komen ook in de map `qti3-editor-keys` in je thuismap. Zet die bestanden in een
 wachtwoordkluis en verwijder de map. Wil je het script later opnieuw draaien, zet ze dan eerst terug.
@@ -179,7 +177,7 @@ uit.
 
 ### De updater aanzetten
 
-1. **Draai het script** met `setup:release updater` (zie "Eenmalig inrichten met het script"). Dat maakt een
+1. **Draai het script** met `updater` erachter (zie "Eenmalig inrichten met het script"). Dat maakt een
    minisign-sleutelpaar, los van code-ondertekening voor Windows of macOS, en zet:
    - de secrets `TAURI_SIGNING_PRIVATE_KEY` en `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`;
    - de variabelen `QTI3_UPDATER_PUBKEY` (de publieke sleutel) en `QTI3_UPDATER` (`on`).

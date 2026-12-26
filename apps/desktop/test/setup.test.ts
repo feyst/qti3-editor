@@ -164,7 +164,11 @@ function tools(answers: string[], extra: object = {}) {
     say: (text: string) => {
       said.push(text);
     },
+    open: () => undefined,
+    newestDownload: (): string | undefined => undefined,
     files: {
+      localPath: (path: string) => path,
+      shownPath: (path: string) => path,
       read: (name: string) => saved[name] ?? null,
       write: (name: string, content: string) => {
         saved[name] = content;
@@ -257,6 +261,20 @@ describe('setup:release for the Mac App Store (ADR 0077)', () => {
     expect(t.variables).toEqual({});
   });
 
+  it('finds a downloaded key by itself when the person only presses Enter', async () => {
+    const [issuer = '', admin = '', upload = ''] = keys();
+    const found = [undefined, admin, upload];
+    const t = tools([issuer, '', '', ''], {
+      fetch: apple().fetch,
+      newestDownload: (name: RegExp) => {
+        expect(name.test('AuthKey_ABC123.p8')).toBe(true);
+        return found.shift();
+      },
+    });
+    await setUpApple!(t, { appStore: true, dmg: false, config });
+    expect(t.secrets['APPSTORE_API_KEY_ID']).toBe('UPLOAD');
+  });
+
   it('takes the general type when Apple refuses the one for the Mac, and says why when both fail', async () => {
     const server = apple({ refuse: ['MAC_APP_DISTRIBUTION'] });
     await setUpApple!(tools(keys(), { fetch: server.fetch }), {
@@ -322,7 +340,7 @@ describe('setup:release for the updates (ADR 0077)', () => {
 });
 
 describe('setup:release for the Microsoft Store (ADR 0077)', () => {
-  const answers = () => ['tenant', 'client', 'secret', 'seller', '9ABC', 'Publisher'];
+  const answers = () => ['', '9ABC', 'Publisher', 'seller', '', 'tenant', 'client', 'secret'];
   const fetch = (url: string) =>
     Promise.resolve(
       url.includes('login.microsoftonline.com')

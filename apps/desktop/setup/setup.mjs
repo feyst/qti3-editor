@@ -1,11 +1,21 @@
 // Sets up the stores, the signatures and the updates once, from any computer (docs/release.md, ADR 0077).
 //
+// start.sh gets what this needs and starts it. In a clone with everything installed:
+//
 //   pnpm --filter @qti3-editor/desktop setup:release [updater] [appstore] [dmg] [microsoft]
 //
-// Without a name it asks for each. It can be run again: what is there stays. The private keys go to GitHub
+// Without a name it does the updates, and asks for Apple and Microsoft. It can be run again: what is there stays. The private keys go to GitHub
 // as secrets and to a folder outside the repository, for a password manager.
-import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -14,16 +24,53 @@ import { Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { setUpApple, setUpMicrosoft, setUpUpdater } from './steps.mjs';
 
-const STEPS = {
-  updater: 'let downloaded apps update themselves',
-  appstore: 'Mac App Store',
-  dmg: 'sign the macOS download, so that macOS opens it without a warning',
-  microsoft: 'Microsoft Store',
-};
+const STEPS = ['updater', 'appstore', 'dmg', 'microsoft'];
 const say = (text) => console.log(text);
 
 const folder = join(homedir(), 'qti3-editor-keys');
+// WSL is Linux with the browser and the downloads of Windows.
+const wsl = process.platform === 'linux' && existsSync('/mnt/c/Windows/explorer.exe');
+const wslpath = (flag, path) =>
+  execFileSync('wslpath', [flag, path], { encoding: 'utf8', stdio: 'pipe' }).trim();
+
+/** Opens a page in the browser. The page is also on the screen, so it may fail. */
+function open(url) {
+  const [command, args] = wsl
+    ? ['/mnt/c/Windows/explorer.exe', [url]]
+    : process.platform === 'darwin'
+      ? ['open', [url]]
+      : process.platform === 'win32'
+        ? ['rundll32', ['url.dll,FileProtocolHandler', url]]
+        : ['xdg-open', [url]];
+  spawn(command, args, { stdio: 'ignore', detached: true })
+    .on('error', () => {})
+    .unref();
+}
+
+/** The newest file in Downloads with such a name; in WSL also in Downloads of Windows. */
+function newestDownload(name) {
+  const list = (path) => {
+    try {
+      return readdirSync(path);
+    } catch {
+      return [];
+    }
+  };
+  const homes = [homedir(), ...(wsl ? list('/mnt/c/Users').map((u) => `/mnt/c/Users/${u}`) : [])];
+  return homes
+    .flatMap((home) =>
+      list(join(home, 'Downloads')).map((file) => [file, join(home, 'Downloads', file)]),
+    )
+    .filter(([file]) => name.test(file))
+    .map(([, path]) => ({ path, time: statSync(path).mtimeMs }))
+    .sort((a, b) => b.time - a.time)[0]?.path;
+}
+
 const files = {
+  /** What a person types or drags here; in WSL that can be a path of Windows. */
+  localPath: (path) => (wsl && /^([a-z]:|\\\\)/i.test(path) ? wslpath('-u', path) : path),
+  /** The path as the browser of the person needs it. */
+  shownPath: (path) => (wsl ? wslpath('-w', path) : path),
   read: (name) =>
     existsSync(join(folder, name)) ? readFileSync(join(folder, name), 'utf8') : null,
   write(name, content) {
@@ -52,9 +99,10 @@ function gh(args, input) {
 }
 
 function connectGithub() {
-  let repo;
+  // start.sh works without a clone, so it says which repository.
+  let repo = process.env['QTI3_SETUP_REPO'];
   try {
-    repo = gh(['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']);
+    repo ||= gh(['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']);
   } catch (error) {
     throw new Error(
       `The GitHub command line tool is needed, signed in: https://cli.github.com, then "gh auth login".\n${error.stderr || error.message}`,
@@ -98,9 +146,13 @@ function makeUpdaterKey(password) {
 
 async function main() {
   const names = process.argv.slice(2).filter((arg) => arg !== '--');
-  const unknown = names.filter((name) => !(name in STEPS));
+  if (names.includes('--check')) {
+    say('Everything is there.');
+    return;
+  }
+  const unknown = names.filter((name) => !STEPS.includes(name));
   if (unknown.length)
-    throw new Error(`Unknown: ${unknown.join(', ')}. Choose from ${Object.keys(STEPS).join(', ')}`);
+    throw new Error(`Unknown: ${unknown.join(', ')}. Choose from ${STEPS.join(', ')}`);
 
   let hidden = false;
   const output = new Writable({
@@ -129,23 +181,33 @@ async function main() {
 
   try {
     const github = connectGithub();
-    const chosen = new Set(names);
-    if (!names.length) {
-      for (const [name, what] of Object.entries(STEPS)) {
-        if (/^y/i.test(await ask(`Set up: ${what}? (y/n)`))) chosen.add(name);
-      }
-    }
+    const all = !names.length;
+    const yes = async (question) => /^y/i.test(await ask(`\n${question} (y/n)`));
     const config = JSON.parse(
       readFileSync(new URL('../src-tauri/tauri.conf.json', import.meta.url), 'utf8'),
     );
-    const tools = { ask, askSecret, files, github, say, fetch: globalThis.fetch, makeUpdaterKey };
-    if (chosen.has('updater')) await setUpUpdater(tools);
-    if (chosen.has('appstore') || chosen.has('dmg')) {
-      await setUpApple(tools, { appStore: chosen.has('appstore'), dmg: chosen.has('dmg'), config });
-    }
-    if (chosen.has('microsoft')) await setUpMicrosoft(tools, { config });
+    const tools = {
+      ask,
+      askSecret,
+      files,
+      github,
+      say,
+      open,
+      newestDownload,
+      fetch: globalThis.fetch,
+      makeUpdaterKey,
+    };
+    if (all || names.includes('updater')) await setUpUpdater(tools);
+    // One question for both: they need the same account and keys.
+    const apple =
+      all && (await yes('Set up Apple now, the Mac App Store and the download for macOS?'));
+    const appStore = apple || names.includes('appstore');
+    const dmg = apple || names.includes('dmg');
+    if (appStore || dmg) await setUpApple(tools, { appStore, dmg, config });
+    const microsoft = all && (await yes('Set up the Microsoft Store now?'));
+    if (microsoft || names.includes('microsoft')) await setUpMicrosoft(tools, { config });
     if (existsSync(folder)) {
-      say(`\nPut the files in ${folder} in a password manager, then delete the folder. To run this again later, put
+      say(`\nPut the files in ${files.shownPath(folder)} in a password manager, then delete the folder. To run this again later, put
 the files back first: the certificates belong to apple-signing.key. Without updater.key
 and its password, installed apps can never be updated again.`);
     }

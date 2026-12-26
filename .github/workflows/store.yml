@@ -24,6 +24,25 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
+  setup-script:
+    name: Setup script (${{ matrix.platform }})
+    if: github.event_name == 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: apps/desktop/setup
+      # As on a computer without Node and gh. It stops before GitHub, Apple and Microsoft.
+      - run: env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c 'set -e; QTI3_SETUP_REPO="$1" QTI3_SETUP_REF="$2" bash apps/desktop/setup/start.sh --check' - "$REPO" "$REF"
+        env:
+          REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REF: ${{ github.event.pull_request.head.sha }}
+
   # Building runs all dependencies of the app, so the build jobs get no secrets; the publish jobs do.
   msix:
     name: MSIX (${{ matrix.arch }})

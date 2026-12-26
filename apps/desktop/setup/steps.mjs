@@ -46,29 +46,45 @@ export async function setUpUpdater({ github, files, say, makeUpdaterKey }) {
   say('Updates are on: from the next release, downloaded apps can update themselves.');
 }
 
+/** Asks for a downloaded file. Enter takes the newest one that fits from Downloads. */
+async function askFile({ ask, files, newestDownload }, question, name) {
+  const answer = await ask(`${question}\nPress Enter when it is in Downloads, or give the file:`);
+  return files.localPath(answer) || newestDownload(name) || '';
+}
+
 /** Asks for the file of a key; Apple gives it the name AuthKey_<key id>.p8. */
-async function askApiKey({ ask, files, say }, question, issuer) {
+async function askApiKey(tools, question, issuer) {
   for (;;) {
-    const path = await ask(question);
-    const privateKey = files.readPath(path);
+    const path = await askFile(tools, question, /^AuthKey_[A-Z0-9]+\.p8$/);
+    const privateKey = tools.files.readPath(path);
     const keyId = /AuthKey_([A-Z0-9]+)\.p8$/.exec(path)?.[1];
-    if (privateKey && keyId && isApiKey(privateKey)) return { keyId, issuer, privateKey };
-    say(`That is not a key file of App Store Connect: AuthKey_….p8 (${path})`);
+    if (privateKey && keyId && isApiKey(privateKey)) {
+      tools.say(`  Key ${keyId}`);
+      return { keyId, issuer, privateKey };
+    }
+    tools.say(
+      `That is not a key file of App Store Connect, AuthKey_....p8: ${path || 'none found'}`,
+    );
   }
 }
 
 /** The two keys and the issuer. The admin key only works here; GitHub gets the one that can do less. */
 async function appleKeys(tools) {
-  const { ask, say } = tools;
-  say(`
-Apple needs two team keys, made on ${KEYS_PAGE}
-  1. "QTI 3 Editor setup", access Admin: makes the certificates, on this computer only.
-  2. "QTI 3 Editor GitHub", access App Manager: uploads the app from GitHub.
-Download both files; Apple gives each only once. The Issuer ID is above the list of keys.`);
-  const issuer = await ask('Issuer ID:');
-  const admin = await askApiKey(tools, 'File of the Admin key (drag it here):', issuer);
+  const { ask, say, open } = tools;
+  say(`\nApple: the page with the keys opens in the browser. Choose "Team Keys".\n  ${KEYS_PAGE}`);
+  open(KEYS_PAGE);
+  const issuer = await ask('Copy the Issuer ID from above the list of keys, and paste it here:');
+  const admin = await askApiKey(
+    tools,
+    '\nMake a key with the name "QTI 3 Editor setup" and the access "Admin", and download it.',
+    issuer,
+  );
   for (;;) {
-    const upload = await askApiKey(tools, 'File of the App Manager key:', issuer);
+    const upload = await askApiKey(
+      tools,
+      '\nMake a second key, "QTI 3 Editor GitHub" with the access "App Manager", and download it.',
+      issuer,
+    );
     if (upload.keyId !== admin.keyId) return { admin, upload };
     say('That is the Admin key again. GitHub needs the other one.');
   }
@@ -94,7 +110,7 @@ const unique = (ders) => [
 
 /** The Mac App Store, and with `dmg` the signature of the download for macOS. */
 export async function setUpApple(tools, { appStore, dmg, config }) {
-  const { ask, files, github, say, fetch } = tools;
+  const { ask, github, say, open, fetch } = tools;
   const { admin, upload } = await appleKeys(tools);
   const api = appleApi(admin, fetch);
   const key = signingKey(tools);
@@ -136,7 +152,10 @@ export async function setUpApple(tools, { appStore, dmg, config }) {
     github.setSecret('APPSTORE_CERTIFICATES_PASSWORD', password);
     github.setSecret('APPSTORE_PROVISIONING_PROFILE', profile.content);
 
+    let opened = false;
     while (!(await findApp(api, identifier))) {
+      if (!opened) open('https://appstoreconnect.apple.com/apps');
+      opened = true;
       say(`
 Apple lets nobody make the app itself with a script. Do this once:
   https://appstoreconnect.apple.com/apps  >  +  >  New App
@@ -170,7 +189,8 @@ GitHub does not have it, and the certificates keep working.`);
 }
 
 /** Apple may keep this certificate for the account holder in person: then it is one upload in the browser. */
-async function developerId({ ask, files, say }, api, key, name) {
+async function developerId(tools, api, key, name) {
+  const { files, say, open } = tools;
   try {
     return (await ensureCertificate(api, ['DEVELOPER_ID_APPLICATION'], key, name)).der;
   } catch (error) {
@@ -179,11 +199,12 @@ async function developerId({ ask, files, say }, api, key, name) {
     say(`
 Apple does not give this certificate to a script (${error.message}). Do this once, as account holder:
   https://developer.apple.com/account/resources/certificates/add
-  Choose "Developer ID Application" (G2 Sub-CA), upload ${request}
+  Choose "Developer ID Application" (G2 Sub-CA), upload ${files.shownPath(request)}
   and download the certificate.`);
+    open('https://developer.apple.com/account/resources/certificates/add');
   }
   for (;;) {
-    const der = files.readPath(await ask('File of the certificate (.cer):'), null);
+    const der = files.readPath(await askFile(tools, 'The certificate (.cer).', /\.cer$/), null);
     try {
       if (der && fits(der, key)) return der;
     } catch {
@@ -194,17 +215,23 @@ Apple does not give this certificate to a script (${error.message}). Do this onc
 }
 
 /** The Microsoft Store: checks the access and takes over the identity of the app. */
-export async function setUpMicrosoft({ ask, askSecret, github, say, fetch }, { config }) {
-  say(`
-First in Partner Center (https://partner.microsoft.com/dashboard), by hand: an account, the reserved name
-"${config.productName}", and under Account settings > User management > Microsoft Entra applications an
-application with the role Manager and a new key.`);
-  const tenant = await ask('Tenant ID:');
-  const client = await ask('Client ID:');
-  const secret = await askSecret('Key (not shown):');
-  const seller = await ask('Seller ID (Account settings > Identifiers):');
-  const appId = await ask('Store ID of the app (Product identity):');
-  const publisherName = await ask('Publisher display name (Product identity):');
+export async function setUpMicrosoft({ ask, askSecret, github, say, open, fetch }, { config }) {
+  const dashboard = 'https://partner.microsoft.com/dashboard';
+  say(
+    `\nMicrosoft: Partner Center opens in the browser. This needs an account there.\n  ${dashboard}`,
+  );
+  open(dashboard);
+  await ask(
+    `Reserve the name "${config.productName}" for a new app. Press Enter when that is done:`,
+  );
+  const appId = await ask('Open the app, "Product identity". Paste the Store ID:');
+  const publisherName = await ask('From the same page, the publisher display name:');
+  const seller = await ask('From Account settings > Identifiers, the Seller ID:');
+  await ask(`Under Account settings > User management > Microsoft Entra applications, add an application
+with the role Manager. Press Enter when that is done:`);
+  const tenant = await ask('Its Tenant ID:');
+  const client = await ask('Its Client ID:');
+  const secret = await askSecret('Add a key to it, and paste the key (it is not shown):');
 
   const login = await fetch(
     `https://login.microsoftonline.com/${encodeURIComponent(tenant)}/oauth2/token`,
