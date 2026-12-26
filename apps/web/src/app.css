@@ -2305,7 +2305,8 @@ span.qe-flagged.qe-flag-error {
   padding: var(--qe-space-1) 0;
   margin: var(--qe-space-1) 0;
 }
-.qe-note .qe-linkbtn {
+.qe-note .qe-linkbtn,
+.qe-problems .qe-linkbtn {
   min-height: 1.8462rem;
 }
 .qe-note {

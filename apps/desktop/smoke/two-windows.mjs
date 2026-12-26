@@ -333,7 +333,7 @@ export const twoWindowScenarios = {
     await h.chooseFile(() => answer(session, 'Save'), join(h.docs, 'charlie'));
     await gone(h, 'Save with a chosen file');
     const zip = join(h.docs, 'charlie.zip');
-    const saved = spawnSync('unzip', ['-p', zip, 'qe-item.xml'], { encoding: 'utf8' }).stdout;
+    const saved = spawnSync('unzip', ['-p', zip, 'question.xml'], { encoding: 'utf8' }).stdout;
     assert(saved.includes('Charlie text'), `the saved file lacks the text: ${files(h.docs)}`);
     step('the chosen file holds the work');
   },
@@ -445,7 +445,7 @@ export const twoWindowScenarios = {
     await h.chooseFile(() => answer(session, 'Save'), join(h.docs, 'foxtrot'));
     await gone(h, 'close button, Save');
     const zip = join(h.docs, 'foxtrot.zip');
-    const saved = spawnSync('unzip', ['-p', zip, 'qe-item.xml'], { encoding: 'utf8' }).stdout;
+    const saved = spawnSync('unzip', ['-p', zip, 'question.xml'], { encoding: 'utf8' }).stdout;
     assert(saved.includes('Foxtrot text'), `the saved file lacks the text: ${files(h.docs)}`);
     step('the chosen file holds the work');
   },

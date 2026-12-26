@@ -6074,6 +6074,7 @@
   "importReport.saveNotUndone.more": "Der Ordner enthält Dateien, die mit .qti-editor- beginnen: die früheren Versionen der Dateien, die gerade gespeichert wurden, und eine Liste dessen, was gerade getan wurde. Sie wurden weder geändert noch entfernt, und in den Ordner wurde nichts geschrieben. Sobald in den Ordner wieder geschrieben werden kann, stellt ein erneutes Öffnen ihn wieder her.",
   "importReport.saveNotUndone.close": "Schließen",
   "importReport.saveWasUndone": "Als dieses Paket zuletzt gespeichert wurde, wurde das Speichern nicht abgeschlossen. Das Paket ist jetzt so, wie es nach dem Speichern davor war.",
+  "importReport.saveAsZipNeeded": "Eine einzelne .xml-Datei kann das neue Bild oder die neue Datei nicht aufnehmen. Speichern Sie stattdessen als Paket (.zip).",
   "importPlain.noun.assessmentItem": "die Aufgabe",
   "importPlain.noun.assessmentTest": "der Test",
   "importPlain.noun.assessmentSection": "der Abschnitt",

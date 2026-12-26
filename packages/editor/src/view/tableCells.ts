@@ -1,3 +1,4 @@
+import { keydownHandler } from '@tiptap/pm/keymap';
 import { Plugin, PluginKey, Selection, TextSelection, type EditorState } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import type { CommandEnv } from './commands';
@@ -54,6 +55,25 @@ function select(view: EditorView, anchor: number, head: number): boolean {
   view.dispatch(view.state.tr.setSelection(next));
   return true;
 }
+
+/**
+ * Ctrl+A in a table, as near to Word as cells allow: from the text the cell, from a selection of
+ * cells the whole table. With every cell selected it is not ours: the whole text is next.
+ */
+const selectMore = keydownHandler({
+  'Mod-a': (state, _dispatch, view) => {
+    if (!view) return false;
+    const sel = state.selection;
+    if (!isCellSelection(sel)) {
+      const cell = cellAround(state);
+      return cell !== null && select(view, cell, cell);
+    }
+    const here = tableHere(state);
+    if (!here?.cell) return false;
+    if (sel.cells.length === gridOf(here.table, here.pos).cells.length) return false;
+    return selectPart(view, here, 'Table');
+  },
+});
 
 const ARROWS: Record<string, 'left' | 'right' | 'up' | 'down'> = {
   ArrowLeft: 'left',
@@ -112,6 +132,35 @@ function moveToCell(view: EditorView, cellPos: number, down: boolean): void {
   view.dispatch(view.state.tr.setSelection(target).scrollIntoView());
 }
 
+/** Selects the table, row, column or cell of `here.cell`, as cells. */
+function selectPart(
+  view: EditorView,
+  here: NonNullable<ReturnType<typeof tableHere>>,
+  what: 'Table' | 'Cell' | 'Row' | 'Column',
+): boolean {
+  const grid = gridOf(here.table, here.pos);
+  const g = grid.cells.find((c) => c.pos === here.cell?.pos);
+  if (!g) return false;
+  // From the cell at one corner of the grid to the cell at the other: the selection grows over
+  // merged cells by itself. The first and last cell in document order are not the corners when a
+  // merged cell starts in a row above.
+  const bottom = grid.map.length - 1;
+  const right = grid.width - 1;
+  const pick = (top: number, left: number, low: number, end: number) => {
+    const a = grid.map[top]?.slice(left).find(Boolean);
+    const b = grid.map[low]
+      ?.slice(0, end + 1)
+      .reverse()
+      .find(Boolean);
+    if (a && b) select(view, a.pos, b.pos);
+  };
+  if (what === 'Cell') select(view, g.pos, g.pos);
+  else if (what === 'Row') pick(g.row, 0, g.row, right);
+  else if (what === 'Column') pick(0, g.column, bottom, g.column);
+  else pick(0, 0, bottom, right);
+  return true;
+}
+
 /** Select table, row or column of the cell the cursor is in, as cells (Word: Layout › Select). */
 for (const [id, what] of [
   ['table.selectTable', 'Table'],
@@ -121,27 +170,8 @@ for (const [id, what] of [
 ] as const) {
   registerCommand(id, (view) => {
     const here = tableHere(view.state);
-    if (!here?.cell) return { ok: false, reasonKey: 'editor.page.cmd.table.notInCell' };
-    const grid = gridOf(here.table, here.pos);
-    const g = grid.cells.find((c) => c.pos === here.cell?.pos);
-    if (!g) return { ok: false, reasonKey: 'editor.page.cmd.table.notInCell' };
-    // From the cell at one corner of the grid to the cell at the other: the selection grows over
-    // merged cells by itself. The first and last cell in document order are not the corners when a
-    // merged cell starts in a row above.
-    const bottom = grid.map.length - 1;
-    const right = grid.width - 1;
-    const pick = (top: number, left: number, low: number, end: number) => {
-      const a = grid.map[top]?.slice(left).find(Boolean);
-      const b = grid.map[low]
-        ?.slice(0, end + 1)
-        .reverse()
-        .find(Boolean);
-      if (a && b) select(view, a.pos, b.pos);
-    };
-    if (what === 'Cell') select(view, g.pos, g.pos);
-    else if (what === 'Row') pick(g.row, 0, g.row, right);
-    else if (what === 'Column') pick(0, g.column, bottom, g.column);
-    else pick(0, 0, bottom, right);
+    if (!here?.cell || !selectPart(view, here, what))
+      return { ok: false, reasonKey: 'editor.page.cmd.table.notInCell' };
     return { ok: true };
   });
 }
@@ -229,6 +259,7 @@ registerPlugin((env: CommandEnv) => {
         },
       },
       handleKeyDown(view, event) {
+        if (selectMore(view, event)) return true;
         const sel = view.state.selection;
         const key = ARROWS[event.key];
         const table = isCellSelection(sel) ? sel.tablePos : tableHere(view.state)?.pos;

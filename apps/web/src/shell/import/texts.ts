@@ -114,6 +114,8 @@ export const IMPORT_TEXTS = {
   'importReport.saveNotUndone.close': 'Close',
   'importReport.saveWasUndone':
     'The last time this package was saved, the saving was not finished. The package is now as it was after the save before that.',
+  'importReport.saveAsZipNeeded':
+    'A single .xml file cannot hold the new picture or file. Save as a package (.zip) instead.',
 } as const;
 
 export type ImportTextKey = keyof typeof IMPORT_TEXTS extends `importReport.${infer K}` ? K : never;

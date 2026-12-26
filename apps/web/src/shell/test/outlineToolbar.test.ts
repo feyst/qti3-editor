@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { tt, type TestTextKey } from './texts';
 import {
@@ -122,5 +123,21 @@ describe('outline toolbar (ADR 0046 aanvulling 2026-12-19)', () => {
     ]);
     const settings = entries({ showSettings: true }).find((e) => e.id === 'showSettings');
     expect(settings?.type === 'button' && settings.button.pressed).toBe(true);
+  });
+});
+
+describe('outline toolbar from right to left (WCAG 2.1.1, 3.3.2)', () => {
+  it('[WCAG 2.1.1 | WCAG 3.3.2] names the arrow that does the move: the left one moves in', () => {
+    document.documentElement.dir = 'rtl';
+    try {
+      const keys = Object.fromEntries(
+        entries().map((e) => [e.id, e.type === 'button' ? e.button.shortcut : undefined]),
+      );
+      expect(keys['moveIn']).toBe('Alt+Shift+Left');
+      expect(keys['moveOut']).toBe('Alt+Shift+Right');
+      expect(keys['moveUp']).toBe('Alt+Shift+Up');
+    } finally {
+      document.documentElement.removeAttribute('dir');
+    }
   });
 });

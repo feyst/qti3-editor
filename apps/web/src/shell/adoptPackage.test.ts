@@ -32,6 +32,27 @@ const filesOn = (controller: ReturnType<typeof createTestRuntime>['controller'],
 };
 
 describe('the first save of a new item opens the saved package (ADR 0057)', () => {
+  it('[impl§6.1] a first question is named like the others, never qe-item.xml', async () => {
+    const { runtime, controller } = createTestRuntime();
+    const first = runtime.controller.newQuestion('shortAnswer');
+    const blank = runtime.controller.newItem();
+    const second = runtime.controller.newItem();
+    expect([first, blank, second]).toEqual([
+      'short-answer-1.xml',
+      'question.xml',
+      'question-2.xml',
+    ]);
+    controller.nextPick('/Documents/pkg.zip');
+    expect(await runtime.controller.performSaveAs(first, 'pkg', 'zip')).toBe(true);
+    const saved = filesOn(controller, '/Documents/pkg.zip');
+    expect([...saved.keys()].sort()).toEqual([
+      'imsmanifest.xml',
+      'question-2.xml',
+      'question.xml',
+      'short-answer-1.xml',
+    ]);
+  });
+
   it('the package sheet, the tree and New › Shared text work after the first save', async () => {
     const { runtime, controller } = createTestRuntime();
     const id = runtime.controller.newItem();

@@ -130,4 +130,12 @@ test('2.4.3 Focus Order, 2.1.2 No Keyboard Trap, 2.4.2 Page Titled and 2.5.8 Tar
       expect(s.h).toBeGreaterThanOrEqual(23.5);
     }
   });
+  await test.step('a link button under a problem of a test is at least 24 px high (2.5.8)', async () => {
+    await page.locator('.qe-doctab').first().click();
+    await page.locator('[data-start-tile="test"]').click();
+    await page.locator('.qe-problem-counter').click();
+    const link = page.locator('.qe-problems .qe-linkbtn').first();
+    await expect(link).toBeVisible();
+    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(23.5);
+  });
 });

@@ -507,6 +507,8 @@ export function createController(deps: ControllerDeps) {
   }
 
   // ---- documents ----
+  /** The documents of items made (or recovered) while they are in no package. */
+  const madeLoose = new Set<string>();
   const suggestedNameFor = (id: string) =>
     state()
       .docs.find((d) => d.id === id)
@@ -515,13 +517,12 @@ export function createController(deps: ControllerDeps) {
   /** Puts a new, empty item in a new tab; it can start with a question. */
   function newItem(opts: { withChoice?: boolean; insert?: string; title?: string } = {}): string {
     const { title } = opts;
-    // ADR 0057: the id is its path in a package. In an open package it follows from the title
-    // ("put-in-order-1.xml"); a loose item keeps qe-item.xml until its first save.
+    // ADR 0057: the id is its path in a package, and follows from the title ("put-in-order-1.xml",
+    // without a title "question.xml"), in an open package and before the first save alike.
     const inPackage = pkgStorage !== null && pkgData !== null;
-    const stem = inPackage ? slugOf(title ?? '') : '';
-    const id = state().newItem({
-      id: inPackage ? freeDocPath(`${stem}.xml`) : freeItemId(),
-    });
+    const stem = slugOf(title ?? '');
+    const id = state().newItem({ id: freeDocPath(`${stem}.xml`) });
+    if (!inPackage) madeLoose.add(id);
     if (title)
       state().update(id, (d) => {
         d.attrs.title = title;
@@ -1150,7 +1151,8 @@ export function createController(deps: ControllerDeps) {
   /** "Choose file…": the picture becomes `images/<name>` next to the item; returns the `src`. */
   async function addMedia(docId: string, file: File, folder?: string): Promise<string> {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const taken = (pkgData?.files ?? []).map((f) => f.path);
+    // A file next to a loose .xml keeps its name: a chosen one with that name is another file.
+    const taken = [...(pkgData?.files ?? []).map((f) => f.path), ...besideOf(docId).keys()];
     // Module paths are relative to the root of the package (impl§3.7.12.2), pictures to the item.
     const from = folder === 'modules' ? '' : itemPathOf(docId);
     return media.add(docId, from, file.name, bytes, taken, folder);
@@ -2319,7 +2321,12 @@ export function createController(deps: ControllerDeps) {
         showRecoveredPackage(restored, entry);
         return;
       }
-      const id = state().openFromAttrs(attrsFromItem(parsed), freeItemId());
+      const attrs = attrsFromItem(parsed);
+      const id = state().openFromAttrs(
+        attrs,
+        freeDocPath(`${slugOf(attrs.title?.trim() ?? '')}.xml`),
+      );
+      madeLoose.add(id);
       for (const f of restored.data.files)
         if (loose?.includes(f.path)) media.set(id, f.path, f.bytes); // ---- media ----
       page.register(id, parsed, null, source); // ---- 3c pci ----
@@ -2369,7 +2376,7 @@ export function createController(deps: ControllerDeps) {
   }
 
   // ---- ADR 0057 aanvulling ---- the first save of new items makes the open package
-  /** "qe-item.xml", else "qe-item-2.xml"...: an id of a new item that is also a free package path. */
+  /** "question.xml", else "question-2.xml"...: an id of a new item that is also a free package path. */
   function freeDocPath(base: string): string {
     const taken = new Set([
       ...state().docs.map((d) => d.id),
@@ -2381,9 +2388,6 @@ export function createController(deps: ControllerDeps) {
       if (!taken.has(id)) return id;
     }
   }
-  function freeItemId(): string {
-    return freeDocPath(ITEM_FILE);
-  }
   /** An open item in no package: a page of its own and a storage of its own. */
   const isLooseItem = (id: string): boolean => {
     const d = state().docs.find((x) => x.id === id);
@@ -2393,7 +2397,7 @@ export function createController(deps: ControllerDeps) {
       d.view !== 'shared' &&
       d.view !== 'sharedText' &&
       d.view !== 'package' &&
-      /^qe-item(?:-\d+)?\.xml$/.test(id) &&
+      madeLoose.has(id) &&
       page.currentItem(id) !== null &&
       storages.has(id) &&
       storages.get(id) !== pkgStorage
@@ -2571,6 +2575,19 @@ export function createController(deps: ControllerDeps) {
   const dataFor = (format: PackageFormat | null, data: PackageData, docId: string): PackageData =>
     format === 'xml' ? (singleXmlOf(data, docId) ?? data) : data;
 
+  /**
+   * A question with a picture or file of its own does not fit in one .xml: say so and ask where to
+   * save the package. True when nothing may be written.
+   */
+  async function askZipInstead(format: PackageFormat | null, data: PackageData): Promise<boolean> {
+    if (format !== 'xml' || data.files.length <= 1) return false;
+    const message = ir('saveAsZipNeeded');
+    announce(message);
+    await platform.dialogs.message({ title: 'QTI 3 Editor', message });
+    askSaveAs('zip');
+    return true;
+  }
+
   async function runSave(docId: string): Promise<boolean> {
     const storage = storages.get(docId);
     if (!storage) return false;
@@ -2580,6 +2597,7 @@ export function createController(deps: ControllerDeps) {
       const data = group
         ? newPackageData(group)
         : dataFor(storage.format, packageDataOf(docId), docId);
+      if (!group && (await askZipInstead(storage.format, data))) return false;
       const ok = afterSave(await storage.save(data));
       if (ok && group) adoptPackage(group, storage, data);
       else if (ok) savedInPackage(storage, data);
@@ -2610,6 +2628,7 @@ export function createController(deps: ControllerDeps) {
       const data = group
         ? newPackageData(group, name)
         : dataFor(format, packageDataOf(docId), docId);
+      if (!group && (await askZipInstead(format, data))) return false;
       const outcome = await storage.saveAs({ name, format }, data);
       const ok = outcome.kind === 'saved' || outcome.kind === 'downloaded';
       if (ok) void refreshRecent(); // Save as does not go through `afterSave`
@@ -2909,6 +2928,10 @@ export function createController(deps: ControllerDeps) {
     const pkg = state().pkg;
     return !pkg || pkg.items.length <= 1;
   }
+
+  /** The same, looking at the files too: for the save dialog, not for a menu that redraws often. */
+  const singleXmlFits = (docId: string): boolean =>
+    singleXmlAllowed(docId) && singleXmlOf(packageDataOf(docId), docId) !== null;
 
   // ---- close the window or exit ---- one question for all the work of this window: Save / Don't save / Cancel.
   let windowClose: { finish: (ok: boolean) => void; busy: boolean } | null = null;
@@ -3529,6 +3552,7 @@ export function createController(deps: ControllerDeps) {
     importContextOf,
     suggestedFormat,
     singleXmlAllowed,
+    singleXmlFits,
     refuseFile,
     showImportMarker,
     showImportOriginal,

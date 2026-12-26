@@ -33,7 +33,7 @@ test('after the first Save of a new item: the tree shows the package, the sheet 
   // (documentTitle.ts), and it follows the typing.
   await expect(page.getByRole('treeitem', { name: 'Bees live in a hive.' })).toBeVisible();
   const files = await saveAs(page, '/Documents/bees.zip');
-  expect(files.sort()).toEqual(['imsmanifest.xml', 'qe-item.xml']);
+  expect(files.sort()).toEqual(['imsmanifest.xml', 'question.xml']);
 
   // The panel shows where the package is kept, not "Not saved yet".
   // The path in full for a screen reader; what is shown is cut in the middle when it is long.

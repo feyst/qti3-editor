@@ -7044,6 +7044,7 @@
   "importReport.saveNotUndone.more": "Tá comhaid san fhillteán a thosaíonn le .qti-editor-: na leaganacha níos luaithe de na comhaid a bhí á sábháil, agus liosta den mhéid a bhí á dhéanamh. Níor athraíodh ná níor baineadh iad, agus níor scríobhadh aon rud san fhillteán. Nuair is féidir scríobh san fhillteán arís, cuirtear ar ais é má osclaítear arís é.",
   "importReport.saveNotUndone.close": "Dún",
   "importReport.saveWasUndone": "An uair dheireanach a sábháladh an pacáiste seo, níor críochnaíodh an tsábháil. Tá an pacáiste anois mar a bhí sé tar éis na sábhála roimhe sin.",
+  "importReport.saveAsZipNeeded": "Ní féidir leis an bpictiúr ná leis an gcomhad nua dul in aon chomhad .xml amháin. Sábháil mar phacáiste (.zip) ina ionad.",
   "importPlain.noun.assessmentItem": "an mhír",
   "importPlain.noun.assessmentTest": "an tástáil",
   "importPlain.noun.assessmentSection": "an roinn",

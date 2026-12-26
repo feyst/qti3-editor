@@ -6258,6 +6258,7 @@
   "importReport.saveNotUndone.more": "Le dossier contient des fichiers commençant par .qti-editor- : les versions précédentes des fichiers en cours d'enregistrement et une liste de ce qui était en cours. Ils n'ont été ni modifiés ni supprimés, et rien n'a été écrit dans le dossier. Quand le dossier sera de nouveau accessible en écriture, l'ouvrir à nouveau le rétablira.",
   "importReport.saveNotUndone.close": "Fermer",
   "importReport.saveWasUndone": "La dernière fois que ce paquet a été enregistré, l'enregistrement ne s'est pas terminé. Le paquet est maintenant tel qu'il était après l'enregistrement précédent.",
+  "importReport.saveAsZipNeeded": "Un seul fichier .xml ne peut pas contenir la nouvelle image ou le nouveau fichier. Enregistrez plutôt sous forme de paquet (.zip).",
   "editor.page.undo.changedMany_many": "{{head}} : des modifications à {{count}} endroits.",
   "importPlain.noun.assessmentItem": "l'item",
   "importPlain.noun.assessmentTest": "le test",

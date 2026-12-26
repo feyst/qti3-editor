@@ -73,14 +73,14 @@ const scenarios = {
       `unexpected files next to the saved file (temporary write files?): ${saved}`,
     );
     assert(
-      unzipText(join(h.docs, zip), 'qe-item.xml').includes(QUESTION),
+      unzipText(join(h.docs, zip), 'question.xml').includes(QUESTION),
       'the saved item does not contain the question',
     );
     assert(
-      unzipText(join(h.docs, zip), 'imsmanifest.xml').includes('qe-item.xml'),
+      unzipText(join(h.docs, zip), 'imsmanifest.xml').includes('question.xml'),
       'the manifest does not list the item',
     );
-    step('the saved package has the question in qe-item.xml');
+    step('the saved package has the question in question.xml');
 
     await poll(
       'the recovery copy to be gone after the save',

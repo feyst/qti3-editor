@@ -8,6 +8,7 @@ import type { StorageMode } from '@qti3-editor/platform';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createShellRuntime, type ShellRuntime } from './runtime';
 import { activeDoc } from './store';
+import { filesSince } from './undoJournal';
 import { createTestRuntime } from './testing';
 
 beforeAll(() => {
@@ -191,5 +192,60 @@ describe('[ADR 0013] a loose question that comes back after a crash', () => {
     await settle();
     expect(after.pkg01()).toEqual([]);
     expect(after.picture()).not.toBe('images/cat.png');
+  });
+});
+
+describe('[cp-3.0.1] a new picture in a loose .xml, then Save', () => {
+  /** Chooses a file for a second picture, as Insert > Image does. */
+  async function insertPicture(t: Awaited<ReturnType<typeof openLoose>>, name: string) {
+    const id = t.doc()?.id ?? '';
+    const before = new Map(t.runtime.controller.mediaFiles(id));
+    const src = await t.runtime.controller.addMedia(id, new File([new Uint8Array([7])], name));
+    t.runtime.controller.runPageWithFiles(
+      id,
+      'insert.image',
+      { src, alt: 'A dog', decorative: false, width: '', height: '' },
+      filesSince(before, new Map(t.runtime.controller.mediaFiles(id))),
+    );
+    return { id, src };
+  }
+  const xmlOnDisk = (t: Awaited<ReturnType<typeof openLoose>>) =>
+    new TextDecoder().decode(t.controller.disk.get('/Documents/items/loose.xml'));
+
+  it('asks to save as .zip, says why, and leaves the .xml as it was', async () => {
+    const t = await openLoose('native', 'images/cat.png', { 'images/cat.png': PNG });
+    await settle();
+    const { src } = await insertPicture(t, 'dog.png');
+    const before = xmlOnDisk(t);
+    await t.runtime.controller.save();
+    expect(t.runtime.store.getState().dialog?.kind).toBe('save');
+    expect(t.runtime.controller.suggestedFormat(t.doc()?.id ?? '')).toBe('zip');
+    expect(t.runtime.controller.singleXmlFits(t.doc()?.id ?? '')).toBe(false);
+    t.controller.nextPick('/Documents/copy.zip');
+    expect(await t.runtime.controller.performSaveAs(t.doc()?.id ?? '', 'copy', 'zip')).toBe(true);
+    expect(xmlOnDisk(t)).toBe(before);
+    const paths = unzipPackage(
+      t.controller.disk.get('/Documents/copy.zip') ?? new Uint8Array(),
+    ).files.map((f) => f.path);
+    expect(paths).toEqual(expect.arrayContaining([src, 'images/cat.png', 'imsmanifest.xml']));
+    expect(t.controller.messages.map((m) => m.message).join()).toContain('.zip');
+    expect(t.doc()?.changes).toBe(0);
+  });
+
+  it('Save as .xml is not written either', async () => {
+    const t = await openLoose('native', 'images/cat.png', { 'images/cat.png': PNG });
+    await settle();
+    await insertPicture(t, 'dog.png');
+    t.controller.nextPick('/Documents/items/other.xml');
+    expect(await t.runtime.controller.performSaveAs(t.doc()?.id ?? '', 'other', 'xml')).toBe(false);
+    expect(t.controller.disk.has('/Documents/items/other.xml')).toBe(false);
+    expect(t.controller.messages.map((m) => m.message).join()).toContain('.zip');
+  });
+
+  it('a chosen file with the name of one next to the .xml gets a name of its own', async () => {
+    const t = await openLoose('native', 'images/cat.png', { 'images/cat.png': PNG });
+    await settle();
+    const { src } = await insertPicture(t, 'cat.png');
+    expect(src).not.toBe('images/cat.png');
   });
 });

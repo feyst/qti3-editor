@@ -171,3 +171,42 @@ describe('a line of text with a tab pasted in a cell', () => {
     expect(await flat(page)).toContain('<tr><td><p>x</p></td><td><p>y</p></td></tr>');
   });
 });
+
+describe('Ctrl+A in a table grows from the cell to the table, then all [asi-3.0.1:td]', () => {
+  const ctrlA = (page: Page): void => {
+    page.view.dom.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'a', ctrlKey: true, bubbles: true, cancelable: true }),
+    );
+  };
+
+  it('takes the cell, then the whole table, then the whole text', () => {
+    const { page } = editor(`<tr>${td('a')}${td('b')}</tr><tr>${td('c')}${td('d')}</tr>`);
+    into(page, 'b');
+    ctrlA(page);
+    expect(selected(page)).toEqual(['b']);
+    ctrlA(page);
+    expect(selected(page)).toEqual(['a', 'b', 'c', 'd']);
+    ctrlA(page);
+    const sel = page.view.state.selection;
+    expect(isCellSelection(sel)).toBe(false);
+    expect([sel.from, sel.to]).toEqual([0, page.view.state.doc.content.size]);
+  });
+
+  it('takes every cell when the last row ends in a cell from the row above', () => {
+    const { page } = editor(
+      `<tr>${td('a')}${td('b')}${td('c')}</tr><tr>${td('d')}${td('e')}${td('f', ' rowspan="2"')}</tr><tr>${td('g')}${td('h')}</tr>`,
+    );
+    into(page, 'a');
+    ctrlA(page);
+    ctrlA(page);
+    expect(selected(page)).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']);
+  });
+
+  it('grows from any cell selection to the whole table', () => {
+    const { page } = editor(`<tr>${td('a')}${td('b')}</tr><tr>${td('c')}${td('d')}</tr>`);
+    into(page, 'a');
+    expect(page.run('table.selectRow')).toEqual({ ok: true });
+    ctrlA(page);
+    expect(selected(page)).toEqual(['a', 'b', 'c', 'd']);
+  });
+});

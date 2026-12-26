@@ -6240,6 +6240,7 @@
   "importReport.saveNotUndone.more": "La carpeta contiene archivos que empiezan por .qti-editor-: las versiones anteriores de los archivos que se estaban guardando y una lista de lo que se estaba haciendo. No se han cambiado ni eliminado, y no se ha escrito nada en la carpeta. Cuando se pueda volver a escribir en la carpeta, al abrirla de nuevo se restaurará.",
   "importReport.saveNotUndone.close": "Cerrar",
   "importReport.saveWasUndone": "La última vez que se guardó este paquete, el guardado no terminó. El paquete está ahora como estaba después del guardado anterior.",
+  "importReport.saveAsZipNeeded": "Un solo archivo .xml no puede contener la imagen o el archivo nuevo. Guárdelo como paquete (.zip).",
   "editor.page.undo.changedMany_one": "{{head}}: un cambio en {{count}} lugar.",
   "editor.page.undo.changedMany_many": "{{head}}: cambios en {{count}} lugares.",
   "editor.page.undo.changedMany_other": "{{head}}: cambios en {{count}} lugares.",

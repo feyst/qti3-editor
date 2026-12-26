@@ -51,3 +51,19 @@ describe('the path in Properties (walkthrough tables H4)', () => {
     expect(pathAt('two')).toContain('List item 2');
   });
 });
+
+describe('the heading in Properties when cells are selected [asi-3.0.1:td]', () => {
+  it.each(['b3', 'a1'])('says "Cell" for the selected cell %s, never "Block"', (word) => {
+    current = mount(sampleItem(BODY), { caretIn: 'paragraph' });
+    const { view } = current.editor;
+    let at = -1;
+    view.state.doc.descendants((node, pos) => {
+      if (at < 0 && node.isText && node.text === word) at = pos + 1;
+      return at < 0;
+    });
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, at)));
+    current.editor.run('table.selectCell');
+    const r = render(current.render((doc) => <PageProperties doc={doc} />));
+    expect(r.container.querySelector('[data-kind-title]')?.textContent).toBe('Cell');
+  });
+});

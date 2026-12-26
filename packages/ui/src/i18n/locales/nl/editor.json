@@ -6025,6 +6025,7 @@
   "importReport.saveNotUndone.more": "De map bevat bestanden die beginnen met .qti-editor-: de eerdere versies van de bestanden die werden opgeslagen, en een lijst van wat er werd gedaan. Ze zijn niet gewijzigd of verwijderd, en er is niets naar de map geschreven. Als er weer naar de map geschreven kan worden, wordt het teruggezet wanneer je het nog een keer opent.",
   "importReport.saveNotUndone.close": "Sluiten",
   "importReport.saveWasUndone": "De vorige keer dat dit pakket werd opgeslagen, is het opslaan niet afgemaakt. Het pakket is nu zoals het was na de keer opslaan daarvoor.",
+  "importReport.saveAsZipNeeded": "In één .xml-bestand passen de nieuwe afbeelding of het nieuwe bestand niet. Sla op als pakket (.zip).",
   "include.why.xinclude.unresolved": "Het ingevoegde fragment \"{{href}}\" is niet aangeleverd; de include blijft zoals die is.",
   "include.why.xinclude.xpointer": "De include van \"{{href}}\" gebruikt xpointer, wat QTI verbiedt; de include wordt niet gevolgd.",
   "include.why.xinclude.parse-text": "De include van \"{{href}}\" vraagt om parse=\"text\"; QTI-fragmenten zijn geparste XML, dus deze wordt niet gevolgd.",

@@ -132,7 +132,7 @@ function SaveDialog() {
   const [format, setFormat] = useState<PackageFormat>(
     doc ? controller.suggestedFormat(doc.id) : 'zip',
   );
-  const singleOk = doc ? controller.singleXmlAllowed(doc.id) : false;
+  const [singleOk] = useState(() => (doc ? controller.singleXmlFits(doc.id) : false));
   const choices: { id: PackageFormat; label: string; help: string; disabled?: boolean }[] = [
     { id: 'zip', label: t('dialog.save.package'), help: t('dialog.save.packageHelp') },
     { id: 'folder', label: t('dialog.save.folder'), help: t('dialog.save.folderHelp') },

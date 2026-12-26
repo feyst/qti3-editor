@@ -47,6 +47,8 @@ export function kindName(node: PMNode): string {
   const type = node.type.name;
   if (type === GAP_MATCH) return editorT('scoringView.kind.gap-match');
   if (type === HOTTEXT) return editorT('scoringView.kind.hottext');
+  // Selected cells: the number of a cell is in the path, the heading names the kind.
+  if (type === 'table_cell' || type === 'table_header') return editorT('page.props.table.cell');
   if (type === 'interaction' || type === 'interaction_inline') {
     const xml = node.attrs['xml'] as XmlElement | null | undefined;
     if (!xml) return editorT('scoringView.kind.other');

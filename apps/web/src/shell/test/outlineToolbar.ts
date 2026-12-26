@@ -116,6 +116,12 @@ export interface OutlineActions {
 }
 
 /** Why a button does nothing now, or undefined when it works. */
+/** From right to left the arrows that move in and out change places (inlineKey): name the real key. */
+const inReadingDirection = (shortcut: string): string =>
+  typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
+    ? shortcut.replace(/Left|Right/, (k) => (k === 'Left' ? 'Right' : 'Left'))
+    : shortcut;
+
 export function reasonFor(id: string, s: OutlineToolbarState): string | undefined {
   const row = s.inFile ? tt('toolbar.reason.inFile') : tt('toolbar.reason.select');
   switch (id) {
@@ -159,7 +165,12 @@ export function outlineToolbarEntries(s: OutlineToolbarState, a: OutlineActions)
         label,
         text: label,
         testAction: label,
-        ...(b.shortcut ? { shortcut: b.shortcut, ariaKeyShortcuts: b.shortcut } : {}),
+        ...(b.shortcut
+          ? {
+              shortcut: inReadingDirection(b.shortcut),
+              ariaKeyShortcuts: inReadingDirection(b.shortcut),
+            }
+          : {}),
         ...(b.controlId ? { controlId: b.controlId } : {}),
         ...(reason ? { disabledReason: reason } : {}),
         onPress: a[b.id as ActionId],
