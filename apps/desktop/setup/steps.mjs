@@ -46,25 +46,38 @@ export async function setUpUpdater({ github, files, say, makeUpdaterKey }) {
   say('Updates are on: from the next release, downloaded apps can update themselves.');
 }
 
-/** Asks for a downloaded file. Enter takes the newest one that fits from Downloads. */
-async function askFile({ ask, files, newestDownload }, question, name) {
-  const answer = await ask(`${question}\nPress Enter when it is in Downloads, or give the file:`);
-  return files.localPath(answer) || newestDownload(name) || '';
+/**
+ * Asks for a downloaded file: a number from what is in Downloads, or a path. The person picks, because the
+ * name of a key file does not say what the key may do. `except` is a file that is in use already.
+ */
+async function askFile({ ask, files, downloads, say }, question, name, except) {
+  for (;;) {
+    const found = downloads(name).filter(({ path }) => path !== except);
+    say(`\n${question}`);
+    found.forEach(({ path, time }, i) =>
+      say(`  ${i + 1}. ${path.split('/').pop()}, downloaded ${new Date(time).toLocaleString()}`),
+    );
+    const answer = await ask(
+      found.length
+        ? 'Which one is it? Type the number, or press Enter to look again:'
+        : 'Press Enter when it is in Downloads, or give the file:',
+    );
+    const picked = /^\d+$/.test(answer) ? found[Number(answer) - 1]?.path : files.localPath(answer);
+    if (picked) return picked;
+  }
 }
 
 /** Asks for the file of a key; Apple gives it the name AuthKey_<key id>.p8. */
-async function askApiKey(tools, question, issuer) {
+async function askApiKey(tools, question, issuer, except) {
   for (;;) {
-    const path = await askFile(tools, question, /^AuthKey_[A-Z0-9]+\.p8$/);
+    const path = await askFile(tools, question, /^AuthKey_[A-Z0-9]+\.p8$/, except);
     const privateKey = tools.files.readPath(path);
     const keyId = /AuthKey_([A-Z0-9]+)\.p8$/.exec(path)?.[1];
     if (privateKey && keyId && isApiKey(privateKey)) {
       tools.say(`  Key ${keyId}`);
-      return { keyId, issuer, privateKey };
+      return { keyId, issuer, privateKey, path };
     }
-    tools.say(
-      `That is not a key file of App Store Connect, AuthKey_....p8: ${path || 'none found'}`,
-    );
+    tools.say(`That is not a key file of App Store Connect, AuthKey_....p8: ${path}`);
   }
 }
 
@@ -76,14 +89,15 @@ async function appleKeys(tools) {
   const issuer = await ask('Copy the Issuer ID from above the list of keys, and paste it here:');
   const admin = await askApiKey(
     tools,
-    '\nMake a key with the name "QTI 3 Editor setup" and the access "Admin", and download it.',
+    'The Admin key: make it with the name "QTI 3 Editor setup" and the access "Admin", and download it.',
     issuer,
   );
   for (;;) {
     const upload = await askApiKey(
       tools,
-      '\nMake a second key, "QTI 3 Editor GitHub" with the access "App Manager", and download it.',
+      'The App Manager key: make it with the name "QTI 3 Editor GitHub" and the access "App Manager", and download it.',
       issuer,
+      admin.path,
     );
     if (upload.keyId !== admin.keyId) return { admin, upload };
     say('That is the Admin key again. GitHub needs the other one.');
@@ -116,7 +130,6 @@ export async function setUpApple(tools, { appStore, dmg, config }) {
   const key = signingKey(tools);
   // Find out now, not in the first release, that the key for GitHub does not work.
   await appleApi(upload, fetch)('GET', 'apps?limit=1');
-  setApiKey(github, upload);
 
   if (appStore) {
     const { identifier, productName } = config;
@@ -144,6 +157,8 @@ export async function setUpApple(tools, { appStore, dmg, config }) {
       certificateId: app.id,
       name: `${productName} Mac App Store`,
     });
+    // Only now: with the two keys mixed up, making the certificates has failed, and the Admin key stays here.
+    setApiKey(github, upload);
     say(`Provisioning profile: ${profile.made ? 'made' : 'was there already'}`);
     github.setSecret(
       'APPSTORE_CERTIFICATES',
@@ -173,6 +188,7 @@ Apple lets nobody make the app itself with a script. Do this once:
 
   if (dmg) {
     const der = await developerId(tools, api, key, config.productName);
+    setApiKey(github, upload);
     const password = newPassword();
     github.setSecret(
       'APPLE_CERTIFICATE',

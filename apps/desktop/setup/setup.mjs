@@ -47,8 +47,8 @@ function open(url) {
     .unref();
 }
 
-/** The newest file in Downloads with such a name; in WSL also in Downloads of Windows. */
-function newestDownload(name) {
+/** The files in Downloads with such a name, oldest first; in WSL also in Downloads of Windows. */
+function downloads(name) {
   const list = (path) => {
     try {
       return readdirSync(path);
@@ -63,7 +63,7 @@ function newestDownload(name) {
     )
     .filter(([file]) => name.test(file))
     .map(([, path]) => ({ path, time: statSync(path).mtimeMs }))
-    .sort((a, b) => b.time - a.time)[0]?.path;
+    .sort((a, b) => a.time - b.time);
 }
 
 const files = {
@@ -193,7 +193,7 @@ async function main() {
       github,
       say,
       open,
-      newestDownload,
+      downloads,
       fetch: globalThis.fetch,
       makeUpdaterKey,
     };

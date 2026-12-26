@@ -46,8 +46,8 @@ bash <(curl -fsSL https://raw.githubusercontent.com/feyst/qti3-editor/main/apps/
 
 Het haalt zelf Node en de GitHub CLI op als die ontbreken, in `~/.cache/qti3-editor-setup`, en laat je inloggen
 bij GitHub. Daarna maakt het de sleutels en certificaten en zet het alle secrets en variabelen in GitHub.
-Wat je zelf moet doen, vraagt het stap voor stap; het opent de pagina en vindt gedownloade bestanden
-zelf in *Downloads*, in WSL ook die van Windows.
+Wat je zelf moet doen, vraagt het stap voor stap; het opent de pagina en toont gedownloade bestanden
+uit *Downloads*, in WSL ook die van Windows.
 
 Eén onderdeel kiezen kan met `updater`, `appstore`, `dmg` of `microsoft` achter het commando. Je mag het opnieuw
 draaien: wat er al is, blijft. Het trekt nooit een certificaat in.

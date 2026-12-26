@@ -165,7 +165,7 @@ function tools(answers: string[], extra: object = {}) {
       said.push(text);
     },
     open: () => undefined,
-    newestDownload: (): string | undefined => undefined,
+    downloads: (): { path: string; time: number }[] => [],
     files: {
       localPath: (path: string) => path,
       shownPath: (path: string) => path,
@@ -261,18 +261,20 @@ describe('setup:release for the Mac App Store (ADR 0077)', () => {
     expect(t.variables).toEqual({});
   });
 
-  it('finds a downloaded key by itself when the person only presses Enter', async () => {
+  it('lets the person say which download is which key, and does not offer the first one again', async () => {
     const [issuer = '', admin = '', upload = ''] = keys();
-    const found = [undefined, admin, upload];
-    const t = tools([issuer, '', '', ''], {
-      fetch: apple().fetch,
-      newestDownload: (name: RegExp) => {
-        expect(name.test('AuthKey_ABC123.p8')).toBe(true);
-        return found.shift();
-      },
-    });
+    const all = [admin, upload].map((path, time) => ({ path, time }));
+    const t = tools([issuer, '', '1', '1'], { fetch: apple().fetch, downloads: () => all });
     await setUpApple!(t, { appStore: true, dmg: false, config });
+    expect(t.answers).toEqual([]);
     expect(t.secrets['APPSTORE_API_KEY_ID']).toBe('UPLOAD');
+  });
+
+  it('keeps the Admin key out of GitHub when the two keys are mixed up', async () => {
+    const [issuer = '', admin = '', upload = ''] = keys();
+    const t = tools([issuer, upload, admin], { fetch: apple().fetch });
+    await expect(setUpApple!(t, { appStore: true, dmg: true, config })).rejects.toThrow();
+    expect(t.secrets).toEqual({});
   });
 
   it('takes the general type when Apple refuses the one for the Mac, and says why when both fail', async () => {
