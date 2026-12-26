@@ -198,6 +198,8 @@ export default defineConfig(({ mode }) => {
       // says so on its first line (`// @vitest-environment jsdom`).
       environment: 'node',
       setupFiles: ['src/testSetup.ts'],
+      // Tests that validate against the XSD take 3 to 5 s on a CI machine: over the default of 5 s now and then.
+      testTimeout: 30_000,
       projects: [
         {
           extends: true,
