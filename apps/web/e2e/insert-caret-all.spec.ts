@@ -46,6 +46,19 @@ async function insert(page: Page, kind: Kind): Promise<void> {
 
 const focused = (page: Page) => page.evaluate(() => document.activeElement?.className ?? '');
 
+/** The caret comes in this control and is still there when the menu has closed. */
+async function expectCaret(page: Page, control: string): Promise<void> {
+  await expect.poll(() => focused(page)).toContain(control);
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await page.evaluate(
+    () =>
+      new Promise((done) => {
+        setTimeout(done, 200);
+      }),
+  );
+  expect(await focused(page)).toContain(control);
+}
+
 /** A further new item, in a tab of its own. */
 async function anotherItem(page: Page): Promise<void> {
   await page.getByRole('tab', { name: 'Start' }).click();
@@ -56,6 +69,8 @@ test(
   'after Insert question the caret is where the teacher goes on: empty page and text above',
   { tag: '@webkit' },
   async ({ page, browserName }) => {
+    // With the fading of the menus, as most people have it: a menu then takes longer to close.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await openApp(page);
     // WebKit: one case per way the caret is placed (an answer of a block, a line above a box in the
     // text, focus after a dialog). Chromium: every kind on both pages.
@@ -66,14 +81,14 @@ test(
         await test.step(`${kind.label}, empty page`, async () => {
           await anotherItem(page);
           await insert(page, kind);
-          await expect.poll(() => focused(page)).toContain(kind.empty);
+          await expectCaret(page, kind.empty);
         });
       if (runs(kind, 'above'))
         await test.step(`${kind.label}, text above`, async () => {
           await anotherItem(page);
           await page.keyboard.type('Which pigment makes a leaf green?');
           await insert(page, kind);
-          await expect.poll(() => focused(page)).toContain(kind.above);
+          await expectCaret(page, kind.above);
         });
     }
   },
