@@ -1302,7 +1302,7 @@ describe('the updater (ADR 0004): only a build with the Cargo feature has it', (
       { navigator: nav, win: flagged(true) },
     );
     expect(await found.updates?.check()).toEqual({ version: '0.2.0', notes: 'Faster saving.' });
-    await found.updates?.install();
+    expect(await found.updates?.install()).toBe(true);
     expect(installed).toBe(1);
     const failing = createTauriPlatformWith(
       {
@@ -1313,6 +1313,39 @@ describe('the updater (ADR 0004): only a build with the Cargo feature has it', (
       { navigator: nav, win: flagged(true) },
     );
     await expect(failing.updates?.check()).rejects.toThrow('offline');
+  });
+
+  it('installing asks about unsaved work after the download, and Cancel installs nothing', async () => {
+    const disk = new Disk();
+    const steps: string[] = [];
+    let answer = false;
+    const platform = createTauriPlatformWith(
+      {
+        ...disk.deps(),
+        updateCheck: () => Promise.resolve({ version: '0.2.0', notes: '' }),
+        updateDownload: () => {
+          steps.push('download');
+          return Promise.resolve();
+        },
+        updateInstall: () => {
+          steps.push('install');
+          return Promise.resolve();
+        },
+      },
+      { navigator: nav, win: flagged(true) },
+    );
+    platform.lifecycle.setCloseGuard({
+      hasUnsavedWork: () => true,
+      confirmClose: () => {
+        steps.push('ask');
+        return Promise.resolve(answer);
+      },
+    });
+    expect(await platform.updates?.install()).toBe(false);
+    expect(steps).toEqual(['download', 'ask']);
+    answer = true;
+    expect(await platform.updates?.install()).toBe(true);
+    expect(steps).toEqual(['download', 'ask', 'download', 'ask', 'install']);
   });
 
   it('the flag is the one the Rust side sets', () => {

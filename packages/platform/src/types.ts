@@ -629,8 +629,11 @@ export interface UpdateInfo {
 export interface PlatformUpdates {
   /** A newer version, or null when this is the latest. Rejects when the check failed (offline, say). */
   check(): Promise<UpdateInfo | null>;
-  /** Downloads and installs the version `check` found, then restarts the app. */
-  install(): Promise<void>;
+  /**
+   * Downloads the newer version, asks every window about unsaved work as `requestExit` does, then
+   * installs it and restarts the app. False when the author chose Cancel: nothing was installed.
+   */
+  install(): Promise<boolean>;
 }
 
 export interface Platform {

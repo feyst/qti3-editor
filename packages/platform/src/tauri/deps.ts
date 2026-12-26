@@ -129,7 +129,9 @@ export interface TauriDeps {
    * the Cargo feature `updater` has the command; elsewhere the call fails.
    */
   updateCheck?(): Promise<UpdateInfo | null>;
-  /** Downloads, installs and restarts (Rust command `update_install`, feature `updater`). */
+  /** Downloads the newer version and checks its signature (Rust command `update_download`). */
+  updateDownload?(): Promise<void>;
+  /** Installs what `updateDownload` fetched and restarts (Rust command `update_install`). */
   updateInstall?(): Promise<void>;
   /** Shows a file in the file manager (Rust command `show_in_folder`, which checks the path itself). */
   showInFolder(path: string): Promise<void>;

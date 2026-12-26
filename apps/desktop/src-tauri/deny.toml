@@ -1,12 +1,16 @@
 # cargo-deny gate for the Rust side (ADR 0003). The allowlist is what ADR 0003 names plus the
 # licenses that occur in the Tauri dependency tree today (checked with `cargo metadata`, 2026-12).
 # Run: cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml check licenses bans
-# Only the targets the app ships for (as in about.toml). Without this a crate of another platform
-# fails the check: webpki-root-certs (CDLA-Permissive-2.0) is used on Android and wasm only.
+# Only the systems we build for, as in about.toml. The crates for Android stay out (webpki-root-certs, with the
+# data license CDLA-Permissive-2.0).
+# With the updater, which the downloads have (ADR 0075).
 [graph]
+features = ["updater"]
 targets = [
   "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
   "x86_64-pc-windows-msvc",
+  "aarch64-pc-windows-msvc",
   "aarch64-apple-darwin",
   "x86_64-apple-darwin",
 ]

@@ -32,6 +32,7 @@ describe('capabilities (ADR 0004: minimal permissions, user-chosen paths only)',
     'allow-exit-app': null,
     // The updater's own commands; without the Cargo feature `updater` they find nothing (docs/release.md).
     'allow-update-check': null,
+    'allow-update-download': null,
     'allow-update-install': null,
     'allow-release-granted-path': null,
     'allow-write-file-atomic': null,

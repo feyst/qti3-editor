@@ -18,6 +18,7 @@
     "allow-read-beside",
     "allow-exit-app",
     "allow-update-check",
+    "allow-update-download",
     "allow-update-install",
     "dialog:allow-open",
     "dialog:allow-save",

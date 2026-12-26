@@ -11,6 +11,7 @@ fn main() {
             "read_beside",
             "exit_app",
             "update_check",
+            "update_download",
             "update_install",
         ]),
     ))

@@ -324,9 +324,10 @@
   background: var(--qe-accent);
   color: var(--qe-on-accent);
 }
-/* "Set per answer" and "per answer, set on the question" stay on a few lines, not five. */
+/* "Set per answer" and "per answer, set on the question" stay on a few lines, not five. More than
+   6rem does not fit at 1280 px with a wide interface font (DejaVu Sans on Linux). */
 .qe-sc-table td[data-scoring-points-of] {
-  min-width: 7rem;
+  min-width: 6rem;
 }
 /* The question column keeps a readable width, and its details button stands on its own line. */
 .qe-sc-table th[scope='row'] {

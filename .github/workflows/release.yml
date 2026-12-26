@@ -1,26 +1,25 @@
 name: Release
 
-# Builds unsigned installers for Windows (nsis, msi), macOS (dmg, universal, ad-hoc signed) and
-# Linux x64 (deb, rpm; the AppImage only with the repository variable QTI3_APPIMAGE set to "on") and
-# Linux ARM64 (deb, rpm) on a v*
-# tag and publishes them as a draft GitHub release with SHA256SUMS.txt
+# Builds unsigned installers for Windows (nsis, msi), macOS (dmg, ad-hoc signed) and Linux (deb, rpm; the
+# AppImage only with the repository variable QTI3_APPIMAGE set to "on") on a v* tag, for x64 and ARM: Windows
+# and Linux have an installer for each, the dmg is universal. It publishes them as a draft GitHub release with SHA256SUMS.txt
 # (ADR 0004).
 # The version comes from apps/desktop/src-tauri/tauri.conf.json, the same source as the tool name
 # the app writes into imported QTI (appTool); the tag must match it.
 #
-# Nothing is signed and no secrets are used except the automatic GITHUB_TOKEN. For signing and
-# notarisation later, add these repository secrets and pass them as env of the tauri-action step:
-#   macOS:   APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
-#            APPLE_ID, APPLE_PASSWORD (app-specific password), APPLE_TEAM_ID (notarisation);
-#            then replace bundle.macOS.signingIdentity "-" in tauri.conf.json.
-#   Windows: a code-signing certificate (WINDOWS_CERTIFICATE base64 .pfx and
-#            WINDOWS_CERTIFICATE_PASSWORD) or an Azure Trusted Signing / signCommand setup, and
-#            bundle.windows.certificateThumbprint or signCommand in tauri.conf.json.
-#   Updater: off. To turn it on (docs/release.md): fill in the public key and the endpoint in
+# Nothing is signed and no secrets are used except the automatic GITHUB_TOKEN, until one of these
+# repository variables is "on" (docs/release.md, ADR 0074):
+#   QTI3_MACOS_SIGN: the dmg gets a Developer ID signature and is notarised. Secrets:
+#            APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+#            APPLE_ID, APPLE_PASSWORD (app-specific password), APPLE_TEAM_ID.
+#   QTI3_MSSTORE, QTI3_APPSTORE: store.yml makes the packages for the Microsoft Store and the Mac App
+#            Store, and on a tag submits them.
+#   Windows installers outside the Store are not signed: that needs a certificate of its own.
+#   Updater: off. To turn it on (docs/release.md): fill in the public key in
 #            apps/desktop/src-tauri/tauri.updater.conf.json, add the secrets TAURI_SIGNING_PRIVATE_KEY
 #            and TAURI_SIGNING_PRIVATE_KEY_PASSWORD, and set the repository variable QTI3_UPDATER to
 #            "on". The build then gets the Cargo feature `updater`, signs the update bundles and
-#            uploads latest.json with the release.
+#            uploads latest.json with the release. The store packages never have it: a store updates its apps.
 on:
   push:
     tags: ['v*']
@@ -37,8 +36,61 @@ jobs:
     with:
       platforms: '["ubuntu-22.04","ubuntu-22.04-arm","windows-latest","macos-latest"]'
 
-  publish:
+  # The packages for the two stores, next to the installers below; one failing does not stop the other.
+  stores:
     needs: tauri-check
+    if: vars.QTI3_MSSTORE == 'on' || vars.QTI3_APPSTORE == 'on'
+    uses: ./.github/workflows/store.yml
+    secrets: inherit
+
+  # One draft release for all build jobs. Each of them making it when it is not there yet could give two.
+  draft:
+    needs: tauri-check
+    name: Draft release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      release-id: ${{ steps.draft.outputs.id }}
+      version: ${{ steps.draft.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BODY: >-
+            The Windows installers are not signed: choose "More info" and "Run anyway" in SmartScreen.
+            ${{ vars.QTI3_MACOS_SIGN == 'on' && ' ' || 'The macOS app is not notarised: open it once, then allow it under System Settings > Privacy & Security.' }}
+            On Windows and Linux, take the arm64 or aarch64 file for a computer with an ARM processor; the macOS
+            file is for every Mac.
+            Check a download against SHA256SUMS.txt (sha256sum -c SHA256SUMS.txt --ignore-missing).
+            Builds are licensed GPL-3.0-only as a whole; see LICENSING.md.
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match tauri.conf.json version $version"
+            exit 1
+          fi
+          releases="repos/$GITHUB_REPOSITORY/releases"
+          found=$(gh api --paginate "$releases" --jq ".[] | select(.tag_name == \"v$version\") | \"\(.id) \(.draft)\"" | head -1)
+          case "$found" in
+            *' false')
+              echo "::error::v$version is published already: raise the version in tauri.conf.json"
+              exit 1 ;;
+            *' true')
+              id=${found% *}
+              gh api --method PATCH "$releases/$id" -f target_commitish="$GITHUB_SHA" -f body="$BODY" > /dev/null ;;
+            *)
+              id=$(gh api --method POST "$releases" -f tag_name="v$version" -f name="QTI 3 Editor v$version" \
+                -f target_commitish="$GITHUB_SHA" -f body="$BODY" -F draft=true --jq .id) ;;
+          esac
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: draft
     name: Installers (${{ matrix.platform }})
     timeout-minutes: 45
     permissions:
@@ -49,32 +101,23 @@ jobs:
         include:
           - platform: windows-latest
             args: '--bundles nsis,msi'
+          - platform: windows-11-arm
+            args: '--bundles nsis,msi'
+          # One file for Apple silicon and Intel. The updater replaces the app itself, not the dmg.
           - platform: macos-latest
-            args: '--target universal-apple-darwin --bundles dmg'
+            args: --target universal-apple-darwin --bundles ${{ vars.QTI3_UPDATER == 'on' && 'app,dmg' || 'dmg' }}
           # Oldest base with WebKitGTK 4.1, for glibc compatibility of the AppImage.
           - platform: ubuntu-22.04
             # deb and rpm (4 MiB) are the standard; the AppImage (about 160 MiB: WebKitGTK and
             # GStreamer with ffmpeg inside) only on request (ADR 0004, aanvulling 2026-12-26).
             args: ${{ vars.QTI3_APPIMAGE == 'on' && '--bundles deb,rpm,appimage' || '--bundles deb,rpm' }}
           # ARM64 (Raspberry Pi 4/5, ARM laptops): free runners since the repository is public (ADR 0004,
-          # aanvulling 2026-12-25 (3)). deb and rpm only; no AppImage.
+          # aanvulling 2026-12-25 (3)).
           - platform: ubuntu-22.04-arm
-            args: '--bundles deb,rpm'
+            args: ${{ vars.QTI3_APPIMAGE == 'on' && '--bundles deb,rpm,appimage' || '--bundles deb,rpm' }}
     runs-on: ${{ matrix.platform }}
-    outputs:
-      # The same draft release for every platform.
-      release-id: ${{ steps.tauri.outputs.releaseId }}
     steps:
       - uses: actions/checkout@v7
-      - name: Tag matches the version in tauri.conf.json
-        if: github.ref_type == 'tag'
-        shell: bash
-        run: |
-          version=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
-          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} does not match tauri.conf.json version ${version}"
-            exit 1
-          fi
       - name: Install Linux system dependencies
         if: startsWith(matrix.platform, 'ubuntu')
         run: |
@@ -103,66 +146,82 @@ jobs:
         shell: bash
         working-directory: apps/desktop/src-tauri
         run: cargo about generate --features updater about.hbs > THIRD-PARTY-NOTICES-RUST.txt
+      # Tauri signs and notarises when it finds these; APPLE_SIGNING_IDENTITY wins from the ad-hoc "-"
+      # in tauri.conf.json. Only set when on: an empty certificate would stop the build.
+      - name: Sign and notarise the dmg
+        if: matrix.platform == 'macos-latest' && vars.QTI3_MACOS_SIGN == 'on'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then echo "::error::Secret $name is missing"; exit 1; fi
+            { echo "$name<<END_OF_SECRET"; echo "${!name}"; echo END_OF_SECRET; } >> "$GITHUB_ENV"
+          done
       - uses: tauri-apps/tauri-action@v1
-        id: tauri
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Code signing comes later (ADR 0004): see the secrets listed at the top of this file.
           # The updater key signs the update bundles; empty (and unused) while QTI3_UPDATER is not "on".
           TAURI_SIGNING_PRIVATE_KEY: ${{ vars.QTI3_UPDATER == 'on' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ vars.QTI3_UPDATER == 'on' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
         with:
           projectPath: apps/desktop
           tauriScript: pnpm tauri
-          tagName: v__VERSION__
-          releaseName: QTI 3 Editor v__VERSION__
-          releaseBody: >-
-            Unsigned builds. Windows: choose "More info" and "Run anyway" in SmartScreen.
-            macOS: open the app once, then allow it under System Settings > Privacy & Security.
-            Check a download against SHA256SUMS.txt (sha256sum -c SHA256SUMS.txt --ignore-missing).
-            Builds are licensed GPL-3.0-only as a whole; see LICENSING.md.
-          releaseDraft: true
-          prerelease: false
+          releaseId: ${{ needs.draft.outputs.release-id }}
+          # The job checksums makes latest.json.
+          uploadUpdaterJson: false
           args: >-
             ${{ matrix.args }}${{ vars.QTI3_UPDATER == 'on'
             && ' --features updater --config src-tauri/tauri.updater.conf.json' || '' }}
-          includeUpdaterJson: ${{ vars.QTI3_UPDATER == 'on' }}
 
-  # A SHA-256 checksum of every installer, as SHA256SUMS.txt in the same draft release (ADR 0004):
-  # nothing is signed yet, but a download can be checked against what the build made.
+  # What needs all installers of the release: a SHA-256 checksum of each, as SHA256SUMS.txt (ADR 0004),
+  # and with the updater on latest.json, the file in which installed apps see the new version (ADR 0075).
   checksums:
-    needs: publish
-    name: Checksums
+    needs: [draft, publish]
+    name: Checksums and update file
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      RELEASE_ID: ${{ needs.publish.outputs.release-id }}
+      RELEASE_ID: ${{ needs.draft.outputs.release-id }}
+      VERSION: ${{ needs.draft.outputs.version }}
     steps:
+      - uses: actions/checkout@v7
       - name: Download the installers of the release
         run: |
           set -euo pipefail
-          test -n "$RELEASE_ID"
           mkdir assets
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" \
-            --jq '.[] | select(.name != "SHA256SUMS.txt") | "\(.id) \(.name)"' |
+            --jq '.[] | select(.name != "SHA256SUMS.txt" and .name != "latest.json") | "\(.id) \(.name)"' |
             while read -r id name; do
               gh api -H 'Accept: application/octet-stream' \
                 "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "assets/$name"
             done
           test -n "$(ls assets)"
-      - name: Write and upload SHA256SUMS.txt
+      - name: Write and upload the files
+        env:
+          UPDATER: ${{ vars.QTI3_UPDATER }}
         run: |
           set -euo pipefail
+          upload() {
+            old=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" \
+              --jq ".[] | select(.name == \"$1\") | .id")
+            if [ -n "$old" ]; then gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$old"; fi
+            gh api --method POST -H "Content-Type: $2" \
+              "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=$1" \
+              --input "$1" > /dev/null
+          }
           (cd assets && sha256sum -- * > ../SHA256SUMS.txt)
           cat SHA256SUMS.txt
-          old=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" \
-            --jq '.[] | select(.name == "SHA256SUMS.txt") | .id')
-          if [ -n "$old" ]; then
-            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$old"
+          upload SHA256SUMS.txt text/plain
+          if [ "$UPDATER" = on ]; then
+            node apps/desktop/updater/latest-json.mjs --assets assets --version "$VERSION" \
+              --url "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION" --out latest.json
+            upload latest.json application/json
           fi
-          gh api --method POST -H 'Content-Type: text/plain' \
-            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=SHA256SUMS.txt" \
-            --input SHA256SUMS.txt > /dev/null
