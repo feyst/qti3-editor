@@ -7,7 +7,7 @@ A row has a UI location when `uiLocation` is set. It has a test when `tests` is 
 `packages/conformance/README.md`). Linked tests are not checked for passing here; the test
 run itself does that.
 
-Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
+Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes). For the UI that holds only for the elements in `reach.json`: those on which `apps/web/src/shell/attributes/attributeReach.test.tsx` set the attributes in the panels.
 
 Elements and attributes together, shared coverage included: **UI 100.0% (7356/7356)**, **tests 100.0% (7705/7705)**.
 Per row, own coverage only (no shared coverage): **UI 12.9% (946/7356)**, **tests 100.0% (7705/7705)**.
@@ -54,7 +54,7 @@ Both leave out rows exempt from tests, as the other test columns.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 18134; linked to at least one matrix row: 17344.
+- Tests that name a spec reference: 18135; linked to at least one matrix row: 17345.
 - References to a section without a matrix row, in tests that link to no row at all: 208.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 114.
 - References to the QTI 2.x import matrix or a standard template (checked against spec/mapping and spec/rptemplates, no row here): 40.

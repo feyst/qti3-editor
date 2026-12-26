@@ -808,9 +808,7 @@ function inlineFrom(node: XmlNode, marks: readonly Mark[]): PMNode[] {
   if (node.ns !== QTI_ASI_NAMESPACE) return [atom('opaque_inline')];
   const name = node.name;
   if (name === 'br')
-    return Object.keys(node.attributes).length
-      ? [atom('opaque_inline')]
-      : [nodeType('hard_break').create(null, null, marks)];
+    return [nodeType('hard_break').create(attrsOf(node, 'hard_break'), null, marks)];
   if (name === 'img') {
     const { common, specific } = readAttributes(node, SPECIFIC_ATTRS['image']);
     const needs = common.data[NEEDS_DESCRIPTION] === 'true';
@@ -1239,46 +1237,47 @@ function sameElement(a: XmlElement, b: XmlElement): boolean {
   return x.length === y.length && x.every(([k, v]) => b.attributes[k] === v);
 }
 
-const alike = (a: Mark, b: Mark): boolean => a.eq(b) || sameElement(markElement(a), markElement(b));
-
-/** How many of the nodes from `index` on carry `mark`, without a gap. */
-function runOf(content: Fragment, index: number, mark: Mark): number {
-  let end = index;
-  while (end < content.childCount && content.child(end).marks.some((m) => alike(m, mark))) end += 1;
-  return end - index;
-}
-
 /**
- * The page keeps marks as a set in a fixed order, not nested. Around text that is only partly bold, a span is
- * the outer element: the mark that goes on longest is opened first, so an element is not cut up where it can
- * stay whole. Where marks overlap a cut is unavoidable; then only the first piece keeps the `id`, which may
- * stand once in a file (xs:ID, IDREF-01).
+ * Marks to nested elements. Of the marks that begin at a node, the one that runs on longest is written
+ * outermost, so `<em id="e">one <strong>two</strong></em>` stays one `em`. Where two marks overlap, one is
+ * written in pieces; only its first piece keeps the `id`, which may occur once in a document (xs:ID).
  */
 function inlineToXml(content: Fragment, basePos: number, options: WriteOptions): XmlNode[] {
   const root: XmlNode[] = [];
-  const stack: { mark: Mark; el: XmlElement }[] = [];
+  const stack: { el: XmlElement; whole: XmlElement }[] = [];
   const target = () => stack.at(-1)?.el.children ?? root;
+  const written: XmlElement[][] = [];
+  content.forEach((node) => {
+    written.push(node.marks.map(markElement));
+  });
+  const has = (index: number, el: XmlElement): boolean =>
+    written[index]?.some((other) => sameElement(other, el)) === true;
+  /** The index after the last neighbour that `el` runs on to. */
+  const endOf = (index: number, el: XmlElement): number => {
+    let end = index + 1;
+    while (has(end, el)) end += 1;
+    return end;
+  };
   content.forEach((node, offset, index) => {
     const pos = basePos + offset;
-    // keep the open elements whose mark the node has too, close the rest, open the new ones
-    const fresh = [...node.marks];
+    const rest = [...(written[index] ?? [])];
+    // keep the open elements the node is in too, close the others, open the new ones
     let keep = 0;
-    for (const open of stack) {
-      const at = fresh.findIndex((m) => alike(m, open.mark));
+    for (const { whole } of stack) {
+      const at = rest.findIndex((el) => sameElement(whole, el));
       if (at < 0) break;
-      fresh.splice(at, 1);
+      rest.splice(at, 1);
       keep += 1;
     }
     stack.length = keep;
-    const opening = fresh
-      .map((mark) => ({ mark, run: fresh.length > 1 ? runOf(content, index, mark) : 1 }))
-      .sort((a, b) => b.run - a.run);
-    for (const { mark } of opening) {
-      const el = markElement(mark);
-      const continued = index > 0 && content.child(index - 1).marks.some((m) => alike(m, mark));
-      if (continued) Reflect.deleteProperty(el.attributes, 'id');
+    const longestFirst = rest
+      .map((el) => ({ el, end: endOf(index, el) }))
+      .sort((x, y) => y.end - x.end);
+    for (const { el: whole } of longestFirst) {
+      const el = { ...whole, attributes: { ...whole.attributes }, children: [] };
+      if (has(index - 1, whole)) delete el.attributes['id'];
       target().push(el);
-      stack.push({ mark, el });
+      stack.push({ el, whole });
       options.onElement?.(el, pos, node);
     }
     target().push(...inlineNodeToXml(node, pos, options));
@@ -1301,7 +1300,7 @@ function inlineNodeToXml(node: PMNode, pos: number, options: WriteOptions): XmlN
     case 'text':
       return [{ kind: 'text', value: node.text ?? '' }];
     case 'hard_break':
-      return [make('br', {}, [])];
+      return [make('br', attributesOf(node), [])];
     case 'image': {
       const attrs = attributesOf(node, 'image');
       if (node.attrs['needsDescription'] === true) attrs[NEEDS_DESCRIPTION] = 'true';

@@ -89,6 +89,18 @@ describe('coverage counting', () => {
     });
   });
 
+  it('counts a shared control only on the elements an author can reach (reach.json, ADR 0008)', () => {
+    const rows = synthetic.rows.map((r) =>
+      r.id === 'a1' ? { ...r, element: 'p' } : r.id === 'a2' ? { ...r, element: 'strong' } : r,
+    );
+    const at = (reach: ReadonlySet<string> | null) =>
+      computeCoverage({ ...synthetic, rows, reach }, []).categories[0]?.attributes;
+    expect(at(new Set(['p']))?.withUi).toBe(2); // a1 through the shared control, a3 with its own
+    expect(at(new Set(['p']))?.withTests).toBe(3); // reach is about the UI, not about the tests
+    expect(at(new Set())?.withUi).toBe(1);
+    expect(at(null)?.withUi).toBe(3);
+  });
+
   it('ignores shared coverage when grouping is off', () => {
     const [c] = computeCoverage(synthetic, [], 'off').categories;
     expect(c?.attributes).toEqual({

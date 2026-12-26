@@ -20,7 +20,7 @@ De criteria zijn de vier harde eisen en de principes uit `docs/specs/01-visie-en
 
 | Criterium | Stand | Waar |
 |---|---|---|
-| **Feature-compleet volgens QTI 3.0**: elk element en attribuut is in de UI in te stellen | **Gehaald** met gedeelde dekking: UI 100,0% (7356 van 7356), tests 100,0%. Per rij met eigen dekking is de UI 12,9%; de rest loopt via generieke besturing (ADR 0008). | `spec/coverage/report.md` |
+| **Feature-compleet volgens QTI 3.0**: elk element en attribuut is in de UI in te stellen | **Gehaald** met gedeelde dekking: UI 100,0% (7356 van 7356), tests 100,0%. Per rij met eigen dekking is de UI 12,9%; de rest loopt via generieke besturing (ADR 0008), en telt sinds 2026-12-26 alleen voor elementen waarop een test die besturing ook echt gebruikt (`reach.json`). De 349 rijen met een UI-uitzondering tellen niet mee; van alle 7705 rijen is 95,5% instelbaar. | `spec/coverage/report.md` |
 | **Aantoonbaar spec-conform** | **Gehaald voor eigen uitvoer:** elke uitvoer van de editor gaat in CI door de 3.0.1-XSD, en 8179 rijen zijn getest. De regelcatalogus heeft 129 regels. | `spec/coverage/report.md`, `docs/validatieregels.md` |
 | **Nooit ongeldige uitvoer** | **Gehaald.** Eigen werk is XSD-geldig. De controle in de app heeft geen bekende gaten meer ten opzichte van de XSD (zie XSD in de app). Het praktijkcorpus geeft na batch 43 geen ongeldige uitvoer meer. | `packages/conformance/src/xsd-parity.test.ts` |
 | **Lossless round trip** | **Gehaald,** behalve 2 van de 81 rijen in packaging (97,5%). | `spec/coverage/report.md` |
