@@ -972,6 +972,13 @@ input[data-invalid='true'] {
   padding-inline-end: var(--qe-space-1);
 }
 
+/* No padding of the browser at the start of a cell: with the wider fonts of some systems the five
+   columns were a pixel wider than the panel (WCAG 1.4.10). */
+.qe-props-items th,
+.qe-props-items td {
+  padding-inline: 0 var(--qe-space-1);
+}
+
 /* Five columns in the Properties panel: the headings are a size smaller, as hints are. */
 .qe-props-items thead th {
   font-size: var(--qe-fs-s);

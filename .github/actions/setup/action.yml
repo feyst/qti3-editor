@@ -48,6 +48,10 @@ runs:
     - if: inputs.qti2 == 'true'
       run: node spec/tools/fetch-qti2.mjs
       shell: bash
+      # The file lists of the example repositories come from api.github.com, which without a token
+      # allows 60 requests an hour for all runners behind one address.
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
     # xmllint results are a pure function of the document, the schema and the xmllint-wasm version
     # (packages/xmllint-runner). A run restores the latest cache of its job and saves what it added.
     - if: inputs.xmllint-cache != ''
