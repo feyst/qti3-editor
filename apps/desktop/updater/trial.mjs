@@ -22,15 +22,11 @@ const server = createServer((request, response) => {
   createReadStream(file).pipe(response);
 }).listen(8123, '127.0.0.1');
 
-const app = spawn(program, [], {
-  detached: true,
-  stdio: 'ignore',
-  env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222' },
-});
+const app = spawn(program, [], { detached: true, stdio: 'ignore' });
 let ended = false;
 app.on('exit', () => (ended = true));
 
-/** Runs an expression in the page of the app, over the DevTools protocol of WebView2. */
+/** Runs an expression in the page of the app, over the DevTools port that the trial build opens. */
 async function evaluate(expression) {
   const pages = await (await fetch('http://127.0.0.1:9222/json')).json();
   const page = pages.find((p) => p.type === 'page');

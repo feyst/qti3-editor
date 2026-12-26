@@ -48,8 +48,14 @@ jobs:
           for version in 0.0.1 0.0.2; do
             node -e '
               const [version, key, out] = process.argv.slice(1);
+              const { app } = require("./src-tauri/tauri.conf.json");
+              // trial.mjs works the app over this port. The environment variable of WebView2 for it does
+              // nothing here. The first argument is the default of Tauri, which this setting replaces.
+              const additionalBrowserArgs =
+                "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port=9222";
               require("fs").writeFileSync(out, JSON.stringify({
                 version,
+                app: { windows: app.windows.map((window) => ({ ...window, additionalBrowserArgs })) },
                 plugins: { updater: {
                   pubkey: require("fs").readFileSync(key, "utf8").trim(),
                   endpoints: ["http://127.0.0.1:8123/latest.json"],
