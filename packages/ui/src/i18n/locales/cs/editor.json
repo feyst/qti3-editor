@@ -7273,5 +7273,6 @@
   "page.attr.part.other": "Část tohoto objektu",
   "editor.page.cmd.pastedCopy": "Vloženo.",
   "editor.page.cmd.pasteNotHere": "Toto sem nelze vložit.",
-  "editor.ix.scoring.reason.longAnswer": "Dlouhá odpověď nemá žádnou pevnou správnou odpověď ke kontrole."
+  "editor.ix.scoring.reason.longAnswer": "Dlouhá odpověď nemá žádnou pevnou správnou odpověď ke kontrole.",
+  "tryView.drawing": "Tento přehrávač náhledu neumí kreslit: vidíte jen obrázek a odpověď zůstane prázdná."
 }

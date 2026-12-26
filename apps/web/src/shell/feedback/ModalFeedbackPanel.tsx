@@ -1,6 +1,6 @@
 import { feedbackQuestions, modalFeedback, writeItem } from '@qti3-editor/editor';
 import type { ItemDocument, XmlElement } from '@qti3-editor/qti-model';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 import { XmlAttributes } from '../attributes/SharedAttributes';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
@@ -86,6 +86,15 @@ export function ModalFeedbackPanel({ doc }: { doc: Doc }) {
     </section>
   );
 }
+
+/**
+ * A press on a button below the text of a pop-up keeps the focus where it is. Leaving the text writes
+ * it, a note in the margin goes and the page moves; without scroll anchoring (WebKit) the button then
+ * moves from under the pointer and the click is lost.
+ */
+const keepFocus = (e: MouseEvent) => {
+  e.preventDefault();
+};
 
 function ModalRow({
   doc,
@@ -176,7 +185,7 @@ function ModalRow({
       </label>
       {/* Woordenlijst W1: the variable and the attributes are QTI words; they wait under More. */}
       <details className="qe-details" data-modal-more>
-        <summary>{editorT('props.sec.more')}</summary>
+        <summary onMouseDown={keepFocus}>{editorT('props.sec.more')}</summary>
         <label className="qe-field">
           <span className="qe-field-label">{editorT('feedback.modal.outcome')}</span>
           <input
@@ -204,13 +213,23 @@ function ModalRow({
           }}
         />
       </details>
-      <DeleteButton
-        name={editorT('props.list.delete.popup', { n: n })}
-        label={editorT('props.list.delete.popup', { n: n })}
-        deleted={editorT('props.list.deleted.popup', { n: n })}
-        controlId="feedback.modal.remove"
-        onDelete={onRemove}
-      />
+      {/* The click first, then the text is left and written: see keepFocus. */}
+      <div
+        onMouseDown={keepFocus}
+        onClickCapture={() => {
+          const focused = document.activeElement;
+          if (focused instanceof HTMLElement && focused.closest('[data-modal-text]'))
+            focused.blur();
+        }}
+      >
+        <DeleteButton
+          name={editorT('props.list.delete.popup', { n: n })}
+          label={editorT('props.list.delete.popup', { n: n })}
+          deleted={editorT('props.list.deleted.popup', { n: n })}
+          controlId="feedback.modal.remove"
+          onDelete={onRemove}
+        />
+      </div>
     </fieldset>
   );
 }

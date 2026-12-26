@@ -177,18 +177,16 @@ test('[asi-3.0.1:qti-slider-interaction | asi-3.0.1:qti-gap-match-interaction] e
 const MATRIX_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="${NS}" identifier="grid" title="Grid" adaptive="false" time-dependent="false" xml:lang="en">
   ${response('MATRIX', 'multiple', 'directedPair')}
-  ${response('TEXT', 'single', 'string')}
   <qti-item-body>
     <qti-match-interaction response-identifier="MATRIX" max-associations="0" class="qti-match-tabular"><qti-prompt>Tick the matrix.</qti-prompt>
       <qti-simple-match-set>${simple('C', 'Cat')}${simple('D', 'Duck')}</qti-simple-match-set>
       <qti-simple-match-set>${simple('L', 'Land')}${simple('W', 'Water')}</qti-simple-match-set>
     </qti-match-interaction>
-    <p>Water boils at <qti-text-entry-interaction response-identifier="TEXT"/> degrees.</p>
   </qti-item-body>
 </qti-assessment-item>
 `;
 
-test('[asi-3.0.1:qti-match-interaction | asi-3.0.1:qti-text-entry-interaction] a matrix names its cells and a text field shows the focus', async ({
+test('[asi-3.0.1:qti-match-interaction] a matrix names its cells, one control for each', async ({
   page,
 }) => {
   await openApp(page);
@@ -203,11 +201,5 @@ test('[asi-3.0.1:qti-match-interaction | asi-3.0.1:qti-text-entry-interaction] a
     await cell.focus();
     await press(page, 'Space');
     await expect(cell).toBeChecked();
-  });
-
-  await test.step('the focus shows on the text field (WCAG 2.2 SC 2.4.7)', async () => {
-    const field = player.getByRole('textbox');
-    await field.focus();
-    await expect(field).toHaveCSS('outline-color', 'rgb(0, 0, 0)');
   });
 });

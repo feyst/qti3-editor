@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Bu nesnenin parçası",
   "editor.page.cmd.pastedCopy": "Yapıştırıldı.",
   "editor.page.cmd.pasteNotHere": "Bu buraya yapıştırılamaz.",
-  "editor.ix.scoring.reason.longAnswer": "Uzun bir yanıtın denetlenecek sabit bir doğru yanıtı yoktur."
+  "editor.ix.scoring.reason.longAnswer": "Uzun bir yanıtın denetlenecek sabit bir doğru yanıtı yoktur.",
+  "tryView.drawing": "Bu önizleme oynatıcısı çizim yapamaz: yalnızca resmi görürsünüz ve yanıt boş kalır."
 }

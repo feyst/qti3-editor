@@ -6644,5 +6644,6 @@
   "page.attr.part.other": "このオブジェクトの一部",
   "editor.page.cmd.pastedCopy": "貼り付けました。",
   "editor.page.cmd.pasteNotHere": "ここには貼り付けられません。",
-  "editor.ix.scoring.reason.longAnswer": "長文の解答には、チェックできる決まった正解がありません。"
+  "editor.ix.scoring.reason.longAnswer": "長文の解答には、チェックできる決まった正解がありません。",
+  "tryView.drawing": "このプレビュー用プレーヤーは描画できません。画像が表示されるだけで、解答は空のままになります。"
 }

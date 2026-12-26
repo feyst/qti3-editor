@@ -7063,5 +7063,6 @@
   "page.attr.part.other": "חלק מהאובייקט הזה",
   "editor.page.cmd.pastedCopy": "הודבק.",
   "editor.page.cmd.pasteNotHere": "אי אפשר להדביק את זה כאן.",
-  "editor.ix.scoring.reason.longAnswer": "לתשובה ארוכה אין תשובה נכונה קבועה לבדיקה."
+  "editor.ix.scoring.reason.longAnswer": "לתשובה ארוכה אין תשובה נכונה קבועה לבדיקה.",
+  "tryView.drawing": "נגן התצוגה המקדימה הזה לא יכול לצייר: רואים רק את התמונה, והתשובה נשארת ריקה."
 }

@@ -7063,5 +7063,6 @@
   "page.attr.part.other": "Parte deste objeto",
   "editor.page.cmd.pastedCopy": "Colado.",
   "editor.page.cmd.pasteNotHere": "Não é possível colar isto aqui.",
-  "editor.ix.scoring.reason.longAnswer": "Uma resposta longa não tem uma resposta correta fixa para verificar."
+  "editor.ix.scoring.reason.longAnswer": "Uma resposta longa não tem uma resposta correta fixa para verificar.",
+  "tryView.drawing": "Este player de visualização não consegue desenhar: você vê apenas a imagem, e a resposta fica vazia."
 }

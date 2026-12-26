@@ -6645,5 +6645,6 @@
   "page.attr.part.other": "ส่วนหนึ่งของออบเจกต์นี้",
   "editor.page.cmd.pastedCopy": "วางแล้ว",
   "editor.page.cmd.pasteNotHere": "วางสิ่งนี้ที่นี่ไม่ได้",
-  "editor.ix.scoring.reason.longAnswer": "คำตอบแบบยาวไม่มีคำตอบที่ถูกต้องตายตัวให้ตรวจสอบ"
+  "editor.ix.scoring.reason.longAnswer": "คำตอบแบบยาวไม่มีคำตอบที่ถูกต้องตายตัวให้ตรวจสอบ",
+  "tryView.drawing": "ตัวเล่นแสดงตัวอย่างนี้วาดไม่ได้: คุณจะเห็นเพียงรูปภาพ และคำตอบจะว่างเปล่า"
 }

@@ -7273,5 +7273,6 @@
   "page.attr.part.other": "Šio objekto dalis",
   "editor.page.cmd.pastedCopy": "Įklijuota.",
   "editor.page.cmd.pasteNotHere": "Šito čia įklijuoti negalima.",
-  "editor.ix.scoring.reason.longAnswer": "Ilgas atsakymas neturi nustatyto teisingo atsakymo, kurį būtų galima patikrinti."
+  "editor.ix.scoring.reason.longAnswer": "Ilgas atsakymas neturi nustatyto teisingo atsakymo, kurį būtų galima patikrinti.",
+  "tryView.drawing": "Šis peržiūros grotuvas negali piešti: matote tik paveikslėlį, o atsakymas lieka tuščias."
 }

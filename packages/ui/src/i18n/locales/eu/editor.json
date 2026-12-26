@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Objektu honen zati bat",
   "editor.page.cmd.pastedCopy": "Itsatsita.",
   "editor.page.cmd.pasteNotHere": "Hau ezin da hemen itsatsi.",
-  "editor.ix.scoring.reason.longAnswer": "Erantzun luze batek ez du egiaztatzeko erantzun zuzen finkorik."
+  "editor.ix.scoring.reason.longAnswer": "Erantzun luze batek ez du egiaztatzeko erantzun zuzen finkorik.",
+  "tryView.drawing": "Aurrebistako erreproduzigailu honek ezin du marraztu: irudia bakarrik ikusten duzu, eta erantzuna hutsik geratzen da."
 }

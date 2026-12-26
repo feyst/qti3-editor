@@ -3471,7 +3471,7 @@
   "testView.props.file": "Faili",
   "testView.props.includeNote": "Kipande kilichojumuishwa katika kifungu hiki (xi:include). Kinasomwa mahali pa ujumuishaji; faili yenyewe haihaririwi hapa.",
   "testView.props.navigation": "Urambazaji",
-  "testView.props.navigation.linear": "Kwa mfuatano: njia moja, bila kurudi nyuma",
+  "testView.props.navigation.linear": "Kwa mfuatano, bila kurudi nyuma",
   "testView.props.navigation.nonlinear": "Bila mfuatano: huru kurudi nyuma",
   "testView.props.submission": "Kuwasilisha",
   "testView.props.submission.individual": "Kwa kila kipengee",
@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Sehemu ya kitu hiki",
   "editor.page.cmd.pastedCopy": "Imebandikwa.",
   "editor.page.cmd.pasteNotHere": "Hiki hakiwezi kubandikwa hapa.",
-  "editor.ix.scoring.reason.longAnswer": "Jibu refu halina jibu sahihi lisilobadilika la kukaguliwa."
+  "editor.ix.scoring.reason.longAnswer": "Jibu refu halina jibu sahihi lisilobadilika la kukaguliwa.",
+  "tryView.drawing": "Kicheza hiki cha uhakiki hakiwezi kuchora: unaona picha tu, na jibu linabaki tupu."
 }

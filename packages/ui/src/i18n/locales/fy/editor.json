@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Diel fan dit objekt",
   "editor.page.cmd.pastedCopy": "Plakt.",
   "editor.page.cmd.pasteNotHere": "Dit kin hjir net plakt wurde.",
-  "editor.ix.scoring.reason.longAnswer": "In lang antwurd hat gjin fêst goed antwurd om te kontrolearjen."
+  "editor.ix.scoring.reason.longAnswer": "In lang antwurd hat gjin fêst goed antwurd om te kontrolearjen.",
+  "tryView.drawing": "Dizze foarbyldspiler kin net tekenje: jo sjogge allinne de ôfbylding, en it antwurd bliuwt leech."
 }

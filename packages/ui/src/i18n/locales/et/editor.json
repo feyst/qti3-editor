@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Selle objekti osa",
   "editor.page.cmd.pastedCopy": "Kleebitud.",
   "editor.page.cmd.pasteNotHere": "Seda ei saa siia kleepida.",
-  "editor.ix.scoring.reason.longAnswer": "Pikal vastusel pole kindlat õiget vastust, mida kontrollida."
+  "editor.ix.scoring.reason.longAnswer": "Pikal vastusel pole kindlat õiget vastust, mida kontrollida.",
+  "tryView.drawing": "See eelvaate esitaja ei oska joonistada: näete ainult pilti ja vastus jääb tühjaks."
 }

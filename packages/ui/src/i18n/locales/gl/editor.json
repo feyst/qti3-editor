@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Parte deste obxecto",
   "editor.page.cmd.pastedCopy": "Pegado.",
   "editor.page.cmd.pasteNotHere": "Isto non se pode pegar aquí.",
-  "editor.ix.scoring.reason.longAnswer": "Unha resposta longa non ten unha resposta correcta fixa que comprobar."
+  "editor.ix.scoring.reason.longAnswer": "Unha resposta longa non ten unha resposta correcta fixa que comprobar.",
+  "tryView.drawing": "Este reprodutor de vista previa non pode debuxar: só se ve a imaxe e a resposta queda baleira."
 }

@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Del av det här objektet",
   "editor.page.cmd.pastedCopy": "Inklistrat.",
   "editor.page.cmd.pasteNotHere": "Det här kan inte klistras in här.",
-  "editor.ix.scoring.reason.longAnswer": "Ett långt svar har inget fast rätt svar att kontrollera."
+  "editor.ix.scoring.reason.longAnswer": "Ett långt svar har inget fast rätt svar att kontrollera.",
+  "tryView.drawing": "Den här förhandsgranskningsspelaren kan inte rita: du ser bara bilden, och svaret förblir tomt."
 }

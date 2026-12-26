@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Del av dette objektet",
   "editor.page.cmd.pastedCopy": "Limt inn.",
   "editor.page.cmd.pasteNotHere": "Dette kan ikke limes inn her.",
-  "editor.ix.scoring.reason.longAnswer": "Et langt svar har ikke noe fast riktig svar å kontrollere."
+  "editor.ix.scoring.reason.longAnswer": "Et langt svar har ikke noe fast riktig svar å kontrollere.",
+  "tryView.drawing": "Denne forhåndsvisningsavspilleren kan ikke tegne: du ser bare bildet, og svaret forblir tomt."
 }

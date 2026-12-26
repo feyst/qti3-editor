@@ -516,3 +516,52 @@ test(
     await expect(player.getByText('How far you go in one hour.')).toBeHidden();
   },
 );
+
+/** A field in a line of text: the player draws its ring on the element around the field. */
+test(
+  'WCAG 2.2 SC 2.4.7: a text entry in the player shows where the focus is',
+  { tag: '@webkit' },
+  async ({ page }) => {
+    await inPlayer(
+      page,
+      FEEDBACK.replace(
+        '<qti-outcome-declaration',
+        `<qti-response-declaration identifier="T" cardinality="single" base-type="string"/>
+  <qti-outcome-declaration`,
+      ).replace(
+        '<qti-item-body>',
+        '<qti-item-body>\n    <p>A <qti-text-entry-interaction response-identifier="T"/> leaf.</p>',
+      ),
+    );
+    const field = page.locator('.qe-player-host qti-text-entry-interaction');
+    await field.locator('input').focus();
+    await expect(field).toHaveCSS('outline-style', 'solid');
+  },
+);
+
+const DRAWING = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="drawing1" title="Outside" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="file"/>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <qti-drawing-interaction response-identifier="RESPONSE">
+      <qti-prompt>Draw a line.</qti-prompt>
+      <object data="grid.svg" type="image/svg+xml" width="100" height="100"/>
+    </qti-drawing-interaction>
+  </qti-item-body>
+</qti-assessment-item>
+`;
+
+test('a drawing question says that the preview player cannot draw [info§5.44]', async ({
+  page,
+}) => {
+  await fileInPlayer(page, DRAWING, undefined, [
+    textFile(
+      'items/grid.svg',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#ddd"/></svg>',
+    ),
+  ]);
+  await press(page, 'Control+F2');
+  await ready(page);
+  await expect(page.locator('[data-preview-drawing]')).toContainText('cannot draw');
+});

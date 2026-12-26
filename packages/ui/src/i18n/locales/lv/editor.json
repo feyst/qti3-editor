@@ -7063,5 +7063,6 @@
   "page.attr.part.other": "Šī objekta daļa",
   "editor.page.cmd.pastedCopy": "Ielīmēts.",
   "editor.page.cmd.pasteNotHere": "Šo šeit nevar ielīmēt.",
-  "editor.ix.scoring.reason.longAnswer": "Garai atbildei nav noteiktas pareizās atbildes, ko pārbaudīt."
+  "editor.ix.scoring.reason.longAnswer": "Garai atbildei nav noteiktas pareizās atbildes, ko pārbaudīt.",
+  "tryView.drawing": "Šis priekšskatījuma atskaņotājs nevar zīmēt: redzat tikai attēlu, un atbilde paliek tukša."
 }

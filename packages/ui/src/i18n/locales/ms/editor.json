@@ -6644,5 +6644,6 @@
   "page.attr.part.other": "Sebahagian daripada objek ini",
   "editor.page.cmd.pastedCopy": "Ditampal.",
   "editor.page.cmd.pasteNotHere": "Ini tidak boleh ditampal di sini.",
-  "editor.ix.scoring.reason.longAnswer": "Jawapan panjang tidak mempunyai jawapan betul yang tetap untuk disemak."
+  "editor.ix.scoring.reason.longAnswer": "Jawapan panjang tidak mempunyai jawapan betul yang tetap untuk disemak.",
+  "tryView.drawing": "Pemain pratonton ini tidak boleh melukis: anda hanya melihat gambar, dan jawapan kekal kosong."
 }

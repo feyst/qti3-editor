@@ -1,7 +1,7 @@
 /* Find and Replace: the bar above the page (docs/ontwerpen/find-replace). */
 .qe-findbar {
   display: grid;
-  grid-template-columns: auto minmax(8rem, 18rem) auto 1fr;
+  grid-template-columns: auto minmax(8rem, 22rem) auto 1fr;
   gap: var(--qe-space-2) var(--qe-space-3);
   align-items: center;
   padding: var(--qe-space-2) var(--qe-space-4);

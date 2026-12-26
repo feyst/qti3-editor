@@ -6644,5 +6644,6 @@
   "page.attr.part.other": "이 개체의 일부",
   "editor.page.cmd.pastedCopy": "붙여넣었습니다.",
   "editor.page.cmd.pasteNotHere": "여기에는 붙여 넣을 수 없습니다.",
-  "editor.ix.scoring.reason.longAnswer": "긴 답에는 검사할 정해진 정답이 없습니다."
+  "editor.ix.scoring.reason.longAnswer": "긴 답에는 검사할 정해진 정답이 없습니다.",
+  "tryView.drawing": "이 미리 보기 플레이어에서는 그릴 수 없습니다. 그림만 보이며 답은 비어 있게 됩니다."
 }

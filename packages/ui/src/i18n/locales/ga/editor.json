@@ -7483,5 +7483,6 @@
   "page.attr.part.other": "Cuid den oibiacht seo",
   "editor.page.cmd.pastedCopy": "Greamaíodh.",
   "editor.page.cmd.pasteNotHere": "Ní féidir é seo a ghreamú anseo.",
-  "editor.ix.scoring.reason.longAnswer": "Níl aon fhreagra ceart seasta ar fhreagra fada le seiceáil."
+  "editor.ix.scoring.reason.longAnswer": "Níl aon fhreagra ceart seasta ar fhreagra fada le seiceáil.",
+  "tryView.drawing": "Ní féidir leis an seinnteoir réamhamhairc seo líníocht a dhéanamh: ní fheiceann tú ach an pictiúr, agus fanann an freagra folamh."
 }

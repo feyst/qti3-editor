@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Az objektum része",
   "editor.page.cmd.pastedCopy": "Beillesztve.",
   "editor.page.cmd.pasteNotHere": "Ez ide nem illeszthető be.",
-  "editor.ix.scoring.reason.longAnswer": "A hosszú válasznak nincs rögzített helyes válasza, amelyet ellenőrizni lehetne."
+  "editor.ix.scoring.reason.longAnswer": "A hosszú válasznak nincs rögzített helyes válasza, amelyet ellenőrizni lehetne.",
+  "tryView.drawing": "Ez az előnézeti lejátszó nem tud rajzolni: csak a képet látja, és a válasz üres marad."
 }

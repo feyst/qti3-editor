@@ -7273,5 +7273,6 @@
   "page.attr.part.other": "Časť tohto objektu",
   "editor.page.cmd.pastedCopy": "Prilepené.",
   "editor.page.cmd.pasteNotHere": "Toto sem nemožno prilepiť.",
-  "editor.ix.scoring.reason.longAnswer": "Dlhá odpoveď nemá pevnú správnu odpoveď, ktorú by bolo možné skontrolovať."
+  "editor.ix.scoring.reason.longAnswer": "Dlhá odpoveď nemá pevnú správnu odpoveď, ktorú by bolo možné skontrolovať.",
+  "tryView.drawing": "Tento prehrávač náhľadu nevie kresliť: vidíte iba obrázok a odpoveď zostane prázdna."
 }

@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Hluti þessa hlutar",
   "editor.page.cmd.pastedCopy": "Límt.",
   "editor.page.cmd.pasteNotHere": "Ekki er hægt að líma þetta hér.",
-  "editor.ix.scoring.reason.longAnswer": "Langt svar hefur ekkert fast rétt svar til að athuga."
+  "editor.ix.scoring.reason.longAnswer": "Langt svar hefur ekkert fast rétt svar til að athuga.",
+  "tryView.drawing": "Þessi forskoðunarspilari getur ekki teiknað: þú sérð aðeins myndina og svarið helst autt."
 }

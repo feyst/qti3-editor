@@ -7693,5 +7693,6 @@
   "page.attr.part.other": "جزء من هذا العنصر",
   "editor.page.cmd.pastedCopy": "تم اللصق.",
   "editor.page.cmd.pasteNotHere": "لا يمكن لصق هذا هنا.",
-  "editor.ix.scoring.reason.longAnswer": "ليس للإجابة الطويلة إجابة صحيحة ثابتة يمكن التحقق منها."
+  "editor.ix.scoring.reason.longAnswer": "ليس للإجابة الطويلة إجابة صحيحة ثابتة يمكن التحقق منها.",
+  "tryView.drawing": "لا يستطيع مشغّل المعاينة هذا الرسم: ترى الصورة فقط، وتبقى الإجابة فارغة."
 }

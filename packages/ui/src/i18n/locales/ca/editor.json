@@ -7063,5 +7063,6 @@
   "page.attr.part.other": "Part d'aquest objecte",
   "editor.page.cmd.pastedCopy": "S'ha enganxat.",
   "editor.page.cmd.pasteNotHere": "Això no es pot enganxar aquí.",
-  "editor.ix.scoring.reason.longAnswer": "Una resposta llarga no té cap resposta correcta fixa per comprovar."
+  "editor.ix.scoring.reason.longAnswer": "Una resposta llarga no té cap resposta correcta fixa per comprovar.",
+  "tryView.drawing": "Aquest reproductor de previsualització no pot dibuixar: només veieu la imatge i la resposta queda buida."
 }

@@ -7483,5 +7483,6 @@
   "page.attr.part.other": "Parti minn dan l-oġġett",
   "editor.page.cmd.pastedCopy": "Imwaħħal.",
   "editor.page.cmd.pasteNotHere": "Dan ma jistax jitwaħħal hawn.",
-  "editor.ix.scoring.reason.longAnswer": "Tweġiba twila m'għandhiex tweġiba tajba fissa x'tiġi ċċekkjata."
+  "editor.ix.scoring.reason.longAnswer": "Tweġiba twila m'għandhiex tweġiba tajba fissa x'tiġi ċċekkjata.",
+  "tryView.drawing": "Dan il-player tad-dehra minn qabel ma jistax ipinġi: tara biss l-istampa, u t-tweġiba tibqa' vojta."
 }

@@ -2906,6 +2906,7 @@
   "scoringView.trace.otherFile": "non exécuté (autre fichier)",
   "scoringView.trace.ran": "exécuté",
   "scoringView.typeFormula": "Saisissez la formule.",
+  "tryView.drawing": "Ce lecteur d’aperçu ne permet pas de dessiner : vous ne voyez que l’image, et la réponse reste vide.",
   "tryView.pci.notRun": "Cette question personnalisée n'est pas affichée : son module n'a pas été exécuté.",
   "tryView.pci.warning": "Cette question a un module : un programme dans le paquet. Il s'exécute à l'écart de l'éditeur : il ne peut accéder ni à votre travail, ni à vos fichiers, ni à Internet.",
   "tryView.pci.run": "Exécuter le module",

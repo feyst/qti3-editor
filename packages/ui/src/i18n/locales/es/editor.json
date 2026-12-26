@@ -2901,6 +2901,7 @@
   "scoringView.trace.otherFile": "no se ejecuta (otro archivo)",
   "scoringView.trace.ran": "ejecutado",
   "scoringView.typeFormula": "Escribe la fórmula.",
+  "tryView.drawing": "Este reproductor de vista previa no permite dibujar: solo se ve la imagen y la respuesta queda vacía.",
   "tryView.pci.notRun": "Esta pregunta personalizada no se muestra: su módulo no se ha ejecutado.",
   "tryView.pci.warning": "Esta pregunta tiene un módulo: un programa dentro del paquete. Se ejecuta aparte del editor: no puede acceder a tu trabajo, a tus archivos ni a internet.",
   "tryView.pci.run": "Ejecutar el módulo",

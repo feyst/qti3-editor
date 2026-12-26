@@ -7273,5 +7273,6 @@
   "page.attr.part.other": "Część tego obiektu",
   "editor.page.cmd.pastedCopy": "Wklejono.",
   "editor.page.cmd.pasteNotHere": "Tego nie można tutaj wkleić.",
-  "editor.ix.scoring.reason.longAnswer": "Długa odpowiedź nie ma stałej poprawnej odpowiedzi do sprawdzenia."
+  "editor.ix.scoring.reason.longAnswer": "Długa odpowiedź nie ma stałej poprawnej odpowiedzi do sprawdzenia.",
+  "tryView.drawing": "Ten odtwarzacz podglądu nie potrafi rysować: widać tylko obraz, a odpowiedź pozostaje pusta."
 }

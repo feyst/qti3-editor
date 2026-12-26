@@ -202,6 +202,18 @@ describe('the pop-up panel (ADR 0042, addition)', () => {
     expect(await xsdErrors(xml)).toEqual([]);
   });
 
+  it('[asi-3.0.1:qti-modal-feedback] a press on a button under the text keeps the focus in the text, so the page does not move under the click', () => {
+    setup();
+    for (const selector of [
+      '[data-control-id="feedback.modal.alternatives"]',
+      '[data-control-id="feedback.modal.remove"]',
+      '[data-modal-more] summary',
+    ]) {
+      // fireEvent answers false when the default (moving the focus) was prevented.
+      expect(fireEvent.mouseDown(document.querySelector(selector)!)).toBe(false);
+    }
+  });
+
   it('[info§5.29] Alternatives in this item: a card of a pop-up says so, and Edit opens it there', () => {
     const s = setup();
     write((view) => {

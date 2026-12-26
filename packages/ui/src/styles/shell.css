@@ -920,6 +920,8 @@ footer:focus-visible {
 .qe-section-body {
   padding: 0 var(--qe-space-3) var(--qe-space-3);
   display: grid;
+  /* One wide table must not widen every row of the section beyond the panel. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--qe-space-2);
 }
 
@@ -943,6 +945,11 @@ footer:focus-visible {
 .qe-prop-control > select {
   width: 100%;
 }
+/* A title is a sentence: it gets the whole width as well. */
+.qe-prop:has(> .qe-prop-control > [data-control-id='item.title']) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
 
 /* A check box carries its own label: it takes the width of both columns, otherwise "Show feedback after
    the last attempt" breaks over three lines in the 40% column (desktop walkthrough 2026-12-25, L11). */
@@ -961,6 +968,13 @@ footer:focus-visible {
   grid-column: 2;
   font-size: var(--qe-fs-s);
   margin-top: 2px;
+}
+
+/* A hint of a whole section stands under its title: column 2 would give the section a second column
+   and halve every list under it. */
+.qe-section-body > .qe-prop-hint,
+.qe-section-body > .qe-prop-error {
+  grid-column: auto;
 }
 
 .qe-prop-hint {

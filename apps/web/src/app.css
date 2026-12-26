@@ -969,11 +969,19 @@ input[data-invalid='true'] {
 .qe-props-items th {
   text-align: start;
   font-weight: 400;
-  padding-inline-end: var(--qe-space-2);
+  padding-inline-end: var(--qe-space-1);
+}
+
+/* Five columns in the Properties panel: the headings are a size smaller, as hints are. */
+.qe-props-items thead th {
+  font-size: var(--qe-fs-s);
 }
 
 .qe-props-items .qe-input {
-  min-width: 3rem;
+  /* The columns follow their headers, not the width a box takes by itself: the table stays inside
+     the Properties panel in longer languages too. */
+  width: 100%;
+  min-width: 2.5rem;
 }
 
 /* A check box in the table keeps 24 px of free space around it (WCAG 2.5.8). */
@@ -2479,6 +2487,15 @@ span.qe-flagged.qe-flag-error {
      tokens are worked out on an element with `data-qti-theme`, which the host has. */
   color-scheme: light;
   --table-border-color: #888888;
+}
+
+/*
+ * From 10.0 the player draws the ring of a text field on the element around it, in a CSS layer, so
+ * the app's `:focus { outline: none }` took it away (WCAG 2.2 SC 2.4.7).
+ */
+.qe-player-host qti-text-entry-interaction:focus-within {
+  outline: var(--qe-focus-width) solid var(--qe-focus);
+  outline-offset: var(--qe-focus-offset);
 }
 
 /* A picture in the text fits the page, as it does in the editor; the pictures of graphic interactions
