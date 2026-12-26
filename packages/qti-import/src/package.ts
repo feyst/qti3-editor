@@ -183,6 +183,25 @@ function kindOf2x(xml: string): DocumentKind | undefined {
   return root && /imsqti_v2p[12]["']/.test(root[0]) ? ROOT_KINDS[root[1] ?? ''] : undefined;
 }
 
+/** A resource type that names only the QTI version, as older tools wrote it (`imsqti_v2p1`). */
+const VERSION_ONLY_TYPE = /(\stype\s*=\s*["'])imsqti_v2p([12])(?=["'])/;
+
+/**
+ * The manifest with each `imsqti_v2p1`/`imsqti_v2p2` resource type written as the full 2.x type of the
+ * document it lists (`imsqti_item_xmlv2p1`): the document says what it is. The official PCI example
+ * package (`sample_pci.zip`) has such a type. Text in, text out, so the line numbers of messages hold.
+ */
+function withFullTypes(manifest: string, input: ReadonlyMap<string, Uint8Array>): string {
+  return manifest.replace(/<(?:[\w.-]+:)?resource\s[^>]*>/g, (tag) => {
+    if (!VERSION_ONLY_TYPE.test(tag)) return tag;
+    const href = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(tag);
+    const path = cp.resolvePackagePath('x', href?.[1] ?? href?.[2] ?? '');
+    const bytes = path === undefined ? undefined : input.get(path);
+    const kind = bytes ? kindOf2x(decodeXml(bytes)) : undefined;
+    return kind ? tag.replace(VERSION_ONLY_TYPE, `$1imsqti_${kind}_xmlv2p$2`) : tag;
+  });
+}
+
 /** Converts a package given as a map of package paths to bytes. The manifest is `imsmanifest.xml`. */
 export function convertPackage(
   input: ReadonlyMap<string, Uint8Array>,
@@ -210,7 +229,7 @@ export function convertPackage(
   };
   const manifestBytes = input.get(cp.MANIFEST_PATH);
   if (!manifestBytes) return noPackage('The package has no imsmanifest.xml.', 'import.not-qti2');
-  const manifestText = decodeXml(manifestBytes);
+  const manifestText = withFullTypes(decodeXml(manifestBytes), input);
   const read = readManifest2(manifestText);
   if (!read) {
     const probe = convertManifest(manifestText);

@@ -49,6 +49,13 @@ const isQti = (n: XmlNode, name?: string): boolean =>
 
 const isBlank = (n: XmlNode) => n.kind === 'text' && n.value.trim() === '';
 
+/**
+ * White space as XML has it (XML 1.0, 2.3). In mixed content only this is layout: a non-breaking or
+ * em space, which `trim()` also takes away, is text of the author (a cell with only `&#160;`).
+ */
+const isLayout = (value: string) => /^[ \t\r\n]*$/.test(value);
+const isLayoutNode = (n: XmlNode) => n.kind === 'text' && isLayout(n.value);
+
 const clone = <T>(value: T): T => structuredClone(value);
 
 // ---------------------------------------------------------------------------------------------
@@ -145,7 +152,7 @@ function blocksFrom(children: readonly XmlNode[], context: Context): PMNode[] {
   const out: PMNode[] = [];
   let run: PMNode[] = [];
   const hasContent = () =>
-    run.some((n) => !(n.isText && (n.text ?? '').trim() === '' && n.marks.length === 0));
+    run.some((n) => !(n.isText && isLayout(n.text ?? '') && n.marks.length === 0));
   const flush = () => {
     if (hasContent()) {
       out.push(nodeType('paragraph').create({ implicit: true }, run));
@@ -464,8 +471,8 @@ function blockSentences(
   if (lead) {
     while (i < el.children.length && isInlineNode(el.children[i] as XmlNode, special)) i += 1;
     const run = el.children.slice(0, i);
-    while (run.length && isBlank(run.at(-1) as XmlNode)) run.pop();
-    if (run.some((c) => !isBlank(c))) {
+    while (run.length && isLayoutNode(run.at(-1) as XmlNode)) run.pop();
+    if (run.some((c) => !isLayoutNode(c))) {
       // A gap straight in an item or a cell is not valid QTI (LIDType, TDHDType): kept generic.
       if (special === 'qti-gap' && run.some((c) => c.kind === 'element' && isQti(c, special)))
         return null;
@@ -801,9 +808,7 @@ function inlineFrom(node: XmlNode, marks: readonly Mark[]): PMNode[] {
   if (node.ns !== QTI_ASI_NAMESPACE) return [atom('opaque_inline')];
   const name = node.name;
   if (name === 'br')
-    return Object.keys(node.attributes).length
-      ? [atom('opaque_inline')]
-      : [nodeType('hard_break').create(null, null, marks)];
+    return [nodeType('hard_break').create(attrsOf(node, 'hard_break'), null, marks)];
   if (name === 'img') {
     const { common, specific } = readAttributes(node, SPECIFIC_ATTRS['image']);
     const needs = common.data[NEEDS_DESCRIPTION] === 'true';
@@ -850,13 +855,15 @@ export interface WriteOptions {
   /** Called for every XML element written for a node (and for stored atoms), with the document position. */
   onElement?: (el: XmlElement, pos: number, node: PMNode) => void;
   /**
-   * Write every paragraph as `<p>`, also the implicit ones read from loose text. For a body that
-   * is not mixed content (`StimulusBodyDType`), where text may not stand between the blocks.
+   * Write every paragraph directly in the body as `<p>`, also the implicit ones read from loose text.
+   * For a body that is not mixed content (`StimulusBodyDType`), where text may not stand between the
+   * blocks. Text in a `div`, list item or table cell of that body is allowed and stays as it is.
    */
   explicitParagraphs?: boolean;
   /**
    * Write a paragraph that holds a `qti-printed-variable` as `<p>`: directly in a rubric or test
-   * feedback body the element is not allowed (TestRubricBlockContentBodyDType, info§5.161).
+   * feedback body the element is not allowed (TestRubricBlockContentBodyDType, info§5.161). In a
+   * `div` of that body it is, so there the text stays as it is.
    */
   explicitWithPrinted?: boolean;
 }
@@ -926,8 +933,8 @@ function blocksToXml(parent: PMNode, parentPos: number, options: WriteOptions): 
     const isImplicit =
       child.type.name === 'paragraph' &&
       child.attrs['implicit'] === true &&
-      options.explicitParagraphs !== true &&
-      !(options.explicitWithPrinted === true && hasPrinted(child)) &&
+      !(options.explicitParagraphs === true && parent.type.name === 'doc') &&
+      !(options.explicitWithPrinted === true && parent.type.name === 'doc' && hasPrinted(child)) &&
       !lastUnwrapped &&
       attributeCountOf(child) === 0;
     if (isImplicit) {
@@ -1230,25 +1237,47 @@ function sameElement(a: XmlElement, b: XmlElement): boolean {
   return x.length === y.length && x.every(([k, v]) => b.attributes[k] === v);
 }
 
+/**
+ * Marks to nested elements. Of the marks that begin at a node, the one that runs on longest is written
+ * outermost, so `<em id="e">one <strong>two</strong></em>` stays one `em`. Where two marks overlap, one is
+ * written in pieces; only its first piece keeps the `id`, which may occur once in a document (xs:ID).
+ */
 function inlineToXml(content: Fragment, basePos: number, options: WriteOptions): XmlNode[] {
   const root: XmlNode[] = [];
-  const stack: { mark: Mark; el: XmlElement }[] = [];
+  const stack: { el: XmlElement; whole: XmlElement }[] = [];
   const target = () => stack.at(-1)?.el.children ?? root;
-  content.forEach((node, offset) => {
+  const written: XmlElement[][] = [];
+  content.forEach((node) => {
+    written.push(node.marks.map(markElement));
+  });
+  const has = (index: number, el: XmlElement): boolean =>
+    written[index]?.some((other) => sameElement(other, el)) === true;
+  /** The index after the last neighbour that `el` runs on to. */
+  const endOf = (index: number, el: XmlElement): number => {
+    let end = index + 1;
+    while (has(end, el)) end += 1;
+    return end;
+  };
+  content.forEach((node, offset, index) => {
     const pos = basePos + offset;
-    // keep the marks the node shares with the open elements, close the rest, open the new ones
+    const rest = [...(written[index] ?? [])];
+    // keep the open elements the node is in too, close the others, open the new ones
     let keep = 0;
-    while (keep < stack.length && keep < node.marks.length) {
-      const open = stack[keep];
-      const next = node.marks[keep];
-      if (!open || !next || !(open.mark.eq(next) || sameElement(open.el, markElement(next)))) break;
+    for (const { whole } of stack) {
+      const at = rest.findIndex((el) => sameElement(whole, el));
+      if (at < 0) break;
+      rest.splice(at, 1);
       keep += 1;
     }
     stack.length = keep;
-    for (const mark of node.marks.slice(keep)) {
-      const el = markElement(mark);
+    const longestFirst = rest
+      .map((el) => ({ el, end: endOf(index, el) }))
+      .sort((x, y) => y.end - x.end);
+    for (const { el: whole } of longestFirst) {
+      const el = { ...whole, attributes: { ...whole.attributes }, children: [] };
+      if (has(index - 1, whole)) delete el.attributes['id'];
       target().push(el);
-      stack.push({ mark, el });
+      stack.push({ el, whole });
       options.onElement?.(el, pos, node);
     }
     target().push(...inlineNodeToXml(node, pos, options));
@@ -1271,7 +1300,7 @@ function inlineNodeToXml(node: PMNode, pos: number, options: WriteOptions): XmlN
     case 'text':
       return [{ kind: 'text', value: node.text ?? '' }];
     case 'hard_break':
-      return [make('br', {}, [])];
+      return [make('br', attributesOf(node), [])];
     case 'image': {
       const attrs = attributesOf(node, 'image');
       if (node.attrs['needsDescription'] === true) attrs[NEEDS_DESCRIPTION] = 'true';

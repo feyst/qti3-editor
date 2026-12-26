@@ -9,6 +9,7 @@ export * from './paste';
 export * from './problems';
 export { headingShift, markSpecs, nodeSpecs, schema } from './schema';
 export * from './show';
+export * from './attributeParts';
 export * from './sharedAttributes';
 export * from './flowUse';
 export * from './feedbackQuestions';

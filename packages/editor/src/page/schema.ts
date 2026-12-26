@@ -539,8 +539,9 @@ export const nodeSpecs: Record<string, NodeSpec> = {
     group: 'inline',
     inline: true,
     selectable: false,
+    attrs: common(),
     parseDOM: [{ tag: 'br' }],
-    toDOM: () => ['br'],
+    toDOM: (n) => ['br', displayAttrs(n.attrs)],
   },
   image: {
     group: 'inline',

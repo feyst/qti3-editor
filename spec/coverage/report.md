@@ -7,7 +7,7 @@ A row has a UI location when `uiLocation` is set. It has a test when `tests` is 
 `packages/conformance/README.md`). Linked tests are not checked for passing here; the test
 run itself does that.
 
-Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
+Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes). For the UI that holds only for the elements in `reach.json`: those on which `apps/web/src/shell/attributes/attributeReach.test.tsx` set the attributes in the panels.
 
 Elements and attributes together, shared coverage included: **UI 100.0% (7356/7356)**, **tests 100.0% (7705/7705)**.
 Per row, own coverage only (no shared coverage): **UI 12.9% (946/7356)**, **tests 100.0% (7705/7705)**.
@@ -19,12 +19,12 @@ it on every element (ADR 0008); the second asks each row for its own. Read both.
 | Category | Elements UI | Elements tests | Attributes UI (shared incl.) | Attributes tests (shared incl.) | Attributes UI per row | Attributes tests per row | of which round trip only | Round trip: model | Round trip: via the editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) | 100.0% (56/56) | 100.0% (59/59) | 0 | 100.0% (59/59) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.2% (185/2012) | 100.0% (2050/2050) | 1682 | 100.0% (2050/2050) | 100.0% (2050/2050) |
+| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.2% (185/2012) | 100.0% (2050/2050) | 1680 | 100.0% (2050/2050) | 100.0% (2050/2050) |
 | Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 0 | 100.0% (72/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (80/80) | 100.0% (80/80) | 100.0% (4174/4174) | 100.0% (4363/4363) | 2.4% (102/4174) | 100.0% (4363/4363) | 3599 | 100.0% (4363/4363) | 100.0% (4363/4363) |
-| Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) | 10.5% (20/191) | 100.0% (194/194) | 144 | 100.0% (194/194) | 100.0% (194/194) |
-| Templates (declaraties, processing, template-content) | 100.0% (18/18) | 100.0% (18/18) | 100.0% (249/249) | 100.0% (253/253) | 8.4% (21/249) | 100.0% (253/253) | 192 | 100.0% (253/253) | 100.0% (253/253) |
-| Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) | 50.9% (59/116) | 100.0% (119/119) | 48 | 100.0% (119/119) | 100.0% (119/119) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (80/80) | 100.0% (80/80) | 100.0% (4174/4174) | 100.0% (4363/4363) | 2.4% (102/4174) | 100.0% (4363/4363) | 3560 | 100.0% (4363/4363) | 100.0% (4363/4363) |
+| Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) | 10.5% (20/191) | 100.0% (194/194) | 141 | 100.0% (194/194) | 100.0% (194/194) |
+| Templates (declaraties, processing, template-content) | 100.0% (18/18) | 100.0% (18/18) | 100.0% (249/249) | 100.0% (253/253) | 8.4% (21/249) | 100.0% (253/253) | 188 | 100.0% (253/253) | 100.0% (253/253) |
+| Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) | 50.9% (59/116) | 100.0% (119/119) | 47 | 100.0% (119/119) | 100.0% (119/119) |
 | Stimulus | 100.0% (3/3) | 100.0% (3/3) | 100.0% (66/66) | 100.0% (67/67) | 16.7% (11/66) | 100.0% (67/67) | 47 | 100.0% (67/67) | 100.0% (67/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 100.0% (35/35) | 100.0% (42/42) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) | 0 | 100.0% (21/21) | 100.0% (21/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (87/87) | 100.0% (117/117) | 100.0% (12/12) | 100.0% (81/81) | 100.0% (12/12) | 100.0% (81/81) | 0 | 97.5% (79/81) | 97.5% (79/81) |
@@ -54,8 +54,8 @@ Both leave out rows exempt from tests, as the other test columns.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 18127; linked to at least one matrix row: 17342.
-- References to a section without a matrix row, in tests that link to no row at all: 206.
+- Tests that name a spec reference: 18139; linked to at least one matrix row: 17345.
+- References to a section without a matrix row, in tests that link to no row at all: 208.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 114.
 - References to the QTI 2.x import matrix or a standard template (checked against spec/mapping and spec/rptemplates, no row here): 40.
 - References with a placeholder the scan cannot expand (write the values in the loop as a literal list): 0.

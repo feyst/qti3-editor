@@ -282,6 +282,32 @@ describe('the whole package', () => {
     expect(r.report.omitted).toEqual([]);
   });
 
+  it('[ADR 0063] a resource type that names only the version (imsqti_v2p1) is the type of its document', () => {
+    const bytes = (t: string): Uint8Array => new TextEncoder().encode(t);
+    const list = (type: string): Uint8Array =>
+      bytes(
+        `<manifest xmlns="${CP2}" identifier="M"><metadata/><organizations/><resources><resource identifier="R" type="${type}" href="a%20b.xml"><file href="a%20b.xml"/></resource></resources></manifest>`,
+      );
+    const item = bytes(
+      '<assessmentItem xmlns="http://www.imsglobal.org/xsd/imsqti_v2p1" identifier="i" title="t" adaptive="false" timeDependent="false"><itemBody><p>x</p></itemBody></assessmentItem>',
+    );
+    const convert = (type: string, document: Uint8Array) =>
+      convertPackage(
+        new Map([
+          ['imsmanifest.xml', list(type)],
+          ['a b.xml', document],
+        ]),
+      );
+    const { files, report } = convert('imsqti_v2p1', item);
+    expect(report.version).toBe('2.1');
+    expect(report.omitted).toEqual([]);
+    const out = resourcesOf(new TextDecoder().decode(files?.get('imsmanifest.xml')));
+    expect(out.map((r) => r.attributes['type'])).toEqual(['imsqti_item_xmlv3p0']);
+    expect(new TextDecoder().decode(files?.get('a b.xml'))).toContain('<qti-assessment-item');
+    // A file that is no QTI 2.x document does not become one because of the type.
+    expect(convert('imsqti_v2p1', bytes('<other/>')).files).toBeNull();
+  });
+
   it('[ADR 0063] no manifest or no 2.x package gives no files and an error', () => {
     expect(convertPackage(new Map()).files).toBeNull();
     expect(convertPackage(new Map([['imsmanifest.xml', enc('<a/>')]])).files).toBeNull();
