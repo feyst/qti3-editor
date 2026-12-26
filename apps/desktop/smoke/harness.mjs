@@ -87,6 +87,10 @@ export class Harness {
       GDK_BACKEND: 'x11',
       WAYLAND_DISPLAY: '',
       WEBKIT_DISABLE_COMPOSITING_MODE: '1',
+      // No session bus: on a CI runner the app waited 30 s at every start for desktop services (portal,
+      // accessibility) that never come up there.
+      DBUS_SESSION_BUS_ADDRESS: 'disabled:',
+      NO_AT_BRIDGE: '1',
     };
     this.driver = null;
   }

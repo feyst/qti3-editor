@@ -10,6 +10,7 @@ fn main() {
             "allow_with_extension",
             "exit_app",
             "update_check",
+            "update_download",
             "update_install",
         ]),
     ))

@@ -640,12 +640,14 @@
       "latest": "Je hebt de nieuwste versie.",
       "found": "Versie {{version}} is beschikbaar.",
       "notes": "Wat is er nieuw:",
-      "restart": "Sla eerst je werk op: $t(app.name) sluit en start opnieuw om de update te installeren.",
+      "restart": "$t(app.name) sluit en start opnieuw om de update te installeren. Niet-opgeslagen werk kun je eerst nog opslaan.",
       "failed": "Controleren op updates is niet gelukt. Controleer de internetverbinding en probeer het later opnieuw.",
       "installing": "De update wordt gedownload en geïnstalleerd…",
       "installFailed": "De update kon niet worden geïnstalleerd. Er is niets veranderd.",
       "install": "Installeren en opnieuw starten",
-      "later": "Later"
+      "later": "Later",
+      "onStart": "Bij het starten van $t(app.name) naar updates zoeken",
+      "show": "Update tonen"
     }
   },
   "infobar": {

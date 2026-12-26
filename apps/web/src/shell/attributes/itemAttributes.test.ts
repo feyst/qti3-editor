@@ -6,7 +6,13 @@
 import { attributeSection, editAttribute, initialDoc, writeItem } from '@qti3-editor/editor';
 import { parseItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
 import { describe, expect, it, vi } from 'vitest';
-import { ITEM_GENERAL, bodyAttrs, bodyElement, itemElement, withItemData } from './itemAttributes';
+import {
+  ITEM_GENERAL,
+  bodyAttrs,
+  bodyElement,
+  itemElement,
+  withItemData,
+} from './itemAttributeEdits';
 
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const ITEM = parseItem(`<?xml version="1.0" encoding="UTF-8"?>

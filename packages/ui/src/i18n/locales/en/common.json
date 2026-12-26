@@ -640,12 +640,14 @@
       "latest": "You have the latest version.",
       "found": "Version {{version}} is available.",
       "notes": "What is new:",
-      "restart": "Save your work first: $t(app.name) closes and starts again to install the update.",
+      "restart": "$t(app.name) closes and starts again to install the update. You can save unsaved work first.",
       "failed": "Could not check for updates. Check the internet connection and try again later.",
       "installing": "Downloading and installing the update…",
       "installFailed": "The update could not be installed. Nothing has changed.",
       "install": "Install and restart",
-      "later": "Later"
+      "later": "Later",
+      "onStart": "Look for updates when $t(app.name) starts",
+      "show": "Show update"
     }
   },
   "infobar": {

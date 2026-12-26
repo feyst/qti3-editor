@@ -85,7 +85,7 @@ describe('[info§5.68.5] the picture of a graphic interaction', () => {
 describe('[impl§3.2] the official 2.2 examples', () => {
   const dir = join(examples2Dir, 'items');
   it.each(['position_object.xml', 'graphic_associate.xml'])('%s', async (name) => {
-    if (!requireCorpus(dir)) return;
+    requireCorpus(dir);
     const r = convert(readFileSync(join(dir, name), 'utf8'));
     expect(all(r.root, 'object')).toEqual([]);
     expect(all(r.root, 'img').length).toBeGreaterThan(0);

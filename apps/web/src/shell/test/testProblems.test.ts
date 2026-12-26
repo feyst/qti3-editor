@@ -2,7 +2,7 @@ import { parseTest } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import type { Attention, AttentionList } from '../package/attention';
 import { PACKAGE_LIST_TEXTS } from '../package/texts';
-import { placeInTest, problemsElsewhere, problemsOfTest, rowKeyOfPlace } from './testProblems';
+import { placeInTest, problemsElsewhere, problemsOfTest, rowKeyOfPlace } from './testProblemPlaces';
 
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 // No white space between the elements, so the row keys are the plain indices.

@@ -57,7 +57,7 @@ export function Dialogs() {
     case 'about':
       return <AboutDialog />;
     case 'updates':
-      return <UpdatesDialog />;
+      return <UpdatesDialog {...(dialog.installFailed ? { installFailed: true } : {})} />;
     case 'settings':
       return <SettingsDialog />;
     default:

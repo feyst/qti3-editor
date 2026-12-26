@@ -308,6 +308,7 @@ export function realDeps(): TauriDeps {
     openExternal: (url) => invoke('open_external', { url }),
     showInFolder: (path) => invoke('show_in_folder', { path }),
     updateCheck: () => invoke<UpdateInfo | null>('update_check'),
+    updateDownload: () => invoke('update_download'),
     updateInstall: () => invoke('update_install'),
     join: (...parts) => join(...parts),
   };
