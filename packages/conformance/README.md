@@ -197,6 +197,10 @@ of ADR 0022 and the spec rules that already cover it) with severity and `blocksE
 `checkSerializable` and XSD validity of the saved output. A state that names a rule the validation
 layer does not have yet stays a todo.
 
+Two more round trips use the same examples: `src/official-zips.test.ts` opens and saves the zip files
+1EdTech publishes, and `packages/editor/test/visibleRoundtrip.test.ts` compares what a reader sees
+before and after the page editor (spaces between words, non-breaking spaces, extra paragraphs).
+
 `src/validation/corpus.test.ts` validates the examples with package context (the nearest
 `imsmanifest.xml` directory), so rules that look at other files (CAT-03, TEST-07) run as in the
 editor. `validation-baseline.json` statuses: `unreviewed`, `example-violates-spec`,

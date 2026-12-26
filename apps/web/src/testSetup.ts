@@ -13,6 +13,11 @@ useMediaStore.setState({ chosen: {} });
 // jsdom is one per worker too: what a file leaves in the document (a mounted editor, a dialog) would be
 // found by the queries of the next one. Each file ends with an empty document and empty storage.
 if (typeof document !== 'undefined') {
+  // jsdom has no layout. ProseMirror can ask where the cursor is shortly after a focus, also in a test
+  // that never looks at the page: without these the run fails on "getClientRects is not a function".
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  Range.prototype.getBoundingClientRect = () =>
+    ({ x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }) as DOMRect;
   // The heavy screens load on demand in the app (shell/lazyViews.tsx). Loaded here, they render at
   // once, as they do after the app's idle prefetch, and tests can look at a dialog straight away.
   const { preloadViews } = await import('./shell/lazyViews');

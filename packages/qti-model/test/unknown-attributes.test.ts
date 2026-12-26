@@ -127,6 +127,18 @@ describe('checkSerializable: unknown attributes on known elements', () => {
     expect(flagged(parseDocument(custom('xmlns:x="urn:x" x:extra="1"')), 'x:extra')).toBe(false);
   });
 
+  it('[info§5.36#Data_CustomInteraction] qti-custom-interaction takes a data-* attribute: its ##other is added to the ##any of its base', () => {
+    const custom = (attrs: string): ReturnType<typeof parseDocument> =>
+      parseDocument(
+        ITEM('').replace(
+          '<p>x</p>',
+          `<div><qti-custom-interaction response-identifier="R" ${attrs}/></div>`,
+        ),
+      );
+    expect(flagged(custom('data-pci-height="620px"'), 'data-pci-height')).toBe(false);
+    expect(flagged(custom('xmlns:x="urn:x" x:extra="1"'), 'x:extra')).toBe(false);
+  });
+
   it('[info§2.3.4] a ##any wildcard (data extension) still takes an unprefixed attribute: EXT-01 judges it', () => {
     const doc = parseDocument(
       ITEM('').replace('<p>x</p>', '<p data-qte-note="1" zz-unknown="2">x</p>'),
