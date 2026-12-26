@@ -13,6 +13,7 @@ on:
     paths:
       - .github/workflows/store.yml
       - apps/desktop/store/**
+      - apps/desktop/setup/**
       - apps/desktop/src-tauri/tauri.conf.json
       - apps/desktop/src-tauri/Cargo.toml
 
@@ -23,6 +24,25 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
+  setup-script:
+    name: Setup script (${{ matrix.platform }})
+    if: github.event_name == 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: apps/desktop/setup
+      # As on a computer without Node and gh. It stops before GitHub, Apple and Microsoft.
+      - run: env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c 'set -e; QTI3_SETUP_REPO="$1" QTI3_SETUP_REF="$2" bash apps/desktop/setup/start.sh --check' - "$REPO" "$REF"
+        env:
+          REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REF: ${{ github.event.pull_request.head.sha }}
+
   # Building runs all dependencies of the app, so the build jobs get no secrets; the publish jobs do.
   msix:
     name: MSIX (${{ matrix.arch }})
@@ -190,6 +210,24 @@ jobs:
           name: store-mac-app
           path: ${{ runner.temp }}/mac-app.tar.gz
           if-no-files-found: error
+      # The certificate file that setup/ makes on any computer has to open on a Mac.
+      - name: Read a certificate file of the setup script
+        if: github.event_name == 'pull_request'
+        run: |
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=Setup trial" -keyout "$RUNNER_TEMP/trial.pem" -outform der -out "$RUNNER_TEMP/trial.cer"
+          node --input-type=module -e '
+            import { readFileSync, writeFileSync } from "node:fs";
+            import { createPrivateKey } from "node:crypto";
+            import { p12 } from "./setup/apple.mjs";
+            const [pem, cer, out] = process.argv.slice(1);
+            const key = createPrivateKey(readFileSync(pem)).export({ type: "pkcs1", format: "pem" });
+            writeFileSync(out, p12(key, [readFileSync(cer)], "trial-password"));
+          ' "$RUNNER_TEMP/trial.pem" "$RUNNER_TEMP/trial.cer" "$RUNNER_TEMP/trial.p12"
+          security create-keychain -p trial "$RUNNER_TEMP/trial.keychain-db"
+          security import "$RUNNER_TEMP/trial.p12" -k "$RUNNER_TEMP/trial.keychain-db" -P trial-password
+          security find-identity "$RUNNER_TEMP/trial.keychain-db" | tee "$RUNNER_TEMP/identities.txt"
+          grep -q "Setup trial" "$RUNNER_TEMP/identities.txt"
+          security delete-keychain "$RUNNER_TEMP/trial.keychain-db"
       # Ad-hoc signed with the entitlements of the store build: does the app start and save in the sandbox?
       - name: Start the app in the sandbox and save
         if: github.event_name == 'pull_request'

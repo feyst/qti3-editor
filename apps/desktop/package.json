@@ -9,11 +9,13 @@
     "tauri": "tauri",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "smoke": "node smoke/smoke.mjs"
+    "smoke": "node smoke/smoke.mjs",
+    "setup:release": "node setup/setup.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.12.6",
     "@types/node": "24.19.2",
+    "node-forge": "1.4.5",
     "typescript": "6.0.3",
     "vitest": "5.1.1"
   }

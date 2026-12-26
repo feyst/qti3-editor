@@ -36,82 +36,83 @@ and variables → Actions → Variables*). Alleen de waarde `on` zet iets aan.
 Start je de workflow *Release* met de hand (*Run workflow*), dan maakt hij de storepakketten wel,
 maar dient hij niets in. De pakketten staan dan als artifact bij de run.
 
-Zet alle secrets in dezelfde schermen. Die voor de stores mogen ook in de GitHub-environments
-`microsoft-store` en `mac-app-store`. Stel daar een *required reviewer* in als je elke indiening
-eerst wilt goedkeuren.
+### Eenmalig inrichten met het script
 
-### Microsoft Store
+Eén commando regelt alles wat een script mag regelen. Het werkt in Linux, in WSL op Windows en op een Mac:
 
-De Store ondertekent de MSIX zelf; een eigen certificaat is niet nodig.
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/feyst/qti3-editor/main/apps/desktop/setup/start.sh)
+```
 
-1. Maak een ontwikkelaarsaccount in Partner Center en reserveer de naam *QTI 3 Editor*.
-2. Neem bij *Product identity* drie waarden over als variabelen:
-   - `MSSTORE_IDENTITY_NAME` (Package/Identity/Name);
-   - `MSSTORE_PUBLISHER` (Package/Identity/Publisher, begint met `CN=`);
-   - `MSSTORE_PUBLISHER_DISPLAY_NAME`.
-   Zet ook de Store ID als `MSSTORE_APP_ID`.
-3. Zet `version` in `tauri.conf.json` en `apps/desktop/package.json` op `1.0.0` of hoger. De Store
-   weigert versies die met 0 beginnen.
-4. Zet `QTI3_MSSTORE` op `on`, start *Release* met de hand en download het artifact `store-msix`.
-5. Dien die **eerste versie zelf in** via Partner Center, met de teksten, schermafbeeldingen en de
-   leeftijdsvragenlijst. Microsoft laat de eerste indiening niet automatisch doen. Wacht tot de app
-   in de Store staat.
-6. Koppel een Microsoft Entra-tenant aan het account, registreer daarin een app en geef die in
-   Partner Center de rol *Manager*. Maak de secrets `MSSTORE_TENANT_ID`, `MSSTORE_SELLER_ID`,
-   `MSSTORE_CLIENT_ID` en `MSSTORE_CLIENT_SECRET`.
+Het haalt zelf Node en de GitHub CLI op als die ontbreken, in `~/.cache/qti3-editor-setup`, en laat je inloggen
+bij GitHub. Daarna maakt het de sleutels en certificaten en zet het alle secrets en variabelen in GitHub.
+Wat je zelf moet doen, vraagt het stap voor stap; het opent de pagina en toont gedownloade bestanden
+uit *Downloads*, in WSL ook die van Windows.
 
-Vanaf dan gaat elke tag vanzelf naar de certificering. Dit werkt alleen voor een gratis app.
+Eén onderdeel kiezen kan met `updater`, `appstore`, `dmg` of `microsoft` achter het commando. Je mag het opnieuw
+draaien: wat er al is, blijft. Het trekt nooit een certificaat in.
+
+De privésleutels komen ook in de map `qti3-editor-keys` in je thuismap. Zet die bestanden in een
+wachtwoordkluis en verwijder de map. Wil je het script later opnieuw draaien, zet ze dan eerst terug.
+
+**Dit blijft handwerk:**
+
+| Onderdeel | Zelf doen | Waarom |
+|---|---|---|
+| Updates | niets | |
+| Mac App Store | lid worden van het Apple Developer Program, twee API-sleutels maken, de app aanmaken in App Store Connect | Apple heeft hier geen API voor |
+| Mac App Store | winkelteksten, schermafbeeldingen en indienen voor beoordeling | niet gebouwd |
+| macOS-download | misschien één certificaat aanvragen; het script maakt de aanvraag en geeft de link | Apple geeft dit certificaat mogelijk alleen aan de accounthouder zelf |
+| Microsoft Store | account maken, de naam reserveren, een Entra-app met de rol *Manager* toevoegen, de eerste versie indienen | Microsoft staat dit niet via de API toe |
 
 ### Mac App Store
 
 De licentie is akkoord volgens de opdrachtgever (2026-12-25, ADR 0074). Bewaar de toestemming van
 Citolab bij het project; zonder die toestemming hoort deze schakelaar uit.
 
-1. Word lid van het Apple Developer Program.
-2. Registreer de bundle-id `org.qti3editor.desktop` en maak de app aan in App Store Connect. De
-   bundle-id staat daarna vast.
-3. Maak twee certificaten, *Apple Distribution* en *Mac Installer Distribution*, en exporteer ze samen
-   als een `.p12`. Maak ook een provisioning profile van het type *Mac App Store Connect*.
-4. Maak in App Store Connect een API-sleutel met de rol *App Manager*.
-5. Maak de secrets:
-   - `APPSTORE_CERTIFICATES`: de `.p12`, base64;
-   - `APPSTORE_CERTIFICATES_PASSWORD`;
-   - `APPSTORE_PROVISIONING_PROFILE`: het profiel, base64;
-   - `APPSTORE_API_KEY` (inhoud van de `.p8`), `APPSTORE_API_KEY_ID` en `APPSTORE_API_ISSUER`.
-6. Zet `QTI3_APPSTORE` op `on`.
+Maak in [App Store Connect](https://appstoreconnect.apple.com/access/integrations/api) twee
+**team**sleutels en download ze:
 
-Geen Mac? De certificaten van stap 3 kunnen ook met OpenSSL 3 (niet getest). Upload bij beide
-certificaten dezelfde `apple.csr`:
+- *QTI 3 Editor setup*, rol **Admin**. Alleen die rol mag certificaten maken. Deze sleutel blijft op je
+  computer; trek hem na het inrichten in.
+- *QTI 3 Editor GitHub*, rol **App Manager**. Deze gaat naar GitHub en uploadt de app.
 
-```sh
-openssl req -new -newkey rsa:2048 -nodes -keyout apple.key -out apple.csr -subj "/CN=QTI 3 Editor"
-# na het downloaden van distribution.cer en mac_installer.cer:
-for c in distribution mac_installer; do openssl x509 -inform der -in $c.cer; done > certs.pem
-openssl pkcs12 -export -legacy -inkey apple.key -in certs.pem -out certs.p12
-base64 -w0 certs.p12   # de waarde van APPSTORE_CERTIFICATES
-```
-
-Bewaar `apple.key` en de `.p12` in een wachtwoordkluis, nooit in de repository.
+Het script vraagt vanzelf om de rest. Het gebruikt certificaten die alleen voor de Mac zijn. Weigert
+Apple die, dan maakt het een algemeen distributiecertificaat. Daarvan mag een team er maar weinig
+hebben; Expo gebruikt ze ook voor iPhone-apps.
 
 Een tag zet de build in App Store Connect en TestFlight. **Indienen voor beoordeling doe je daar met
 de hand.**
 
 Laat iemand met een Mac de eerste build in TestFlight proberen, vooral een pakketmap opslaan en
-*Recent* na een herstart. Opslaan als één bestand wordt automatisch getest. De sandbox geeft na een herstart geen toegang meer tot eerder
-gekozen bestanden; de app hoort dan om het bestand te vragen.
+*Recent* na een herstart. Opslaan als één bestand wordt automatisch getest. De sandbox geeft na een
+herstart geen toegang meer tot eerder gekozen bestanden; de app hoort dan om het bestand te vragen.
+
+De certificaten verlopen na een jaar. Draai het script dan opnieuw.
 
 ### De dmg buiten de App Store
 
-Hiervoor is hetzelfde Apple-account genoeg, en de licentie is geen bezwaar.
-
-1. Maak een certificaat *Developer ID Application* en exporteer het als `.p12`.
-2. Maak de secrets `APPLE_CERTIFICATE` (base64), `APPLE_CERTIFICATE_PASSWORD`,
-   `APPLE_SIGNING_IDENTITY` (de volledige naam van het certificaat), `APPLE_ID`, `APPLE_PASSWORD` (een
-   app-specifiek wachtwoord) en `APPLE_TEAM_ID`.
-3. Zet `QTI3_MACOS_SIGN` op `on`.
+Hiervoor is hetzelfde Apple-account genoeg, en de licentie is geen bezwaar. Kies `dmg` in het script. De
+notarisatie gebruikt de sleutel *QTI 3 Editor GitHub*.
 
 De Windows-installers op GitHub (NSIS en MSI) blijven ongetekend. Daarvoor is een eigen certificaat
 nodig.
+
+### Microsoft Store
+
+De Store ondertekent de MSIX zelf; een eigen certificaat is niet nodig.
+
+1. Maak een ontwikkelaarsaccount in Partner Center en reserveer de naam *QTI 3 Editor*.
+2. Koppel een Microsoft Entra-tenant aan het account, voeg een Entra-app toe met de rol *Manager* en maak
+   daar een sleutel voor.
+3. Zet `version` in `tauri.conf.json` en `apps/desktop/package.json` op `1.0.0` of hoger. De Store
+   weigert versies die met 0 beginnen.
+4. Kies `microsoft` in het script. Het controleert de gegevens en haalt de identiteit van de app op.
+5. Start *Release* met de hand, download het artifact `store-msix` en dien die **eerste versie zelf in**
+   via Partner Center, met de teksten, schermafbeeldingen en de leeftijdsvragenlijst. Wacht tot de app in
+   de Store staat.
+
+Vanaf dan gaat elke tag vanzelf naar de certificering. Dit werkt alleen voor een gratis app.
 
 ### De eerste run op Windows en macOS
 
@@ -148,7 +149,7 @@ Wat de eerste run nog moet laten zien:
 ## De updater
 
 **Stand: klaargezet, niet aan.** De opdrachtgever wil de updater in de downloadversies
-([ADR 0075](besluiten/0075-updates-en-arm.md)); wat nog ontbreekt is de sleutel. De storepakketten krijgen
+([ADR 0075](besluiten/0075-updates-en-arm.md)); wat nog ontbreekt is de sleutel, die het script maakt. De storepakketten krijgen
 hem nooit, want een store werkt zijn apps zelf bij. Zonder de vlag heeft een build geen updater. Er wordt dan geen
 updater-code meegecompileerd, er zijn geen updatebestanden en de app vraagt niets aan een server.
 
@@ -158,7 +159,7 @@ updater-code meegecompileerd, er zijn geen updatebestanden en de app vraagt niet
 |---|---|
 | Cargo-feature `updater`, met `tauri-plugin-updater` als optionele dependency | `apps/desktop/src-tauri/Cargo.toml` |
 | De commando's `update_check`, `update_download` en `update_install`. Zonder de feature vinden ze niets. | `apps/desktop/src-tauri/src/updater.rs` |
-| De configuratie, met het endpoint op GitHub Releases en de publieke sleutel als **placeholder** | `apps/desktop/src-tauri/tauri.updater.conf.json` |
+| De configuratie, met het endpoint op GitHub Releases; de publieke sleutel is er een **placeholder**, die in CI plaatsmaakt voor `QTI3_UPDATER_PUBKEY` | `apps/desktop/src-tauri/tauri.updater.conf.json` |
 | `platform.updates.check()` en `install()` voor de webview; `check()` geeft `null` als dit de nieuwste is en faalt als de check mislukt | `packages/platform/src/types.ts` (`PlatformUpdates`) |
 | De vlag `window.__QTI3_UPDATER__`, alleen in een build met de feature | `updater.rs` (`FLAG_SCRIPT`), `packages/platform/src/tauri/platform.ts` |
 | *Help › Check for updates…* en het venster met *Install and restart*, in en, nl, de, fr en es | `apps/web/src/shell/UpdatesDialog.tsx`, `menus.ts` |
@@ -174,49 +175,32 @@ restart* kiest. Daarna vraagt elk venster met niet-opgeslagen werk of dat bewaar
 *Cancel* wordt er niets geïnstalleerd. In het venster *Check for updates* kan het zoeken bij het starten
 uit.
 
-### Wat de opdrachtgever moet doen
+### De updater aanzetten
 
-Maak zelf de sleutels; het team doet dat niet.
+1. **Draai het script** met `updater` erachter (zie "Eenmalig inrichten met het script"). Dat maakt een
+   minisign-sleutelpaar, los van code-ondertekening voor Windows of macOS, en zet:
+   - de secrets `TAURI_SIGNING_PRIVATE_KEY` en `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`;
+   - de variabelen `QTI3_UPDATER_PUBKEY` (de publieke sleutel) en `QTI3_UPDATER` (`on`).
 
-1. **Maak een sleutelpaar.** Dit is een minisign-paar, los van code-ondertekening voor Windows of
-   macOS. Met Node op je computer kan dat zonder checkout:
+   Bewaar `updater.key` en het wachtwoord goed. Wie ze kwijtraakt, kan de geïnstalleerde apps geen update
+   meer sturen. Gebruikers moeten dan één keer met de hand een nieuwe versie installeren. Het script maakt
+   daarom nooit een tweede sleutel.
 
-   ```sh
-   npx @tauri-apps/cli@2 signer generate -w qti3-editor.key
-   ```
-
-   Kies een sterk wachtwoord. Je krijgt twee bestanden:
-   - `qti3-editor.key`: de **privésleutel**. Bewaar die buiten de repository, in een wachtwoordkluis.
-   - `qti3-editor.key.pub`: de publieke sleutel.
-
-   Bewaar de privésleutel goed. Wie hem kwijtraakt, kan de geïnstalleerde apps geen update meer
-   sturen. Gebruikers moeten dan één keer met de hand een nieuwe versie installeren.
-
-2. **Zet de publieke sleutel in de configuratie.** Plak de *inhoud* van `qti3-editor.key.pub`, niet
-   het pad, als `pubkey` in `apps/desktop/src-tauri/tauri.updater.conf.json`. Commit dat. De
-   publieke sleutel is niet geheim.
-
-3. **Maak twee GitHub-secrets.** Ga naar *Settings → Secrets and variables → Actions → Secrets* en
-   maak:
-   - `TAURI_SIGNING_PRIVATE_KEY`: de inhoud van `qti3-editor.key`;
-   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: het wachtwoord.
-
-4. **Het endpoint** staat al goed: `https://github.com/feyst/qti3-editor/releases/latest/download/latest.json`.
+2. **Het endpoint** staat al goed: `https://github.com/feyst/qti3-editor/releases/latest/download/latest.json`.
    Dat werkt alleen zolang de repository **openbaar** is, en alleen voor een release die **gepubliceerd**
    is, niet draft of prerelease. Een app die eenmaal verspreid is, blijft dit adres gebruiken.
 
-5. **Zet de vlag aan.** Ga naar *Settings → Secrets and variables → Actions → Variables* en maak
-   `QTI3_UPDATER` met de waarde `on`. Dan doet de release-workflow het volgende:
+3. **De release-workflow** doet dan het volgende:
    - hij bouwt met `--features updater --config src-tauri/tauri.updater.conf.json`;
    - hij ondertekent de updatebestanden met de privésleutel;
    - hij zet `latest.json` bij de release, voor elk systeem en elke processor. Ontbreekt er een, dan
      mislukt de job;
    - hij maakt `THIRD-PARTY-NOTICES-RUST.txt` opnieuw, nu met de crates die de updater meebrengt.
 
-6. **Bouw de eerste versie mét updater** en verspreid die zoals altijd. Pas versies die na deze
+4. **Bouw de eerste versie mét updater** en verspreid die zoals altijd. Pas versies die na deze
    versie komen, kunnen zichzelf bijwerken.
 
-7. **Test het** voordat gebruikers erop rekenen:
+5. **Test het** voordat gebruikers erop rekenen:
    - installeer versie N;
    - publiceer versie N+1;
    - kijk of versie N de update vindt, installeert en herstart.
@@ -249,12 +233,12 @@ venster openen; zonder die vlag moet het item ontbreken.
 ### Risico's en open punten
 
 - **macOS.** De app is alleen ad-hoc ondertekend. Of een update daarna zonder Gatekeeper-melding
-  start, moet de test in stap 7 laten zien. Lukt dat niet, dan is een Developer ID-certificaat nodig
+  start, moet de test in stap 5 laten zien. Lukt dat niet, dan is een Developer ID-certificaat nodig
   (ADR 0004).
 - **Linux.** deb en rpm zijn de standaard. `tauri-plugin-updater` 2.14.1 installeert die met
   `dpkg -i` of `rpm -U`, na een vraag om rechten via `pkexec` (nagekeken in de broncode van de
   crate). Een AppImage werkt zichzelf bij zonder rechten. Wie deb of rpm via een pakketbron
-  verspreidt, laat updates beter aan de pakketbeheerder over. Test het in stap 7 op Ubuntu en
+  verspreidt, laat updates beter aan de pakketbeheerder over. Test het in stap 5 op Ubuntu en
   Fedora.
 - **Windows.** `installMode: "passive"` toont alleen een voortgangsbalk. Een MSI-update vraagt
   mogelijk om beheerdersrechten.

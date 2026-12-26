@@ -36,7 +36,7 @@ voor elk os."
 ## Gevolgen
 
 - De updater gaat pas aan als de opdrachtgever een sleutelpaar heeft gemaakt
-  ([release.md](../release.md#de-updater)). Versies van vóór die tijd werken zichzelf niet bij.
+  ([release.md](../release.md#de-updater), met het script uit [0077](0077-inrichten-met-een-script.md)). Versies van vóór die tijd werken zichzelf niet bij.
 - `.github/workflows/updater-trial.yml` installeert op Windows x64 en ARM een oude versie en laat die
   zichzelf bijwerken. Voor macOS en Linux is er nog geen proef.
 
