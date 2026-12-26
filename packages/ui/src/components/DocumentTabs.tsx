@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { Button, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
+import { runAfterMenuClosed } from '../focus/afterMenuClosed';
 
 export interface DocumentTab {
   readonly id: string;
@@ -221,10 +222,8 @@ export function DocumentTabs({
               onAction={(key) => {
                 // The menu gives the focus back to its button a frame after it closed; the tab that
                 // opens then takes the focus from there.
-                requestAnimationFrame(() => {
-                  requestAnimationFrame(() => {
-                    onActivate(String(key));
-                  });
+                runAfterMenuClosed(() => {
+                  onActivate(String(key));
                 });
               }}
             >

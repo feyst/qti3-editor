@@ -1,6 +1,6 @@
 // After a question is inserted the caret is where the teacher goes on typing (first-use walkthrough H3,
 // interacties.md 4.2): in the question when the page has no text yet, in the first answer when the question
-// is typed above. Three kinds that put it differently (a block of answers, a box in the text, a picture) in a
+// is typed above. Kinds that put it differently (a block of answers, a box in the text, a picture) in a
 // real browser; all kinds are in src/shell/insertCaret.test.ts.
 import { expect, test, type Page } from './fixtures';
 import { newItem, openApp } from './helpers';
@@ -28,6 +28,9 @@ const KINDS: Kind[] = [
     empty: 'qe-gx-prompt',
     webkit: 'above',
   },
+  // In the middle of the menu, where the pointer stays on another item while the menu closes: that item
+  // took the focus, and the menu then handed it to its button.
+  { label: 'Connect pairs', above: 'qe-ix-text', empty: 'qe-ix-prompt', webkit: 'above' },
 ];
 
 async function insert(page: Page, kind: Kind): Promise<void> {
