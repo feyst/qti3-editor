@@ -1,19 +1,24 @@
 import {
   allowedRoles,
+  attributePartsOf,
   attributeSection,
   blockLabel,
+  changeMarkHere,
   editAttribute,
   elementNameOf,
   groupedRows,
+  lineBreakHere,
+  marksHere,
   ownAttributes,
   ownDescriptions,
+  withAttributePart,
   type AttributeHolder,
   type PageEditor,
   type SharedAttributeRow,
 } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { PropertySection } from '@qti3-editor/ui';
-import type { Node as PMNode } from '@tiptap/pm/model';
+import type { Mark, Node as PMNode } from '@tiptap/pm/model';
 import { useState, type ReactNode } from 'react';
 import type { ControlId } from '../controls';
 import { editorT } from '../editorTexts';
@@ -450,17 +455,6 @@ interface Target {
   readonly pos: number;
 }
 
-/** The selected node and its ancestors that are elements with attributes (a cell, a list item, a row, ...). */
-function targetsOf(sel: Selected): Target[] {
-  const out: Target[] = [{ node: sel.node, pos: sel.pos }];
-  const $pos = sel.editor.view.state.doc.resolve(sel.pos);
-  for (let d = $pos.depth; d >= 1; d -= 1) {
-    const node = $pos.node(d);
-    if (attributeSection(node)) out.push({ node, pos: $pos.before(d) });
-  }
-  return out;
-}
-
 /** What the object is called in the list of containers (the page labels every container "Block"). */
 const CONTAINER_LABELS: ReadonlySet<string> = new Set([
   'list_item',
@@ -481,6 +475,159 @@ const labelOfNode = (node: PMNode): string => {
   return editorT(key, params);
 };
 
+/** One thing "Set attributes of" can be about. */
+interface Choice {
+  /** Says which one it is, so that another caret position does not silently mean another object. */
+  readonly key: string;
+  readonly label: string;
+  readonly holder: AttributeHolder;
+  readonly write: (patch: Record<string, unknown>) => void;
+  /** The node, for the header cells of a table cell. */
+  readonly target?: Target;
+  readonly covered?: ((name: string) => boolean) | undefined;
+  /** "Specific to this element" stands in a section of its own (`MarkAttributes`). */
+  readonly hideOwn?: boolean;
+}
+
+/** Page nodes inside a gap match or hottext; a click on them selects the question. */
+const TEXT_KIND_PARTS: Readonly<Record<string, string>> = {
+  qti_prompt: 'prompt',
+  gap_text: 'piece',
+  gap_img: 'piece',
+  gap: 'gap',
+  hottext: 'word',
+};
+
+/** What a part inside the XML of a question or a ruby annotation is called. */
+const PART_KINDS: Readonly<Record<string, string>> = {
+  'qti-prompt': 'prompt',
+  'qti-simple-choice': 'answer',
+  'qti-inline-choice': 'answer',
+  'qti-simple-associable-choice': 'answer',
+  'qti-hotspot-choice': 'area',
+  'qti-associable-hotspot': 'area',
+  'qti-gap-img': 'piece',
+  'qti-gap-text': 'piece',
+  'qti-label': 'label',
+  rb: 'rubyBase',
+  rt: 'rubyReading',
+  rtc: 'rubyReadings',
+  rp: 'rubyBracket',
+};
+
+const textIn = (el: XmlElement): string =>
+  el.children
+    .map((c) => (c.kind === 'text' ? c.value : c.kind === 'element' ? textIn(c) : ''))
+    .join('');
+
+/** "Answer: Paris": the kind of part and its text, or its identifier when it has none. */
+function partLabel(kind: string, text: string, identifier: string | undefined): string {
+  const words = text.replace(/\s+/g, ' ').trim() || (identifier ?? '');
+  const short = words.length > 40 ? `${words.slice(0, 39)}…` : words;
+  const name = t(`page.attr.part.${kind}`);
+  return short === '' ? name : t('page.attr.part.named', { kind: name, name: short });
+}
+
+const DIRECTION_MARKS: ReadonlySet<string> = new Set(['bdi', 'bdo']);
+
+/** The first mark at the caret that `MarkAttributes` has a section for. */
+const ownSectionMark = (marks: readonly Mark[]): Mark | undefined =>
+  marks.find(
+    (m) =>
+      DIRECTION_MARKS.has(m.type.name) ||
+      ownDescriptions(elementNameOf({ type: m.type, attrs: m.attrs, isMark: true }) ?? 'qti-')
+        .length > 0,
+  );
+
+function writeMark(editor: PageEditor, mark: Mark, patch: Record<string, unknown>): void {
+  const tr = changeMarkHere(editor.view.state, mark, patch);
+  if (tr) editor.view.dispatch(tr);
+}
+
+/**
+ * The selected object, what is in it that has attributes but can not be selected (the text marks and
+ * the line break at the caret, the prompt and the answers of a question, the parts of a ruby
+ * annotation), and the containers around it (a cell, a list item, a row, ...).
+ */
+function choicesOf(sel: Selected, covered?: (name: string) => boolean): Choice[] {
+  const { editor, node, pos } = sel;
+  const { state } = editor.view;
+  const ofNode = (at: Target, key: string, label: string): Choice => ({
+    key,
+    label,
+    holder: at.node,
+    write: (patch) => {
+      setAttrs(editor, at.pos, patch);
+    },
+    target: at,
+  });
+  const out: Choice[] = [{ ...ofNode(sel, 'object', labelOfNode(node)), covered }];
+
+  const { from } = state.selection;
+  if (from >= pos && from <= pos + node.nodeSize) {
+    const marks = marksHere(state);
+    const own = ownSectionMark(marks);
+    marks.forEach((mark, i) => {
+      out.push({
+        key: `mark:${mark.type.name}:${String(marks.slice(0, i).filter((m) => m.type === mark.type).length)}`,
+        label: t(`page.attr.mark.${mark.type.name}`),
+        holder: { type: mark.type, attrs: mark.attrs, isMark: true },
+        write: (patch) => {
+          writeMark(editor, mark, patch);
+        },
+        hideOwn: mark === own,
+        ...(mark === own && DIRECTION_MARKS.has(mark.type.name)
+          ? { covered: (name: string) => name === 'dir' }
+          : {}),
+      });
+    });
+    const lineBreak = lineBreakHere(state);
+    if (lineBreak) out.push(ofNode(lineBreak, 'break', t('page.attr.part.lineBreak')));
+  }
+
+  const xml = node.attrs['xml'] as XmlElement | null | undefined;
+  if (xml?.kind === 'element')
+    for (const { path, element } of attributePartsOf(xml))
+      out.push({
+        key: `part:${String(pos)}:${path.join('.')}`,
+        label: partLabel(
+          PART_KINDS[element.name] ?? 'other',
+          element.attributes['hotspot-label'] ?? textIn(element),
+          element.attributes['identifier'],
+        ),
+        holder: { type: { name: element.name }, attrs: { xml: element } },
+        write: (patch) => {
+          const next = patch['xml'] as XmlElement | undefined;
+          if (next) setAttrs(editor, pos, { xml: withAttributePart(xml, path, next) });
+        },
+      });
+  else
+    node.descendants((n, p) => {
+      const kind = TEXT_KIND_PARTS[n.type.name];
+      if (kind === undefined) return true;
+      const at = { node: n, pos: pos + 1 + p };
+      const content = n.attrs['content'] as XmlElement['children'] | undefined;
+      const text = content ? textIn({ children: content } as XmlElement) : n.textContent;
+      const id = (n.attrs['xmlAttrs'] as Record<string, string> | undefined)?.['identifier'];
+      out.push(ofNode(at, `node:${String(at.pos)}`, partLabel(kind, text, id)));
+      return true;
+    });
+
+  const $pos = state.doc.resolve(pos);
+  for (let d = $pos.depth; d >= 1; d -= 1) {
+    const up = $pos.node(d);
+    if (attributeSection(up))
+      out.push(
+        ofNode(
+          { node: up, pos: $pos.before(d) },
+          `up:${String(d)}:${up.type.name}`,
+          labelOfNode(up),
+        ),
+      );
+  }
+  return out;
+}
+
 /** The rows of one object; a new object (another `key`) starts with no errors. */
 function AttributeRows({
   object,
@@ -488,6 +635,7 @@ function AttributeRows({
   covered,
   at,
   ownOnly,
+  hideOwn,
   only,
 }: {
   object: AttributeHolder;
@@ -498,6 +646,8 @@ function AttributeRows({
   at?: { editor: PageEditor; target: Target } | undefined;
   /** Only "Specific to this element" (the element is a part of an object, not the object). */
   ownOnly?: boolean;
+  /** Without "Specific to this element": another section has those rows. */
+  hideOwn?: boolean | undefined;
   /** Only the rows this says yes to (the Screen reader section): no own rows, no free data-*. */
   only?: (name: string) => boolean;
 }) {
@@ -506,7 +656,7 @@ function AttributeRows({
   const element = elementNameOf(object);
   // The own attributes no other control sets (the control exists only for those, see attributes/controls.ts).
   const own =
-    element === undefined || only
+    element === undefined || only || hideOwn
       ? []
       : ownAttributes(object).filter((r) => ownControlId(element, r.name) in CONTROLS);
   if (!section && own.length === 0) return null;
@@ -602,42 +752,39 @@ export function ClassAttribute({ sel }: { sel: Selected }) {
 }
 
 /**
- * Properties › Attributes for the selected object. A list item, table cell or other container can
- * not be selected on its own with the caret, so when the caret is inside one the section offers
- * "Set attributes of" with the object and its containers. `holder` is an object other than a node
- * (a mark); `covered` names what other rows of Properties already set for the selected object (the
- * dedicated rows of text blocks and pictures), so no attribute has two rows.
+ * Properties › Attributes for the selected object. Text marks, line breaks, the parts of a question and
+ * containers can not be selected on their own, so the section offers "Set attributes of" with the
+ * object, what is in it and what is around it (`choicesOf`). `covered` names what other rows of
+ * Properties already set for the selected object (the dedicated rows of text blocks and pictures),
+ * so no attribute has two rows.
  */
 export function SharedAttributes({
   sel,
-  holder,
   covered,
 }: {
   sel: Selected;
-  holder?: AttributeHolder;
   covered?: (name: string) => boolean;
 }) {
-  const targets = holder ? [{ node: sel.node, pos: sel.pos }] : targetsOf(sel);
-  const [which, setWhich] = useState(0);
-  const index = which < targets.length ? which : 0;
-  const target = targets[index];
-  if (!target || (!holder && !attributeSection(target.node))) return null;
+  const choices = choicesOf(sel, covered);
+  const [which, setWhich] = useState('object');
+  const choice = choices.find((c) => c.key === which) ?? choices[0];
+  if (!choice || !attributeSection(choice.holder)) return null;
   return (
     <PropertySection title={t('page.attr.section')} defaultOpen={false}>
-      {targets.length > 1 ? (
+      {choices.length > 1 ? (
         <Row id={'page.attr.scope' as ControlId} label={t('page.attr.scope')}>
           {(f) => (
             <select
               {...f}
               className="qe-input"
-              value={index}
+              value={choice.key}
               onChange={(e) => {
-                setWhich(Number(e.target.value));
+                setWhich(e.target.value);
               }}
             >
-              {targets.map((x, i) => (
-                <option key={x.pos} value={i}>
-                  {labelOfNode(x.node)}
+              {choices.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.label}
                 </option>
               ))}
             </select>
@@ -645,13 +792,12 @@ export function SharedAttributes({
         </Row>
       ) : null}
       <AttributeRows
-        key={`${String(target.pos)}-${target.node.type.name}`}
-        object={holder ?? target.node}
-        write={(patch) => {
-          setAttrs(sel.editor, target.pos, patch);
-        }}
-        covered={index === 0 ? covered : undefined}
-        at={{ editor: sel.editor, target }}
+        key={`${choice.key}-${String(choice.target?.pos ?? '')}`}
+        object={choice.holder}
+        write={choice.write}
+        covered={choice.covered}
+        hideOwn={choice.hideOwn}
+        at={choice.target ? { editor: sel.editor, target: choice.target } : undefined}
       />
     </PropertySection>
   );
@@ -723,8 +869,6 @@ export function OwnAttributesOf({
   );
 }
 
-const DIRECTION_MARKS: ReadonlySet<string> = new Set(['bdi', 'bdo']);
-
 /**
  * "Specific to this element" for the text mark at the caret or selection (`abbr`, `q`, `bdo`, ...), so the
  * value of `title`, `cite` or `dir` can be changed after the dialog (ADR 0055 point 3). A change is written
@@ -733,14 +877,7 @@ const DIRECTION_MARKS: ReadonlySet<string> = new Set(['bdi', 'bdo']);
 export function MarkAttributes({ editor }: { editor: PageEditor }) {
   const { state } = editor.view;
   const { $from } = state.selection;
-  const mark = $from
-    .marks()
-    .find(
-      (m) =>
-        DIRECTION_MARKS.has(m.type.name) ||
-        ownDescriptions(elementNameOf({ type: m.type, attrs: m.attrs, isMark: true }) ?? 'qti-')
-          .length > 0,
-    );
+  const mark = ownSectionMark(marksHere(state));
   if (!mark) return null;
   // The direction of an isolated or overridden stretch is its own, not the paragraph's (`page.attr.dir`).
   const withDirection = DIRECTION_MARKS.has(mark.type.name);
@@ -753,23 +890,7 @@ export function MarkAttributes({ editor }: { editor: PageEditor }) {
         ownOnly={!withDirection}
         covered={(name) => name !== 'dir'}
         write={(patch) => {
-          const here = editor.view.state.selection.$from;
-          const parent = here.parent;
-          const start = here.start();
-          // The stretch of the paragraph that has this mark, around the caret.
-          let from = here.pos;
-          let to = here.pos;
-          parent.forEach((child, offset) => {
-            const a = start + offset;
-            const b = a + child.nodeSize;
-            if (mark.isInSet(child.marks) && a <= here.pos && b >= here.pos) {
-              from = a;
-              to = b;
-            }
-          });
-          const tr = editor.view.state.tr.removeMark(from, to, mark.type);
-          tr.addMark(from, to, mark.type.create({ ...mark.attrs, ...patch }));
-          editor.view.dispatch(tr);
+          writeMark(editor, mark, patch);
         }}
       />
     </PropertySection>

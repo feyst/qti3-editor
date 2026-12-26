@@ -27,3 +27,22 @@ De dekkingsmatrix heeft 7279 attribuutrijen, waarvan 5499 `role`/`aria-*`: dezel
   dekkingen; hij meldt per categorie het percentage en faalt na de opbouwfase op elke rij zonder
   dekking.
 - `docs/specs/04-qti3-scope.md` beschrijft dit; zie daar.
+
+## Aanvulling: gedeelde UI-dekking telt alleen waar een auteur bij kan (2026-12-26)
+- **Aanleiding.** Het rapport gaf 100% UI, maar 1961 attribuutrijen telden mee via een gedeeld control dat
+  op dat element nergens te vinden was: tekstopmaak (`strong`, `em`, `a`, ...), losse antwoorden en
+  gebieden, de vraagtekst (`qti-prompt`), regeleinden, ruby-delen, instructies van een toets en
+  `div`/`section`/`article`. Werkelijk instelbaar was ongeveer 70% van alle rijen.
+- **Regel.** Een gedeelde `uiLocation` telt alleen voor een element dat in `spec/coverage/reach.json` staat.
+  Voor `tests` verandert er niets.
+- **Meting.** `apps/web/src/shell/attributes/attributeReach.test.tsx` loopt voorbeelditems langs zoals een
+  auteur dat doet, zet via het echte paneel een `id`, kijkt in de opgeslagen XML welk element het kreeg en
+  noteert welke attributen daar een control hebben. De test faalt als een element een attribuut mist of als
+  `reach.json` niet klopt. Bijwerken: `UPDATE_REACH=1 pnpm exec vitest run attributeReach` in `apps/web`.
+  Het schrijven zelf is alleen met `id` gemeten; de andere rijen gaan door dezelfde schrijfroute.
+- **De ontbrekende plekken** zitten nu in dezelfde lijst, *Properties › More › Attributes › Set attributes
+  of*: de opmaak en het regeleinde bij de cursor, en de delen van een vraag of ruby. Een wijziging aan
+  opmaak geldt voor het hele opgemaakte stuk, ook als er andere opmaak in begint.
+- **Schrijven van opmaak.** De opmaak die het langst doorloopt, komt buitenaan, en bij overlap houdt alleen
+  het eerste stuk het `id`. Anders zou `<em id="e">een <strong>twee</strong></em>` het `id` drie keer
+  schrijven, en dat is geen geldige XML (`xs:ID`).

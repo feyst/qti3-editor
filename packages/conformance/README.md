@@ -150,7 +150,9 @@ coverage, and Schematron constraints and shared vocabulary on their own.
 Counting rules:
 
 - A row has a UI location if `uiLocation` is set, or, for attributes, if `shared` in `index.json` has
-  an entry for its (`declaredIn`, `attribute`) with a `uiLocation` (ADR 0008).
+  an entry for its (`declaredIn`, `attribute`) with a `uiLocation` (ADR 0008) and its element is in
+  `spec/coverage/reach.json`: the elements on which `apps/web/src/shell/attributes/attributeReach.test.tsx`
+  could set every shared attribute through the panels.
 - A row has a test if its `tests` is non-empty, a spec-bound test refers to it (above), or the
   `shared` entry has `tests`.
 - A row with `exception` (ADR 0014; `scope` `ui`, `tests` or `all`) is left out of the figure its

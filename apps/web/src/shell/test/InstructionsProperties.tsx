@@ -2,6 +2,7 @@ import { testOutline } from '@qti3-editor/editor';
 import { rp } from '@qti3-editor/qti-model';
 import { PropertyRow, PropertySection } from '@qti3-editor/ui';
 import { useId } from 'react';
+import { XmlAttributes } from '../attributes/SharedAttributes';
 import { useShellState } from '../context';
 import { focusSoon } from '../focus';
 import type { Doc } from '../store';
@@ -32,6 +33,7 @@ export function InstructionsProperties({
   const ownerEl = testOutline.elementAt(state.doc, info.owner) ?? state.doc.root;
   const ownerTitle = plainTitle(state.doc, ownerEl);
   const key = testOutline.pathKey(info.path);
+  const block = testOutline.elementAt(state.doc, info.path);
   const set = (change: Parameters<typeof testOutline.setInstructions>[2], field: string): void => {
     test.apply(testOutline.setInstructions(state.doc, info.path, change), `rubric-${field}-${key}`);
   };
@@ -186,6 +188,18 @@ export function InstructionsProperties({
           </button>
         </div>
       </PropertySection>
+      {block ? (
+        <XmlAttributes
+          key={`attributes-${key}`}
+          element={block}
+          apply={(next) => {
+            test.apply(
+              testOutline.setNodeAttributes(state.doc, info.path, next.attributes),
+              `attributes-${key}`,
+            );
+          }}
+        />
+      ) : null}
     </div>
   );
 }
