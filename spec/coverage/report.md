@@ -7,7 +7,7 @@ A row has a UI location when `uiLocation` is set. It has a test when `tests` is 
 `packages/conformance/README.md`). Linked tests are not checked for passing here; the test
 run itself does that.
 
-Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
+Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes). For the UI that holds only for the elements in `reach.json`: those on which `apps/web/src/shell/attributes/attributeReach.test.tsx` set the attributes in the panels.
 
 Elements and attributes together, shared coverage included: **UI 100.0% (7356/7356)**, **tests 100.0% (7705/7705)**.
 Per row, own coverage only (no shared coverage): **UI 12.9% (946/7356)**, **tests 100.0% (7705/7705)**.

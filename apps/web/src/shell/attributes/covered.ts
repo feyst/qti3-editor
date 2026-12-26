@@ -19,6 +19,8 @@ export interface HostRows {
    * node does not have, so none of them applies; only the shared attributes section does.
    */
   readonly keepsXml: boolean;
+  /** The node holds text itself. Alternatives (the catalog) are only offered for those. */
+  readonly holdsText: boolean;
 }
 
 /** The node keeps its attributes in stored XML, not in the common node attributes. */
@@ -50,8 +52,9 @@ export function coveredByHost(host: HostRows): (name: string) => boolean {
       case 'class':
         return (common && host.type !== 'image') || LOOK_CLASS_TYPES.has(host.type);
       case 'data-qti-suppress-tts':
-      case 'data-catalog-idref':
         return accessibility;
+      case 'data-catalog-idref':
+        return accessibility && host.holdsText;
       default:
         // The tab Accessibility draws role and every aria-* of every object (Screen reader).
         return name === 'role' || name.startsWith('aria-') || name === 'data-qti-aria-keyshortcuts';

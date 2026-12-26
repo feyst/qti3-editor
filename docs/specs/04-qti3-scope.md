@@ -99,7 +99,8 @@ is "volledig feature-compleet" meetbaar in plaats van een belofte.
 **Dekking per declaratie (ADR 0008).** Een attribuut dat in een basistype is gedeclareerd
 (veld `declaredIn`, bijv. `ARIABaseDType` voor alle `aria-*`) mag één keer generiek gedekt
 worden: één control en één set tests voor de combinatie `declaredIn` + attribuutnaam dekken dan
-alle elementen die het attribuut via dat type krijgen. Die generieke dekkingen staan in
+alle elementen die het attribuut via dat type krijgen (voor de UI alleen elementen uit
+`spec/coverage/reach.json`, gemeten door een test). Die generieke dekkingen staan in
 `index.json` (sectie `shared`). Heeft een element voor zo'n attribuut een eigen betekenis of
 beperking (bijv. `role` op `h1`, of `class` met per interactie andere shared-vocabulary-klassen),
 dan krijgt die rij een eigen `uiLocation`. Rijen van soort `constraint` worden gedekt door de
