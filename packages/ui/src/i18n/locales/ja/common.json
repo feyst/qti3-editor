@@ -51,7 +51,7 @@
       "download": "パッケージをダウンロード (.zip)",
       "saveAs": "名前を付けて保存…",
       "saveAsFolder": "フォルダーとして保存…",
-      "saveAsSingle": "単一の設問として保存…",
+      "saveAsSingle": "単一のアイテムとして保存…",
       "addToPackage": "パッケージに追加…",
       "exportDelivery": "実施用にエクスポート…",
       "exportMenu": {
@@ -392,7 +392,7 @@
     "recentKind": {
       "zip": "Zip ファイル",
       "folder": "フォルダー",
-      "xml": "単一の設問"
+      "xml": "単一のアイテム"
     },
     "recoveredIn": "{{name}}（{{package}} 内）",
     "recoveredMore": "{{names}} ほか {{count}}件",
@@ -512,13 +512,6 @@
       "points": "点数",
       "answerName": "選択肢の名前"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "XML ビューにはアイテム全体が表示されます。選択したもののプロパティを見るには、ページに戻ってください。"
   },
   "problems": {
@@ -591,9 +584,9 @@
       "package": "1つのファイル (.zip)",
       "packageHelp": "すべてを 1つのファイルにまとめます。共有したり、もう一度開いたりできます。",
       "folder": "ファイルのフォルダー",
-      "folderHelp": "ファイルを個別に収めたフォルダーです。バージョン管理に最適です。",
-      "single": "この設問のみ (.xml)",
-      "singleHelp": "パッケージなしで、この設問だけを保存します。設問が 1つの場合のみ使用できます。",
+      "folderHelp": "ファイルを個別に収めたフォルダーです。ファイルを自分で管理したい場合に便利です。",
+      "single": "このアイテムのみ (.xml)",
+      "singleHelp": "パッケージなしで、このアイテムだけを保存します。アイテムが 1つの場合のみ可能です。",
       "save": "保存"
     },
     "download": {

@@ -51,7 +51,7 @@
       "download": "Baixa el paquet (.zip)",
       "saveAs": "Anomena i desa…",
       "saveAsFolder": "Desa com a carpeta…",
-      "saveAsSingle": "Desa com a pregunta solta…",
+      "saveAsSingle": "Desa com a ítem solt…",
       "addToPackage": "Afegeix a un paquet…",
       "exportDelivery": "Exporta per a l'administració…",
       "exportMenu": {
@@ -394,7 +394,7 @@
     "recentKind": {
       "zip": "Fitxer zip",
       "folder": "Carpeta",
-      "xml": "Pregunta solta"
+      "xml": "Ítem solt"
     },
     "recoveredIn": "{{name}} (a {{package}})",
     "recoveredMore": "{{names}} i {{count}} més",
@@ -522,13 +522,6 @@
       "points": "Punts",
       "answerName": "Nom de la resposta"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "La visualització XML mostra tot l'ítem. Torna a la pàgina per veure les propietats del que selecciones."
   },
   "problems": {
@@ -613,9 +606,9 @@
       "package": "Un sol fitxer (.zip)",
       "packageHelp": "Tot en un sol fitxer que pots compartir o tornar a obrir.",
       "folder": "Carpeta de fitxers",
-      "folderHelp": "Una carpeta amb fitxers separats. Ideal per al control de versions.",
-      "single": "Només aquesta pregunta (.xml)",
-      "singleHelp": "Només aquesta pregunta, sense paquet. Només disponible amb una sola pregunta.",
+      "folderHelp": "Una carpeta amb fitxers separats. Va bé si voleu gestionar els fitxers vosaltres mateixos.",
+      "single": "Només aquest ítem (.xml)",
+      "singleHelp": "Només aquest ítem, sense paquet. Només és possible quan hi ha un sol ítem.",
       "save": "Desa"
     },
     "download": {

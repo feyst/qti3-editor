@@ -96,6 +96,9 @@ describe('Include from file (ADR 0019)', () => {
     await s.openAndImport();
     const dialog = screen.getByRole('dialog');
     expect(dialog.textContent).not.toContain('as if it were part of this text');
+    // Woordenlijst W1: the kind in words, not the QTI name (Dutch walkthrough 2026-12-26, L2).
+    expect(dialog.textContent).toContain('Kind: Text from another file');
+    expect(dialog.textContent).not.toContain('(include)');
     expect(dialog.textContent).toContain(
       'On the page it is one line with the name of the file; its text is under What it shows, next to the page.',
     );

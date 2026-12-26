@@ -51,7 +51,7 @@
       "download": "Íoslódáil an pacáiste (.zip)",
       "saveAs": "Sábháil mar…",
       "saveAsFolder": "Sábháil mar fhillteán…",
-      "saveAsSingle": "Sábháil mar cheist aonair…",
+      "saveAsSingle": "Sábháil mar mhír aonair…",
       "addToPackage": "Cuir le pacáiste…",
       "exportDelivery": "Easpórtáil le haghaidh riaracháin…",
       "exportMenu": {
@@ -396,7 +396,7 @@
     "recentKind": {
       "zip": "Comhad zip",
       "folder": "Fillteán",
-      "xml": "Ceist aonair"
+      "xml": "Mír aonair"
     },
     "recoveredIn": "{{name}} (sa phacáiste {{package}})",
     "recoveredMore": "{{names}} agus {{count}} eile",
@@ -532,13 +532,6 @@
       "points": "Pointí",
       "answerName": "Ainm an fhreagra"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Taispeánann an t-amharc XML an mhír ar fad. Téigh ar ais chuig an leathanach chun airíonna an ruda a roghnaíonn tú a fheiceáil."
   },
   "problems": {
@@ -635,9 +628,9 @@
       "package": "Comhad amháin (.zip)",
       "packageHelp": "Gach rud i gcomhad amháin is féidir leat a chomhroinnt nó a oscailt arís.",
       "folder": "Fillteán comhad",
-      "folderHelp": "Fillteán le comhaid ar leith. Is fearr é le haghaidh rialú leaganacha.",
-      "single": "An cheist seo amháin (.xml)",
-      "singleHelp": "An cheist seo amháin, gan phacáiste. Níl sé ar fáil ach nuair nach bhfuil ach ceist amháin ann.",
+      "folderHelp": "Fillteán le comhaid ar leith. Áisiúil más mian leat na comhaid a bhainistiú tú féin.",
+      "single": "An mhír seo amháin (.xml)",
+      "singleHelp": "An mhír seo amháin, gan phacáiste. Ní féidir é ach nuair nach bhfuil ach mír amháin ann.",
       "save": "Sábháil"
     },
     "download": {

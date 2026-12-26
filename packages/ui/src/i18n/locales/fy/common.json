@@ -51,7 +51,7 @@
       "download": "Pakket downloade (.zip)",
       "saveAs": "Bewarje as…",
       "saveAsFolder": "Bewarje as map…",
-      "saveAsSingle": "Bewarje as losse fraach…",
+      "saveAsSingle": "Bewarje as los item…",
       "addToPackage": "Tafoegje oan pakket…",
       "exportDelivery": "Eksportearje foar ôfname…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "Zip-bestân",
       "folder": "Map",
-      "xml": "Losse fraach"
+      "xml": "Los item"
     },
     "recoveredIn": "{{name}} (yn {{package}})",
     "recoveredMore": "{{names}} en noch {{count}}",
@@ -517,13 +517,6 @@
       "points": "Punten",
       "answerName": "Namme fan it antwurd"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "De XML-werjefte lit it hiele item sjen. Gean werom nei de side om de eigenskippen te sjen fan wat jo selektearje."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "Ien bestân (.zip)",
       "packageHelp": "Alles yn ien bestân dat jo diele of opnij iepenje kinne.",
       "folder": "Map mei bestannen",
-      "folderHelp": "In map mei losse bestannen. It bêste foar ferzjebehear.",
-      "single": "Allinne dizze fraach (.xml)",
-      "singleHelp": "Allinne dizze fraach, sûnder pakket. Allinne beskikber by ien fraach.",
+      "folderHelp": "In map mei losse bestannen. Handich as jo de bestannen sels beheare wolle.",
+      "single": "Allinne dit item (.xml)",
+      "singleHelp": "Allinne dit item, sûnder pakket. Allinne mooglik as der ien item is.",
       "save": "Bewarje"
     },
     "download": {

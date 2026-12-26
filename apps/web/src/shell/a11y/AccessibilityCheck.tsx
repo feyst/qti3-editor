@@ -1,4 +1,5 @@
 import { LANGUAGES } from '../languages';
+import { languageTagName } from '../contentLanguage';
 import {
   A11Y_RULES,
   accessibilityFindings,
@@ -192,10 +193,9 @@ export function AccessibilityCheck({
       case 'setLanguage': {
         if (language === '') return;
         controller.setAttrs(doc.id, { 'xml:lang': language }, 'attr-xml:lang');
-        const known = LANGUAGES.find(([v]) => v === language);
         afterFix(
           index,
-          editorT('page.a11y.announce.languageSet', { language: known ? t(known[1]) : language }),
+          editorT('page.a11y.announce.languageSet', { language: languageTagName(language) }),
         );
         return;
       }
@@ -316,9 +316,9 @@ export function AccessibilityCheck({
                               }}
                             >
                               <option value="">{editorT('page.a11y.fix.languageChoose')}</option>
-                              {LANGUAGES.map(([v, key]) => (
+                              {LANGUAGES.map((v) => (
                                 <option key={v} value={v}>
-                                  {t(key)}
+                                  {languageTagName(v)}
                                 </option>
                               ))}
                             </select>

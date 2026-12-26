@@ -174,32 +174,36 @@ function ModalRow({
           <option value="hide">{editorT('page.props.showHideHide')}</option>
         </select>
       </label>
-      <label className="qe-field">
-        <span className="qe-field-label">{editorT('feedback.modal.outcome')}</span>
-        <input
-          type="text"
-          className="qe-input"
-          data-control-id="feedback.modal.outcome"
-          value={outcome ?? modal.attributes['outcome-identifier'] ?? ''}
-          onChange={(e) => {
-            setOutcome(e.target.value);
-          }}
-          onBlur={() => {
-            if (outcome !== null && outcome.trim() !== '')
-              onChange('outcome', (m) =>
-                modalFeedback.modalAttr(m, 'outcome-identifier', outcome.trim()),
-              );
-            setOutcome(null);
+      {/* Woordenlijst W1: the variable and the attributes are QTI words; they wait under More. */}
+      <details className="qe-details" data-modal-more>
+        <summary>{editorT('props.sec.more')}</summary>
+        <label className="qe-field">
+          <span className="qe-field-label">{editorT('feedback.modal.outcome')}</span>
+          <input
+            type="text"
+            className="qe-input"
+            data-control-id="feedback.modal.outcome"
+            value={outcome ?? modal.attributes['outcome-identifier'] ?? ''}
+            onChange={(e) => {
+              setOutcome(e.target.value);
+            }}
+            onBlur={() => {
+              if (outcome !== null && outcome.trim() !== '')
+                onChange('outcome', (m) =>
+                  modalFeedback.modalAttr(m, 'outcome-identifier', outcome.trim()),
+                );
+              setOutcome(null);
+            }}
+          />
+        </label>
+        <XmlAttributes
+          element={modal}
+          only="data-*"
+          apply={(next) => {
+            onChange('data', () => next);
           }}
         />
-      </label>
-      <XmlAttributes
-        element={modal}
-        only="data-*"
-        apply={(next) => {
-          onChange('data', () => next);
-        }}
-      />
+      </details>
       <DeleteButton
         name={editorT('props.list.delete.popup', { n: n })}
         label={editorT('props.list.delete.popup', { n: n })}

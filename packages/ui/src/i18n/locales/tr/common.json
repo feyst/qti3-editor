@@ -51,7 +51,7 @@
       "download": "Paketi indir (.zip)",
       "saveAs": "Farklı kaydet…",
       "saveAsFolder": "Klasör olarak kaydet…",
-      "saveAsSingle": "Tek soru olarak kaydet…",
+      "saveAsSingle": "Tek madde olarak kaydet…",
       "addToPackage": "Pakete ekle…",
       "exportDelivery": "Uygulama için dışa aktar…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "Zip dosyası",
       "folder": "Klasör",
-      "xml": "Tek soru"
+      "xml": "Tek madde"
     },
     "recoveredIn": "{{name}} (paket: {{package}})",
     "recoveredMore": "{{names}} ve {{count}} tane daha",
@@ -517,13 +517,6 @@
       "points": "Puan",
       "answerName": "Yanıt adı"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "XML görünümü maddenin tamamını gösterir. Seçtiğiniz şeyin özelliklerini görmek için sayfaya geri dönün."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "Tek dosya (.zip)",
       "packageHelp": "Her şey, paylaşabileceğiniz veya yeniden açabileceğiniz tek bir dosyada.",
       "folder": "Dosya klasörü",
-      "folderHelp": "Ayrı dosyalar içeren bir klasör. Sürüm denetimi için en uygunu.",
-      "single": "Yalnızca bu soru (.xml)",
-      "singleHelp": "Paket olmadan yalnızca bu soru. Yalnızca tek soru olduğunda kullanılabilir.",
+      "folderHelp": "Ayrı dosyalar içeren bir klasör. Dosyaları kendiniz yönetmek istiyorsanız kullanışlıdır.",
+      "single": "Yalnızca bu madde (.xml)",
+      "singleHelp": "Paket olmadan yalnızca bu madde. Yalnızca tek madde olduğunda mümkündür.",
       "save": "Kaydet"
     },
     "download": {

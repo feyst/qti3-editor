@@ -51,7 +51,7 @@
       "download": "Download package (.zip)",
       "saveAs": "Save as…",
       "saveAsFolder": "Save as folder…",
-      "saveAsSingle": "Save as single question…",
+      "saveAsSingle": "Save as single item…",
       "addToPackage": "Add to package…",
       "exportDelivery": "Export for delivery…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "Zip file",
       "folder": "Folder",
-      "xml": "Single question"
+      "xml": "Single item"
     },
     "recoveredIn": "{{name}} (in {{package}})",
     "recoveredMore": "{{names}} and {{count}} more",
@@ -517,13 +517,6 @@
       "points": "Points",
       "answerName": "Answer name"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "The XML view shows the whole item. Go back to the page to see the properties of what you select."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "One file (.zip)",
       "packageHelp": "Everything in one file that you can share or open again.",
       "folder": "Folder of files",
-      "folderHelp": "A folder with separate files. Best for version control.",
-      "single": "This question only (.xml)",
-      "singleHelp": "Just this question, without a package. Only available with one question.",
+      "folderHelp": "A folder with separate files. Handy if you want to manage the files yourself.",
+      "single": "This item only (.xml)",
+      "singleHelp": "Just this item, without a package. Only possible when there is one item.",
       "save": "Save"
     },
     "download": {

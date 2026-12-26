@@ -51,7 +51,7 @@
       "download": "Pakket downloaden (.zip)",
       "saveAs": "Opslaan als…",
       "saveAsFolder": "Opslaan als map…",
-      "saveAsSingle": "Opslaan als losse vraag…",
+      "saveAsSingle": "Opslaan als los item…",
       "addToPackage": "Aan pakket toevoegen…",
       "exportDelivery": "Exporteren voor afname…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "Zipbestand",
       "folder": "Map",
-      "xml": "Losse vraag"
+      "xml": "Los item"
     },
     "recoveredIn": "{{name}} (in {{package}})",
     "recoveredMore": "{{names}} en nog {{count}}",
@@ -517,13 +517,6 @@
       "points": "Punten",
       "answerName": "Naam van het antwoord"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "De XML-weergave toont het hele item. Ga terug naar de pagina om de eigenschappen te zien van wat je selecteert."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "Eén bestand (.zip)",
       "packageHelp": "Alles in één bestand dat je kunt delen of weer openen.",
       "folder": "Map met bestanden",
-      "folderHelp": "Een map met losse bestanden. Het handigst voor versiebeheer.",
-      "single": "Alleen deze vraag (.xml)",
-      "singleHelp": "Alleen deze vraag, zonder pakket. Alleen mogelijk bij één vraag.",
+      "folderHelp": "Een map met losse bestanden. Handig als je de bestanden zelf wilt beheren.",
+      "single": "Alleen dit item (.xml)",
+      "singleHelp": "Alleen dit item, zonder pakket. Alleen mogelijk als er één item is.",
       "save": "Opslaan"
     },
     "download": {

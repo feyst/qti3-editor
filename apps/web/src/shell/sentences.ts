@@ -25,6 +25,17 @@ export const SENTENCE_TEXTS = {
     'The file "{{path}}" is a QTI usage data file; its name must end in .xml.',
   'cp.resource-type-mismatch.usage-data':
     'The file "{{path}}" of resource "{{resource}}" is a QTI usage data file, but its type is now "{{type}}".',
+  'validation.TEST-10.ref-identifier-differs.plain':
+    'The test and the item "{{title}}" use a different name for the item, so results may not be linked to it.',
+  'validation.PKG-04.identifier-mismatch.plain':
+    'The packing list and the file itself use a different internal name; they should be the same.',
+  'fix.PKG-04.use-metadata-identifier.plain': 'Use the internal name from the packing list',
+  'validation.PKG-08.duplicate-item-identifier.plain':
+    'This item and the item "{{other}}" use the same name for results; every item needs its own.',
+  'fix.TEST-10.use-item-identifier.plain': "Use the item's own name in the test",
+  'fix.TEST-10.use-item-identifier.plain_one': "Use the item's own name in the test",
+  'fix.TEST-10.use-item-identifier.plain_other':
+    "Use each item's own name in all {{count}} places of the test",
   'validation.Q-01.quote-outside.before':
     'The browser adds quotation marks before a quotation itself. Leave them out.',
   'validation.Q-01.quote-outside.after':
@@ -253,12 +264,25 @@ function variant(
   }
 }
 
+/**
+ * Messages that name identifiers: without "Show QTI names" a sentence of its own, without them
+ * (woordenlijst rule 3).
+ */
+const WITHOUT_IDENTIFIERS: ReadonlySet<string> = new Set([
+  'validation.TEST-10.ref-identifier-differs',
+  'fix.TEST-10.use-item-identifier',
+  'validation.PKG-08.duplicate-item-identifier',
+  'validation.PKG-04.identifier-mismatch',
+  'fix.PKG-04.use-metadata-identifier',
+]);
+
 export function sentenceFor(
   key: string,
   params: Params,
   showQtiNames: boolean,
   text: (key: string) => string,
 ): Sentence {
+  if (!showQtiNames && WITHOUT_IDENTIFIERS.has(key)) return { key: `${key}.plain`, extra: {} };
   const qti = (value: unknown) => (showQtiNames ? ` (${String(value)})` : '');
   const found = variant(key, params, qti, text);
   return found ? { key: `${key}.${found.suffix}`, extra: found.extra ?? {} } : { key, extra: {} };

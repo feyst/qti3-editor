@@ -1,3 +1,4 @@
+import { quoted } from '@qti3-editor/editor';
 import { EditXmlDialog } from './xml/EditXmlDialog';
 import { ImportOriginalDialog } from './import/OriginalDialog';
 import { SaveNotUndoneDialog } from './import/SaveNotUndoneDialog';
@@ -578,7 +579,9 @@ function XmlCloseDialog({ docId }: { docId: string }) {
       dialogId="xml-close"
     >
       <p>
-        {editorT('xmlEdit.closeText', { title: doc.attrs.title || editorT('doc.untitledItem') })}
+        {editorT('xmlEdit.closeText', {
+          title: quoted(editorT, doc.attrs.title || editorT('doc.untitledItem')),
+        })}
       </p>
     </ShellDialog>
   );

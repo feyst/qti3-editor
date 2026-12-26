@@ -51,7 +51,7 @@
       "download": "Laadi pakett alla (.zip)",
       "saveAs": "Salvesta nimega…",
       "saveAsFolder": "Salvesta kaustana…",
-      "saveAsSingle": "Salvesta üksiku küsimusena…",
+      "saveAsSingle": "Salvesta üksiku ülesandena…",
       "addToPackage": "Lisa paketti…",
       "exportDelivery": "Ekspordi läbiviimiseks…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "Zip-fail",
       "folder": "Kaust",
-      "xml": "Üksik küsimus"
+      "xml": "Üksik ülesanne"
     },
     "recoveredIn": "{{name}} (paketis {{package}})",
     "recoveredMore": "{{names}} ja veel {{count}}",
@@ -517,13 +517,6 @@
       "points": "Punktid",
       "answerName": "Vastuse nimi"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "XML-vaade näitab kogu ülesannet. Valitud osa omaduste nägemiseks minge tagasi lehekülje vaatesse."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "Üks fail (.zip)",
       "packageHelp": "Kõik ühes failis, mida saate jagada või uuesti avada.",
       "folder": "Failide kaust",
-      "folderHelp": "Eraldi failidega kaust. Sobib kõige paremini versioonihalduseks.",
-      "single": "Ainult see küsimus (.xml)",
-      "singleHelp": "Ainult see küsimus, ilma paketita. Saadaval ainult ühe küsimuse korral.",
+      "folderHelp": "Eraldi failidega kaust. Mugav, kui soovite faile ise hallata.",
+      "single": "Ainult see ülesanne (.xml)",
+      "singleHelp": "Ainult see ülesanne, ilma paketita. Võimalik ainult siis, kui ülesandeid on üks.",
       "save": "Salvesta"
     },
     "download": {

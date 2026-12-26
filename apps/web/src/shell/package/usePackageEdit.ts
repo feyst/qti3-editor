@@ -1,4 +1,3 @@
-import { testOutline } from '@qti3-editor/editor';
 import { cp } from '@qti3-editor/qti-model';
 import { useMemo } from 'react';
 import { useShell, useShellState } from '../context';
@@ -8,6 +7,7 @@ import type { PackageEdit } from './editApi';
 import { packageEditOf } from './applyEdit';
 import { usePackageStore } from './state';
 import { useTestStore } from '../test/state';
+import { liveFilesOf } from './counted';
 import { withLiveTests } from './liveTests';
 
 /** The open package as the model has it and its index (null without a package, or when it cannot be read). */
@@ -51,21 +51,7 @@ export function useLiveFiles(): ReadonlyMap<string, Uint8Array> {
   const onQuestion =
     activeView !== undefined && activeView !== 'test' && !isPackageView(activeView);
   return useMemo(() => {
-    const live = new Map<string, Uint8Array>();
-    const paths = new Set(controller.packageData()?.files.map((f) => f.path));
-    for (const d of docs) {
-      if (!controller.inOpenPackage(d.id)) continue;
-      const path = controller.pathOfDoc(d.id);
-      if (!paths.has(path)) continue;
-      if (d.view === 'test') {
-        const state = tests[d.id];
-        if (state) live.set(path, cp.textToBytes(testOutline.writeTestDocument(state.doc)));
-      } else if (!onQuestion && d.view !== 'sharedText' && d.status.kind !== 'saved') {
-        const bytes = controller.openFile(d.id);
-        if (bytes) live.set(path, bytes);
-      }
-    }
-    return live;
+    return liveFilesOf(controller, docs, tests, onQuestion);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revision, summary, docs, tests, onQuestion, controller]);
 }

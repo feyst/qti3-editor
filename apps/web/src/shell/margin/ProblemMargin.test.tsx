@@ -39,6 +39,6 @@ describe('[ADR 0063, AUTH-16] the note in the margin', () => {
       { wrapper },
     );
     const options = [...screen.getByRole<HTMLSelectElement>('combobox').options];
-    expect(options.map((o) => o.value)).toEqual(['', ...LANGUAGES.map(([v]) => v)]);
+    expect(options.map((o) => o.value)).toEqual(['', ...LANGUAGES]);
   });
 });

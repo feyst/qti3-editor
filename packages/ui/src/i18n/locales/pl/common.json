@@ -51,7 +51,7 @@
       "download": "Pobierz pakiet (.zip)",
       "saveAs": "Zapisz jako…",
       "saveAsFolder": "Zapisz jako folder…",
-      "saveAsSingle": "Zapisz jako pojedyncze pytanie…",
+      "saveAsSingle": "Zapisz jako pojedyncze zadanie…",
       "addToPackage": "Dodaj do pakietu…",
       "exportDelivery": "Eksportuj do przeprowadzenia testu…",
       "exportMenu": {
@@ -395,7 +395,7 @@
     "recentKind": {
       "zip": "Plik zip",
       "folder": "Folder",
-      "xml": "Pojedyncze pytanie"
+      "xml": "Pojedyncze zadanie"
     },
     "recoveredIn": "{{name}} (w pakiecie {{package}})",
     "recoveredMore": "{{names}} i inne (jeszcze {{count}})",
@@ -527,13 +527,6 @@
       "points": "Punkty",
       "answerName": "Nazwa odpowiedzi"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Widok XML pokazuje całe zadanie. Wróć do strony, aby zobaczyć właściwości tego, co zaznaczysz."
   },
   "problems": {
@@ -624,9 +617,9 @@
       "package": "Jeden plik (.zip)",
       "packageHelp": "Wszystko w jednym pliku, który możesz udostępnić lub ponownie otworzyć.",
       "folder": "Folder z plikami",
-      "folderHelp": "Folder z osobnymi plikami. Najlepszy do kontroli wersji.",
-      "single": "Tylko to pytanie (.xml)",
-      "singleHelp": "Tylko to pytanie, bez pakietu. Dostępne tylko przy jednym pytaniu.",
+      "folderHelp": "Folder z osobnymi plikami. Wygodne, jeśli chcesz samodzielnie zarządzać plikami.",
+      "single": "Tylko to zadanie (.xml)",
+      "singleHelp": "Tylko to zadanie, bez pakietu. Możliwe tylko, gdy jest jedno zadanie.",
       "save": "Zapisz"
     },
     "download": {

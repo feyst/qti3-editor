@@ -31,7 +31,7 @@ export const XML_EDIT_TEXTS: Record<string, string> = {
   'xmlEdit.pending': 'XML changes not applied',
   'xmlEdit.closeTitle': 'XML not applied',
   'xmlEdit.closeText':
-    'The XML of "{{title}}" has changes that are not in the question. Apply them, or discard them?',
+    'The XML of {{title}} has changes that are not in the question. Apply them, or discard them?',
   'xmlEdit.closeBlocked': 'The XML has errors and cannot be applied. Fix them first.',
   'xmlEdit.keptQuestion': 'The XML you were editing before the app closed was kept. Restore it?',
   'xmlEdit.keptRestore': 'Restore XML',

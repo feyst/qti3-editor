@@ -51,7 +51,7 @@
       "download": "Descărcare pachet (.zip)",
       "saveAs": "Salvare ca…",
       "saveAsFolder": "Salvare ca folder…",
-      "saveAsSingle": "Salvare ca întrebare separată…",
+      "saveAsSingle": "Salvare ca item separat…",
       "addToPackage": "Adăugare la pachet…",
       "exportDelivery": "Export pentru administrare…",
       "exportMenu": {
@@ -394,7 +394,7 @@
     "recentKind": {
       "zip": "Fișier zip",
       "folder": "Folder",
-      "xml": "Întrebare separată"
+      "xml": "Item separat"
     },
     "recoveredIn": "{{name}} (în {{package}})",
     "recoveredMore": "{{names}} și încă {{count}}",
@@ -522,13 +522,6 @@
       "points": "Puncte",
       "answerName": "Numele răspunsului"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Vizualizarea XML afișează tot itemul. Reveniți la pagină pentru a vedea proprietățile a ceea ce selectați."
   },
   "problems": {
@@ -613,9 +606,9 @@
       "package": "Un singur fișier (.zip)",
       "packageHelp": "Totul într-un singur fișier, pe care îl puteți partaja sau redeschide.",
       "folder": "Folder cu fișiere",
-      "folderHelp": "Un folder cu fișiere separate. Cel mai potrivit pentru controlul versiunilor.",
-      "single": "Doar această întrebare (.xml)",
-      "singleHelp": "Doar această întrebare, fără pachet. Disponibil doar cu o singură întrebare.",
+      "folderHelp": "Un folder cu fișiere separate. Util dacă doriți să gestionați singur fișierele.",
+      "single": "Doar acest item (.xml)",
+      "singleHelp": "Doar acest item, fără pachet. Posibil numai când există un singur item.",
       "save": "Salvare"
     },
     "download": {

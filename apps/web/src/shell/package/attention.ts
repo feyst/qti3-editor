@@ -1,14 +1,20 @@
 import {
   cp,
   createCheckupValidator,
+  getAttribute,
+  isElement,
   orderCheckup,
+  parseSection,
+  parseTest,
   problemKey,
   validation,
   type CheckupProblem,
   type FileKind,
   type XmlElement,
 } from '@qti3-editor/qti-model';
+import { quoted } from '@qti3-editor/editor';
 import { editorT } from '../editorTexts';
+import { placeInTest } from '../test/problemsOfTest';
 import { messageText, withRuleCode } from '../plainParams';
 import { importMarkerReasons } from '../import/scan';
 import { ir } from '../import/texts';
@@ -137,6 +143,43 @@ const KIND_OF_FILE: Readonly<Record<FileKind, string>> = {
 };
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+/** The root of a test or section file, or `null` when it cannot be read. */
+function testRoot(pkg: cp.QtiPackage, path: string): XmlElement | null {
+  const bytes = pkg.files.get(path);
+  if (!bytes) return null;
+  const xml = cp.bytesToText(bytes);
+  try {
+    return (xml.includes('<qti-assessment-test') ? parseTest(xml) : parseSection(xml)).root;
+  } catch {
+    return null;
+  }
+}
+
+/** The name of the item a reference of a test points to (woordenlijst rule 4), if it has a file. */
+function itemOfRef(
+  root: XmlElement,
+  testPath: string,
+  identifier: string,
+  index: PackageIndex,
+): string | undefined {
+  const refs: XmlElement[] = [];
+  const walk = (el: XmlElement): void => {
+    if (el.name === 'qti-assessment-item-ref') refs.push(el);
+    else for (const child of el.children) if (isElement(child)) walk(child);
+  };
+  walk(root);
+  const href = refs.find((r) => getAttribute(r, 'identifier') === identifier)?.attributes['href'];
+  if (href === undefined) return undefined;
+  return index.byPath.get(cp.resolvePackagePath(testPath, href) ?? '')?.title;
+}
+
+/** PKG-08 names the other item by its file: in teacher words it is its title. */
+function otherByTitle(e: CheckupProblem, index: PackageIndex): Record<string, string> {
+  if (e.problem.ruleId !== 'PKG-08') return {};
+  const title = index.byPath.get(String(e.problem.params['other']))?.title;
+  return title ? { other: title } : {};
+}
 
 /** The element names of the QTI side of a rule, for the technical view. */
 const qnOf = (e: CheckupProblem): string =>
@@ -308,6 +351,7 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
     place: string,
     kind: FileKind | undefined,
     at?: Attention['at'],
+    params: Readonly<Record<string, string>> = {},
   ): Attention => {
     const base = problemKey(e);
     const n = counts.get(base) ?? 0;
@@ -324,7 +368,11 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
         todo && todoKey in MARGIN_VIEW_TEXTS
           ? editorT(todoKey)
           : withRuleCode(
-              messageText(e.problem.messageKey, e.problem.params, qti),
+              messageText(
+                e.problem.messageKey,
+                { ...e.problem.params, ...(qti ? {} : otherByTitle(e, index)), ...params },
+                qti,
+              ),
               e.problem.ruleId,
               qti,
             ),
@@ -380,14 +428,32 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
   for (const t of checkup.tests) {
     const name = titleOf(t.documentPath, t.title);
     const entries: Attention[] = [];
+    let root: XmlElement | null | undefined;
     for (const place of t.places)
-      for (const e of place.problems)
-        entries.push(
-          make(e, `${place.kind} ${place.identifier}`.trim(), 'test', {
-            kind: place.kind,
-            identifier: place.identifier,
-          }),
-        );
+      for (const e of place.problems) {
+        const at = { kind: place.kind, identifier: place.identifier };
+        if (qti) {
+          entries.push(make(e, `${place.kind} ${place.identifier}`.trim(), 'test', at));
+          continue;
+        }
+        root ??= testRoot(pkg, t.documentPath);
+        // In teacher words: an item by its title, a section or part as the outline names it.
+        const item =
+          root && place.kind === 'item-ref'
+            ? itemOfRef(root, t.documentPath, place.identifier, index)
+            : undefined;
+        const named = e.problem.ruleId === 'TEST-10' && item !== undefined;
+        // The test is named by its group, and TEST-10 names its item itself.
+        const words =
+          named || place.kind === 'test' || !root
+            ? ''
+            : item !== undefined
+              ? editorT('page.problem.place', {
+                  element: `${editorT('plain.el.assessment-item')} ${quoted(editorT, item)}`,
+                })
+              : (placeInTest(root, at) ?? '');
+        entries.push(make(e, words, 'test', at, named ? { title: item } : {}));
+      }
     groups.push({
       key: `test:${t.documentPath}`,
       scope: 'test',

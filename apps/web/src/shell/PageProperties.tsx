@@ -50,16 +50,11 @@ import { TableProperties } from './format/TableProperties';
 import { IncludeProperties } from './include/IncludeProperties'; // ---- 5 include (ADR 0019) ----
 import type { Doc } from './store';
 import { useIsIncludedFile } from './shared/includedFile';
+import { languageTagName } from './contentLanguage';
+import { LANGUAGES } from './languages';
+import { ROLE_NAME_TEXTS } from './a11y/roleTexts';
 
 /** Page controls of vlak.md sections 9, 11, 12 and 13 (the selected node on the page). */
-
-const LANGS = [
-  ['en-GB', 'props.languageOption.enGB'],
-  ['en-US', 'props.languageOption.enUS'],
-  ['nl', 'props.languageOption.nl'],
-  ['de', 'props.languageOption.de'],
-  ['fr', 'props.languageOption.fr'],
-] as const;
 
 /** The WAI-ARIA 1.2 roles that can be set on content (abstract roles left out). */
 export const ARIA_ROLES: readonly string[] = [
@@ -445,9 +440,8 @@ function useLanguageInherit(doc: Doc): string {
 }
 
 function LanguageRow({ sel, inherit }: { sel: Selected; inherit: string }) {
-  const { t } = useTranslation();
   const lang = attrString(sel.node, 'lang');
-  const known = LANGS.some(([v]) => v === lang);
+  const known = (LANGUAGES as readonly string[]).includes(lang);
   return (
     <Row id="page.lang" label={editorT('page.props.language')}>
       {(f) => (
@@ -464,10 +458,10 @@ function LanguageRow({ sel, inherit }: { sel: Selected; inherit: string }) {
           }}
         >
           <option value="">{inherit}</option>
-          {known || lang === '' ? null : <option value={lang}>{lang}</option>}
-          {LANGS.map(([v, key]) => (
+          {known || lang === '' ? null : <option value={lang}>{languageTagName(lang)}</option>}
+          {LANGUAGES.map((v) => (
             <option key={v} value={v}>
-              {t(key)}
+              {languageTagName(v)}
             </option>
           ))}
         </select>
@@ -912,6 +906,14 @@ function ScreenReaderRows({ sel, pos }: { sel: Selected; pos: number }) {
   const heading = node.type.name === 'heading';
   // ARIA-01 / ARIA-02: only the roles this element may have.
   const roles = allowedRoles(node.type.name, ARIA_ROLES);
+  // Woordenlijst W1: a role in words; its ARIA name in brackets only with Show QTI names.
+  const showQti = useShellState((s) => s.showQtiNames);
+  const roleText = (r: string): string => {
+    const key = `page.props.roleName.${r}`;
+    if (!(key in ROLE_NAME_TEXTS)) return r;
+    const name = editorT(key);
+    return showQti ? `${name} (${r})` : name;
+  };
   const describedBy = aria['aria-describedby'] ?? '';
   const ids = idsOf(editor, pos);
   const setAria = (name: string, value: string) => {
@@ -944,10 +946,12 @@ function ScreenReaderRows({ sel, pos }: { sel: Selected; pos: number }) {
             }}
           >
             <option value="">{editorT('page.props.noRole')}</option>
-            {role !== '' && !roles.includes(role) ? <option value={role}>{role}</option> : null}
+            {role !== '' && !roles.includes(role) ? (
+              <option value={role}>{roleText(role)}</option>
+            ) : null}
             {roles.map((r) => (
               <option key={r} value={r}>
-                {r}
+                {roleText(r)}
               </option>
             ))}
           </select>

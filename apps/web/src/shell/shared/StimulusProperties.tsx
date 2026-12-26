@@ -2,13 +2,12 @@ import { sharedText } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { PropertyRow, PropertySection } from '@qti3-editor/ui';
 import { useState, type ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import { XmlAttributes } from '../attributes/SharedAttributes';
 import { languageTagName } from '../contentLanguage';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { StylesheetsSection } from '../stylesheets/StylesheetsSection';
-import { LANGUAGE_KEY, LANGUAGES } from '../PropertiesPanel';
+import { LANGUAGES } from '../languages';
 import { usePackage, useSheetEdit } from './SharedSheet';
 import { sheetChangeKey } from './state';
 import { st } from './texts';
@@ -115,7 +114,6 @@ function CommitText({
  * its text (`qti-stimulus-body`, info§5.137). Every change is one undo step of the sheet.
  */
 export function StimulusProperties({ path }: { path: string }) {
-  const { t } = useTranslation();
   const { controller } = useShell();
   const showQti = useShellState((s) => s.showQtiNames);
   const edit = useSheetEdit();
@@ -189,7 +187,7 @@ export function StimulusProperties({ path }: { path: string }) {
           ) : null}
           {LANGUAGES.map((l) => (
             <option key={l} value={l}>
-              {t(LANGUAGE_KEY[l])}
+              {languageTagName(l)}
             </option>
           ))}
         </select>

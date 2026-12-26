@@ -51,7 +51,7 @@
       "download": "Descargar paquete (.zip)",
       "saveAs": "Guardar como…",
       "saveAsFolder": "Guardar como carpeta…",
-      "saveAsSingle": "Guardar como pregunta suelta…",
+      "saveAsSingle": "Guardar como ítem suelto…",
       "addToPackage": "Añadir a un paquete…",
       "exportDelivery": "Exportar para aplicación…",
       "exportMenu": {
@@ -394,7 +394,7 @@
     "recentKind": {
       "zip": "Archivo zip",
       "folder": "Carpeta",
-      "xml": "Pregunta suelta"
+      "xml": "Ítem suelto"
     },
     "recoveredIn": "{{name}} (en {{package}})",
     "recoveredMore": "{{names}} y {{count}} más",
@@ -522,13 +522,6 @@
       "points": "Puntos",
       "answerName": "Nombre de la respuesta"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "La vista XML muestra el ítem entero. Vuelve a la página para ver las propiedades de lo que selecciones."
   },
   "problems": {
@@ -616,9 +609,9 @@
       "package": "Un solo archivo (.zip)",
       "packageHelp": "Todo en un archivo que puedes compartir o volver a abrir.",
       "folder": "Carpeta de archivos",
-      "folderHelp": "Una carpeta con archivos separados. Lo mejor para el control de versiones.",
-      "single": "Solo esta pregunta (.xml)",
-      "singleHelp": "Solo esta pregunta, sin paquete. Solo disponible con una pregunta.",
+      "folderHelp": "Una carpeta con archivos separados. Práctico si quiere gestionar los archivos usted mismo.",
+      "single": "Solo este ítem (.xml)",
+      "singleHelp": "Solo este ítem, sin paquete. Solo es posible si hay un único ítem.",
       "save": "Guardar"
     },
     "download": {

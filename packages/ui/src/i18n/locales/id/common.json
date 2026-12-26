@@ -51,7 +51,7 @@
       "download": "Unduh paket (.zip)",
       "saveAs": "Simpan sebagai…",
       "saveAsFolder": "Simpan sebagai folder…",
-      "saveAsSingle": "Simpan sebagai soal tunggal…",
+      "saveAsSingle": "Simpan sebagai item tunggal…",
       "addToPackage": "Tambahkan ke paket…",
       "exportDelivery": "Ekspor untuk pelaksanaan…",
       "exportMenu": {
@@ -392,7 +392,7 @@
     "recentKind": {
       "zip": "File zip",
       "folder": "Folder",
-      "xml": "Soal tunggal"
+      "xml": "Item tunggal"
     },
     "recoveredIn": "{{name}} (di {{package}})",
     "recoveredMore": "{{names}} dan {{count}} lainnya",
@@ -512,13 +512,6 @@
       "points": "Poin",
       "answerName": "Nama jawaban"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Tampilan XML menampilkan seluruh item. Kembali ke halaman untuk melihat properti dari yang Anda pilih."
   },
   "problems": {
@@ -591,9 +584,9 @@
       "package": "Satu file (.zip)",
       "packageHelp": "Semuanya dalam satu file yang dapat Anda bagikan atau buka lagi.",
       "folder": "Folder berisi file",
-      "folderHelp": "Folder dengan file-file terpisah. Paling cocok untuk kontrol versi.",
-      "single": "Hanya soal ini (.xml)",
-      "singleHelp": "Hanya soal ini, tanpa paket. Hanya tersedia jika ada satu soal.",
+      "folderHelp": "Folder dengan file-file terpisah. Praktis jika Anda ingin mengelola file sendiri.",
+      "single": "Hanya item ini (.xml)",
+      "singleHelp": "Hanya item ini, tanpa paket. Hanya bisa jika ada satu item.",
       "save": "Simpan"
     },
     "download": {

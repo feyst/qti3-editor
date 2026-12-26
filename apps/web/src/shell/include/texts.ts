@@ -14,7 +14,7 @@ const followTexts = Object.fromEntries(
 export const INCLUDE_VIEW_TEXTS = {
   ...followTexts,
   'include.dialog.title': 'Insert from file',
-  'include.dialog.kind': 'Kind: Fragment (include)',
+  'include.dialog.kind': 'Kind: Text from another file',
   'include.dialog.intro':
     'On the page it is one line with the name of the file; its text is under What it shows, next to the page. It stays a file of its own in the package.',
   'include.dialog.noPackage':

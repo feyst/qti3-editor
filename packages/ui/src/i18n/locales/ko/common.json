@@ -51,7 +51,7 @@
       "download": "패키지 다운로드(.zip)",
       "saveAs": "다른 이름으로 저장…",
       "saveAsFolder": "폴더로 저장…",
-      "saveAsSingle": "단일 문항으로 저장…",
+      "saveAsSingle": "단일 아이템으로 저장…",
       "addToPackage": "패키지에 추가…",
       "exportDelivery": "시행용으로 내보내기…",
       "exportMenu": {
@@ -392,7 +392,7 @@
     "recentKind": {
       "zip": "ZIP 파일",
       "folder": "폴더",
-      "xml": "단일 문항"
+      "xml": "단일 아이템"
     },
     "recoveredIn": "{{name}}({{package}}에 있음)",
     "recoveredMore": "{{names}} 외 {{count}}개",
@@ -512,13 +512,6 @@
       "points": "배점",
       "answerName": "답 이름"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "XML 보기에는 아이템 전체가 표시됩니다. 선택한 항목의 속성을 보려면 페이지로 돌아가세요."
   },
   "problems": {
@@ -591,9 +584,9 @@
       "package": "파일 하나(.zip)",
       "packageHelp": "공유하거나 다시 열 수 있도록 모든 내용을 파일 하나에 담습니다.",
       "folder": "파일 폴더",
-      "folderHelp": "파일이 따로 들어 있는 폴더입니다. 버전 관리에 가장 적합합니다.",
-      "single": "이 문항만(.xml)",
-      "singleHelp": "패키지 없이 이 문항만 저장합니다. 문항이 하나일 때만 사용할 수 있습니다.",
+      "folderHelp": "파일이 따로 들어 있는 폴더입니다. 파일을 직접 관리하려는 경우에 편리합니다.",
+      "single": "이 아이템만(.xml)",
+      "singleHelp": "패키지 없이 이 아이템만 저장합니다. 아이템이 하나일 때만 가능합니다.",
       "save": "저장"
     },
     "download": {

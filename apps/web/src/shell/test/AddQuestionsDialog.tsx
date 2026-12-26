@@ -23,6 +23,7 @@ export function AddQuestionsDialog({
   const { env, controller } = useShell();
   const test = useTest(doc);
   const pkg = useShellState((s) => s.pkg);
+  const showQtiNames = useShellState((s) => s.showQtiNames);
   const [filter, setFilter] = useState('');
   const [chosen, setChosen] = useState<string[]>([]);
   const state = test.state;
@@ -130,7 +131,7 @@ export function AddQuestionsDialog({
                     {inTest.has(c.path) ? (
                       <span className="qe-to-intest"> · {tt('add.inTest')}</span>
                     ) : null}
-                    <code className="qe-to-id qe-to-path">{c.path}</code>
+                    {showQtiNames ? <code className="qe-to-id qe-to-path">{c.path}</code> : null}
                   </label>
                 </li>
               ))}

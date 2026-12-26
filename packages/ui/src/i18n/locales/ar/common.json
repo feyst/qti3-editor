@@ -51,7 +51,7 @@
       "download": "تنزيل الحزمة (‎.zip)",
       "saveAs": "حفظ باسم…",
       "saveAsFolder": "حفظ كمجلد…",
-      "saveAsSingle": "حفظ كسؤال منفرد…",
+      "saveAsSingle": "حفظ كبند منفرد…",
       "addToPackage": "إضافة إلى حزمة…",
       "exportDelivery": "تصدير لإجراء الاختبار…",
       "exportMenu": {
@@ -397,7 +397,7 @@
     "recentKind": {
       "zip": "ملف Zip",
       "folder": "مجلد",
-      "xml": "سؤال منفرد"
+      "xml": "بند منفرد"
     },
     "recoveredIn": "{{name}} (في {{package}})",
     "recoveredMore": "{{names}} و{{count}} غيرها",
@@ -537,13 +537,6 @@
       "points": "النقاط",
       "answerName": "اسم الإجابة"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "يعرض عرض XML البند كاملًا. عُد إلى الصفحة لترى خصائص ما تحدده."
   },
   "problems": {
@@ -646,9 +639,9 @@
       "package": "ملف واحد (‎.zip)",
       "packageHelp": "كل شيء في ملف واحد يمكنك مشاركته أو فتحه مرة أخرى.",
       "folder": "مجلد ملفات",
-      "folderHelp": "مجلد بملفات منفصلة. الأنسب لإدارة الإصدارات.",
-      "single": "هذا السؤال فقط (‎.xml)",
-      "singleHelp": "هذا السؤال وحده، دون حزمة. متاح فقط عند وجود سؤال واحد.",
+      "folderHelp": "مجلد بملفات منفصلة. مفيد إذا أردت إدارة الملفات بنفسك.",
+      "single": "هذا البند فقط (‎.xml)",
+      "singleHelp": "هذا البند وحده، دون حزمة. ممكن فقط عند وجود بند واحد.",
       "save": "حفظ"
     },
     "download": {

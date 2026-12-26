@@ -51,7 +51,7 @@
       "download": "Sækja pakka (.zip)",
       "saveAs": "Vista sem…",
       "saveAsFolder": "Vista sem möppu…",
-      "saveAsSingle": "Vista sem staka spurningu…",
+      "saveAsSingle": "Vista sem stakt verkefni…",
       "addToPackage": "Bæta í pakka…",
       "exportDelivery": "Flytja út til fyrirlagnar…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "Zip-skrá",
       "folder": "Mappa",
-      "xml": "Stök spurning"
+      "xml": "Stakt verkefni"
     },
     "recoveredIn": "{{name}} (í pakkanum {{package}})",
     "recoveredMore": "{{names}} og {{count}} til viðbótar",
@@ -517,13 +517,6 @@
       "points": "Stig",
       "answerName": "Heiti svars"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "XML-yfirlitið sýnir allt verkefnið. Farðu aftur á síðuna til að sjá eiginleika þess sem þú velur."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "Ein skrá (.zip)",
       "packageHelp": "Allt í einni skrá sem þú getur deilt eða opnað aftur.",
       "folder": "Mappa með skrám",
-      "folderHelp": "Mappa með aðskildum skrám. Best fyrir útgáfustýringu.",
-      "single": "Aðeins þessi spurning (.xml)",
-      "singleHelp": "Aðeins þessi spurning, án pakka. Aðeins í boði þegar spurningin er ein.",
+      "folderHelp": "Mappa með aðskildum skrám. Hentugt ef þú vilt hafa umsjón með skránum á eigin spýtur.",
+      "single": "Aðeins þetta verkefni (.xml)",
+      "singleHelp": "Aðeins þetta verkefni, án pakka. Aðeins hægt þegar verkefnið er eitt.",
       "save": "Vista"
     },
     "download": {

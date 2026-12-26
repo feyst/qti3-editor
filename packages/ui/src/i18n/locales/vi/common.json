@@ -51,7 +51,7 @@
       "download": "Tải xuống gói (.zip)",
       "saveAs": "Lưu thành…",
       "saveAsFolder": "Lưu thành thư mục…",
-      "saveAsSingle": "Lưu thành một câu hỏi riêng…",
+      "saveAsSingle": "Lưu thành một mục riêng…",
       "addToPackage": "Thêm vào gói…",
       "exportDelivery": "Xuất để tổ chức thi…",
       "exportMenu": {
@@ -392,7 +392,7 @@
     "recentKind": {
       "zip": "Tệp zip",
       "folder": "Thư mục",
-      "xml": "Câu hỏi riêng"
+      "xml": "Mục riêng"
     },
     "recoveredIn": "{{name}} (trong {{package}})",
     "recoveredMore": "{{names}} và {{count}} mục khác",
@@ -512,13 +512,6 @@
       "points": "Điểm",
       "answerName": "Tên đáp án"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Dạng xem XML hiện toàn bộ mục. Quay lại trang để xem thuộc tính của nội dung bạn chọn."
   },
   "problems": {
@@ -591,9 +584,9 @@
       "package": "Một tệp (.zip)",
       "packageHelp": "Mọi thứ trong một tệp mà bạn có thể chia sẻ hoặc mở lại.",
       "folder": "Thư mục chứa các tệp",
-      "folderHelp": "Một thư mục với các tệp riêng lẻ. Phù hợp nhất cho quản lý phiên bản.",
-      "single": "Chỉ câu hỏi này (.xml)",
-      "singleHelp": "Chỉ câu hỏi này, không kèm gói. Chỉ dùng được khi có một câu hỏi.",
+      "folderHelp": "Một thư mục với các tệp riêng lẻ. Tiện lợi nếu bạn muốn tự quản lý các tệp.",
+      "single": "Chỉ mục này (.xml)",
+      "singleHelp": "Chỉ mục này, không kèm gói. Chỉ thực hiện được khi có một mục.",
       "save": "Lưu"
     },
     "download": {

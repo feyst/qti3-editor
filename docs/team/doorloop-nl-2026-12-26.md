@@ -71,6 +71,15 @@ Wat stoort, zit in vier hoeken:
 - **L8.** Toegankelijkheid › Schermlezer › Rol toont de kale ARIA-rollen ("alertdialog", "complementary", …). Dat is bedoeld voor kenners, maar staat open voor iedereen.
 - **L9.** Ongeveer 340 nl-meldingen zetten invullingen tussen rechte aanhalingstekens (`"{{identifier}}"`), terwijl de rest van de app “x” gebruikt. Het Engels doet hetzelfde. Niet in één keer aangepast: een deel noemt XML-waarden, en daar horen rechte aanhalingstekens.
 
+**Afgehandeld (patch L1–L8, zelfde dag):** L1 bestandsnaam alleen met Show QTI names (de naam
+`question.xml` van een item zonder titel blijft, ADR 0057); L2 "Kind: Text from another file"; L3
+variabele en attributen onder More; L4 "item" voor het bestand in Save, menu en Recent; L5 "Handy if
+you want to manage the files yourself"; L6 statusbalk en alle taallijsten noemen een taal in de taal
+van de app (`languageTagName`), de sleutels `props.languageOption.*` zijn weg; L7 "no going back,
+submitted per item"; L8 rollen in woorden, de ARIA-naam tussen haakjes met Show QTI names; L9 alleen
+`xmlEdit.closeText` via `quoted()`. De andere ~340 teksten noemen identifiers, paden en XML-waarden
+uit `qti-model`; daar is het niet mechanisch.
+
 ## Per stap
 
 | Stap | Indruk in het Nederlands |

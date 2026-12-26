@@ -1,5 +1,6 @@
 import { createPackageData, type PackageData } from '@qti3-editor/platform';
 import { cp } from '@qti3-editor/qti-model';
+import { followAllTitles } from './followTitle';
 
 /**
  * The package with some of its documents as their tabs have them (`live`: package path to the bytes
@@ -13,7 +14,9 @@ export function withLiveTests(
 ): cp.QtiPackage | null {
   const files = new Map(data.files.map((f) => [f.path, f]));
   for (const [path, bytes] of live) files.set(path, { path, bytes });
-  const pkg = cp.openPackageData(createPackageData([...files.values()])).opened?.package;
+  // A title changed in a tab and not saved yet: its name in the packing list follows, as at save.
+  const now = followAllTitles(data, createPackageData([...files.values()]));
+  const pkg = cp.openPackageData(now).opened?.package;
   if (!pkg) return null;
   cp.finalizePackage(pkg, { prune: false });
   return pkg;

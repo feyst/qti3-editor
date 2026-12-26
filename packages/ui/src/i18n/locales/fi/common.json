@@ -51,7 +51,7 @@
       "download": "Lataa paketti (.zip)",
       "saveAs": "Tallenna nimellä…",
       "saveAsFolder": "Tallenna kansiona…",
-      "saveAsSingle": "Tallenna yksittäisenä kysymyksenä…",
+      "saveAsSingle": "Tallenna yksittäisenä tehtävänä…",
       "addToPackage": "Lisää pakettiin…",
       "exportDelivery": "Vie toteutusta varten…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "Zip-tiedosto",
       "folder": "Kansio",
-      "xml": "Yksittäinen kysymys"
+      "xml": "Yksittäinen tehtävä"
     },
     "recoveredIn": "{{name}} (paketti: {{package}})",
     "recoveredMore": "{{names}} ja {{count}} muuta",
@@ -517,13 +517,6 @@
       "points": "Pisteet",
       "answerName": "Vastauksen nimi"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "XML-näkymä näyttää koko tehtävän. Palaa sivulle nähdäksesi valitsemasi kohdan ominaisuudet."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "Yksi tiedosto (.zip)",
       "packageHelp": "Kaikki yhdessä tiedostossa, jonka voit jakaa tai avata uudelleen.",
       "folder": "Kansio, jossa on tiedostoja",
-      "folderHelp": "Kansio, jossa on erilliset tiedostot. Sopii parhaiten versionhallintaan.",
-      "single": "Vain tämä kysymys (.xml)",
-      "singleHelp": "Pelkkä tämä kysymys ilman pakettia. Käytettävissä vain, kun kysymyksiä on yksi.",
+      "folderHelp": "Kansio, jossa on erilliset tiedostot. Kätevä, jos haluat hallita tiedostoja itse.",
+      "single": "Vain tämä tehtävä (.xml)",
+      "singleHelp": "Pelkkä tämä tehtävä ilman pakettia. Mahdollista vain, kun tehtäviä on yksi.",
       "save": "Tallenna"
     },
     "download": {

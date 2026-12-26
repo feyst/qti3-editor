@@ -51,7 +51,7 @@
       "download": "Stiahnuť balík (.zip)",
       "saveAs": "Uložiť ako…",
       "saveAsFolder": "Uložiť ako priečinok…",
-      "saveAsSingle": "Uložiť ako samostatnú otázku…",
+      "saveAsSingle": "Uložiť ako samostatnú úlohu…",
       "addToPackage": "Pridať do balíka…",
       "exportDelivery": "Exportovať na zadanie…",
       "exportMenu": {
@@ -395,7 +395,7 @@
     "recentKind": {
       "zip": "Súbor ZIP",
       "folder": "Priečinok",
-      "xml": "Samostatná otázka"
+      "xml": "Samostatná úloha"
     },
     "recoveredIn": "{{name}} (v balíku {{package}})",
     "recoveredMore": "{{names}} a ďalšie ({{count}})",
@@ -527,13 +527,6 @@
       "points": "Body",
       "answerName": "Názov odpovede"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Zobrazenie XML ukazuje celú úlohu. Ak chcete vidieť vlastnosti toho, čo vyberiete, vráťte sa na stránku."
   },
   "problems": {
@@ -624,9 +617,9 @@
       "package": "Jeden súbor (.zip)",
       "packageHelp": "Všetko v jednom súbore, ktorý môžete zdieľať alebo znova otvoriť.",
       "folder": "Priečinok so súbormi",
-      "folderHelp": "Priečinok so samostatnými súbormi. Najvhodnejšie pre správu verzií.",
-      "single": "Iba táto otázka (.xml)",
-      "singleHelp": "Iba táto otázka, bez balíka. K dispozícii len pri jednej otázke.",
+      "folderHelp": "Priečinok so samostatnými súbormi. Hodí sa, ak chcete súbory spravovať sami.",
+      "single": "Iba táto úloha (.xml)",
+      "singleHelp": "Iba táto úloha, bez balíka. Možné len vtedy, keď je úloha jediná.",
       "save": "Uložiť"
     },
     "download": {

@@ -51,7 +51,7 @@
       "download": "Scarica pacchetto (.zip)",
       "saveAs": "Salva con nome…",
       "saveAsFolder": "Salva come cartella…",
-      "saveAsSingle": "Salva come domanda singola…",
+      "saveAsSingle": "Salva come item singolo…",
       "addToPackage": "Aggiungi a un pacchetto…",
       "exportDelivery": "Esporta per la somministrazione…",
       "exportMenu": {
@@ -394,7 +394,7 @@
     "recentKind": {
       "zip": "File zip",
       "folder": "Cartella",
-      "xml": "Domanda singola"
+      "xml": "Item singolo"
     },
     "recoveredIn": "{{name}} (in {{package}})",
     "recoveredMore": "{{names}} e altri {{count}}",
@@ -522,13 +522,6 @@
       "points": "Punti",
       "answerName": "Nome della risposta"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "La vista XML mostra l'intero item. Torna alla pagina per vedere le proprietà di ciò che selezioni."
   },
   "problems": {
@@ -613,9 +606,9 @@
       "package": "Un unico file (.zip)",
       "packageHelp": "Tutto in un unico file che puoi condividere o riaprire.",
       "folder": "Cartella di file",
-      "folderHelp": "Una cartella con file separati. Ideale per il controllo delle versioni.",
-      "single": "Solo questa domanda (.xml)",
-      "singleHelp": "Solo questa domanda, senza pacchetto. Disponibile solo con una domanda.",
+      "folderHelp": "Una cartella con file separati. Comodo se vuoi gestire i file da solo.",
+      "single": "Solo questo item (.xml)",
+      "singleHelp": "Solo questo item, senza pacchetto. Possibile solo quando c'è un unico item.",
       "save": "Salva"
     },
     "download": {

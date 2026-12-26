@@ -1,7 +1,6 @@
 import { ProblemCounter, StatusBar, StatusSegment, ToolMenuButton } from '@qti3-editor/ui';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LANGUAGES } from './PropertiesPanel';
 import { languageTagName } from './contentLanguage';
 import { useShell, useShellState } from './context';
 import { editorT } from './editorTexts';
@@ -14,16 +13,9 @@ import { useXmlDrafts } from './xml/draft';
 import { isTestTab } from './test/testDocs';
 
 const VIEWS = ['page', 'structure', 'xml', 'scoring', 'preview'] as const satisfies readonly View[];
-const LANG_KEY = {
-  'en-GB': 'props.languageOption.enGB',
-  'en-US': 'props.languageOption.enUS',
-  nl: 'props.languageOption.nl',
-  de: 'props.languageOption.de',
-  fr: 'props.languageOption.fr',
-} as const;
 
 export function StatusBarView() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { controller, store } = useShell();
   const pageZoom = useShellState((s) => s.pageZoom);
   const doc = useShellState((s) => activeDoc(s));
@@ -138,10 +130,6 @@ export function StatusBarView() {
   }
 
   const lang = doc ? doc.attrs['xml:lang'] : null;
-  const langKey =
-    lang && (LANGUAGES as readonly string[]).includes(lang)
-      ? LANG_KEY[lang as keyof typeof LANG_KEY]
-      : null;
 
   return (
     <StatusBar label={t('status.region')}>
@@ -231,8 +219,8 @@ export function StatusBarView() {
         <StatusSegment>{position}</StatusSegment>
         {doc && lang ? (
           <StatusSegment>
-            {/* The language of the document, named in the language of the app. */}
-            {langKey && i18n.language.startsWith('en') ? t(langKey) : languageTagName(lang)}
+            {/* The language of the document, named in the language of the app, as the lists name it. */}
+            {languageTagName(lang)}
           </StatusSegment>
         ) : null}
         <StatusSegment>

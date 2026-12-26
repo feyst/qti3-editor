@@ -51,7 +51,7 @@
       "download": "Pakua kifurushi (.zip)",
       "saveAs": "Hifadhi kama…",
       "saveAsFolder": "Hifadhi kama folda…",
-      "saveAsSingle": "Hifadhi kama swali moja…",
+      "saveAsSingle": "Hifadhi kama kipengee kimoja…",
       "addToPackage": "Ongeza kwenye kifurushi…",
       "exportDelivery": "Hamisha kwa ajili ya mtihani…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "Faili ya zip",
       "folder": "Folda",
-      "xml": "Swali moja"
+      "xml": "Kipengee kimoja"
     },
     "recoveredIn": "{{name}} (katika {{package}})",
     "recoveredMore": "{{names}} na {{count}} zaidi",
@@ -517,13 +517,6 @@
       "points": "Pointi",
       "answerName": "Jina la jibu"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Mwonekano wa XML unaonyesha kipengee kizima. Rudi kwenye ukurasa ili kuona sifa za unachochagua."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "Faili moja (.zip)",
       "packageHelp": "Kila kitu katika faili moja ambalo unaweza kushiriki au kufungua tena.",
       "folder": "Folda ya faili",
-      "folderHelp": "Folda yenye faili tofauti. Bora kwa udhibiti wa matoleo.",
-      "single": "Swali hili pekee (.xml)",
-      "singleHelp": "Swali hili tu, bila kifurushi. Linapatikana tu kukiwa na swali moja.",
+      "folderHelp": "Folda yenye faili tofauti. Inafaa ikiwa unataka kusimamia faili wewe mwenyewe.",
+      "single": "Kipengee hiki pekee (.xml)",
+      "singleHelp": "Kipengee hiki tu, bila kifurushi. Inawezekana tu kukiwa na kipengee kimoja.",
       "save": "Hifadhi"
     },
     "download": {

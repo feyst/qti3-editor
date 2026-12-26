@@ -51,7 +51,7 @@
       "download": "Télécharger le paquet (.zip)",
       "saveAs": "Enregistrer sous…",
       "saveAsFolder": "Enregistrer comme dossier…",
-      "saveAsSingle": "Enregistrer comme question seule…",
+      "saveAsSingle": "Enregistrer comme item seul…",
       "addToPackage": "Ajouter à un paquet…",
       "exportDelivery": "Exporter pour la passation…",
       "exportMenu": {
@@ -394,7 +394,7 @@
     "recentKind": {
       "zip": "Fichier zip",
       "folder": "Dossier",
-      "xml": "Question seule"
+      "xml": "Item seul"
     },
     "recoveredIn": "{{name}} (dans {{package}})",
     "recoveredMore": "{{names}} et {{count}} autres",
@@ -522,13 +522,6 @@
       "points": "Points",
       "answerName": "Nom de la réponse"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "La vue XML montre l'item entier. Revenez à la page pour voir les propriétés de ce que vous sélectionnez."
   },
   "problems": {
@@ -613,9 +606,9 @@
       "package": "Un seul fichier (.zip)",
       "packageHelp": "Tout dans un seul fichier, que vous pouvez partager ou rouvrir.",
       "folder": "Dossier de fichiers",
-      "folderHelp": "Un dossier avec des fichiers séparés. Idéal pour la gestion de versions.",
-      "single": "Cette question seulement (.xml)",
-      "singleHelp": "Uniquement cette question, sans paquet. Disponible seulement avec une seule question.",
+      "folderHelp": "Un dossier avec des fichiers séparés. Pratique si vous voulez gérer les fichiers vous-même.",
+      "single": "Cet item seulement (.xml)",
+      "singleHelp": "Uniquement cet item, sans paquet. Possible seulement s’il n’y a qu’un item.",
       "save": "Enregistrer"
     },
     "download": {

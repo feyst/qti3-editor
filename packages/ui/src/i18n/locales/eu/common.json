@@ -51,7 +51,7 @@
       "download": "Deskargatu paketea (.zip)",
       "saveAs": "Gorde honela…",
       "saveAsFolder": "Gorde karpeta gisa…",
-      "saveAsSingle": "Gorde galdera bakar gisa…",
+      "saveAsSingle": "Gorde item bakar gisa…",
       "addToPackage": "Gehitu pakete batera…",
       "exportDelivery": "Esportatu banatzeko…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "Zip fitxategia",
       "folder": "Karpeta",
-      "xml": "Galdera bakarra"
+      "xml": "Item bakarra"
     },
     "recoveredIn": "{{name}} (paketea: {{package}})",
     "recoveredMore": "{{names}} eta beste {{count}}",
@@ -517,13 +517,6 @@
       "points": "Puntuak",
       "answerName": "Erantzunaren izena"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "XML ikuspegiak item osoa erakusten du. Itzuli orrira hautatzen duzunaren propietateak ikusteko."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "Fitxategi bakarra (.zip)",
       "packageHelp": "Dena fitxategi bakarrean, partekatu edo berriro ireki dezakezuna.",
       "folder": "Fitxategien karpeta",
-      "folderHelp": "Fitxategi bereiziak dituen karpeta. Bertsio-kontrolerako egokiena.",
-      "single": "Galdera hau soilik (.xml)",
-      "singleHelp": "Galdera hau bakarrik, paketerik gabe. Galdera bakarra dagoenean soilik.",
+      "folderHelp": "Fitxategi bereiziak dituen karpeta. Erosoa da fitxategiak zuk zeuk kudeatu nahi badituzu.",
+      "single": "Item hau soilik (.xml)",
+      "singleHelp": "Item hau bakarrik, paketerik gabe. Item bakarra dagoenean soilik da posible.",
       "save": "Gorde"
     },
     "download": {

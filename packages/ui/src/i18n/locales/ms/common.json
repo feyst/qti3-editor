@@ -51,7 +51,7 @@
       "download": "Muat turun pakej (.zip)",
       "saveAs": "Simpan sebagai…",
       "saveAsFolder": "Simpan sebagai folder…",
-      "saveAsSingle": "Simpan sebagai soalan tunggal…",
+      "saveAsSingle": "Simpan sebagai item tunggal…",
       "addToPackage": "Tambah ke pakej…",
       "exportDelivery": "Eksport untuk pentadbiran…",
       "exportMenu": {
@@ -392,7 +392,7 @@
     "recentKind": {
       "zip": "Fail zip",
       "folder": "Folder",
-      "xml": "Soalan tunggal"
+      "xml": "Item tunggal"
     },
     "recoveredIn": "{{name}} (dalam {{package}})",
     "recoveredMore": "{{names}} dan {{count}} lagi",
@@ -512,13 +512,6 @@
       "points": "Mata",
       "answerName": "Nama jawapan"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Paparan XML menunjukkan seluruh item. Kembali ke halaman untuk melihat sifat perkara yang anda pilih."
   },
   "problems": {
@@ -591,9 +584,9 @@
       "package": "Satu fail (.zip)",
       "packageHelp": "Semua dalam satu fail yang boleh anda kongsi atau buka semula.",
       "folder": "Folder fail",
-      "folderHelp": "Folder dengan fail berasingan. Terbaik untuk kawalan versi.",
-      "single": "Soalan ini sahaja (.xml)",
-      "singleHelp": "Hanya soalan ini, tanpa pakej. Hanya tersedia jika terdapat satu soalan.",
+      "folderHelp": "Folder dengan fail berasingan. Memudahkan jika anda mahu mengurus fail sendiri.",
+      "single": "Item ini sahaja (.xml)",
+      "singleHelp": "Hanya item ini, tanpa pakej. Hanya boleh jika terdapat satu item.",
       "save": "Simpan"
     },
     "download": {

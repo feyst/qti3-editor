@@ -51,7 +51,7 @@
       "download": "Ladda ned paket (.zip)",
       "saveAs": "Spara som…",
       "saveAsFolder": "Spara som mapp…",
-      "saveAsSingle": "Spara som enskild fråga…",
+      "saveAsSingle": "Spara som enskild uppgift…",
       "addToPackage": "Lägg till i paket…",
       "exportDelivery": "Exportera för genomförande…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "Zip-fil",
       "folder": "Mapp",
-      "xml": "Enskild fråga"
+      "xml": "Enskild uppgift"
     },
     "recoveredIn": "{{name}} (i {{package}})",
     "recoveredMore": "{{names}} och {{count}} till",
@@ -517,13 +517,6 @@
       "points": "Poäng",
       "answerName": "Svarsnamn"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "XML-vyn visar hela uppgiften. Gå tillbaka till sidan för att se egenskaperna för det du markerar."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "En fil (.zip)",
       "packageHelp": "Allt i en fil som du kan dela eller öppna igen.",
       "folder": "Mapp med filer",
-      "folderHelp": "En mapp med separata filer. Bäst för versionshantering.",
-      "single": "Endast den här frågan (.xml)",
-      "singleHelp": "Bara den här frågan, utan paket. Finns endast när det är en fråga.",
+      "folderHelp": "En mapp med separata filer. Praktiskt om du vill hantera filerna själv.",
+      "single": "Endast den här uppgiften (.xml)",
+      "singleHelp": "Bara den här uppgiften, utan paket. Går bara när det finns en enda uppgift.",
       "save": "Spara"
     },
     "download": {

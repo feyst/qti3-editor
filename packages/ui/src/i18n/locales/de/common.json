@@ -51,7 +51,7 @@
       "download": "Paket herunterladen (.zip)",
       "saveAs": "Speichern unter…",
       "saveAsFolder": "Als Ordner speichern…",
-      "saveAsSingle": "Als einzelne Frage speichern…",
+      "saveAsSingle": "Als einzelne Aufgabe speichern…",
       "addToPackage": "Zu Paket hinzufügen…",
       "exportDelivery": "Für die Durchführung exportieren…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "ZIP-Datei",
       "folder": "Ordner",
-      "xml": "Einzelne Frage"
+      "xml": "Einzelne Aufgabe"
     },
     "recoveredIn": "{{name}} (in {{package}})",
     "recoveredMore": "{{names}} und {{count}} weitere",
@@ -517,13 +517,6 @@
       "points": "Punkte",
       "answerName": "Name der Antwort"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Die XML-Ansicht zeigt die ganze Aufgabe. Wechseln Sie zurück zur Seite, um die Eigenschaften der Auswahl zu sehen."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "Eine Datei (.zip)",
       "packageHelp": "Alles in einer Datei, die Sie weitergeben oder erneut öffnen können.",
       "folder": "Ordner mit Dateien",
-      "folderHelp": "Ein Ordner mit einzelnen Dateien. Am besten für die Versionsverwaltung.",
-      "single": "Nur diese Frage (.xml)",
-      "singleHelp": "Nur diese Frage, ohne Paket. Nur bei einer einzigen Frage verfügbar.",
+      "folderHelp": "Ein Ordner mit einzelnen Dateien. Praktisch, wenn Sie die Dateien selbst verwalten möchten.",
+      "single": "Nur diese Aufgabe (.xml)",
+      "singleHelp": "Nur diese Aufgabe, ohne Paket. Nur möglich, wenn es eine einzige Aufgabe gibt.",
       "save": "Speichern"
     },
     "download": {

@@ -442,7 +442,11 @@ describe('saving', () => {
       true,
     );
     expect(d.getByRole('radio', { name: /Folder of files/ })).toBeTruthy();
-    expect(d.getByRole('radio', { name: /This question only/ })).toBeTruthy();
+    // Woordenlijst W1: the file is the item; "question" stays free for what the student answers
+    // (Dutch walkthrough 2026-12-26, L4 and L5).
+    expect(d.getByRole('radio', { name: /This item only \(\.xml\)/ })).toBeTruthy();
+    expect(dialog().textContent).toContain('Just this item, without a package.');
+    expect(dialog().textContent).not.toContain('version control');
     expect(dialog().textContent).not.toContain('Package');
   });
 

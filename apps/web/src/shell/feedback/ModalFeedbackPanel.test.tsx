@@ -82,6 +82,20 @@ describe('the pop-up panel (ADR 0042, addition)', () => {
     expect(s.xml()).not.toContain('title="Not quite"');
   });
 
+  it('[docs/specs/woordenlijst.md] the feedback variable and the attributes wait under More; the words a teacher uses stay in sight (Dutch walkthrough 2026-12-26, L3)', () => {
+    setup();
+    const outcome = document.querySelector('[data-control-id="feedback.modal.outcome"]');
+    const more = outcome?.closest('details');
+    expect(more?.open).toBe(false);
+    expect(more?.querySelector('summary')?.textContent).toBe('More');
+    expect(
+      document.querySelector('[data-control-id="feedback.modal.title"]')?.closest('details'),
+    ).toBeNull();
+    expect(
+      document.querySelector('[data-control-id="feedback.modal.when"]')?.closest('details'),
+    ).toBeNull();
+  });
+
   it('Delete takes the pop-up out of the item and the panel goes with the last one', () => {
     const s = setup();
     expect(s.xml()).toContain('<qti-modal-feedback');

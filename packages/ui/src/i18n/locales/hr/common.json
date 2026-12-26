@@ -51,7 +51,7 @@
       "download": "Preuzmi paket (.zip)",
       "saveAs": "Spremi kao…",
       "saveAsFolder": "Spremi kao mapu…",
-      "saveAsSingle": "Spremi kao pojedinačno pitanje…",
+      "saveAsSingle": "Spremi kao pojedinačni zadatak…",
       "addToPackage": "Dodaj u paket…",
       "exportDelivery": "Izvezi za provedbu…",
       "exportMenu": {
@@ -394,7 +394,7 @@
     "recentKind": {
       "zip": "Zip datoteka",
       "folder": "Mapa",
-      "xml": "Pojedinačno pitanje"
+      "xml": "Pojedinačni zadatak"
     },
     "recoveredIn": "{{name}} (u paketu {{package}})",
     "recoveredMore": "{{names}} i još {{count}}",
@@ -522,13 +522,6 @@
       "points": "Bodovi",
       "answerName": "Naziv odgovora"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Prikaz XML prikazuje cijeli zadatak. Vratite se na stranicu da biste vidjeli svojstva onoga što odaberete."
   },
   "problems": {
@@ -613,9 +606,9 @@
       "package": "Jedna datoteka (.zip)",
       "packageHelp": "Sve u jednoj datoteci koju možete dijeliti ili ponovno otvoriti.",
       "folder": "Mapa s datotekama",
-      "folderHelp": "Mapa s odvojenim datotekama. Najbolje za upravljanje verzijama.",
-      "single": "Samo ovo pitanje (.xml)",
-      "singleHelp": "Samo ovo pitanje, bez paketa. Dostupno samo uz jedno pitanje.",
+      "folderHelp": "Mapa s odvojenim datotekama. Praktično ako datotekama želite sami upravljati.",
+      "single": "Samo ovaj zadatak (.xml)",
+      "singleHelp": "Samo ovaj zadatak, bez paketa. Moguće samo kada postoji jedan zadatak.",
       "save": "Spremi"
     },
     "download": {

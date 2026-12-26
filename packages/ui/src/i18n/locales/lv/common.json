@@ -51,7 +51,7 @@
       "download": "Lejupielādēt pakotni (.zip)",
       "saveAs": "Saglabāt kā…",
       "saveAsFolder": "Saglabāt kā mapi…",
-      "saveAsSingle": "Saglabāt kā atsevišķu jautājumu…",
+      "saveAsSingle": "Saglabāt kā atsevišķu uzdevumu…",
       "addToPackage": "Pievienot pakotnei…",
       "exportDelivery": "Eksportēt kārtošanai…",
       "exportMenu": {
@@ -394,7 +394,7 @@
     "recentKind": {
       "zip": "Zip fails",
       "folder": "Mape",
-      "xml": "Atsevišķs jautājums"
+      "xml": "Atsevišķs uzdevums"
     },
     "recoveredIn": "{{name}} (pakotnē {{package}})",
     "recoveredMore": "{{names}} un vēl {{count}}",
@@ -522,13 +522,6 @@
       "points": "Punkti",
       "answerName": "Atbildes nosaukums"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "XML skatā redzams viss uzdevums. Atgriezieties lapā, lai redzētu atlasītā elementa rekvizītus."
   },
   "problems": {
@@ -613,9 +606,9 @@
       "package": "Viens fails (.zip)",
       "packageHelp": "Viss vienā failā, ko varat kopīgot vai atkal atvērt.",
       "folder": "Failu mape",
-      "folderHelp": "Mape ar atsevišķiem failiem. Vislabāk piemērota versiju kontrolei.",
-      "single": "Tikai šis jautājums (.xml)",
-      "singleHelp": "Tikai šis jautājums, bez pakotnes. Pieejams tikai tad, ja ir viens jautājums.",
+      "folderHelp": "Mape ar atsevišķiem failiem. Ērti, ja vēlaties failus pārvaldīt pats.",
+      "single": "Tikai šis uzdevums (.xml)",
+      "singleHelp": "Tikai šis uzdevums, bez pakotnes. Iespējams tikai tad, ja ir viens uzdevums.",
       "save": "Saglabāt"
     },
     "download": {

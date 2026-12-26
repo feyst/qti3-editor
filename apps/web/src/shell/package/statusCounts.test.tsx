@@ -74,4 +74,14 @@ describe('[cp-3.0.1] the status bar of the packing list', () => {
     const panel = renderHook(() => usePackageProblemCounts(doc), { wrapper });
     expect(panel.result.current).toMatchObject({ pending: false, warnings: list.warnings });
   }, 30_000);
+
+  it('[ADR 0051] Check on the packing list announces the numbers of the list', async () => {
+    const { runtime, list } = await openWithReports();
+    expect(list.errors + list.warnings + list.notes).toBeGreaterThan(0);
+    runtime.controller.check();
+    const said = runtime.store.getState().announcement.text;
+    expect(said).not.toContain('no problems');
+    if (list.errors > 0) expect(said).toContain(`${String(list.errors)} error`);
+    if (list.warnings > 0) expect(said).toContain(`${String(list.warnings)} warning`);
+  }, 30_000);
 });

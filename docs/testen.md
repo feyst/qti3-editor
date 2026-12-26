@@ -96,7 +96,7 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
     staan als één regel met een aantal en regelnummers. "Copy report" en "Save report…" geven dezelfde
     tekst. "Dismiss" haalt de balk weg.
 15. **Opslaan als QTI 3.** Ctrl+S opent het venster "Save" met een nieuwe naam (`hottext-qti3`); kies "This
-    question only (.xml)" of "One file (.zip)". In de desktopapp opent meteen het venster "Save as" van het
+    item only (.xml)" of "One file (.zip)". In de desktopapp opent meteen het venster "Save as" van het
     systeem met `hottext-qti3.xml`. Het 2.x-bestand blijft zoals het was. Controleer
     in de bestandsverkenner dat het origineel niet is veranderd. Een heel pakket kun je ook proberen:
     `spec/examples-qti2/qtiv2p2-examples/CAT/CAT_Test01_Adaptive_CitoCat/CAT_Test01_Adaptive_CitoCat.zip`.
@@ -213,7 +213,7 @@ plus de Firefox/Safari-modus en de Mac-toetsen. De volledige lijst met stappen o
 
 - **Opgelost sinds de derde doorloop:** in stap 4 staat de cursor van een nieuw Short answer-item op de
   tekstregel; Replace all houdt het goede antwoord; Add items werkt in een nog niet bewaard pakket; de toets
-  blijft na Ctrl+S in het pakket en opnieuw openen geeft geen tweede tabblad; "This question only (.xml)"
+  blijft na Ctrl+S in het pakket en opnieuw openen geeft geen tweede tabblad; "This item only (.xml)"
   schrijft het bestand. Het tabblad noemt een item zoals de pakketlijst.
 - **Nog open (bij anderen, zie de doorloop):**
   - Na "Open recovered version" heeft het tabblad geen punt; Close package vraagt dan niets en het werk is weg.

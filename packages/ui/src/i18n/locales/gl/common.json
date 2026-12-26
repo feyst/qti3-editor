@@ -51,7 +51,7 @@
       "download": "Descargar paquete (.zip)",
       "saveAs": "Gardar como…",
       "saveAsFolder": "Gardar como cartafol…",
-      "saveAsSingle": "Gardar como pregunta soa…",
+      "saveAsSingle": "Gardar como ítem solto…",
       "addToPackage": "Engadir a un paquete…",
       "exportDelivery": "Exportar para a realización…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "Ficheiro zip",
       "folder": "Cartafol",
-      "xml": "Pregunta soa"
+      "xml": "Ítem solto"
     },
     "recoveredIn": "{{name}} (en {{package}})",
     "recoveredMore": "{{names}} e {{count}} máis",
@@ -517,13 +517,6 @@
       "points": "Puntos",
       "answerName": "Nome da resposta"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "A vista XML mostra o ítem enteiro. Volva á páxina para ver as propiedades do que seleccione."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "Un ficheiro (.zip)",
       "packageHelp": "Todo nun ficheiro que pode compartir ou volver abrir.",
       "folder": "Cartafol de ficheiros",
-      "folderHelp": "Un cartafol con ficheiros separados. O mellor para o control de versións.",
-      "single": "Só esta pregunta (.xml)",
-      "singleHelp": "Só esta pregunta, sen paquete. Só dispoñible cunha única pregunta.",
+      "folderHelp": "Un cartafol con ficheiros separados. Práctico se quere xestionar os ficheiros vostede.",
+      "single": "Só este ítem (.xml)",
+      "singleHelp": "Só este ítem, sen paquete. Só é posible cando hai un único ítem.",
       "save": "Gardar"
     },
     "download": {

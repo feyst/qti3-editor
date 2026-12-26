@@ -51,7 +51,7 @@
       "download": "Atsisiųsti paketą (.zip)",
       "saveAs": "Įrašyti kaip…",
       "saveAsFolder": "Įrašyti kaip aplanką…",
-      "saveAsSingle": "Įrašyti kaip atskirą klausimą…",
+      "saveAsSingle": "Įrašyti kaip atskirą užduotį…",
       "addToPackage": "Pridėti į paketą…",
       "exportDelivery": "Eksportuoti testui vykdyti…",
       "exportMenu": {
@@ -395,7 +395,7 @@
     "recentKind": {
       "zip": "Zip failas",
       "folder": "Aplankas",
-      "xml": "Atskiras klausimas"
+      "xml": "Atskira užduotis"
     },
     "recoveredIn": "{{name}} (pakete „{{package}}“)",
     "recoveredMore": "{{names}} ir dar {{count}}",
@@ -527,13 +527,6 @@
       "points": "Taškai",
       "answerName": "Atsakymo pavadinimas"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "XML rodinyje rodoma visa užduotis. Grįžkite į puslapį, kad matytumėte pažymėto elemento ypatybes."
   },
   "problems": {
@@ -624,9 +617,9 @@
       "package": "Vienas failas (.zip)",
       "packageHelp": "Viskas viename faile, kurį galite bendrinti arba vėl atidaryti.",
       "folder": "Failų aplankas",
-      "folderHelp": "Aplankas su atskirais failais. Geriausia versijų valdymui.",
-      "single": "Tik šis klausimas (.xml)",
-      "singleHelp": "Tik šis klausimas, be paketo. Galima tik su vienu klausimu.",
+      "folderHelp": "Aplankas su atskirais failais. Patogu, jei norite patys tvarkyti failus.",
+      "single": "Tik ši užduotis (.xml)",
+      "singleHelp": "Tik ši užduotis, be paketo. Galima tik tada, kai yra viena užduotis.",
       "save": "Įrašyti"
     },
     "download": {

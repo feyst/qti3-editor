@@ -7,7 +7,7 @@ import {
   type PageEditorCallbacks,
 } from '@qti3-editor/editor';
 import { parseItem, serializeItem, validate } from '@qti3-editor/qti-model';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { CONTROLS } from './controls';
@@ -86,7 +86,7 @@ function setup(select: (editor: PageEditor) => void, source = xml) {
   const rerender = (r: { rerender: (n: React.ReactNode) => void }, tab: 'props' | 'a11y') => {
     r.rerender(ui(tab));
   };
-  return { editor, Wrapper, ui, xmlOut, rerender };
+  return { editor, Wrapper, ui, xmlOut, rerender, runtime };
 }
 
 import { ShellContextProvider } from './context';
@@ -248,6 +248,23 @@ describe('page properties: UI to XML', () => {
     render(s.ui('a11y'), { wrapper: s.Wrapper });
     const options = [...(control('page.role') as HTMLSelectElement).options].map((o) => o.value);
     expect(options).toEqual(['', 'heading', 'tab', 'presentation']);
+  });
+
+  it('[docs/specs/woordenlijst.md] a role is named in words; its ARIA name only with Show QTI names (Dutch walkthrough 2026-12-26, L8)', () => {
+    const s = setup(caretIn('heading'));
+    const r = render(s.ui('a11y'), { wrapper: s.Wrapper });
+    const texts = () =>
+      [...(control('page.role') as HTMLSelectElement).options].map((o) => o.textContent);
+    expect(texts().slice(1)).toEqual(['Heading', 'Tab', 'Presentation only']);
+    act(() => {
+      s.runtime.store.getState().set({ showQtiNames: true });
+    });
+    s.rerender(r, 'a11y');
+    expect(texts().slice(1)).toEqual([
+      'Heading (heading)',
+      'Tab (tab)',
+      'Presentation only (presentation)',
+    ]);
   });
 
   it('feedback block: show-hide and identifiers', () => {

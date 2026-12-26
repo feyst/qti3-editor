@@ -51,7 +51,7 @@
       "download": "下載套件（.zip）",
       "saveAs": "另存新檔…",
       "saveAsFolder": "儲存為資料夾…",
-      "saveAsSingle": "儲存為單一題目…",
+      "saveAsSingle": "儲存為單一試題…",
       "addToPackage": "加入套件…",
       "exportDelivery": "匯出以供施測…",
       "exportMenu": {
@@ -392,7 +392,7 @@
     "recentKind": {
       "zip": "Zip 檔案",
       "folder": "資料夾",
-      "xml": "單一題目"
+      "xml": "單一試題"
     },
     "recoveredIn": "{{name}}（在 {{package}} 中）",
     "recoveredMore": "{{names}} 及另外 {{count}} 項",
@@ -512,13 +512,6 @@
       "points": "配分",
       "answerName": "答案名稱"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "XML 檢視會顯示整個試題。返回頁面即可查看所選項目的屬性。"
   },
   "problems": {
@@ -591,9 +584,9 @@
       "package": "單一檔案（.zip）",
       "packageHelp": "所有內容都在一個檔案中，可以分享或再次開啟。",
       "folder": "檔案資料夾",
-      "folderHelp": "包含多個獨立檔案的資料夾。最適合版本控制。",
-      "single": "僅此題目（.xml）",
-      "singleHelp": "只儲存此題目，不含套件。僅在只有一道題目時可用。",
+      "folderHelp": "包含多個獨立檔案的資料夾。如果您想自行管理檔案，這樣很方便。",
+      "single": "僅此試題（.xml）",
+      "singleHelp": "只儲存此試題，不含套件。僅在只有一個試題時可行。",
       "save": "儲存"
     },
     "download": {

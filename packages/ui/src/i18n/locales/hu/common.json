@@ -51,7 +51,7 @@
       "download": "Csomag letöltése (.zip)",
       "saveAs": "Mentés másként…",
       "saveAsFolder": "Mentés mappaként…",
-      "saveAsSingle": "Mentés egyetlen kérdésként…",
+      "saveAsSingle": "Mentés különálló itemként…",
       "addToPackage": "Hozzáadás csomaghoz…",
       "exportDelivery": "Exportálás lebonyolításhoz…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "ZIP-fájl",
       "folder": "Mappa",
-      "xml": "Egyetlen kérdés"
+      "xml": "Különálló item"
     },
     "recoveredIn": "{{name}} (csomag: {{package}})",
     "recoveredMore": "{{names}} és még {{count}}",
@@ -517,13 +517,6 @@
       "points": "Pontok",
       "answerName": "Válasz neve"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Az XML nézet a teljes itemet mutatja. A kijelölt elem tulajdonságainak megtekintéséhez térjen vissza az oldalra."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "Egy fájl (.zip)",
       "packageHelp": "Minden egy fájlban, amelyet megoszthat vagy újra megnyithat.",
       "folder": "Fájlokat tartalmazó mappa",
-      "folderHelp": "Mappa külön fájlokkal. Verziókezeléshez a legjobb.",
-      "single": "Csak ez a kérdés (.xml)",
-      "singleHelp": "Csak ez a kérdés, csomag nélkül. Csak egyetlen kérdés esetén érhető el.",
+      "folderHelp": "Mappa külön fájlokkal. Hasznos, ha saját maga szeretné kezelni a fájlokat.",
+      "single": "Csak ez az item (.xml)",
+      "singleHelp": "Csak ez az item, csomag nélkül. Csak akkor lehetséges, ha egyetlen item van.",
       "save": "Mentés"
     },
     "download": {

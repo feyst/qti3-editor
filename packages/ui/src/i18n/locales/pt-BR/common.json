@@ -51,7 +51,7 @@
       "download": "Baixar pacote (.zip)",
       "saveAs": "Salvar como…",
       "saveAsFolder": "Salvar como pasta…",
-      "saveAsSingle": "Salvar como questão avulsa…",
+      "saveAsSingle": "Salvar como item avulso…",
       "addToPackage": "Adicionar a um pacote…",
       "exportDelivery": "Exportar para aplicação…",
       "exportMenu": {
@@ -394,7 +394,7 @@
     "recentKind": {
       "zip": "Arquivo zip",
       "folder": "Pasta",
-      "xml": "Questão avulsa"
+      "xml": "Item avulso"
     },
     "recoveredIn": "{{name}} (em {{package}})",
     "recoveredMore": "{{names}} e mais {{count}}",
@@ -522,13 +522,6 @@
       "points": "Pontos",
       "answerName": "Nome da resposta"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "O modo de exibição XML mostra o item inteiro. Volte à página para ver as propriedades do que você selecionar."
   },
   "problems": {
@@ -613,9 +606,9 @@
       "package": "Um arquivo (.zip)",
       "packageHelp": "Tudo em um arquivo que você pode compartilhar ou abrir novamente.",
       "folder": "Pasta de arquivos",
-      "folderHelp": "Uma pasta com arquivos separados. Melhor para controle de versão.",
-      "single": "Só esta questão (.xml)",
-      "singleHelp": "Só esta questão, sem pacote. Disponível apenas com uma questão.",
+      "folderHelp": "Uma pasta com arquivos separados. Útil se você quiser gerenciar os arquivos por conta própria.",
+      "single": "Só este item (.xml)",
+      "singleHelp": "Só este item, sem pacote. Possível apenas quando há um único item.",
       "save": "Salvar"
     },
     "download": {

@@ -51,7 +51,7 @@
       "download": "Niżżel il-pakkett (.zip)",
       "saveAs": "Issejvja bħala…",
       "saveAsFolder": "Issejvja bħala folder…",
-      "saveAsSingle": "Issejvja bħala mistoqsija waħda…",
+      "saveAsSingle": "Issejvja bħala item wieħed…",
       "addToPackage": "Żid ma’ pakkett…",
       "exportDelivery": "Esporta għall-amministrazzjoni…",
       "exportMenu": {
@@ -396,7 +396,7 @@
     "recentKind": {
       "zip": "Fajl zip",
       "folder": "Folder",
-      "xml": "Mistoqsija waħda"
+      "xml": "Item wieħed"
     },
     "recoveredIn": "{{name}} (fil-pakkett {{package}})",
     "recoveredMore": "{{names}} u oħrajn: {{count}}",
@@ -532,13 +532,6 @@
       "points": "Punti",
       "answerName": "Isem tat-tweġiba"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Il-veduta XML turi l-item kollu. Mur lura għall-paġna biex tara l-proprjetajiet ta' dak li tagħżel."
   },
   "problems": {
@@ -635,9 +628,9 @@
       "package": "Fajl wieħed (.zip)",
       "packageHelp": "Kollox f'fajl wieħed li tista' taqsam jew terġa' tiftaħ.",
       "folder": "Folder ta' fajls",
-      "folderHelp": "Folder b'fajls separati. L-aħjar għall-kontroll tal-verżjonijiet.",
-      "single": "Din il-mistoqsija biss (.xml)",
-      "singleHelp": "Din il-mistoqsija biss, mingħajr pakkett. Disponibbli biss b'mistoqsija waħda.",
+      "folderHelp": "Folder b'fajls separati. Utli jekk trid timmaniġġja l-fajls int stess.",
+      "single": "Dan l-item biss (.xml)",
+      "singleHelp": "Dan l-item biss, mingħajr pakkett. Possibbli biss meta jkun hemm item wieħed.",
       "save": "Issejvja"
     },
     "download": {

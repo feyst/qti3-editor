@@ -96,6 +96,9 @@ import { revealInXml } from './xml/active';
 import { flags } from './flags';
 import { computeProblems, countBySeverity, severityKey, type Problem } from './problems';
 import { indexPackage, type LineKind } from './package/lines';
+import { attentionOf } from './package/attention';
+import { countedPackageNow } from './package/counted';
+import { packagePageScope } from './package/problemCounts';
 import { prepareImport } from './import/prepare';
 import { useImports } from './import/state';
 import { ir } from './import/texts';
@@ -2703,7 +2706,7 @@ export function createController(deps: ControllerDeps) {
 
   /**
    * The one file of a package that holds one question and nothing besides its packing list: what
-   * "This question only (.xml)" writes (a converted item has a packing list, the .xml has not).
+   * "This item only (.xml)" writes (a converted item has a packing list, the .xml has not).
    */
   function singleXmlOf(data: PackageData, docId?: string): PackageData | null {
     // The files next to a loose .xml are there already: the .xml is written alone (besideFiles.ts).
@@ -3409,10 +3412,30 @@ export function createController(deps: ControllerDeps) {
     state().setPanel('problems', true);
     const first = list[0];
     const current = doc();
-    const { errors, warnings, todo } = countBySeverity(list);
-    const tips = list.filter((p) => p.severity === 'note' && p.todo !== true).length;
+    // Away from a question the status bar and "Not right yet" count the whole package, and Check
+    // says the same numbers (walkthrough NL 26 Dec, M1).
+    const pkg =
+      current && packagePageScope(current.view)
+        ? countedPackageNow(
+            {
+              packageData,
+              unsavedData,
+              inOpenPackage: (id) => storages.get(id) === pkgStorage,
+              pathOfDoc,
+              openFile,
+            },
+            state().docs,
+          )
+        : null;
+    const { errors, warnings, notes, todo } = pkg
+      ? attentionOf(pkg.pkg, pkg.index)
+      : {
+          ...countBySeverity(list),
+          notes: list.filter((p) => p.severity === 'note').length,
+        };
+    const tips = notes - todo;
     announce(
-      list.length === 0
+      errors + warnings + notes === 0
         ? i18n.t('announce.checkNone')
         : i18n.t('announce.checkDone', {
             summary: [

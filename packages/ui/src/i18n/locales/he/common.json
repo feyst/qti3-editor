@@ -51,7 +51,7 @@
       "download": "הורדת החבילה (.zip)",
       "saveAs": "שמירה בשם…",
       "saveAsFolder": "שמירה כתיקייה…",
-      "saveAsSingle": "שמירה כשאלה בודדת…",
+      "saveAsSingle": "שמירה כפריט בודד…",
       "addToPackage": "הוספה לחבילה…",
       "exportDelivery": "ייצוא להפעלת מבחן…",
       "exportMenu": {
@@ -394,7 +394,7 @@
     "recentKind": {
       "zip": "קובץ Zip",
       "folder": "תיקייה",
-      "xml": "שאלה בודדת"
+      "xml": "פריט בודד"
     },
     "recoveredIn": "{{name}} (בתוך {{package}})",
     "recoveredMore": "{{names}} ועוד {{count}}",
@@ -522,13 +522,6 @@
       "points": "נקודות",
       "answerName": "שם התשובה"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "תצוגת ה-XML מציגה את הפריט כולו. כדי לראות את המאפיינים של מה שנבחר, יש לחזור לעמוד."
   },
   "problems": {
@@ -613,9 +606,9 @@
       "package": "קובץ אחד (.zip)",
       "packageHelp": "הכל בקובץ אחד שאפשר לשתף או לפתוח שוב.",
       "folder": "תיקיית קבצים",
-      "folderHelp": "תיקייה עם קבצים נפרדים. מתאים במיוחד לניהול גרסאות.",
-      "single": "שאלה זו בלבד (.xml)",
-      "singleHelp": "רק השאלה הזו, בלי חבילה. זמין רק כשיש שאלה אחת.",
+      "folderHelp": "תיקייה עם קבצים נפרדים. שימושי אם רוצים לנהל את הקבצים בעצמך.",
+      "single": "פריט זה בלבד (.xml)",
+      "singleHelp": "רק הפריט הזה, בלי חבילה. אפשרי רק כשיש פריט אחד.",
       "save": "שמירה"
     },
     "download": {

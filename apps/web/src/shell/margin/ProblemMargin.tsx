@@ -9,6 +9,7 @@ import type { Doc } from '../store';
 import { ir } from '../import/texts';
 import { afterSolved } from './order';
 import { fixText, mt } from './texts';
+import { languageTagName } from '../contentLanguage';
 
 type Fixes = readonly validation.Fix[];
 const EMPTY = new Map<string, Fixes>();
@@ -154,9 +155,9 @@ export function Card({
               }}
             >
               <option value="">{mt('languageChoose')}</option>
-              {LANGUAGES.map(([v, key]) => (
+              {LANGUAGES.map((v) => (
                 <option key={v} value={v}>
-                  {t(key)}
+                  {languageTagName(v)}
                 </option>
               ))}
             </select>

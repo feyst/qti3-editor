@@ -51,7 +51,7 @@
       "download": "Last ned pakke (.zip)",
       "saveAs": "Lagre som…",
       "saveAsFolder": "Lagre som mappe…",
-      "saveAsSingle": "Lagre som enkeltspørsmål…",
+      "saveAsSingle": "Lagre som enkeltoppgave…",
       "addToPackage": "Legg til i pakke…",
       "exportDelivery": "Eksporter for gjennomføring…",
       "exportMenu": {
@@ -393,7 +393,7 @@
     "recentKind": {
       "zip": "Zip-fil",
       "folder": "Mappe",
-      "xml": "Enkeltspørsmål"
+      "xml": "Enkeltoppgave"
     },
     "recoveredIn": "{{name}} (i {{package}})",
     "recoveredMore": "{{names}} og {{count}} til",
@@ -517,13 +517,6 @@
       "points": "Poeng",
       "answerName": "Svarnavn"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "XML-visningen viser hele oppgaven. Gå tilbake til siden for å se egenskapene til det du merker."
   },
   "problems": {
@@ -602,9 +595,9 @@
       "package": "Én fil (.zip)",
       "packageHelp": "Alt i én fil som du kan dele eller åpne igjen.",
       "folder": "Mappe med filer",
-      "folderHelp": "En mappe med separate filer. Best for versjonskontroll.",
-      "single": "Bare dette spørsmålet (.xml)",
-      "singleHelp": "Bare dette spørsmålet, uten pakke. Bare tilgjengelig med ett spørsmål.",
+      "folderHelp": "En mappe med separate filer. Praktisk hvis du vil administrere filene selv.",
+      "single": "Bare denne oppgaven (.xml)",
+      "singleHelp": "Bare denne oppgaven, uten pakke. Bare mulig når det er én oppgave.",
       "save": "Lagre"
     },
     "download": {

@@ -127,7 +127,7 @@ describe('a converted QTI 2.x document (ADR 0063)', () => {
     await runtime.controller.openPackage('file');
     const id = activeDoc(runtime.store.getState())?.id ?? '';
     expect(runtime.store.getState().docs.find((d) => d.id === id)?.attrs.title).toBe('River');
-    // The Save dialog offers "This question only" (one .xml).
+    // The Save dialog offers "This item only" (one .xml).
     expect(runtime.controller.suggestedFormat(id)).toBe('xml');
     controller.nextPick('/Documents/river-3.xml');
     expect(await runtime.controller.performSaveAs(id, 'river-3', 'xml')).toBe(true);
@@ -312,6 +312,8 @@ describe('[ADR 0057 | impl§6.1] a new test next to an open package', () => {
     render(<AddQuestionsDialog doc={{ id } as Doc} at={section.path} onClose={() => undefined} />, {
       wrapper,
     });
+    // An item is called by its title; its file name only with Show QTI names (woordenlijst W1).
+    expect(screen.getByRole('dialog').textContent).not.toContain('items/q1.xml');
     fireEvent.click(screen.getByRole('checkbox', { name: /Question 2/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Question 1/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));

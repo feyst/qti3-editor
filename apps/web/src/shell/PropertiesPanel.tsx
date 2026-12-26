@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { CONTROLS, qtiName, type ControlId } from './controls';
 import { editorT } from './editorTexts';
 import { languageTagName } from './contentLanguage';
+import { LANGUAGES } from './languages';
 import { useShell, useShellState } from './context';
 import { PageAccessibility, PageProperties } from './PageProperties';
 import { KindHeader, SectionSet } from './panel/PanelSections';
@@ -31,15 +32,6 @@ import { ItemAttributeSections } from './attributes/ItemAttributes';
 import { HeadProperties } from './shared/HeadProperties'; // ---- 9 shared ----
 import { useHeadStore } from './shared/headState';
 import { TryAgainSetting } from './TryAgainSetting';
-
-export const LANGUAGES = ['en-GB', 'en-US', 'nl', 'de', 'fr'] as const;
-export const LANGUAGE_KEY = {
-  'en-GB': 'props.languageOption.enGB',
-  'en-US': 'props.languageOption.enUS',
-  nl: 'props.languageOption.nl',
-  de: 'props.languageOption.de',
-  fr: 'props.languageOption.fr',
-} as const;
 
 /** Right panel: follows the selection (Properties), item attributes (Item), Accessibility. */
 export function PropertiesPanel() {
@@ -225,7 +217,7 @@ export function ItemProperties({ doc }: { doc: Doc }) {
           ) : null}
           {LANGUAGES.map((l) => (
             <option key={l} value={l}>
-              {t(LANGUAGE_KEY[l])}
+              {languageTagName(l)}
             </option>
           ))}
         </select>

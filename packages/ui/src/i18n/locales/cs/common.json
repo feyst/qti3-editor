@@ -51,7 +51,7 @@
       "download": "Stáhnout balíček (.zip)",
       "saveAs": "Uložit jako…",
       "saveAsFolder": "Uložit jako složku…",
-      "saveAsSingle": "Uložit jako jednu otázku…",
+      "saveAsSingle": "Uložit jako samostatnou úlohu…",
       "addToPackage": "Přidat do balíčku…",
       "exportDelivery": "Exportovat pro zadání…",
       "exportMenu": {
@@ -395,7 +395,7 @@
     "recentKind": {
       "zip": "Soubor ZIP",
       "folder": "Složka",
-      "xml": "Jedna otázka"
+      "xml": "Samostatná úloha"
     },
     "recoveredIn": "{{name}} (v balíčku {{package}})",
     "recoveredMore": "{{names}} a další ({{count}})",
@@ -527,13 +527,6 @@
       "points": "Body",
       "answerName": "Název odpovědi"
     },
-    "languageOption": {
-      "enGB": "English (UK)",
-      "enUS": "English (US)",
-      "nl": "Nederlands",
-      "de": "Deutsch",
-      "fr": "Français"
-    },
     "inXml": "Zobrazení XML ukazuje celou úlohu. Vlastnosti toho, co vyberete, uvidíte po návratu na stránku."
   },
   "problems": {
@@ -624,9 +617,9 @@
       "package": "Jeden soubor (.zip)",
       "packageHelp": "Vše v jednom souboru, který můžete sdílet nebo znovu otevřít.",
       "folder": "Složka souborů",
-      "folderHelp": "Složka se samostatnými soubory. Nejlepší pro správu verzí.",
-      "single": "Jen tato otázka (.xml)",
-      "singleHelp": "Jen tato otázka, bez balíčku. K dispozici jen při jedné otázce.",
+      "folderHelp": "Složka se samostatnými soubory. Hodí se, pokud chcete soubory spravovat sami.",
+      "single": "Jen tato úloha (.xml)",
+      "singleHelp": "Jen tato úloha, bez balíčku. Možné jen tehdy, když je úloha jediná.",
       "save": "Uložit"
     },
     "download": {
