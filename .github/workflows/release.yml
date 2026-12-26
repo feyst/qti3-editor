@@ -11,12 +11,12 @@ name: Release
 # repository variables is "on" (docs/release.md, ADR 0074):
 #   QTI3_MACOS_SIGN: the dmg gets a Developer ID signature and is notarised. Secrets:
 #            APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
-#            APPLE_ID, APPLE_PASSWORD (app-specific password), APPLE_TEAM_ID.
+#            and the API key of the store: APPSTORE_API_KEY, APPSTORE_API_KEY_ID, APPSTORE_API_ISSUER.
 #   QTI3_MSSTORE, QTI3_APPSTORE: store.yml makes the packages for the Microsoft Store and the Mac App
 #            Store, and on a tag submits them.
 #   Windows installers outside the Store are not signed: that needs a certificate of its own.
-#   Updater: off. To turn it on (docs/release.md): fill in the public key in
-#            apps/desktop/src-tauri/tauri.updater.conf.json, add the secrets TAURI_SIGNING_PRIVATE_KEY
+#   Updater: off. To turn it on (docs/release.md): the script
+#            apps/desktop/setup/setup.mjs makes the key and sets the variable QTI3_UPDATER_PUBKEY, the secrets TAURI_SIGNING_PRIVATE_KEY
 #            and TAURI_SIGNING_PRIVATE_KEY_PASSWORD, and set the repository variable QTI3_UPDATER to
 #            "on". The build then gets the Cargo feature `updater`, signs the update bundles and
 #            uploads latest.json with the release. The store packages never have it: a store updates its apps.
@@ -154,14 +154,26 @@ jobs:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPSTORE_API_ISSUER }}
+          API_KEY: ${{ secrets.APPSTORE_API_KEY }}
         run: |
-          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+          if [ -z "$API_KEY" ]; then echo "::error::Secret APPSTORE_API_KEY is missing"; exit 1; fi
+          export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY.p8"
+          (umask 077 && printf %s "$API_KEY" > "$APPLE_API_KEY_PATH")
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_API_KEY APPLE_API_ISSUER APPLE_API_KEY_PATH; do
             if [ -z "${!name}" ]; then echo "::error::Secret $name is missing"; exit 1; fi
             { echo "$name<<END_OF_SECRET"; echo "${!name}"; echo END_OF_SECRET; } >> "$GITHUB_ENV"
           done
+      - name: Public key of the updater
+        if: vars.QTI3_UPDATER == 'on'
+        shell: bash
+        env:
+          PUBKEY: ${{ vars.QTI3_UPDATER_PUBKEY }}
+        run: |
+          if [ -z "$PUBKEY" ]; then echo "::error::Variable QTI3_UPDATER_PUBKEY is missing (docs/release.md)"; exit 1; fi
+          node -e 'require("fs").writeFileSync("apps/desktop/src-tauri/updater-key.json",
+            JSON.stringify({ plugins: { updater: { pubkey: process.env.PUBKEY } } }))'
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -176,7 +188,7 @@ jobs:
           uploadUpdaterJson: false
           args: >-
             ${{ matrix.args }}${{ vars.QTI3_UPDATER == 'on'
-            && ' --features updater --config src-tauri/tauri.updater.conf.json' || '' }}
+            && ' --features updater --config src-tauri/tauri.updater.conf.json --config src-tauri/updater-key.json' || '' }}
 
   # What needs all installers of the release: a SHA-256 checksum of each, as SHA256SUMS.txt (ADR 0004),
   # and with the updater on latest.json, the file in which installed apps see the new version (ADR 0075).

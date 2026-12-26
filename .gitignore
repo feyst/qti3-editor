@@ -12,6 +12,7 @@ dist-e2e-*/
 # Tauri / Rust
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/updater-key.json
 
 # Test output
 playwright-report/
