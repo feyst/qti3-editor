@@ -174,7 +174,8 @@ describe('[impl§6.1 | info§2.11] Export for delivery', () => {
       files: [...files].map(([path, bytes]) => ({ path, bytes })),
     });
     expect(again.opened?.kind).toBe('package');
-  });
+    // Three validations against the XSD: over 4 s on a busy CI machine.
+  }, 30_000);
 });
 
 describe('[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | cp-3.0.1:imscp:resource/@xml:base] a package with xml:base on all three levels', () => {
