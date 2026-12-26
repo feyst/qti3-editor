@@ -209,8 +209,6 @@ export function exposeInteractions(
   const style = doc.createElement('style');
   style.textContent =
     '.qe-player-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}' +
-    // The player takes the ring off the text field and leaves nothing to see in its place.
-    'qti-text-entry-interaction::part(input):focus-visible{outline:2px solid #000;outline-offset:1px}' +
     'qti-associable-hotspot:focus-visible,.qe-player-point:focus-visible{outline:2px solid #000;box-shadow:0 0 0 4px #fff}' +
     '.qe-player-point{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border:2px solid #000;border-radius:50%;box-shadow:0 0 0 2px #fff;pointer-events:none}';
   host.append(style, live);
@@ -451,6 +449,9 @@ export function exposeInteractions(
   };
 
   const syncInline = (interaction: HTMLElement): void => {
+    // From 10 the empty field reads "select" in every language; the host can set the words.
+    if (!interaction.hasAttribute('data-prompt'))
+      set(interaction, 'data-prompt', words.nothingChosen);
     const trigger = interaction.shadowRoot?.querySelector('[part="trigger"]');
     if (!trigger) return;
     // The player calls the element around the button a list box; the button opens the list.

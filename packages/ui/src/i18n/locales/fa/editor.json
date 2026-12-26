@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "بخشی از این شیء",
   "editor.page.cmd.pastedCopy": "جای‌گذاری شد.",
   "editor.page.cmd.pasteNotHere": "این را نمی‌توان اینجا جای‌گذاری کرد.",
-  "editor.ix.scoring.reason.longAnswer": "پاسخ بلند پاسخ درست ثابتی برای بررسی ندارد."
+  "editor.ix.scoring.reason.longAnswer": "پاسخ بلند پاسخ درست ثابتی برای بررسی ندارد.",
+  "tryView.drawing": "این پخش‌کنندهٔ پیش‌نمایش نمی‌تواند نقاشی کند: فقط تصویر را می‌بینید و پاسخ خالی می‌ماند."
 }

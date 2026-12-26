@@ -2838,6 +2838,7 @@
   "scoringView.trace.otherFile": "nicht ausgeführt (andere Datei)",
   "scoringView.trace.ran": "ausgeführt",
   "scoringView.typeFormula": "Geben Sie die Formel ein.",
+  "tryView.drawing": "Dieser Vorschauplayer kann nicht zeichnen: Sie sehen nur das Bild, und die Antwort bleibt leer.",
   "tryView.pci.notRun": "Diese benutzerdefinierte Frage wird nicht angezeigt: Ihr Modul wurde nicht ausgeführt.",
   "tryView.pci.warning": "Diese Frage hat ein Modul: ein Programm im Paket. Es läuft getrennt vom Editor: Es kann weder auf Ihre Arbeit noch auf Ihre Dateien oder das Internet zugreifen.",
   "tryView.pci.run": "Modul ausführen",

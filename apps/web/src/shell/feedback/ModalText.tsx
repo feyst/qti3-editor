@@ -370,6 +370,12 @@ export function ModalText({
           type="button"
           className="qe-btn"
           data-control-id="feedback.modal.alternatives"
+          // The text keeps the focus on the way to the click. Leaving it writes the text, a note in
+          // the margin goes and the page moves; without scroll anchoring (WebKit) the button then
+          // moves from under the pointer and the click is lost.
+          onMouseDown={(e) => {
+            e.preventDefault();
+          }}
           onClick={alternatives}
         >
           {editorT('feedback.modal.alternatives')}

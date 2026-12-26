@@ -7063,5 +7063,6 @@
   "page.attr.part.other": "Parte di questo oggetto",
   "editor.page.cmd.pastedCopy": "Incollato.",
   "editor.page.cmd.pasteNotHere": "Questo non si può incollare qui.",
-  "editor.ix.scoring.reason.longAnswer": "Una risposta lunga non ha una risposta corretta fissa da controllare."
+  "editor.ix.scoring.reason.longAnswer": "Una risposta lunga non ha una risposta corretta fissa da controllare.",
+  "tryView.drawing": "Questo player di anteprima non può disegnare: vedi solo l'immagine e la risposta resta vuota."
 }

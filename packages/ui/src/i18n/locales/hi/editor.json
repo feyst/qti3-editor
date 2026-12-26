@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "इस ऑब्जेक्ट का भाग",
   "editor.page.cmd.pastedCopy": "चिपकाया गया।",
   "editor.page.cmd.pasteNotHere": "इसे यहाँ चिपकाया नहीं जा सकता।",
-  "editor.ix.scoring.reason.longAnswer": "लंबे उत्तर का कोई निश्चित सही उत्तर नहीं होता जिसकी जाँच की जा सके।"
+  "editor.ix.scoring.reason.longAnswer": "लंबे उत्तर का कोई निश्चित सही उत्तर नहीं होता जिसकी जाँच की जा सके।",
+  "tryView.drawing": "यह पूर्वावलोकन प्लेयर चित्र नहीं बना सकता: आपको केवल चित्र दिखता है, और उत्तर खाली रहता है।"
 }

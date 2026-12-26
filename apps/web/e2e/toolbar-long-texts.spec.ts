@@ -108,3 +108,45 @@ test('selecting text never adds a toolbar row at 1024 and 1280 px', async ({ pag
     }
   }
 });
+
+/**
+ * The Properties panel at 1024 px in longer languages (WCAG 1.4.10): a wide table never makes the
+ * panel scroll sideways, and a hint of a section never halves the lists under it.
+ */
+test('the Properties panel stays whole in long languages at 1024 px', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const panel = page.locator('.qe-side-right');
+  const open = async (language: string) => {
+    await page.evaluate((code) => {
+      localStorage.setItem('qti3-editor.language', code);
+    }, language);
+    await page.reload();
+    await page.locator('[data-start-tile="item"]').click();
+    await expect(page.locator('[role="document"]')).toBeFocused();
+  };
+  await page.goto('/');
+
+  // Finnish headings are the widest over the table of a match question.
+  await open('fi');
+  await page.locator('[data-control-id="toolbar.insertQuestion"]').click();
+  await page.getByRole('menu').getByRole('menuitem').nth(7).click();
+  await page.locator('[data-control-id="toolbar.drawer.properties"]').click();
+  await expect(panel.locator('table.qe-props-items')).toBeVisible();
+  await expect
+    .poll(() => panel.locator('.qe-tabpanel').evaluate((el) => el.scrollWidth - el.clientWidth))
+    .toBe(0);
+
+  await open('de');
+  await page.keyboard.type('text');
+  await page.locator('[data-control-id="toolbar.drawer.properties"]').click();
+  await panel.getByRole('tab').nth(2).click();
+  // Open the sections down to the list of all ARIA attributes, closed by default.
+  const list = panel.locator('select[data-control-id="page.aria.orientation"]');
+  await expect(async () => {
+    await panel.locator('[aria-expanded="false"]:not([aria-haspopup])').first().click();
+    await expect(list).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect
+    .poll(() => list.evaluate((el) => el.getBoundingClientRect().width))
+    .toBeGreaterThan(200);
+});

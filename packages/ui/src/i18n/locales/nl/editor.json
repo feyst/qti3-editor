@@ -2823,6 +2823,7 @@
   "scoringView.trace.otherFile": "niet uitgevoerd (ander bestand)",
   "scoringView.trace.ran": "uitgevoerd",
   "scoringView.typeFormula": "Typ de formule.",
+  "tryView.drawing": "Deze voorbeeldspeler kan niet tekenen: je ziet alleen de afbeelding, en het antwoord blijft leeg.",
   "tryView.pci.notRun": "Dit eigen vraagtype wordt niet getoond: de module is niet uitgevoerd.",
   "tryView.pci.warning": "Deze vraag heeft een module: een programma in het pakket. Het draait los van de editor: het kan niet bij je werk, je bestanden of het internet.",
   "tryView.pci.run": "Module uitvoeren",

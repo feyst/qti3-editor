@@ -7063,5 +7063,6 @@
   "page.attr.part.other": "Parte din acest obiect",
   "editor.page.cmd.pastedCopy": "Lipit.",
   "editor.page.cmd.pasteNotHere": "Acest conținut nu poate fi lipit aici.",
-  "editor.ix.scoring.reason.longAnswer": "Un răspuns lung nu are un răspuns corect fix care să poată fi verificat."
+  "editor.ix.scoring.reason.longAnswer": "Un răspuns lung nu are un răspuns corect fix care să poată fi verificat.",
+  "tryView.drawing": "Acest player de previzualizare nu poate desena: vedeți doar imaginea, iar răspunsul rămâne gol."
 }

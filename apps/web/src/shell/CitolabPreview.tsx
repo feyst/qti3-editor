@@ -1,4 +1,5 @@
 import { DrawNote } from './template/DrawNote';
+import { DrawingNote } from './preview/DrawingNote';
 import { previewItem } from './template/drawsStore';
 import { hasPci } from '@qti3-editor/editor';
 import {
@@ -509,6 +510,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
           </p>
           <p className="qe-muted">{pt('onePlayer')}</p>
           <DrawNote doc={doc} />
+          {item ? <DrawingNote item={item} /> : null}
           {item && hasPci(item) ? (
             <div role="note" data-pci-modules={runModules ? 'on' : 'off'}>
               {runModules ? (

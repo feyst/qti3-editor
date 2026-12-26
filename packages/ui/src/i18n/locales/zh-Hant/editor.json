@@ -6645,5 +6645,6 @@
   "page.attr.part.other": "此物件的一部分",
   "editor.page.cmd.pastedCopy": "已貼上。",
   "editor.page.cmd.pasteNotHere": "無法貼到這裡。",
-  "editor.ix.scoring.reason.longAnswer": "長答案沒有可供檢查的固定正確答案。"
+  "editor.ix.scoring.reason.longAnswer": "長答案沒有可供檢查的固定正確答案。",
+  "tryView.drawing": "此預覽播放器無法繪圖：您只能看到圖片，答案會保持空白。"
 }

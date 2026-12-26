@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Osa tätä objektia",
   "editor.page.cmd.pastedCopy": "Liitetty.",
   "editor.page.cmd.pasteNotHere": "Tätä ei voi liittää tähän.",
-  "editor.ix.scoring.reason.longAnswer": "Pitkällä vastauksella ei ole kiinteää oikeaa vastausta, jota voisi tarkistaa."
+  "editor.ix.scoring.reason.longAnswer": "Pitkällä vastauksella ei ole kiinteää oikeaa vastausta, jota voisi tarkistaa.",
+  "tryView.drawing": "Tämä esikatselutoistin ei osaa piirtää: näet vain kuvan, ja vastaus jää tyhjäksi."
 }

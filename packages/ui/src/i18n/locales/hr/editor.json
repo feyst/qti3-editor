@@ -7063,5 +7063,6 @@
   "page.attr.part.other": "Dio ovog objekta",
   "editor.page.cmd.pastedCopy": "Zalijepljeno.",
   "editor.page.cmd.pasteNotHere": "To se ovdje ne može zalijepiti.",
-  "editor.ix.scoring.reason.longAnswer": "Dugi odgovor nema stalni točan odgovor koji bi se mogao provjeriti."
+  "editor.ix.scoring.reason.longAnswer": "Dugi odgovor nema stalni točan odgovor koji bi se mogao provjeriti.",
+  "tryView.drawing": "Ovaj sustav za pregled ne može crtati: vidite samo sliku, a odgovor ostaje prazan."
 }

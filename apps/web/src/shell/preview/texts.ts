@@ -9,6 +9,8 @@ import { editorT } from '../editorTexts';
  */
 export const TRY_VIEW_TEXTS = {
   // Names for the inputs of the player that the question itself gives no name (WCAG 4.1.2).
+  'tryView.drawing':
+    'This preview player cannot draw: you see only the picture, and the answer stays empty.',
   'tryView.pci.notRun': 'This custom question is not shown: its module has not been run.',
   'tryView.pci.warning':
     'This question has a module: a program in the package. It runs apart from the editor: it cannot reach your work, your files or the internet.',

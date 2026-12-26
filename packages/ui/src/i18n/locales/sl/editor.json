@@ -7273,5 +7273,6 @@
   "page.attr.part.other": "Del tega predmeta",
   "editor.page.cmd.pastedCopy": "Prilepljeno.",
   "editor.page.cmd.pasteNotHere": "Tega tukaj ni mogoče prilepiti.",
-  "editor.ix.scoring.reason.longAnswer": "Dolg odgovor nima stalnega pravilnega odgovora, ki bi ga lahko preverili."
+  "editor.ix.scoring.reason.longAnswer": "Dolg odgovor nima stalnega pravilnega odgovora, ki bi ga lahko preverili.",
+  "tryView.drawing": "Ta predogledni predvajalnik ne more risati: vidite samo sliko, odgovor pa ostane prazen."
 }

@@ -376,6 +376,10 @@ export function fixedDiffers(test: XmlElement, files: ReturnType<typeof testFile
     elements(el, 'qti-time-limits').some((l) => l.attributes['max-time'] !== undefined),
   );
   if (timed) out.push(tt('preview.differTimeLimits'));
+  const drawn = Object.values(files.items).some(
+    (item) => elements(item, 'qti-drawing-interaction').length > 0,
+  );
+  if (drawn) out.push(pt('drawing'));
   return out;
 }
 

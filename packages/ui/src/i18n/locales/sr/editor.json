@@ -7063,5 +7063,6 @@
   "page.attr.part.other": "Део овог објекта",
   "editor.page.cmd.pastedCopy": "Налепљено.",
   "editor.page.cmd.pasteNotHere": "Ово не може да се налепи овде.",
-  "editor.ix.scoring.reason.longAnswer": "Дуг одговор нема стални тачан одговор који би се могао проверити."
+  "editor.ix.scoring.reason.longAnswer": "Дуг одговор нема стални тачан одговор који би се могао проверити.",
+  "tryView.drawing": "Овај плејер за преглед не може да црта: видите само слику, а одговор остаје празан."
 }

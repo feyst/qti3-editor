@@ -6645,5 +6645,6 @@
   "page.attr.part.other": "此对象的一部分",
   "editor.page.cmd.pastedCopy": "已粘贴。",
   "editor.page.cmd.pasteNotHere": "无法粘贴到此处。",
-  "editor.ix.scoring.reason.longAnswer": "长答案没有可供检查的固定正确答案。"
+  "editor.ix.scoring.reason.longAnswer": "长答案没有可供检查的固定正确答案。",
+  "tryView.drawing": "此预览播放器无法绘图：您只能看到图片，答案保持为空。"
 }

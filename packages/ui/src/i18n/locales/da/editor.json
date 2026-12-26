@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Del af dette objekt",
   "editor.page.cmd.pastedCopy": "Indsat.",
   "editor.page.cmd.pasteNotHere": "Dette kan ikke sættes ind her.",
-  "editor.ix.scoring.reason.longAnswer": "Et langt svar har ikke noget fast rigtigt svar at kontrollere."
+  "editor.ix.scoring.reason.longAnswer": "Et langt svar har ikke noget fast rigtigt svar at kontrollere.",
+  "tryView.drawing": "Denne afspiller til forhåndsvisning kan ikke tegne: du ser kun billedet, og svaret forbliver tomt."
 }

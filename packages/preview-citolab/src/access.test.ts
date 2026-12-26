@@ -2,7 +2,7 @@
 // The names and keys the player does not give itself (WCAG 2.2 SC 2.1.1, 4.1.2), on elements built
 // as the player renders them; with the real player in apps/web/e2e/a11y-try-it.spec.ts.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { exposeInteractions } from './access';
+import { DEFAULT_ACCESS_WORDS, exposeInteractions } from './access';
 
 type Answering = HTMLElement & { response?: string | string[] | null; saved: unknown[] };
 
@@ -117,6 +117,15 @@ describe('keys and names the player does not give', () => {
       ['200px', '90px'],
       ['330px', '40px'],
     ]);
+  });
+
+  it('[info§5.53] the empty field of an inline choice says it in the words of the editor', () => {
+    const host = player(
+      '<qti-inline-choice-interaction response-identifier="I"></qti-inline-choice-interaction><qti-inline-choice-interaction response-identifier="J" data-prompt="Kies"></qti-inline-choice-interaction>',
+    );
+    const [plain, own] = Array.from(host.querySelectorAll('qti-inline-choice-interaction'));
+    expect(plain?.getAttribute('data-prompt')).toBe(DEFAULT_ACCESS_WORDS.nothingChosen);
+    expect(own?.getAttribute('data-prompt')).toBe('Kies');
   });
 
   it('[info§5.12] choices and places of a gap match have names; the stop function removes what was added', () => {

@@ -6853,5 +6853,6 @@
   "page.attr.part.other": "Част от този обект",
   "editor.page.cmd.pastedCopy": "Поставено.",
   "editor.page.cmd.pasteNotHere": "Това не може да се постави тук.",
-  "editor.ix.scoring.reason.longAnswer": "Дългият отговор няма фиксиран верен отговор за проверка."
+  "editor.ix.scoring.reason.longAnswer": "Дългият отговор няма фиксиран верен отговор за проверка.",
+  "tryView.drawing": "Този плейър за преглед не може да рисува: виждате само изображението, а отговорът остава празен."
 }

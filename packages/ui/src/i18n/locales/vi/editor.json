@@ -6644,5 +6644,6 @@
   "page.attr.part.other": "Một phần của đối tượng này",
   "editor.page.cmd.pastedCopy": "Đã dán.",
   "editor.page.cmd.pasteNotHere": "Không thể dán nội dung này vào đây.",
-  "editor.ix.scoring.reason.longAnswer": "Câu trả lời dài không có đáp án đúng cố định để kiểm tra."
+  "editor.ix.scoring.reason.longAnswer": "Câu trả lời dài không có đáp án đúng cố định để kiểm tra.",
+  "tryView.drawing": "Trình phát xem trước này không thể vẽ: bạn chỉ thấy hình ảnh, và câu trả lời vẫn để trống."
 }

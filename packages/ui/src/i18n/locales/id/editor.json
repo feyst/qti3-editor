@@ -6644,5 +6644,6 @@
   "page.attr.part.other": "Bagian dari objek ini",
   "editor.page.cmd.pastedCopy": "Ditempel.",
   "editor.page.cmd.pasteNotHere": "Ini tidak dapat ditempel di sini.",
-  "editor.ix.scoring.reason.longAnswer": "Jawaban panjang tidak memiliki jawaban benar yang tetap untuk diperiksa."
+  "editor.ix.scoring.reason.longAnswer": "Jawaban panjang tidak memiliki jawaban benar yang tetap untuk diperiksa.",
+  "tryView.drawing": "Pemutar pratinjau ini tidak dapat menggambar: Anda hanya melihat gambarnya, dan jawabannya tetap kosong."
 }
