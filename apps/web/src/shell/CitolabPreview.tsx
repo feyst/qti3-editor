@@ -661,7 +661,11 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
                 profile={scenario.supports}
               />
               {scenario.supports.reader !== '' ? (
-                <VoiceReads doc={doc} reader={scenario.supports.reader} />
+                <VoiceReads
+                  doc={doc}
+                  reader={scenario.supports.reader}
+                  supports={scenario.supports.supports}
+                />
               ) : null}
             </section>
           ) : null}

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import {
   catalogBlockAt,
   catalogRowAt,
@@ -38,6 +39,26 @@ export function cardSummary(card: CardData): string {
       .join(' · ');
   if (card.files.length > 0) return card.files.map((f) => f.href).join(', ');
   return card.text.length > 70 ? `${card.text.slice(0, 70)}…` : card.text;
+}
+
+/** {@link cardSummary} on screen: the text of a card in its own language (WCAG 3.1.2). */
+export function CardSummary({ card }: { card: CardData }) {
+  if (card.entries.length > 0)
+    return card.entries.map((e, i) => (
+      <Fragment key={i}>
+        {i > 0 ? ' · ' : ''}
+        {languageName(e.lang) || e.lang}
+        {e.text ? (
+          <>
+            {': '}
+            <span lang={e.contentLang || e.lang || undefined}>{e.text}</span>
+          </>
+        ) : null}
+      </Fragment>
+    ));
+  const text = cardSummary(card);
+  if (card.files.length > 0) return text;
+  return <span lang={card.contentLang || card.lang || undefined}>{text}</span>;
 }
 
 /** What the catalog sections of the tab need about the selection; `null` when there is nothing to show. */
@@ -103,7 +124,12 @@ function CardList({
           <ListRow as="div" key={card.support} className="qe-a11y-item">
             <span className="qe-a11y-grow">
               <strong>{kindName(card.support)}</strong>
-              {cardSummary(card) ? ` · ${cardSummary(card)}` : ''}
+              {cardSummary(card) ? (
+                <>
+                  {' · '}
+                  <CardSummary card={card} />
+                </>
+              ) : null}
               {idref && catalogRefCount(state.doc, idref) > 1
                 ? ` · ${editorT('a11y.catalog.section.shared', { count: catalogRefCount(state.doc, idref) })}`
                 : ''}

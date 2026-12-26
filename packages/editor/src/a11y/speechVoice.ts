@@ -26,10 +26,25 @@ export function utterancesOfSegments(segments: ReadAsBlock['segments']): Utteran
       continue;
     }
     if (s.text.trim() === '') continue;
-    out.push({ text: s.text.trim(), rate: ssmlRateNumber(s.rate), pauseBefore: pause });
+    out.push({
+      text: s.text.trim(),
+      rate: ssmlRateNumber(s.rate),
+      pauseBefore: pause,
+      ...(s.lang ? { lang: s.lang } : {}),
+    });
     pause = 0;
   }
   return out;
+}
+
+/**
+ * *Listen as written*: the line at normal speed. Words with their own language are said apart, so
+ * the voice gets that language (WCAG 3.1.2).
+ */
+export function utterancesAsWritten(block: Pick<ReadAsBlock, 'spoken' | 'segments'>): Utterance[] {
+  if (!block.segments.some((s) => s.kind === 'text' && s.lang))
+    return [{ text: block.spoken.trim(), rate: 1, pauseBefore: 0 }];
+  return utterancesOfSegments(block.segments).map((u) => ({ ...u, rate: 1, pauseBefore: 0 }));
 }
 
 export function speechAvailable(): boolean {
@@ -52,7 +67,8 @@ export function stopSpeaking(): void {
 
 /**
  * Speaks the utterances one after the other. `onEnd` is called when all are said or on stop.
- * `lang` is the language of the item (never guessed here); a voice is chosen by the browser.
+ * `lang` is the language of the item (never guessed here), for every utterance that has none of its
+ * own; a voice is chosen by the browser.
  */
 export function speak(list: readonly Utterance[], lang: string | null, onEnd: () => void): boolean {
   if (!speechAvailable() || list.length === 0) {
@@ -72,7 +88,8 @@ export function speak(list: readonly Utterance[], lang: string | null, onEnd: ()
       if (mine !== generation) return;
       const utter = new SpeechSynthesisUtterance(u.text);
       utter.rate = u.rate;
-      if (lang) utter.lang = lang;
+      const own = u.lang ?? lang;
+      if (own) utter.lang = own;
       utter.onend = () => {
         next(i + 1);
       };

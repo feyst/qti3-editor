@@ -13,6 +13,7 @@ import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { quoted } from '@qti3-editor/editor';
 import type { Doc } from '../store';
+import { SpokenText } from './SpokenText';
 import { speak, speechAvailable, stopSpeaking } from './webSpeech';
 
 const T = (key: string, params?: Record<string, string | number>) => editorT(key, params);
@@ -133,6 +134,8 @@ export function ReadAloudBar({ doc }: { doc: Doc }) {
     });
   };
 
+  // The quote marks of the language of the app, around words that are elements themselves.
+  const [openQuote, closeQuote] = quoted(editorT, '\uE000').split('\uE000');
   return (
     <div className="qe-readaloud">
       <button
@@ -214,7 +217,17 @@ export function ReadAloudBar({ doc }: { doc: Doc }) {
                   <i>{T('a11y.read.skipped', { why: T(`a11y.read.skippedWhy.${mode}`) })}</i>
                 ) : (
                   <>
-                    <span data-say>{p.say === '' ? '…' : quoted(editorT, p.say)}</span>{' '}
+                    <span data-say>
+                      {p.say === '' ? (
+                        '…'
+                      ) : (
+                        <>
+                          {openQuote}
+                          <SpokenText block={{ spoken: p.say, segments: p.segments }} />
+                          {closeQuote}
+                        </>
+                      )}
+                    </span>{' '}
                     {p.quiet.map((q, i) => (
                       <small key={`q${String(i)}`} className="qe-skipped">
                         {T('a11y.read.skippedPiece', { text: q })}

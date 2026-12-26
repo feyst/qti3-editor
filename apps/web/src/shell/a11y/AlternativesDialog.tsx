@@ -11,7 +11,7 @@ import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import { popupCards, popupsUsing } from '../feedback/popupCards';
 import type { Doc } from '../store';
-import { cardSummary } from './CatalogSection';
+import { CardSummary } from './CatalogSection';
 import { targetName } from './catalogTarget';
 import { useCatalogHost, useOpenCatalogDialog } from './useCatalogHost';
 import './a11y.css';
@@ -116,7 +116,9 @@ export function AlternativesDialog({ doc, onClose }: { doc: Doc; onClose: () => 
                   <tr key={`${catalog.id}-${card.support}`}>
                     <td>{places > 1 ? `${name} +${String(places - 1)}` : name}</td>
                     <td>{kindName(card.support)}</td>
-                    <td>{cardSummary(card)}</td>
+                    <td>
+                      <CardSummary card={card} />
+                    </td>
                     <td>
                       <button
                         type="button"

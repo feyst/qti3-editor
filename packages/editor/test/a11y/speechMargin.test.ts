@@ -213,3 +213,66 @@ describe('the Listen buttons of the margin by keyboard (WCAG 2.1.1, 2.4.3)', () 
     expect(document.activeElement).toBe(first);
   });
 });
+
+describe('the words of a spoken card in their own language (WCAG 3.1.2, info§5.63.1)', () => {
+  const card = src
+    .replace(
+      /<qti-item-body>.*<\/qti-item-body>/,
+      '<qti-item-body><p>Go <span data-catalog-idref="c1">fast</span> now</p></qti-item-body>',
+    )
+    .replace(
+      '<qti-item-body>',
+      '<qti-catalog-info><qti-catalog id="c1"><qti-card support="spoken"><qti-html-content xml:lang="nl">snel</qti-html-content></qti-card></qti-catalog></qti-catalog-info><qti-item-body>',
+    );
+  const said: [string, string][] = [];
+  const voice = () => {
+    said.length = 0;
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        lang = '';
+        rate = 1;
+        onend: (() => void) | null = null;
+        constructor(readonly text: string) {}
+      },
+    );
+    vi.stubGlobal('speechSynthesis', {
+      speak: (u: { text: string; lang: string; onend: (() => void) | null }) => {
+        said.push([u.text, u.lang]);
+        u.onend?.();
+      },
+      cancel: () => undefined,
+      getVoices: () => [],
+    });
+  };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  const each = [
+    ['Go', 'en'],
+    ['snel', 'nl'],
+    ['now', 'en'],
+  ];
+
+  it('[WCAG 3.1.2 | info§5.63.1] the margin marks the words and Listen as written gives the voice their language', () => {
+    voice();
+    const e = editor(undefined, card);
+    setSpeechMargin(e.view, 'tool');
+    const note = e.view.dom.querySelector('.qe-voice-text') as HTMLElement;
+    expect(note.querySelector('[lang="nl"]')?.textContent).toBe('snel');
+    (e.view.dom.querySelector('.qe-voice-listen') as HTMLButtonElement).click();
+    expect(said).toEqual(each);
+    said.length = 0;
+    e.menuFor(0, null)
+      .find((x) => x.id === 'speech.listen')
+      ?.run();
+    expect(said).toEqual(each);
+  });
+
+  it('[WCAG 3.1.2 | info§5.63.1] Read aloud in the student view does the same', () => {
+    voice();
+    const e = editor({ kind: 'student', key: 'student' } as Situation, card);
+    (e.view.dom.querySelector('.qe-readblock') as HTMLButtonElement).click();
+    expect(said).toEqual(each);
+  });
+});

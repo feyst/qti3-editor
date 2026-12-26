@@ -5,6 +5,7 @@ import type { ItemDocument } from '@qti3-editor/qti-model';
 import { useId, useMemo } from 'react';
 import type { Doc } from '../store';
 import { blockText, PRESETS, simulate } from './simulate';
+import { SpokenText } from './SpokenText';
 
 /**
  * "The voice reads …" (ADR 0043): a numbered list of what a voice says for each block of the
@@ -15,19 +16,24 @@ export function VoiceReads({
   doc,
   item: given,
   reader = 'computer-read-aloud',
+  supports = PRESETS.nothing.supports,
 }: {
   /** The item open in this tab; or give `item` (a question of a test in its preview). */
   doc?: Doc;
   item?: ItemDocument | null;
   reader?: 'computer-read-aloud' | 'screen-reader';
+  /** The supports of the student: they decide which cards the voice reads (ADR 0043). */
+  supports?: readonly string[];
 }) {
   const { controller } = useShell();
   const uid = useId();
   const item = given !== undefined ? given : doc ? controller.page.currentItem(doc.id) : null;
   const result = useMemo(
-    () => (item ? simulate(item, { ...PRESETS.nothing, reader }) : null),
-    [item, reader],
+    () => (item ? simulate(item, { ...PRESETS.nothing, reader, supports }) : null),
+    [item, reader, supports],
   );
+  // The quote marks of the language of the app, around words that are elements themselves.
+  const [openQuote, closeQuote] = quoted(editorT, '\uE000').split('\uE000');
   if (!result) return null;
   return (
     <section aria-labelledby={`voice-${uid}`} data-voice-reads>
@@ -48,11 +54,12 @@ export function VoiceReads({
                   <>
                     {b.spoken !== '' && b.spoken !== written ? (
                       <span data-voice-differs>
-                        {written} <em>{editorT('a11y.voice.isReadAs')}</em>{' '}
-                        {quoted(editorT, b.spoken)}
+                        {written} <em>{editorT('a11y.voice.isReadAs')}</em> {openQuote}
+                        <SpokenText block={b} />
+                        {closeQuote}
                       </span>
                     ) : (
-                      <span>{b.spoken !== '' ? b.spoken : written}</span>
+                      <span>{b.spoken !== '' ? <SpokenText block={b} /> : written}</span>
                     )}
                     {b.quiet.map((q, i) => (
                       <span key={i} data-voice-skipped>

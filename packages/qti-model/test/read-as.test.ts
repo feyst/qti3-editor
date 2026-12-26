@@ -301,3 +301,50 @@ describe('readAs: stable path per change (ADR 0052, preview marks the block)', (
     expect(r.changes[0]?.blockPath).toBe('/qti-assessment-item[1]/qti-item-body[1]/p[3]');
   });
 });
+
+describe('readAs: the language of the text of a card (info§5.63.1 xml:lang)', () => {
+  const body = `<p data-catalog-idref="c1">Hello</p>`;
+  const textLang = (card: string) =>
+    readAs(
+      item(
+        body,
+        `<qti-catalog-info><qti-catalog id="c1"><qti-card support="linguistic-guidance">${card}</qti-card></qti-catalog></qti-catalog-info>`,
+      ),
+      { supports: ['linguistic-guidance'] },
+    ).blocks[0]?.cards[0]?.textLang;
+
+  it('[info§5.63.1 | asi-3.0.1:qti-html-content/@xml:lang] the text says it itself, else the entry, else the card', () => {
+    expect(textLang('<qti-html-content xml:lang="fr">x</qti-html-content>')).toBe('fr');
+    expect(
+      textLang(
+        '<qti-card-entry default="true" xml:lang="es"><qti-html-content xml:lang="es-MX">x</qti-html-content></qti-card-entry>',
+      ),
+    ).toBe('es-MX');
+    expect(
+      textLang(
+        '<qti-card-entry default="true" xml:lang="es"><qti-html-content>x</qti-html-content></qti-card-entry>',
+      ),
+    ).toBe('es');
+    expect(textLang('<qti-html-content>x</qti-html-content>')).toBe('');
+  });
+});
+
+describe('readAs: the voice says which language a spoken card is in (info§5.63.1)', () => {
+  it('[info§5.63.1 | info§5.28] the words of a spoken card are a segment with its language', () => {
+    const r = readAs(
+      item(
+        `<p>Go <span data-catalog-idref="c1">fast</span> now</p>`,
+        `<qti-catalog-info><qti-catalog id="c1"><qti-card support="spoken"><qti-html-content xml:lang="nl">snel</qti-html-content></qti-card></qti-catalog></qti-catalog-info>`,
+      ),
+      { reader: 'computer-read-aloud', supports: ['spoken'] },
+    );
+    const said = (r.blocks[0]?.segments ?? []).flatMap((s) =>
+      s.kind === 'text' ? [[s.text.trim(), s.lang ?? '']] : [],
+    );
+    expect(said).toEqual([
+      ['Go', ''],
+      ['snel', 'nl'],
+      ['now', ''],
+    ]);
+  });
+});

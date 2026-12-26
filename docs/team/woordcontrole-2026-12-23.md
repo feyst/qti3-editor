@@ -98,7 +98,7 @@ Ook gemeld: AUTH-01 en RPT-01 hebben dezelfde todo-tekst. De spec zegt hier niet
 
 15. **Besloten:** zie punt 13 (W36).
 16. **Besloten:** Packing list, Result en Answer code zijn W33, W34 en W35 in de woordenlijst (W32 was intussen interactionKind). De regels in vocabulary.ts dragen die nummers.
-17. **W26-bijlage.** Die noemt nog `menu.item.advancedMenu.title` ("Advanced"). Dat is een menu en geen sectie van Properties. Het staat als uitzondering in de W26-regel; beslis of het blijft. In de bijlage (r. 216–220) staan ook de nu verwijderde sleutels.
+17. **Besloten (lead, 26-12):** "Advanced" (`menu.item.advancedMenu.title`) blijft als menunaam onder Item. Het is een submenu voor constructeurs met vijf benoemde onderdelen (Variables, Response processing, Rules before the question, Catalog, Tools for students), zoals "Advanced" in de opties van Word. De W26-regel is bedoeld tegen verstoppen in Properties, en daar staat het niet; de uitzondering in de W26-regel blijft dus staan. In de bijlage (r. 216–220) staan ook de nu verwijderde sleutels.
 18. **QTI 3.0 of 3.0.1.** `importReport.bar.saveHint` "saved as QTI 3.0" en `plain.ts` ("QTI 3.0 …") zeggen 3.0. `packageList.report.*` zegt "This editor writes QTI 3.0.1". Het is niet onwaar, want 3.0.1 is een revisie van 3.0. Waar de zin zegt wat de editor schrijft, is 3.0.1 preciezer.
 
 ## Spec-beweringen die kloppen

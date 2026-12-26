@@ -4,15 +4,17 @@ export interface GlossaryEntry {
   /** The word as it stands in the text. */
   readonly word: string;
   readonly definition: string;
+  /** The language of the definition, `''` if the file does not say. */
+  readonly lang?: string;
 }
 
 /** The glossary entries among the cards of a block (`glossary-on-screen` cards tied to a word). */
 export const glossaryOf = (
-  cards: readonly { support: string; word: string; text: string }[],
+  cards: readonly { support: string; word: string; text: string; textLang?: string }[],
 ): GlossaryEntry[] =>
   cards
     .filter((c) => c.support === 'glossary-on-screen' && c.word !== '')
-    .map((c) => ({ word: c.word, definition: c.text }));
+    .map((c) => ({ word: c.word, definition: c.text, lang: c.textLang ?? '' }));
 
 /**
  * A text in which the words that have a glossary entry are buttons that open their definition
@@ -80,7 +82,7 @@ export function GlossaryText({
           >
             <strong>{part}</strong>
             {': '}
-            {entry.definition}
+            <span lang={entry.lang || undefined}>{entry.definition}</span>
           </p>
         ) : null;
       })}

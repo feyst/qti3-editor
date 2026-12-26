@@ -6,6 +6,7 @@ import type { Doc } from '../store';
 import { GlossaryText, glossaryOf } from './GlossaryText';
 import { supportLabel } from './simulateLabels';
 import { blockText, PRESETS, simulate, type SimProfile } from './simulate';
+import { SpokenText } from './SpokenText';
 
 /**
  * The blocks of the item as a student with these supports gets them (ADR 0043):
@@ -46,14 +47,18 @@ export function SimulatedBlocks({
                 <strong>{supportLabel(c.support)}</strong>
                 {c.word !== '' ? ` (${editorT('a11y.simulate.forWord', { word: c.word })})` : ''}
                 {': '}
-                {c.text !== '' ? c.text : editorT('a11y.simulate.file', { file: c.file })}
+                {c.text !== '' ? (
+                  <span lang={c.textLang || undefined}>{c.text}</span>
+                ) : (
+                  editorT('a11y.simulate.file', { file: c.file })
+                )}
               </p>
             ))}
           {p.reader !== '' ? (
             <p className="qe-a11y-hint" data-simulated-spoken>
               <strong>{editorT('a11y.simulate.spoken')}</strong>
               {': '}
-              {b.quietBlock ? editorT('a11y.simulate.notRead') : b.spoken}
+              {b.quietBlock ? editorT('a11y.simulate.notRead') : <SpokenText block={b} />}
             </p>
           ) : null}
         </li>

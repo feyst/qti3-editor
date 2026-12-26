@@ -202,6 +202,8 @@ export interface Utterance {
   rate: number;
   /** Pause before, in milliseconds. */
   pauseBefore: number;
+  /** The language of these words when it is not that of the item (a `spoken` card). */
+  lang?: string;
 }
 
 /** The utterances of a part (the segments that are read), in order. */

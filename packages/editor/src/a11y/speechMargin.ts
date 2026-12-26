@@ -7,7 +7,13 @@ import { pageViewKey } from '../view/decorations';
 import type { MenuEntry } from '../view/interactions/kind';
 import type { Translate } from '../view/types';
 import type { ReadMode } from './speechRead';
-import { speak, speechAvailable, utterancesOfSegments, voiceBlocks } from './speechVoice';
+import {
+  speak,
+  speechAvailable,
+  utterancesAsWritten,
+  utterancesOfSegments,
+  voiceBlocks,
+} from './speechVoice';
 
 /**
  * "The voice reads …" in the margin per block, with *Listen as written*, and *Read aloud* per
@@ -65,6 +71,26 @@ function make(tag: 'aside' | 'button', className: string): HTMLElement {
   return el;
 }
 
+/** "The voice reads: …", with the words of a `spoken` card marked in their language (WCAG 3.1.2). */
+function readsLine(t: Translate, block: ReadAsBlock, say: string): (Node | string)[] {
+  if (!block.segments.some((s) => s.kind === 'text' && s.lang))
+    return [t('editor.speech.voice.reads', { text: say })];
+  // The sentence of the language of the app, cut where its words go.
+  const [before = '', after = ''] = t('editor.speech.voice.reads', { text: '\uE000' }).split(
+    '\uE000',
+  );
+  const words = block.segments.map((s) => {
+    if (s.kind !== 'text') return ' … ';
+    if (!s.lang) return s.text;
+    const span = document.createElement('span');
+    span.lang = s.lang;
+    span.textContent = s.text.trim();
+    return span;
+  });
+  const spaced = words.flatMap((w) => (typeof w === 'string' ? [w] : [' ', w, ' ']));
+  return [before, ...spaced, after];
+}
+
 function listenButton(label: string, play: () => void): HTMLButtonElement {
   const b = make('button', 'qe-voice-listen') as HTMLButtonElement;
   b.textContent = label;
@@ -95,7 +121,7 @@ export function voiceEntries(view: EditorView, env: CommandEnv, pos: number): Me
       labelKey: student ? 'editor.speech.voice.readBlock' : 'editor.speech.voice.listen',
       run: () => {
         speak(
-          student ? utterancesOfSegments(block.segments) : [{ text: say, rate: 1, pauseBefore: 0 }],
+          student ? utterancesOfSegments(block.segments) : utterancesAsWritten(block),
           view.dom.getAttribute('lang'),
           () => undefined,
         );
@@ -137,14 +163,15 @@ export function createSpeechMarginPlugin(env: {
               text.className = 'qe-voice-text';
               text.id = `${ids}-${String(index)}`;
               text.setAttribute('aria-hidden', 'true');
-              text.textContent =
-                block.quietBlock || say === ''
-                  ? t('editor.speech.voice.quiet')
-                  : t('editor.speech.voice.reads', { text: say });
+              text.append(
+                ...(block.quietBlock || say === ''
+                  ? [t('editor.speech.voice.quiet')]
+                  : readsLine(t, block, say)),
+              );
               el.append(text);
               if (!block.quietBlock && say !== '' && speechAvailable()) {
                 const listen = listenButton(t('editor.speech.voice.listen'), () => {
-                  speak([{ text: say, rate: 1, pauseBefore: 0 }], langOf(view), () => undefined);
+                  speak(utterancesAsWritten(block), langOf(view), () => undefined);
                 });
                 listen.dataset['qeListen'] = String(index);
                 listen.setAttribute('aria-describedby', text.id);

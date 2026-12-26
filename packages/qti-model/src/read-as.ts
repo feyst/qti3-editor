@@ -51,6 +51,8 @@ export interface ReadAsCard {
   readonly file: string;
   /** `xml:lang` of the entry that was picked, `''` if none. */
   readonly lang: string;
+  /** The language of the text: its own `xml:lang`, else that of the entry or the card (info§5.63.1). */
+  readonly textLang: string;
   /** The words the card belongs to; `''` when it belongs to the whole block. */
   readonly word: string;
 }
@@ -63,6 +65,8 @@ export type ReadAsSegment =
       readonly rate?: string;
       /** `phoneme` of data-ssml around this text. */
       readonly phoneme?: { readonly ph: string; readonly alphabet?: string };
+      /** The language of these words when they come from a `spoken` card (info§5.63.1). */
+      readonly lang?: string;
     }
   | {
       readonly kind: 'pause';
@@ -129,6 +133,7 @@ interface Card {
   text: string;
   file: string;
   lang: string;
+  textLang: string;
 }
 
 function readCatalogs(
@@ -177,6 +182,11 @@ function readCatalogs(
               text: html ? clean(textOf(html)) : '',
               file: file ? clean(textOf(file)) : '',
               lang: pick?.attributes['xml:lang'] ?? '',
+              textLang:
+                html?.attributes['xml:lang'] ??
+                pick?.attributes['xml:lang'] ??
+                card.attributes['xml:lang'] ??
+                '',
             },
           ];
         });
@@ -226,6 +236,7 @@ function tidy(segs: readonly ReadAsSegment[]): ReadAsSegment[] {
     if (
       last?.kind === 'text' &&
       last.rate === g.rate &&
+      last.lang === g.lang &&
       last.phoneme?.ph === g.phoneme?.ph &&
       last.phoneme?.alphabet === g.phoneme?.alphabet
     ) {
@@ -269,6 +280,7 @@ export function readAs(document: XmlElement, options: ReadAsOptions = {}): ReadA
     interface Style {
       rate?: string;
       phoneme?: { ph: string; alphabet?: string };
+      lang?: string;
     }
     const say = (text: string, style: Style): void => {
       segs.push({
@@ -276,6 +288,7 @@ export function readAs(document: XmlElement, options: ReadAsOptions = {}): ReadA
         text,
         ...(style.rate !== undefined ? { rate: style.rate } : {}),
         ...(style.phoneme ? { phoneme: style.phoneme } : {}),
+        ...(style.lang ? { lang: style.lang } : {}),
       });
     };
     const walk = (e: XmlElement, quietAbove: boolean, style: Style): void => {
@@ -327,7 +340,7 @@ export function readAs(document: XmlElement, options: ReadAsOptions = {}): ReadA
         const card = own.find((k) => k.support === 'spoken');
         const label = ariaLabel(a);
         const said = card?.text ?? label ?? a['alttext'] ?? word;
-        say(` ${said} `, style);
+        say(` ${said} `, card ? { ...style, lang: card.textLang } : style);
         note('readas.formula', {
           source: card
             ? 'spoken-card'
@@ -348,7 +361,7 @@ export function readAs(document: XmlElement, options: ReadAsOptions = {}): ReadA
       }
       const spokenCard = own.find((k) => k.support === 'spoken');
       if (spokenCard) {
-        say(` ${spokenCard.text} `, style);
+        say(` ${spokenCard.text} `, { ...style, lang: spokenCard.textLang });
         note('readas.spoken-card', { word, text: spokenCard.text });
         return;
       }
