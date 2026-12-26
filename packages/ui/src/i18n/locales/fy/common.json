@@ -648,12 +648,14 @@
       "latest": "Jo hawwe de nijste ferzje.",
       "found": "Ferzje {{version}} is beskikber.",
       "notes": "Wat is der nij:",
-      "restart": "Bewarje earst jo wurk: $t(app.name) slút en start opnij om de fernijing te ynstallearjen.",
+      "restart": "$t(app.name) slút en start opnij om de fernijing te ynstallearjen. Jo kinne net bewarre wurk earst bewarje.",
       "failed": "Kontrolearjen op fernijingen is net slagge. Kontrolearje de ynternetferbining en besykje it letter opnij.",
       "installing": "De fernijing wurdt downloade en ynstallearre…",
       "installFailed": "De fernijing koe net ynstallearre wurde. Der is neat feroare.",
       "install": "Ynstallearje en opnij starte",
-      "later": "Letter"
+      "later": "Letter",
+      "onStart": "Kontrolearje op fernijingen as $t(app.name) start",
+      "show": "Fernijing sjen litte"
     },
     "addToPackage": {
       "title": "Tafoegje oan pakket",

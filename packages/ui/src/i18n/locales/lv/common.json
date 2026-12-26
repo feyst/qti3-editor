@@ -661,12 +661,14 @@
       "latest": "Jums ir jaunākā versija.",
       "found": "Ir pieejama versija {{version}}.",
       "notes": "Jaunumi:",
-      "restart": "Vispirms saglabājiet darbu: lai instalētu atjauninājumu, $t(app.name) tiks aizvērts un palaists no jauna.",
+      "restart": "Lai instalētu atjauninājumu, $t(app.name) tiks aizvērts un palaists no jauna. Nesaglabāto darbu varat vispirms saglabāt.",
       "failed": "Neizdevās pārbaudīt atjauninājumus. Pārbaudiet interneta savienojumu un vēlāk mēģiniet vēlreiz.",
       "installing": "Notiek atjauninājuma lejupielāde un instalēšana…",
       "installFailed": "Atjauninājumu neizdevās instalēt. Nekas nav mainīts.",
       "install": "Instalēt un restartēt",
-      "later": "Vēlāk"
+      "later": "Vēlāk",
+      "onStart": "Meklēt atjauninājumus, kad tiek palaists $t(app.name)",
+      "show": "Rādīt atjauninājumu"
     },
     "addToPackage": {
       "title": "Pievienot pakotnei",

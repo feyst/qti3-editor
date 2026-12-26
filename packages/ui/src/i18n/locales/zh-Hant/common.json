@@ -635,12 +635,14 @@
       "latest": "你使用的已是最新版本。",
       "found": "已推出版本 {{version}}。",
       "notes": "新功能：",
-      "restart": "請先儲存你的工作：$t(app.name) 會關閉並重新啟動以安裝更新。",
+      "restart": "$t(app.name) 會關閉並重新啟動以安裝更新。你可以先儲存尚未儲存的工作。",
       "failed": "無法檢查更新。請檢查網路連線，稍後再試一次。",
       "installing": "正在下載並安裝更新…",
       "installFailed": "無法安裝更新。沒有任何變更。",
       "install": "安裝並重新啟動",
-      "later": "稍後"
+      "later": "稍後",
+      "onStart": "$t(app.name) 啟動時檢查更新",
+      "show": "顯示更新"
     },
     "addToPackage": {
       "title": "加入套件",

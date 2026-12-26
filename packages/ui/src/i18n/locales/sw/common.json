@@ -648,12 +648,14 @@
       "latest": "Una toleo jipya zaidi.",
       "found": "Toleo {{version}} linapatikana.",
       "notes": "Kipi kipya:",
-      "restart": "Hifadhi kazi yako kwanza: $t(app.name) hufungwa na kuanza tena ili kusakinisha sasisho.",
+      "restart": "$t(app.name) hufungwa na kuanza tena ili kusakinisha sasisho. Unaweza kuhifadhi kwanza kazi ambayo haijahifadhiwa.",
       "failed": "Haikuweza kuangalia masasisho. Kagua muunganisho wa intaneti na ujaribu tena baadaye.",
       "installing": "Inapakua na kusakinisha sasisho…",
       "installFailed": "Sasisho halikuweza kusakinishwa. Hakuna kilichobadilika.",
       "install": "Sakinisha na uanzishe upya",
-      "later": "Baadaye"
+      "later": "Baadaye",
+      "onStart": "Tafuta masasisho $t(app.name) inapoanza",
+      "show": "Onyesha sasisho"
     },
     "addToPackage": {
       "title": "Ongeza kwenye kifurushi",

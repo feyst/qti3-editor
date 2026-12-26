@@ -674,12 +674,14 @@
       "latest": "Imate najnovejšo različico.",
       "found": "Na voljo je različica {{version}}.",
       "notes": "Kaj je novega:",
-      "restart": "Najprej shranite delo: $t(app.name) se zapre in znova zažene, da namesti posodobitev.",
+      "restart": "$t(app.name) se zapre in znova zažene, da namesti posodobitev. Neshranjeno delo lahko najprej shranite.",
       "failed": "Posodobitev ni bilo mogoče preveriti. Preverite internetno povezavo in poskusite znova pozneje.",
       "installing": "Prenašanje in nameščanje posodobitve…",
       "installFailed": "Posodobitve ni bilo mogoče namestiti. Nič se ni spremenilo.",
       "install": "Namesti in znova zaženi",
-      "later": "Pozneje"
+      "later": "Pozneje",
+      "onStart": "Preveri posodobitve ob zagonu aplikacije $t(app.name)",
+      "show": "Pokaži posodobitev"
     },
     "addToPackage": {
       "title": "Dodaj v paket",

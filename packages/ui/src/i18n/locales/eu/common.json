@@ -648,12 +648,14 @@
       "latest": "Azken bertsioa duzu.",
       "found": "Bertsio berria eskuragarri: {{version}}.",
       "notes": "Zer dago berri:",
-      "restart": "Gorde lana lehenik: $t(app.name) itxi eta berriro abiatzen da eguneratzea instalatzeko.",
+      "restart": "$t(app.name) itxi eta berriro abiatzen da eguneratzea instalatzeko. Gorde gabeko lana lehenik gorde dezakezu.",
       "failed": "Ezin izan dira eguneratzeak bilatu. Egiaztatu Interneteko konexioa eta saiatu berriro geroago.",
       "installing": "Eguneratzea deskargatzen eta instalatzen…",
       "installFailed": "Ezin izan da eguneratzea instalatu. Ez da ezer aldatu.",
       "install": "Instalatu eta berrabiarazi",
-      "later": "Geroago"
+      "later": "Geroago",
+      "onStart": "Bilatu eguneratzeak $t(app.name) abiaraztean",
+      "show": "Erakutsi eguneratzea"
     },
     "addToPackage": {
       "title": "Gehitu pakete batera",

@@ -119,10 +119,8 @@ mod tests {
 
     /// A fresh folder of its own for each test (a shared one made tests flaky before).
     fn folder(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!(
-            "qti3-read-beside-{name}-{}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("qti3-read-beside-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join("items/images")).unwrap();
         dir
@@ -143,7 +141,10 @@ mod tests {
             beside_path(&item, "images/cat.png"),
             Some(abs("docs/items/images/cat.png"))
         );
-        assert_eq!(beside_path(&item, "./cat.PNG"), Some(abs("docs/items/cat.PNG")));
+        assert_eq!(
+            beside_path(&item, "./cat.PNG"),
+            Some(abs("docs/items/cat.PNG"))
+        );
         assert_eq!(beside_path(Path::new("loose.xml"), "cat.png"), None);
     }
 

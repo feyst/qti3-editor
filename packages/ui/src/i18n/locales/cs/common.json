@@ -674,12 +674,14 @@
       "latest": "Máte nejnovější verzi.",
       "found": "Je k dispozici verze {{version}}.",
       "notes": "Co je nového:",
-      "restart": "Nejprve uložte svou práci: $t(app.name) se zavře a znovu spustí, aby aktualizaci nainstaloval.",
+      "restart": "$t(app.name) se zavře a znovu spustí, aby aktualizaci nainstaloval. Neuloženou práci můžete nejprve uložit.",
       "failed": "Aktualizace nelze vyhledat. Zkontrolujte připojení k internetu a zkuste to později.",
       "installing": "Stahuje se a instaluje aktualizace…",
       "installFailed": "Aktualizaci nelze nainstalovat. Nic se nezměnilo.",
       "install": "Nainstalovat a restartovat",
-      "later": "Později"
+      "later": "Později",
+      "onStart": "Vyhledávat aktualizace při spuštění aplikace $t(app.name)",
+      "show": "Zobrazit aktualizaci"
     },
     "addToPackage": {
       "title": "Přidat do balíčku",

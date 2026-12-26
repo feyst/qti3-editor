@@ -648,12 +648,14 @@
       "latest": "Sinulla on uusin versio.",
       "found": "Versio {{version}} on saatavilla.",
       "notes": "Uutta:",
-      "restart": "Tallenna ensin työsi: $t(app.name) sulkeutuu ja käynnistyy uudelleen päivityksen asentamiseksi.",
+      "restart": "$t(app.name) sulkeutuu ja käynnistyy uudelleen päivityksen asentamiseksi. Voit tallentaa tallentamattoman työn ensin.",
       "failed": "Päivityksiä ei voitu tarkistaa. Tarkista internetyhteys ja yritä myöhemmin uudelleen.",
       "installing": "Ladataan ja asennetaan päivitystä…",
       "installFailed": "Päivitystä ei voitu asentaa. Mikään ei muuttunut.",
       "install": "Asenna ja käynnistä uudelleen",
-      "later": "Myöhemmin"
+      "later": "Myöhemmin",
+      "onStart": "Tarkista päivitykset, kun $t(app.name) käynnistyy",
+      "show": "Näytä päivitys"
     },
     "addToPackage": {
       "title": "Lisää pakettiin",

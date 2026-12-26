@@ -635,12 +635,14 @@
       "latest": "Anda sudah memiliki versi terbaru.",
       "found": "Versi {{version}} tersedia.",
       "notes": "Yang baru:",
-      "restart": "Simpan pekerjaan Anda terlebih dahulu: $t(app.name) akan ditutup dan dimulai lagi untuk memasang pembaruan.",
+      "restart": "$t(app.name) akan ditutup dan dimulai lagi untuk memasang pembaruan. Anda dapat menyimpan pekerjaan yang belum disimpan terlebih dahulu.",
       "failed": "Tidak dapat memeriksa pembaruan. Periksa koneksi internet lalu coba lagi nanti.",
       "installing": "Mengunduh dan memasang pembaruan…",
       "installFailed": "Pembaruan tidak dapat dipasang. Tidak ada yang berubah.",
       "install": "Pasang dan mulai ulang",
-      "later": "Nanti"
+      "later": "Nanti",
+      "onStart": "Cari pembaruan saat $t(app.name) dimulai",
+      "show": "Tampilkan pembaruan"
     },
     "addToPackage": {
       "title": "Tambahkan ke paket",

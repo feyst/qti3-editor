@@ -648,12 +648,14 @@
       "latest": "Du har den nyeste versjonen.",
       "found": "Versjon {{version}} er tilgjengelig.",
       "notes": "Dette er nytt:",
-      "restart": "Lagre arbeidet ditt først: $t(app.name) lukkes og starter på nytt for å installere oppdateringen.",
+      "restart": "$t(app.name) lukkes og starter på nytt for å installere oppdateringen. Du kan lagre ulagret arbeid først.",
       "failed": "Kunne ikke se etter oppdateringer. Kontroller internettforbindelsen og prøv igjen senere.",
       "installing": "Laster ned og installerer oppdateringen…",
       "installFailed": "Oppdateringen kunne ikke installeres. Ingenting er endret.",
       "install": "Installer og start på nytt",
-      "later": "Senere"
+      "later": "Senere",
+      "onStart": "Se etter oppdateringer når $t(app.name) starter",
+      "show": "Vis oppdatering"
     },
     "addToPackage": {
       "title": "Legg til i pakke",

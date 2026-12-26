@@ -419,6 +419,8 @@ test('[ADR 0013] a run of typing that does not stop is written every 5 seconds',
   // One run is one undo step; the copy must follow the text, not the steps.
   const typed = 'abcdefghijklmnopqrstuvwxyz'.repeat(3);
   const typing = page.keyboard.type(typed, { delay: 100 });
-  await expect.poll(() => copies(page), { timeout: 7_500 }).toContain(typed.slice(0, 30));
+  // The first 15 letters only: how far the typing is after 5 s depends on the machine (WebKit can take
+  // 170 ms a key). The whole run takes longer than the wait, so the copy is written while typing.
+  await expect.poll(() => copies(page), { timeout: 7_500 }).toContain(typed.slice(0, 15));
   await typing;
 });

@@ -661,12 +661,14 @@
       "latest": "Imate najnoviju verziju.",
       "found": "Dostupna je verzija {{version}}.",
       "notes": "Što je novo:",
-      "restart": "Najprije spremite rad: $t(app.name) zatvara se i ponovno pokreće kako bi instalirao ažuriranje.",
+      "restart": "$t(app.name) zatvara se i ponovno pokreće kako bi instalirao ažuriranje. Nespremljeni rad možete najprije spremiti.",
       "failed": "Nije moguće provjeriti ima li ažuriranja. Provjerite internetsku vezu i pokušajte ponovno kasnije.",
       "installing": "Preuzimanje i instaliranje ažuriranja…",
       "installFailed": "Ažuriranje nije moguće instalirati. Ništa nije promijenjeno.",
       "install": "Instaliraj i ponovno pokreni",
-      "later": "Kasnije"
+      "later": "Kasnije",
+      "onStart": "Provjeri ažuriranja pri pokretanju aplikacije $t(app.name)",
+      "show": "Prikaži ažuriranje"
     },
     "addToPackage": {
       "title": "Dodaj u paket",

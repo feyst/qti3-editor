@@ -661,12 +661,14 @@
       "latest": "Tens la versió més recent.",
       "found": "Hi ha disponible la versió {{version}}.",
       "notes": "Novetats:",
-      "restart": "Primer desa la feina: el $t(app.name) es tanca i es torna a iniciar per instal·lar l'actualització.",
+      "restart": "El $t(app.name) es tanca i es torna a iniciar per instal·lar l'actualització. Primer podeu desar la feina no desada.",
       "failed": "No s'ha pogut comprovar si hi ha actualitzacions. Comprova la connexió a internet i torna-ho a provar més tard.",
       "installing": "S'està baixant i instal·lant l'actualització…",
       "installFailed": "No s'ha pogut instal·lar l'actualització. No ha canviat res.",
       "install": "Instal·la i reinicia",
-      "later": "Més tard"
+      "later": "Més tard",
+      "onStart": "Comprova si hi ha actualitzacions en iniciar el $t(app.name)",
+      "show": "Mostra l'actualització"
     },
     "addToPackage": {
       "title": "Afegeix a un paquet",

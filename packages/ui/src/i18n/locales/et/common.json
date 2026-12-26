@@ -648,12 +648,14 @@
       "latest": "Teil on uusim versioon.",
       "found": "Saadaval on versioon {{version}}.",
       "notes": "Mis on uut:",
-      "restart": "Salvestage esmalt oma töö: värskenduse installimiseks rakendus $t(app.name) suletakse ja käivitatakse uuesti.",
+      "restart": "Värskenduse installimiseks rakendus $t(app.name) suletakse ja käivitatakse uuesti. Salvestamata töö saate enne salvestada.",
       "failed": "Värskendusi ei saanud otsida. Kontrollige internetiühendust ja proovige hiljem uuesti.",
       "installing": "Värskenduse allalaadimine ja installimine…",
       "installFailed": "Värskendust ei saanud installida. Midagi ei muutunud.",
       "install": "Installi ja taaskäivita",
-      "later": "Hiljem"
+      "later": "Hiljem",
+      "onStart": "Otsi värskendusi rakenduse $t(app.name) käivitumisel",
+      "show": "Kuva värskendus"
     },
     "addToPackage": {
       "title": "Lisa paketti",

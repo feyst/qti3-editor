@@ -674,12 +674,14 @@
       "latest": "Turite naujausią versiją.",
       "found": "Yra versija {{version}}.",
       "notes": "Kas naujo:",
-      "restart": "Pirmiausia įrašykite savo darbą: $t(app.name) užsidarys ir vėl pasileis, kad įdiegtų naujinimą.",
+      "restart": "$t(app.name) užsidarys ir vėl pasileis, kad įdiegtų naujinimą. Pirmiausia galite įrašyti neįrašytą darbą.",
       "failed": "Nepavyko patikrinti naujinimų. Patikrinkite interneto ryšį ir vėliau bandykite dar kartą.",
       "installing": "Naujinimas atsisiunčiamas ir diegiamas…",
       "installFailed": "Naujinimo įdiegti nepavyko. Niekas nepasikeitė.",
       "install": "Įdiegti ir paleisti iš naujo",
-      "later": "Vėliau"
+      "later": "Vėliau",
+      "onStart": "Ieškoti naujinimų paleidžiant $t(app.name)",
+      "show": "Rodyti naujinimą"
     },
     "addToPackage": {
       "title": "Pridėti į paketą",

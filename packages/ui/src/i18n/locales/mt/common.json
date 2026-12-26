@@ -687,12 +687,14 @@
       "latest": "Għandek l-aħħar verżjoni.",
       "found": "Il-verżjoni {{version}} hija disponibbli.",
       "notes": "X'hemm ġdid:",
-      "restart": "L-ewwel issejvja x-xogħol tiegħek: $t(app.name) jagħlaq u jerġa' jibda biex jinstalla l-aġġornament.",
+      "restart": "$t(app.name) jagħlaq u jerġa' jibda biex jinstalla l-aġġornament. L-ewwel tista' tissejvja x-xogħol mhux issejvjat.",
       "failed": "Ma setax jiċċekkja għal aġġornamenti. Iċċekkja l-konnessjoni tal-internet u erġa' pprova aktar tard.",
       "installing": "Qed iniżżel u jinstalla l-aġġornament…",
       "installFailed": "L-aġġornament ma setax jiġi installat. Xejn ma nbidel.",
       "install": "Installa u erġa' ibda",
-      "later": "Aktar tard"
+      "later": "Aktar tard",
+      "onStart": "Iċċekkja għal aġġornamenti meta jibda $t(app.name)",
+      "show": "Uri l-aġġornament"
     },
     "addToPackage": {
       "title": "Żid ma’ pakkett",
