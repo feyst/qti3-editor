@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: promjene na {{count}} mjesta.",
   "editor.page.undo.item": "{{head}}: promjena izvan teksta (postavke, bodovanje ili katalog).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "„{{text}}“",
   "editor.page.announce.entering": "Ulazak u: {{label}}.",
   "editor.page.announce.situationAuthor": "Stranica ponovno prikazuje sve, s oznakama uređivača.",
   "editor.page.announce.situation_other": "Stranica sada prikazuje: {{situation}}. Skrivenih blokova: {{count}}.",
@@ -6947,5 +6948,6 @@
   "testView.rule.compare.lt": "{{what}} je manje od {{value}}",
   "testView.rule.compare.lte": "{{what}} je najviše {{value}}",
   "testView.rule.jumpWhen": "Idi na: {{target}}. Ako: {{condition}}",
-  "testView.rule.onlyWhen": "Samo ako: {{condition}}"
+  "testView.rule.onlyWhen": "Samo ako: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

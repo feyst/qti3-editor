@@ -533,6 +533,7 @@
       "note": "Ábending"
     },
     "todo": "Ólokið",
+    "todoLead": "Ólokið: ",
     "noCorrect": "Nemendur geta aldrei fengið þetta stig.",
     "noCorrectPlace": "Krossaspurning, ekkert rétt svar",
     "emptyPrompt": "Nemendur vita ekki hverju þeir eiga að svara.",

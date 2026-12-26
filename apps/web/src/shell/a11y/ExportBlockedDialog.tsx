@@ -37,7 +37,7 @@ export function ExportBlockedDialog() {
   const split = groups.length > 1;
   const listed: readonly { readonly todo?: boolean }[] = packageEntries ?? errors;
   const onlyTodo = listed.length > 0 && listed.every((e) => e.todo);
-  const todoLabel = `${t('problems.todo')}: `;
+  const todoLabel = t('problems.todoLead');
   const close = () => {
     store.getState().setDialog(null);
   };

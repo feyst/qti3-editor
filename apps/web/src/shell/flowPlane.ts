@@ -71,3 +71,9 @@ export function usePopupPlane(): FlowPlane | null {
   useSyncExternalStore(subscribe, () => version);
   return current?.popup ? current : null;
 }
+
+/** The open plane (pop-up, text of instructions, test feedback, shared text), or `null`; renders again when it changes. */
+export function useFlowPlane(): FlowPlane | null {
+  useSyncExternalStore(subscribe, () => version);
+  return current;
+}

@@ -43,6 +43,7 @@ import { useShell, useShellState } from './context';
 import { Dialogs } from './Dialogs';
 import { flags } from './flags';
 import { focusSoon } from './focus';
+import { useFlowPlane } from './flowPlane';
 import { useLayout } from './useNarrow';
 import { galleryReason } from './gallery';
 import { buildMenus } from './menuModel';
@@ -573,6 +574,23 @@ export function Shell() {
       hint: t(`menu.insert.question.hint.${kind}`),
     })),
   );
+  // Without a document (Start) the menus have nothing to work on: off, and they say why, as Word's
+  // ribbon is grey without a document (walkthrough 2026-12-26, L3). The tiles on Start make an item.
+  const openPlane = useFlowPlane();
+  const noDocument = doc === null && !toolbarDisabled;
+  // A test, the packing list and the package sheet have no page either: the menus would do nothing
+  // there without a word (walkthrough 2026-12-26, steps 11-20).
+  // An open text plane on a test (instructions, feedback) is a page: there they work.
+  const noPage =
+    !toolbarDisabled &&
+    doc !== null &&
+    openPlane === null &&
+    (['test', 'package', 'shared'] as const).some((v) => v === doc.view);
+  const pageMenuOff = noDocument
+    ? { disabledReason: t('toolbar.needsItem') }
+    : noPage
+      ? { disabledReason: t('toolbar.needsPage') }
+      : {};
   const drawerOpen = state.drawer;
   const widthPackage = state.widths.package;
   const widthProps = state.widths.props;
@@ -685,6 +703,7 @@ export function Shell() {
             controlId="toolbar.paragraphStyle"
             className={secondary}
             items={paragraphStyleItems}
+            {...pageMenuOff}
           />
           <ToolButton
             {...commandButton('format.bold', t('toolbar.bold'), <IconBold />, {
@@ -728,6 +747,7 @@ export function Shell() {
             text={t('toolbar.insertQuestion')}
             controlId="toolbar.insertQuestion"
             items={questionItems}
+            {...pageMenuOff}
           />
           <ToolMenuButton
             label={t('shell.more')}

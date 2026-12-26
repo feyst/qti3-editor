@@ -11,6 +11,7 @@ import { setReadAloudOpen, useReadAloudOpen } from './readAloudStore';
 import './speech.css';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
+import { quoted } from '@qti3-editor/editor';
 import type { Doc } from '../store';
 import { speak, speechAvailable, stopSpeaking } from './webSpeech';
 
@@ -213,7 +214,7 @@ export function ReadAloudBar({ doc }: { doc: Doc }) {
                   <i>{T('a11y.read.skipped', { why: T(`a11y.read.skippedWhy.${mode}`) })}</i>
                 ) : (
                   <>
-                    <span data-say>{p.say === '' ? '…' : `“${p.say}”`}</span>{' '}
+                    <span data-say>{p.say === '' ? '…' : quoted(editorT, p.say)}</span>{' '}
                     {p.quiet.map((q, i) => (
                       <small key={`q${String(i)}`} className="qe-skipped">
                         {T('a11y.read.skippedPiece', { text: q })}

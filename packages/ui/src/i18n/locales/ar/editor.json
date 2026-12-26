@@ -133,6 +133,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: تغييرات في {{count}} موضع.",
   "editor.page.undo.item": "{{head}}: تغيير خارج النص (الإعدادات أو التصحيح أو الكتالوج).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "«{{text}}»",
   "editor.page.announce.entering": "الدخول إلى: {{label}}.",
   "editor.page.announce.situationAuthor": "تعرض الصفحة كل شيء مجددًا، مع تسميات المحرر.",
   "editor.page.announce.situation_other": "تعرض الصفحة الآن: {{situation}}. {{count}} كتلة مخفية.",
@@ -7575,5 +7576,6 @@
   "editor.interaction.choice.answerSummary_two": "اختيار من متعدد، إجابتان صحيحتان · الاختيارات لكل طالب: {{pick}}",
   "editor.interaction.choice.answerSummary_few": "اختيار من متعدد، {{count}} إجابات صحيحة · الاختيارات لكل طالب: {{pick}}",
   "editor.interaction.choice.answerSummary_many": "اختيار من متعدد، {{count}} إجابةً صحيحةً · الاختيارات لكل طالب: {{pick}}",
-  "editor.interaction.choice.answerSummary": "اختيار من متعدد، {{count}} إجابة صحيحة · الاختيارات لكل طالب: {{pick}}"
+  "editor.interaction.choice.answerSummary": "اختيار من متعدد، {{count}} إجابة صحيحة · الاختيارات لكل طالب: {{pick}}",
+  "editor.arrowPair": "{{from}} ← {{to}}"
 }

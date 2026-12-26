@@ -528,6 +528,7 @@
       "note": "Petua"
     },
     "todo": "Perlu dibuat",
+    "todoLead": "Perlu dibuat: ",
     "noCorrect": "Pelajar tidak akan dapat memperoleh mata ini.",
     "noCorrectPlace": "Aneka pilihan, tiada jawapan betul",
     "emptyPrompt": "Pelajar tidak akan tahu apa yang perlu dijawab.",

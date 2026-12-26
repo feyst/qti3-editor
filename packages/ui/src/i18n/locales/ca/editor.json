@@ -109,6 +109,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: canvis en {{count}} llocs.",
   "editor.page.undo.item": "{{head}}: un canvi fora del text (paràmetres, puntuació o catàleg).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "«{{text}}»",
   "editor.page.announce.entering": "Entrant a: {{label}}.",
   "editor.page.announce.situationAuthor": "La pàgina torna a mostrar-ho tot, amb les etiquetes de l'editor.",
   "editor.page.announce.situation_other": "Ara la pàgina mostra: {{situation}}. {{count}} blocs amagats.",
@@ -6948,5 +6949,6 @@
   "editor.interaction.match.pairSummaryFree": "{{count}} parelles correctes · parelles per alumne: sense límit",
   "editor.interaction.choice.answerSummary_one": "Opció múltiple, {{count}} correcta · tries per alumne: {{pick}}",
   "editor.interaction.choice.answerSummary_many": "Opció múltiple, {{count}} correctes · tries per alumne: {{pick}}",
-  "editor.interaction.choice.answerSummary": "Opció múltiple, {{count}} correctes · tries per alumne: {{pick}}"
+  "editor.interaction.choice.answerSummary": "Opció múltiple, {{count}} correctes · tries per alumne: {{pick}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

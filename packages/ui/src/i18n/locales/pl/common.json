@@ -543,6 +543,7 @@
       "note": "Wskazówka"
     },
     "todo": "Do zrobienia",
+    "todoLead": "Do zrobienia: ",
     "noCorrect": "Uczniowie nigdy nie zdobędą tego punktu.",
     "noCorrectPlace": "Wielokrotny wybór, brak poprawnej odpowiedzi",
     "emptyPrompt": "Uczniowie nie będą wiedzieć, co odpowiedzieć.",

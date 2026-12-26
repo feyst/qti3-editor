@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useShellState } from '../context';
 import { attentionOf } from './attention';
 import { useCountedPackage } from './usePackageEdit';
 import type { Doc } from '../store';
@@ -12,6 +13,8 @@ export interface PackageProblemCounts {
   readonly todo: number;
   /** The page the counts are for; the counts are those of the whole package, which is what export checks. */
   readonly scope: 'package' | 'test';
+  /** Not counted yet: the zeros are not an answer, so nothing may say "No problems". */
+  readonly pending: boolean;
 }
 
 /**
@@ -33,7 +36,9 @@ export function packagePageScope(
 export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts | null {
   const loaded = useCountedPackage();
   const scope = packagePageScope(doc?.view);
-  const [counts, setCounts] = useState<PackageProblemCounts | null>(null);
+  // The counts of another package are no answer for this one.
+  const of = useShellState((s) => `${s.pkg?.where ?? ''}\n${s.pkg?.name ?? ''}`);
+  const [counts, setCounts] = useState<(PackageProblemCounts & { of: string }) | null>(null);
   // The check of a whole package is not small: it runs when the page is quiet, not in the key
   // press that changed something (the focus of an outline row would wait for it).
   useEffect(() => {
@@ -42,21 +47,17 @@ export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts |
       const list = attentionOf(loaded.pkg, loaded.index);
       // The test counts what "Export for delivery" checks: the whole package. A status bar that says
       // "No problems" must not be followed by an export that refuses (walkthrough 18).
-      const entries = list.groups.flatMap((g) => g.entries);
-      const count = (severity: string) => entries.filter((e) => e.severity === severity).length;
-      setCounts({
-        errors: count('error'),
-        warnings: count('warning'),
-        notes: count('note'),
-        todo: entries.filter((e) => e.todo === true).length,
-        scope,
-      });
+      // The numbers of the list itself, so the two can never differ (doorloop L2).
+      const { errors, warnings, notes, todo } = list;
+      setCounts({ errors, warnings, notes, todo, scope, of, pending: false });
     }, 300);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [loaded, scope]);
+  }, [loaded, scope, of]);
   if (!scope) return null;
   // Until the first count is in, the packing list says nothing about problems rather than "none".
-  return counts?.scope === scope ? counts : { errors: 0, warnings: 0, notes: 0, todo: 0, scope };
+  return counts?.scope === scope && counts.of === of
+    ? counts
+    : { errors: 0, warnings: 0, notes: 0, todo: 0, scope, pending: loaded !== null };
 }

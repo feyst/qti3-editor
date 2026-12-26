@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: aldaketak {{count}} lekutan.",
   "editor.page.undo.item": "{{head}}: testutik kanpoko aldaketa bat (ezarpenak, puntuaketa edo katalogoa).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "“{{text}}”",
   "editor.page.announce.entering": "Sartzen: {{label}}.",
   "editor.page.announce.situationAuthor": "Orriak dena erakusten du berriro, editorearen etiketekin.",
   "editor.page.announce.situation_other": "Orriak hau erakusten du orain: {{situation}}. {{count}} bloke ezkutatuta.",
@@ -6739,5 +6740,6 @@
   "testView.rule.compare.lt": "{{what}} {{value}} baino txikiagoa da",
   "testView.rule.compare.lte": "{{what}} gehienez {{value}} da",
   "testView.rule.jumpWhen": "Joan hona: {{target}}. Baldin: {{condition}}",
-  "testView.rule.onlyWhen": "Soilik baldin: {{condition}}"
+  "testView.rule.onlyWhen": "Soilik baldin: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

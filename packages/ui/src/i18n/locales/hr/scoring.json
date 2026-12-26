@@ -36,6 +36,7 @@
   "scoring.say.partOf": "{b} sadrži {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "„{text}“",
   "scoring.rule.if": "Ako",
   "scoring.rule.else-if": "Inače ako",
   "scoring.rule.else": "Inače",

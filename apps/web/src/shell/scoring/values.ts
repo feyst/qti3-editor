@@ -1,5 +1,6 @@
 import type { RowTrace } from '@qti3-editor/editor';
 import { rp } from '@qti3-editor/qti-model';
+import { editorT } from '../editorTexts';
 
 type Value = rp.Value;
 
@@ -55,11 +56,17 @@ export function traceText(
     case 'taken':
       return isElse
         ? { cell: tr('yes'), sr: tr('yesSr') }
-        : { cell: `${fmtValue(t.v)} → ${tr('yes')}`, sr: `${fmtValue(t.v)}, ${tr('yes')}` };
+        : {
+            cell: editorT('editor.arrowPair', { from: fmtValue(t.v), to: tr('yes') }),
+            sr: `${fmtValue(t.v)}, ${tr('yes')}`,
+          };
     case 'skipped':
       return t.v === null || t.v === undefined
         ? { cell: tr('nullNo'), sr: tr('nullNo') }
-        : { cell: `${fmtValue(t.v)} → ${tr('no')}`, sr: `${fmtValue(t.v)}, ${tr('no')}` };
+        : {
+            cell: editorT('editor.arrowPair', { from: fmtValue(t.v), to: tr('no') }),
+            sr: `${fmtValue(t.v)}, ${tr('no')}`,
+          };
     case 'notreached':
       return none;
     case 'exit':

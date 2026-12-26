@@ -49,4 +49,15 @@ describe('the announcement of an inserted question names that question', () => {
       `Inserted: ${name}. Type the question, Enter goes to the first answer.`,
     );
   });
+
+  it('[WCAG 4.1.3] with the question typed above, it says the cursor is in the first answer (walkthrough 2026-12-26, L)', () => {
+    const h = harness();
+    h.view.dispatch(h.view.state.tr.insertText('Which river is the longest?', 1));
+    expect(runCommand(h.view, 'insert.interaction', { ...h.env, t }, { kind: 'choice' })).toEqual({
+      ok: true,
+    });
+    expect(h.announced.at(-1)).toBe(
+      'Inserted: Multiple choice. The text above is the question; type the first answer.',
+    );
+  });
 });

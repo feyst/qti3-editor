@@ -528,6 +528,7 @@
       "note": "アドバイス"
     },
     "todo": "未完了",
+    "todoLead": "未完了：",
     "noCorrect": "生徒はこの点を得ることができません。",
     "noCorrectPlace": "多肢選択、正解なし",
     "emptyPrompt": "生徒は何を答えればよいかわかりません。",

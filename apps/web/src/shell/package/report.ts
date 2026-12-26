@@ -7,6 +7,7 @@ import {
   type XmlElement,
 } from '@qti3-editor/qti-model';
 import { afaOf, baseName } from './lines';
+import { editorT } from '../editorTexts';
 
 /**
  * The arrival report (ADR 0051): what the editor did when the package was opened, in three lists.
@@ -145,7 +146,7 @@ export function buildArrivalReport(
             from: String(p['from']),
             to: String(p['to']),
           },
-          `${String(p['from'])} → ${String(p['to'])}`,
+          editorT('editor.arrowPair', { from: String(p['from']), to: String(p['to']) }),
         );
         break;
       case 'cp.variant-dropped': {
@@ -188,7 +189,10 @@ export function buildArrivalReport(
       adapted,
       'report.adapted.documents',
       { count: old },
-      'xsi:schemaLocation → imsqti_asiv3p0p1_v1p0.xsd',
+      editorT('editor.arrowPair', {
+        from: 'xsi:schemaLocation',
+        to: 'imsqti_asiv3p0p1_v1p0.xsd',
+      }),
     );
 
   // Adapted: the label of an item said things the item does not say (the label now follows the item).
@@ -218,7 +222,13 @@ export function buildArrivalReport(
             title: doc.root.attributes['title'] || nameOf(path),
             fields: diffs.map((d) => String((d.params ?? {})['field'])).join(', '),
           },
-          `qtim:qtiMetadata: ${diffs.map((d) => `${String((d.params ?? {})['field'])} ${String((d.params ?? {})['found'])} → ${String((d.params ?? {})['item'] ?? '')}`).join('; ')}`,
+          `qtim:qtiMetadata: ${diffs
+            .map((d) => {
+              const { field, found, item: now } = d.params ?? {};
+              const values = { from: String(found), to: String(now ?? '') };
+              return `${String(field)} ${editorT('editor.arrowPair', values)}`;
+            })
+            .join('; ')}`,
           path,
         );
     }

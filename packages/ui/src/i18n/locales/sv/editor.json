@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: ändringar på {{count}} ställen.",
   "editor.page.undo.item": "{{head}}: en ändring utanför texten (inställningar, poängsättning eller katalog).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "”{{text}}”",
   "editor.page.announce.entering": "Går in i: {{label}}.",
   "editor.page.announce.situationAuthor": "Sidan visar allt igen, med etiketter från redigeraren.",
   "editor.page.announce.situation_other": "Sidan visar nu: {{situation}}. {{count}} block dolda.",
@@ -6739,5 +6740,6 @@
   "testView.rule.compare.lt": "{{what}} är mindre än {{value}}",
   "testView.rule.compare.lte": "{{what}} är högst {{value}}",
   "testView.rule.jumpWhen": "Gå till: {{target}}. Om: {{condition}}",
-  "testView.rule.onlyWhen": "Bara om: {{condition}}"
+  "testView.rule.onlyWhen": "Bara om: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

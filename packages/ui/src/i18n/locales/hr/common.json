@@ -538,6 +538,7 @@
       "note": "Savjet"
     },
     "todo": "Za dovršiti",
+    "todoLead": "Za dovršiti: ",
     "noCorrect": "Učenici nikada ne mogu dobiti ovaj bod.",
     "noCorrectPlace": "Višestruki izbor, nema točnog odgovora",
     "emptyPrompt": "Učenici neće znati što trebaju odgovoriti.",

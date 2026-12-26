@@ -142,4 +142,17 @@ describe('Try it on a picture with areas (user test #4)', () => {
     expect(visibleText(host)).not.toMatch(/Amsterdam|Hague|Rotterdam/);
     expect(host.querySelector('.qe-try-badge-text')?.textContent).toBe('capital');
   });
+
+  it('[WCAG 1.3.2] graphic gap match: what went where is read in the pair of the language', () => {
+    const xml =
+      interaction(`<qti-graphic-gap-match-interaction response-identifier="RESPONSE">${IMG}
+      <qti-gap-text identifier="G1" match-max="1">capital</qti-gap-text>
+      ${areas('qti-associable-hotspot', ' match-max="1"')}</qti-graphic-gap-match-interaction>`);
+    const { host } = build(graphicGapMatchKind, xml);
+    host.querySelector<HTMLButtonElement>('button[data-id="G1"]')?.click();
+    hits(host)[0]?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(host.querySelector('.qe-try-gg-pairs')?.textContent).toMatch(
+      /^editor\.arrowPair \{"from":"capital","to":"/,
+    );
+  });
 });

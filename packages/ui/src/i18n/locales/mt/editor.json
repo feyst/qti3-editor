@@ -85,6 +85,7 @@
   "editor.page.undo.typing": "{{head}}: ittajpjar jew formattjar.",
   "editor.page.undo.item": "{{head}}: bidla barra t-test (issettjar, punteġġ jew katalgu).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "“{{text}}”",
   "editor.page.announce.entering": "Dħul: {{label}}.",
   "editor.page.announce.situationAuthor": "Il-paġna terġa' turi kollox, bit-tikketti tal-editur.",
   "editor.page.announce.tableRowAdded": "Ringiela miżjuda.",
@@ -7357,5 +7358,6 @@
   "sharedSheet.view.includedBy_two": "Inkluż fi {{count}} items: {{names}}. Bidla tidher f'kollha.",
   "sharedSheet.view.includedBy_few": "Inkluż fi {{count}} items: {{names}}. Bidla tidher f'kollha.",
   "sharedSheet.view.includedBy_many": "Inkluż fi {{count}}-il item: {{names}}. Bidla tidher f'kollha.",
-  "sharedSheet.view.includedBy": "Inkluż fi {{count}} item: {{names}}. Bidla tidher f'kollha."
+  "sharedSheet.view.includedBy": "Inkluż fi {{count}} item: {{names}}. Bidla tidher f'kollha.",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

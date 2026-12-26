@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: módosítások {{count}} helyen.",
   "editor.page.undo.item": "{{head}}: módosítás a szövegen kívül (beállítások, pontozás vagy katalógus).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "„{{text}}”",
   "editor.page.announce.entering": "Belépés: {{label}}.",
   "editor.page.announce.situationAuthor": "Az oldal ismét mindent mutat, szerkesztői címkékkel.",
   "editor.page.announce.situation_other": "Az oldal most ezt mutatja: {{situation}}. {{count}} blokk rejtve.",
@@ -6739,5 +6740,6 @@
   "testView.rule.compare.lt": "{{what}} kisebb, mint {{value}}",
   "testView.rule.compare.lte": "{{what}} legfeljebb {{value}}",
   "testView.rule.jumpWhen": "Ugrás ide: {{target}}. Ha: {{condition}}",
-  "testView.rule.onlyWhen": "Csak ha: {{condition}}"
+  "testView.rule.onlyWhen": "Csak ha: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

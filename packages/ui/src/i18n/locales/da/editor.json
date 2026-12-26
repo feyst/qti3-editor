@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: ændringer på {{count}} steder.",
   "editor.page.undo.item": "{{head}}: en ændring uden for teksten (indstillinger, pointgivning eller katalog).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "»{{text}}«",
   "editor.page.announce.entering": "Går ind i: {{label}}.",
   "editor.page.announce.situationAuthor": "Siden viser igen alt, med editorens etiketter.",
   "editor.page.announce.situation_other": "Siden viser nu: {{situation}}. {{count}} blokke skjult.",
@@ -6739,5 +6740,6 @@
   "testView.rule.compare.lt": "{{what}} er mindre end {{value}}",
   "testView.rule.compare.lte": "{{what}} er højst {{value}}",
   "testView.rule.jumpWhen": "Gå til: {{target}}. Hvis: {{condition}}",
-  "testView.rule.onlyWhen": "Kun hvis: {{condition}}"
+  "testView.rule.onlyWhen": "Kun hvis: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

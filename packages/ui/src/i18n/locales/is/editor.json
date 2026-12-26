@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: breytingar á {{count}} stöðum.",
   "editor.page.undo.item": "{{head}}: breyting utan textans (stillingar, stigagjöf eða efnisskrá).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "„{{text}}“",
   "editor.page.announce.entering": "Farið inn í: {{label}}.",
   "editor.page.announce.situationAuthor": "Síðan sýnir allt aftur, með merkjum ritilsins.",
   "editor.page.announce.situation_other": "Síðan sýnir nú: {{situation}}. {{count}} hlutar faldir.",
@@ -6730,5 +6731,6 @@
   "testView.rule.onlyWhen": "Aðeins ef: {{condition}}",
   "validation.TEST-02.needs-part": "Stökkmarkið „{{target}}“ er ekki prófhluti. Prófhluti getur aðeins stokkið í annan prófhluta. Veldu síðari prófhluta. Veldu prófhlutann, kaflann eða spurninguna með þessu stökki í yfirliti prófs: undir „Skilyrði og stökk“ geturðu eytt því, eða valið sjálft stökkið og valið „Breyta…“.",
   "validation.TEST-02.other-part": "Stökkmarkið „{{target}}“ er í öðrum prófhluta. Spurning eða kafli getur aðeins stokkið innan síns eigin prófhluta. Veldu mark í sama prófhluta, eða settu stökkið á prófhlutann sjálfan. Veldu prófhlutann, kaflann eða spurninguna með þessu stökki í yfirliti prófs: undir „Skilyrði og stökk“ geturðu eytt því, eða valið sjálft stökkið og valið „Breyta…“.",
-  "validation.TEST-02.part-target": "Stökkmarkið „{{target}}“ er prófhluti. Spurning eða kafli getur aðeins stokkið í spurningu eða kafla lengra í sama prófhluta. Veldu annað mark, eða stökktu á enda þessa prófhluta. Veldu prófhlutann, kaflann eða spurninguna með þessu stökki í yfirliti prófs: undir „Skilyrði og stökk“ geturðu eytt því, eða valið sjálft stökkið og valið „Breyta…“."
+  "validation.TEST-02.part-target": "Stökkmarkið „{{target}}“ er prófhluti. Spurning eða kafli getur aðeins stokkið í spurningu eða kafla lengra í sama prófhluta. Veldu annað mark, eða stökktu á enda þessa prófhluta. Veldu prófhlutann, kaflann eða spurninguna með þessu stökki í yfirliti prófs: undir „Skilyrði og stökk“ geturðu eytt því, eða valið sjálft stökkið og valið „Breyta…“.",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: αλλαγές σε {{count}} σημεία.",
   "editor.page.undo.item": "{{head}}: μια αλλαγή έξω από το κείμενο (ρυθμίσεις, βαθμολόγηση ή κατάλογος).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "«{{text}}»",
   "editor.page.announce.entering": "Είσοδος σε: {{label}}.",
   "editor.page.announce.situationAuthor": "Η σελίδα εμφανίζει ξανά τα πάντα, με τις ετικέτες του προγράμματος επεξεργασίας.",
   "editor.page.announce.situation_other": "Η σελίδα εμφανίζει τώρα: {{situation}}. {{count}} μπλοκ κρυφά.",
@@ -6739,5 +6740,6 @@
   "testView.rule.compare.lt": "{{what}} είναι μικρότερο από {{value}}",
   "testView.rule.compare.lte": "{{what}} είναι το πολύ {{value}}",
   "testView.rule.jumpWhen": "Μετάβαση σε: {{target}}. Αν: {{condition}}",
-  "testView.rule.onlyWhen": "Μόνο αν: {{condition}}"
+  "testView.rule.onlyWhen": "Μόνο αν: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

@@ -325,19 +325,22 @@ function insertCommand(
       const at = placeBlock(tr, nodeType('interaction').create({ xml, key }), after);
       if (at === null) return OK;
       tr.setSelection(NodeSelection.create(tr.doc, at));
-      // Only a question with rows of answers has a first answer to go to.
+      // The focus goes to the first control of the new object (the prompt, interacties.md 4.2); when
+      // the question is already typed above, to the first answer instead.
+      const textAbove = hasTextAbove(tr.doc, at);
+      // Only a question with rows of answers has a first answer to go to; the sentence says where
+      // the cursor is (walkthrough 2026-12-26).
       env.callbacks.announce(
         env.t(
-          made.afterTextControl
-            ? 'editor.page.cmd.questionAddedWithAnswers'
-            : 'editor.page.cmd.questionAdded',
+          !made.afterTextControl
+            ? 'editor.page.cmd.questionAdded'
+            : textAbove
+              ? 'editor.page.cmd.questionAddedAtAnswer'
+              : 'editor.page.cmd.questionAddedWithAnswers',
           { kind: interactionName(env.t, xml) },
         ),
       );
       view.dispatch(closeHistory(tr).scrollIntoView());
-      // The focus goes to the first control of the new object (the prompt, interacties.md 4.2); when
-      // the question is already typed above, to the first answer instead.
-      const textAbove = hasTextAbove(view.state.doc, at);
       const control = textAbove ? (made.afterTextControl ?? made.firstControl) : made.firstControl;
       const dom = view.nodeDOM(at);
       if (dom instanceof HTMLElement) dom.querySelector<HTMLElement>(control)?.focus();

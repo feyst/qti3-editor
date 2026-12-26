@@ -36,6 +36,7 @@
   "scoring.say.partOf": "{b} {a} bevat",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "“{text}”",
   "scoring.rule.if": "Als",
   "scoring.rule.else-if": "Anders als",
   "scoring.rule.else": "Anders",

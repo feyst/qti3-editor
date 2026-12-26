@@ -1,6 +1,7 @@
-# Stand van het team — 2026-12-26 (main 8f0e012d, batch 52)
+# Stand van het team — 2026-12-26 (main 55fda11f, batch 55)
 
-Deze stand geldt voor main 8f0e012d (batch 52). Bijgewerkt door spec-analist. De stand hiervoor was a02f0a64 (batch 42).
+Deze stand geldt voor main 55fda11f (batch 55). Bijgewerkt door spec-analist. De vorige stand was 8f0e012d (batch 52).
+De lijst met open punten per eigenaar staat in `lead/af-lijst.md` (buiten de repo).
 
 Wie wat heeft gedaan en wat er per onderdeel nog open staat, staat in de teamdocs (`docs/team/<naam>.md`).
 
@@ -11,7 +12,7 @@ Werkwijze ongewijzigd:
 
 Regels die sinds 23 december zijn bijgekomen:
 - Elke nieuwe of gewijzigde Engelse UI-tekst krijgt nl, de, fr en es. Meervouden volgen Intl.PluralRules; fr en es
-  hebben ook `_many`.
+  hebben ook `_many`. De andere talen volgen in een vertaalronde (`i18n-src2/DELTA2.md`).
 - Een tekst die een knop, menu of veld noemt, gebruikt letterlijk de naam van dat label. `uiReferences.test.ts`
   controleert dat in en, nl, de, fr en es.
 - De hele testsuite in CI blijft onder 10 minuten.
@@ -22,67 +23,48 @@ De criteria zijn de vier harde eisen en de principes uit `docs/specs/01-visie-en
 
 | Criterium | Stand | Waar |
 |---|---|---|
-| **Feature-compleet volgens QTI 3.0**: elk element en attribuut is in de UI in te stellen | **Gehaald, op de geplande rijen van tabel G na.** Met gedeelde dekking is de UI 100,0% (4970 van 4970); per rij met eigen dekking 19,0%. De rest loopt via generieke besturing (ADR 0008). Rijen met een bewuste uitzondering tellen niet mee (ADR 0074, tabel G). Daarvan zijn ruim 130 rijen (b): gepland, en volgens de afspraak met de opdrachtgever horen die bij "af". Het rapport telt ze nog als gedekt; dat wordt eerlijk zodra de excludes-patch van conformance-tester landt (batch 53). | `spec/coverage/report.md`, ADR 0074 |
-| **Aantoonbaar spec-conform** | **Gehaald voor eigen uitvoer.** Elke uitvoer van de editor gaat in de tests door de 3.0.1-XSD; 7705 rijen zijn getest. De regelcatalogus heeft 129 regels. `conf-features.json` koppelt de 150 features uit bijlage A van het Conformance-document aan de matrix. Ook "Run in CI op GitHub" moet nog groen worden (zie Open). | `spec/coverage/report.md`, `docs/validatieregels.md`, `spec/coverage/conf-features.json` |
+| **Feature-compleet volgens QTI 3.0**: elk element en attribuut is in de UI in te stellen | **Gehaald.** Met gedeelde dekking is de UI 100,0% (5114 van 5114); per rij met eigen dekking 21,3%. De rest loopt via generieke besturing (ADR 0008). 2591 rijen hebben een bewuste uitzondering (ADR 0074, tabel G: lezen en bewaren). Er staan geen geplande (b)-rijen meer open. Over alle rijen, uitzonderingen meegeteld: 66,4%. | `spec/coverage/report.md`, ADR 0074 |
+| **Aantoonbaar spec-conform** | **Gehaald voor eigen uitvoer.** Elke uitvoer van de editor gaat in CI door de 3.0.1-XSD; 7705 rijen zijn getest. De regelcatalogus heeft 129 regels. `conf-features.json` koppelt de 150 features uit bijlage A van het Conformance-document aan de matrix: 108 gedekt, 31 levering, 6 deels (bewust, zie de notities) en 5 niet in de XSD. CI is groen op GitHub. | `spec/coverage/report.md`, `docs/validatieregels.md`, `spec/coverage/conf-features.json` |
 | **Nooit ongeldige uitvoer** | **Gehaald.** Eigen werk is XSD-geldig. De controle in de app heeft geen bekende gaten ten opzichte van de XSD (`KNOWN_GAPS` is leeg). Het praktijkcorpus QTI 2.x geeft geen ongeldige uitvoer. | `packages/conformance/src/xsd-parity.test.ts`, `docs/team/corpus2x-2026-12-25.md` |
 | **Lossless round trip** | **Gehaald,** behalve 2 van de 81 rijen in packaging (97,5%). | `spec/coverage/report.md` |
-| **Web + Tauri op drie platformen** | **Gebouwd:** Windows, macOS en Linux (x64 en ARM64). Release-fixes voor Windows en macOS zitten in batch 51, maar er is nog geen geslaagde release-run op GitHub. De installers zijn niet ondertekend. De updater is klaargezet maar staat uit. | ADR 0004, `docs/release.md`, `docs/team/oplevering-vragen.md` |
-| **WCAG 2.2 AA van de editor** | **Gehaald volgens de eigen audit.** Van de 55 criteria A en AA voldoen er 44, 11 zijn n.v.t. en geen enkele voldoet niet. F1–F13 zijn verholpen; de laatste fout (4.1.2) zit in batch 50. **Niet met een echte schermlezer gecontroleerd**: het oordeel rust op axe, de toegankelijkheidsboom en toetsenbordproeven. | `docs/team/wcag-2026-12-25.md` |
-| **UX eerst**: een docent zonder QTI-kennis kan zonder handleiding een vraag maken | **Door het team getest** in doorlopen van testen.md (stap 1–30), in het Nederlands, Duits, Frans en Spaans. **Nog niet met echte docenten.** | `docs/team/doorloop-2026-12-25b.md`, `docs/team/doorloop-2026-12-25c.md`, `docs/team/taalronde-2026-12-25.md` |
-| **i18n vanaf dag één** | **Gehaald.** 39 talen in `locales/`. Engels is de bron; nl, de, fr en es zijn door het team vertaald en gecontroleerd. De overige 34 komen uit de vertaalgolf van 25-12. Geen moedertaalspreker heeft ze nagelezen. | `docs/vertalen.md` |
+| **Web + Tauri op drie platformen** | **Gebouwd en uitgebracht op GitHub:** de Release-run van 25-12 is groen voor Windows, macOS en Linux (x64; ARM64 sinds batch 53). De installers zijn niet ondertekend. De updater is klaargezet maar staat uit. | ADR 0004, `docs/release.md`, `docs/team/oplevering-vragen.md` |
+| **WCAG 2.2 AA van de editor** | **Gehaald volgens de eigen audit.** Van de 55 criteria A en AA voldoen er 44, 11 zijn n.v.t. en geen enkele voldoet niet. R4 en R7 zijn in batch 55 opgelost; R5 is AAA. **Niet met een echte schermlezer gecontroleerd**: het oordeel rust op axe, de toegankelijkheidsboom en toetsenbordproeven. | `docs/team/wcag-2026-12-25.md` |
+| **UX eerst**: een docent zonder QTI-kennis kan zonder handleiding een vraag maken | **Door het team getest** in doorlopen van testen.md, in het Nederlands, Duits, Frans en Spaans. De doorloop van 26-12 (stap 1–20) vond geen H- of M-punten die openbleven. **Nog niet met echte docenten.** | `docs/team/doorloop-2026-12-25b.md`, `docs/team/doorloop-2026-12-25c.md`, `docs/team/taalronde-2026-12-25.md` |
+| **i18n vanaf dag één** | **Gehaald.** 46 talen in `locales/`. Engels is de bron; nl, de, fr en es zijn door het team vertaald en gecontroleerd. De andere 41 komen uit vertaalrondes en zijn bijgewerkt tot batch 54 (delta2). Er loopt nog een kleine ronde voor de CAT-meldingen en de pijlen in rechts-naar-links talen. Geen moedertaalspreker heeft ze nagelezen. | `docs/vertalen.md` |
 
 **Hoe ver.** Technisch zijn alle eisen gehaald. Nog open:
-- de (b)-rijen van tabel G;
-- een paar punten die een docent raakt (zie Open);
+- in het team een paar kleine punten (zie Open);
 - de besluiten en handtests van de opdrachtgever (`docs/team/oplevering-vragen.md`).
 
-## Sinds a02f0a64 (batch 43–52)
+## Sinds 8f0e012d (batch 53–55)
 
-- **Talen.**
-  - Van 5 naar 39 talen in drie golven, met rechts-naar-links (Arabisch en Hebreeuws) en een pseudotaal `ar-XA` voor
-    de tests.
-  - `uiReferences.test.ts` bewaakt dat teksten knoppen en velden bij hun echte naam noemen.
-  - Samengestelde zinnen zijn gesplitst, zodat ze goed te vertalen zijn.
-- **Toegankelijkheid.**
-  - WCAG F1–F13 zijn verholpen, ook in Try the test en de toetswerkbalk.
-  - Alternatieven (catalog) zijn er nu op alle soorten keuzes en op een gedeelde tekst als geheel.
-  - Tabel G legt per groep vast welke geërfde attributen een bedienelement krijgen (ADR 0074).
-- **Editor.**
-  - Er zijn invoegpaden voor regeleinde (Shift+Enter), citaat, vooropgemaakte tekst, horizontale lijn,
-    definitielijst, figuur met onderschrift, adres, computercode en een voettekstrij in tabellen.
-  - Zware schermen laden pas als ze nodig zijn, en een mislukte lading wordt opnieuw geprobeerd.
-  - *Help › Check for updates* staat klaar voor een build met de updater.
-- **Check en XSD.** De controle in de app volgt de XSD ook bij witruimte, taalcodes en MathML-attributen. Valse
-  waarschuwingen bij geplakte inhoud zijn weg.
-- **Import QTI 2.x.**
-  - Fouten in de bron worden getoond.
-  - Een gemengde score blijft een decimaal getal, en gehele resultaten waar een toets op filtert blijven geheel.
-  - Herstelacties en duidelijker meldingen bij sprongdoelen.
-- **Tests.** De e2e is gesnoeid tot 97 specs (Chromium), met een WebKit-budget. De XSD wordt één keer per testproces
-  gecompileerd.
-- **Repository.** De repo staat openbaar op GitHub. Vraag 15 (de XSD-licentie) is op 25-12 door de opdrachtgever
-  beslist: openbaar is goed.
+- **Tabel G af.** Alle geplande rijen zijn gebouwd: de ARIA-subset, klassen en suppress-tts op keuzes en woorden;
+  taal, richting en uitspraak van één keuze; catalog op losse blokken (G6), op een gap en op het label van een
+  dropdown. Het rapport telt uitzonderingen nu apart.
+- **Talen.** Van 39 naar 46 talen, met Maltees en Iers. Alle talen zijn bijgewerkt tot batch 54. Meldingen noemen een
+  catalogkaart nu "alternative", net als het paneel. Waarden rond pijlen worden in rechts-naar-links talen
+  geïsoleerd.
+- **Controle.** Meldingen in docententaal, met herstelacties bij sprongdoelen en duidelijker blokkades bij export.
+- **Pakketten.** Een XML-knop in de pakketlijst. Losse plaatjes overleven het opslaan.
+- **Citolab.** Elke omweg heeft een signaaltest, en een e2e controleert de rubric-blokken en het totaal van een toets
+  in de echte speler.
+- **Release.** ARM64 voor Linux. De Release-run op GitHub is groen voor de drie platformen.
 
 ## Open
 
 Blokkerend voor "af", in het team:
-- **frontend-properties, frontend-editor, toegankelijkheid:** de (b)-rijen van tabel G.
-  - ARIA-subset, klassen en suppress-tts: geleverd, landt in batch 53.
-  - Taal, richting en uitspraak van een keuze: aanvulling ADR 0074.
-  - Catalog op losse blokken (G6): geleverd.
-  - Catalog op het label van een dropdown.
-- **model-pakket:** de plaatjes naast een los QTI 2.x-item, ook na herstel.
-- **lead:** de gewijzigde Engelse teksten ook in de andere talen bijwerken. Nu staat daar nog de oude tekst (`lead/i18n-changed-keys.json`).
+- **lead (vertalers):** de CAT- en pijlronde in 41 talen (`i18n-out2/cat-arrow/`).
+- **conformance-tester, architect:** CI duurt 11,9 minuten. De desktop smoke test (Linux) duurt alleen al 11,6
+  minuten.
 - **ontwerper-c:** de werkbalk van de toetsopbouw meten in nl, de, fr en es en zo nodig repareren.
-- **conformance-tester:** CI groen op GitHub, onder 10 minuten (fix in batch 53).
-- **architect:** een geslaagde release-run voor Windows en macOS.
+- **ontwerper-b:** testen.md stap 21–30 doorlopen. Uit stap 1–20 staan nog drie L-punten open.
 
-Niet blokkerend: de lijst van de lead (`af-lijst.md`). Bijvoorbeeld:
+Niet blokkerend: zie `lead/af-lijst.md`. Bijvoorbeeld:
 - het paneel Problems op 800 px;
 - "Add to package" voor een los item;
-- vaste aanhalingstekens in de code;
-- ARM64 voor Linux;
-- de bewaking van de Citolab-gaten 21, 23, 29 en 30 (`docs/team/citolab-10-overstap.md`).
+- de SSML-knoppen in de kantlijn met het toetsenbord.
+
+Daarna volgt de overstap naar Citolab 10.0.0-next (besluit 26-12).
 
 ## Grootte
 
@@ -184,7 +166,7 @@ geminificeerde KiB):
 
 ## Externe stand
 
-- **Citolab qti-components:** `latest` is 9.6.2, waarop wij vastzitten. `next` is 10.0.0-next.106 (22 december;
+- **Citolab qti-components:** `latest` is 9.6.2, waarop wij vastzitten; de overstap naar 10.0.0-next volgt na de rest (besluit 26-12). `next` is 10.0.0-next.106 (22 december;
   op 26 december nog steeds). Open bij Citolab:
   - 13: CC2-templates worden genegeerd;
   - 22: een rubric block met een `view`-lijst blijft verborgen. Wij werken eromheen met `applyView` en `narrowViews`.

@@ -27,6 +27,7 @@
   "scoring.say.partOf": "{b} съдържа {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "„{text}“",
   "scoring.rule.if": "Ако",
   "scoring.rule.else-if": "Иначе ако",
   "scoring.rule.else": "Иначе",

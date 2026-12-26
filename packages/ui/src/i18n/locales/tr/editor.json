@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: {{count}} yerde değişiklik.",
   "editor.page.undo.item": "{{head}}: metnin dışında bir değişiklik (ayarlar, puanlama veya katalog).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "“{{text}}”",
   "editor.page.announce.entering": "Giriliyor: {{label}}.",
   "editor.page.announce.situationAuthor": "Sayfa düzenleyici etiketleriyle yine her şeyi gösteriyor.",
   "editor.page.announce.situation_other": "Sayfa şimdi şunu gösteriyor: {{situation}}. {{count}} blok gizli.",
@@ -6739,5 +6740,6 @@
   "testView.rule.compare.lt": "{{what}}, {{value}} değerinden küçük",
   "testView.rule.compare.lte": "{{what}} en çok {{value}}",
   "testView.rule.jumpWhen": "Şuraya git: {{target}}. Koşul: {{condition}}",
-  "testView.rule.onlyWhen": "Yalnızca şu durumda: {{condition}}"
+  "testView.rule.onlyWhen": "Yalnızca şu durumda: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

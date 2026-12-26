@@ -36,6 +36,7 @@
   "scoring.say.partOf": "{b} contient {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "« {text} »",
   "scoring.rule.if": "Si",
   "scoring.rule.else-if": "Sinon si",
   "scoring.rule.else": "Sinon",

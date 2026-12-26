@@ -139,6 +139,18 @@ describe('section files', () => {
     expect(T.copySectionIntoTest(doc, at(doc, 'A'), rebased).changed).toBe(false);
   });
 
+  // Right to left, the app writes its own pair of old and new identifier ("←").
+  it('[info§2.11#Main2p11 | WCAG 1.3.2] the renamed pairs are written by the caller', () => {
+    const doc = T.addSectionRef(open(), at(open(), 'B'), '../sections/extra.xml', '').doc;
+    const result = T.copySectionIntoTest(
+      doc,
+      at(doc, 'extra'),
+      rebased,
+      (from, to) => `${to} <= ${from}`,
+    );
+    expect(result.params?.['names']).toBe('q1_2 <= q1');
+  });
+
   it('runs with the section of the file in it', () => {
     const doc = T.addSectionRef(open(), at(open(), 'B'), '../sections/extra.xml', '').doc;
     const run = rp.runTest(doc.root, {

@@ -117,6 +117,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: зміни в {{count}} місця.",
   "editor.page.undo.item": "{{head}}: зміна поза текстом (параметри, оцінювання або каталог).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "«{{text}}»",
   "editor.page.announce.entering": "Вхід: {{label}}.",
   "editor.page.announce.situationAuthor": "Сторінка знову показує все, з підписами редактора.",
   "editor.page.announce.situation_one": "Сторінка тепер показує: {{situation}}. Приховано {{count}} блок.",
@@ -7157,5 +7158,6 @@
   "editor.interaction.match.pairSummaryFree_one": "{{count}} правильна пара · пар на учня: без обмежень",
   "editor.interaction.match.pairSummaryFree_few": "{{count}} правильні пари · пар на учня: без обмежень",
   "editor.interaction.match.pairSummaryFree_many": "{{count}} правильних пар · пар на учня: без обмежень",
-  "editor.interaction.match.pairSummaryFree": "{{count}} правильної пари · пар на учня: без обмежень"
+  "editor.interaction.match.pairSummaryFree": "{{count}} правильної пари · пар на учня: без обмежень",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

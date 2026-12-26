@@ -98,6 +98,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: wijzigingen op {{count}} plaatsen.",
   "editor.page.undo.item": "{{head}}: een wijziging buiten de tekst (instellingen, scoring of catalogus).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "“{{text}}”",
   "editor.page.undo.replace": "{{head}}: Vervangen.",
   "editor.page.undo.replaceAll": "{{head}}: Alles vervangen.",
   "editor.page.announce.entering": "Je gaat nu in: {{label}}.",
@@ -6682,6 +6683,7 @@
   "importPlain.labelled.import.child-not-allowed": "{{What}}: niet omgezet: QTI 3.0.1 staat dit niet toe op deze plek. Verplaats het of stel het opnieuw in.",
   "importPlain.labelled.import.structure-fixed": "{{What}}: sommige onderdelen stonden in een volgorde of op een plek die het formaat niet toestaat. Dat is rechtgezet. Controleer of het er zo uitziet als je verwacht.",
   "editor.page.cmd.questionAddedWithAnswers": "Ingevoegd: {{kind}}. Typ de vraag, met Enter ga je naar het eerste antwoord.",
+  "editor.page.cmd.questionAddedAtAnswer": "Ingevoegd: {{kind}}. De tekst erboven is de vraag; typ het eerste antwoord.",
   "editor.page.cmd.questionAdded": "Ingevoegd: {{kind}}.",
   "editor.interaction.match.pairSummaryFree": "{{count}} goede paren · paren per leerling: onbeperkt",
   "importPlain.labelled.import.picture-object.no-description": "{{What}}: een afbeelding hier heeft geen beschrijving. Beschrijf haar voor mensen die haar niet kunnen zien.",
@@ -6732,5 +6734,6 @@
   "editor.ix.slider.factList.none": "Van {{lowest}} tot {{highest}}, stap {{step}}, nog geen goede waarde. {{scoring}}",
   "editor.interaction.try.started": "Je probeert uit als leerling: {{name}}. Met Esc ga je terug naar bewerken.",
   "testView.rule.compare.lt": "{{what}} is kleiner dan {{value}}",
-  "a11y.catalog.table.editEntry": "Bewerken: {{kind}} ({{name}})"
+  "a11y.catalog.table.editEntry": "Bewerken: {{kind}} ({{name}})",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

@@ -117,6 +117,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: změny na {{count}} místech.",
   "editor.page.undo.item": "{{head}}: změna mimo text (nastavení, hodnocení nebo katalog).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "„{{text}}“",
   "editor.page.announce.entering": "Vstup do: {{label}}.",
   "editor.page.announce.situationAuthor": "Stránka opět zobrazuje vše, se štítky editoru.",
   "editor.page.announce.situation_one": "Stránka nyní zobrazuje: {{situation}}. {{count}} blok skryt.",
@@ -7157,5 +7158,6 @@
   "editor.interaction.choice.answerSummary_one": "Výběr z možností, {{count}} správná · volby na žáka: {{pick}}",
   "editor.interaction.choice.answerSummary_few": "Výběr z možností, {{count}} správné · volby na žáka: {{pick}}",
   "editor.interaction.choice.answerSummary_many": "Výběr z možností, {{count}} správné · volby na žáka: {{pick}}",
-  "editor.interaction.choice.answerSummary": "Výběr z možností, {{count}} správných · volby na žáka: {{pick}}"
+  "editor.interaction.choice.answerSummary": "Výběr z možností, {{count}} správných · volby na žáka: {{pick}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

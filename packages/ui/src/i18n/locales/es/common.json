@@ -355,6 +355,8 @@
     "table": "Tabla",
     "equation": "Ecuación",
     "insertQuestion": "Insertar pregunta",
+    "needsItem": "Abre o crea primero un ítem. Los mosaicos de Inicio crean uno.",
+    "needsPage": "Esto va en la página de un ítem. Cambia primero a la pestaña de un ítem.",
     "check": "Comprobar",
     "preview": "Vista previa"
   },
@@ -538,6 +540,7 @@
       "note": "Consejo"
     },
     "todo": "Pendiente",
+    "todoLead": "Pendiente: ",
     "noCorrect": "Los alumnos nunca podrán obtener este punto.",
     "noCorrectPlace": "Opción múltiple, sin respuesta correcta",
     "emptyPrompt": "Los alumnos no sabrán qué responder.",

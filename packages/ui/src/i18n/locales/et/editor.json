@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: muudatused {{count}} kohas.",
   "editor.page.undo.item": "{{head}}: muudatus väljaspool teksti (sätted, punktiarvestus või kataloog).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "„{{text}}“",
   "editor.page.announce.entering": "Sisenemine: {{label}}.",
   "editor.page.announce.situationAuthor": "Leht kuvab jälle kõike, koos redaktori siltidega.",
   "editor.page.announce.situation_other": "Leht kuvab nüüd: {{situation}}. Peidetud plokke: {{count}}.",
@@ -6739,5 +6740,6 @@
   "testView.rule.compare.lt": "{{what}} on väiksem kui {{value}}",
   "testView.rule.compare.lte": "{{what}} on kõige rohkem {{value}}",
   "testView.rule.jumpWhen": "Mine: {{target}}. Kui: {{condition}}",
-  "testView.rule.onlyWhen": "Ainult siis, kui: {{condition}}"
+  "testView.rule.onlyWhen": "Ainult siis, kui: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

@@ -533,6 +533,7 @@
       "note": "Tip"
     },
     "todo": "Noch te dwaan",
+    "todoLead": "Noch te dwaan: ",
     "noCorrect": "Learlingen kinne dit punt nea helje.",
     "noCorrectPlace": "Mearkar, gjin goed antwurd",
     "emptyPrompt": "Learlingen witte net wat se antwurdzje moatte.",

@@ -7,6 +7,7 @@ import {
   type XmlNode,
 } from '@qti3-editor/qti-model';
 import type { Translate } from '../../types';
+import { quoted } from '../../quoted';
 import { splitPair } from '../grid';
 import { h, setAttr, setText, setValue, setReadOnly } from '../dom';
 import type {
@@ -496,7 +497,7 @@ export function pieceName(t: Translate, xml: XmlElement, id: string): string {
   const pieces = piecesOf(xml);
   const index = pieces.findIndex((p) => p.id === id);
   const piece = pieces[index];
-  if (piece?.text.trim()) return `“${piece.text.trim()}”`;
+  if (piece?.text.trim()) return quoted(t, piece.text.trim());
   return t(
     piece?.form === 'img'
       ? 'editor.graphic.gap.placeholderPicture'
@@ -509,7 +510,7 @@ export function areaName(t: Translate, model: GraphicModel, id: string): string 
   const index = model.rows.findIndex((r) => r.id === id);
   const row = model.rows[index];
   return row?.name.trim()
-    ? `“${row.name.trim()}”`
+    ? quoted(t, row.name.trim())
     : t('editor.graphic.row.placeholderName', { n: index + 1 });
 }
 
@@ -1023,7 +1024,9 @@ const tryIt: TryItSpec = {
         .map((v) => {
           const pair = splitPair(v);
           const piece = pair ? pieces.find((p) => p.id === pair[0]) : undefined;
-          return pair && piece ? `${nameOfPiece(piece)} → ${nameOfArea(pair[1])}` : '';
+          return pair && piece
+            ? t('editor.arrowPair', { from: nameOfPiece(piece), to: nameOfArea(pair[1]) })
+            : '';
         })
         .filter(Boolean)
         .join('; ');

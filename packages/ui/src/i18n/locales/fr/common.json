@@ -355,6 +355,8 @@
     "table": "Tableau",
     "equation": "Équation",
     "insertQuestion": "Insérer une question",
+    "needsItem": "Ouvrez ou créez d’abord un item. Les tuiles de l’accueil en créent un.",
+    "needsPage": "Cela se place sur la page d’un item. Passez d’abord à l’onglet d’un item.",
     "check": "Vérifier",
     "preview": "Aperçu"
   },
@@ -538,6 +540,7 @@
       "note": "Conseil"
     },
     "todo": "À faire",
+    "todoLead": "À faire : ",
     "noCorrect": "Les élèves ne pourront jamais obtenir ce point.",
     "noCorrectPlace": "Choix multiple, aucune bonne réponse",
     "emptyPrompt": "Les élèves ne sauront pas quoi répondre.",

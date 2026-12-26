@@ -538,6 +538,7 @@
       "note": "Sfat"
     },
     "todo": "De făcut",
+    "todoLead": "De făcut: ",
     "noCorrect": "Elevii nu pot obține niciodată acest punct.",
     "noCorrectPlace": "Alegere multiplă, niciun răspuns corect",
     "emptyPrompt": "Elevii nu vor ști ce să răspundă.",

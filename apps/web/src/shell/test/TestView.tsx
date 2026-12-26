@@ -1,10 +1,11 @@
 import { inlineKey, startX } from '@qti3-editor/ui';
-import { testOutline } from '@qti3-editor/editor';
+import { quoted, testOutline } from '@qti3-editor/editor';
 import { useViewHandler, type OutlineCommand } from '../viewHandlers';
 import { isElement, type XmlElement } from '@qti3-editor/qti-model';
 import { OverflowToolbar, PointMenu, useRegion, type PointMenuItem } from '@qti3-editor/ui';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { focusSoon } from '../focus';
+import { editorT } from '../editorTexts';
 import { canPasteIntoList, pasteIntoPackage } from '../package/listClipboard';
 import { TestPasteRegistration } from './pasteInTest';
 import { useShell, useShellState } from '../context';
@@ -845,7 +846,7 @@ export function TestView({ doc }: { doc: Doc }) {
                     ? (test.items(testOutline.resolveHref(state.filePath, row.href))?.stimuli ?? [])
                     : [];
                 const stimulusText = stimuli.length
-                  ? tt('rowStimulus', { titles: stimuli.map((t) => `“${t}”`).join(', ') })
+                  ? tt('rowStimulus', { titles: stimuli.map((t) => quoted(editorT, t)).join(', ') })
                   : '';
                 const label = [
                   namedText(row.kind, shownTitle(row)),

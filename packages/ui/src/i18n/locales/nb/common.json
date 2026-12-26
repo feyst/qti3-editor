@@ -533,6 +533,7 @@
       "note": "Tips"
     },
     "todo": "Å gjøre",
+    "todoLead": "Å gjøre: ",
     "noCorrect": "Elevene kan aldri få dette poenget.",
     "noCorrectPlace": "Flervalg, ingen riktige svar",
     "emptyPrompt": "Elevene vet ikke hva de skal svare.",

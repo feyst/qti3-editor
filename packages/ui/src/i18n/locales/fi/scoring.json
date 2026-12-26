@@ -36,6 +36,7 @@
   "scoring.say.partOf": "{b} sisältää tekstin {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "”{text}”",
   "scoring.rule.if": "Jos",
   "scoring.rule.else-if": "Muuten jos",
   "scoring.rule.else": "Muuten",

@@ -36,6 +36,7 @@
   "scoring.say.partOf": "{b} يحتوي على {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "«{text}»",
   "scoring.rule.if": "إذا",
   "scoring.rule.else-if": "وإلا إذا",
   "scoring.rule.else": "وإلا",

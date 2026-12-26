@@ -3,6 +3,7 @@ import {
   isolateArrowValues,
   languageInfo,
   offeredLanguages,
+  PSEUDO_LONG,
   PSEUDO_RTL,
   resolveLanguage,
   SOURCE_LANGUAGE,
@@ -27,14 +28,15 @@ const TRANSLATED = [...new Set(Object.keys(files).map((path) => parts(path).code
 /** The languages to choose from. */
 export const APP_LANGUAGES: readonly LanguageInfo[] = offeredLanguages(TRANSLATED);
 
-/** The pseudo-language for right to left exists for developers and tests, not in the app we ship. */
-const PSEUDO = import.meta.env.DEV || import.meta.env.MODE === 'e2e';
+/** The pseudo-languages exist for developers and tests, not in the app we ship. */
+const PSEUDO: readonly string[] =
+  import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? [PSEUDO_RTL.code, PSEUDO_LONG.code] : [];
 
 /** The language chosen in Settings, kept on this computer; `system` follows the browser. */
 export function languageChoice(): string {
   try {
     const stored = window.localStorage.getItem(KEY);
-    if (PSEUDO && stored === PSEUDO_RTL.code) return stored;
+    if (stored !== null && PSEUDO.includes(stored)) return stored;
     return APP_LANGUAGES.some((l) => l.code === stored) ? (stored as string) : 'system';
   } catch {
     return 'system';
@@ -59,8 +61,8 @@ const choice = typeof window === 'undefined' ? null : languageChoice();
 const language = resolveLanguage(
   choice,
   typeof navigator === 'undefined' ? undefined : navigator.language,
-  // It has no folder of its own: it takes the English texts.
-  choice === PSEUDO_RTL.code ? [...TRANSLATED, PSEUDO_RTL.code] : TRANSLATED,
+  // A pseudo-language has no folder of its own: it takes the English texts.
+  choice !== null && PSEUDO.includes(choice) ? [...TRANSLATED, choice] : TRANSLATED,
 );
 
 /** The one i18n instance of the app; the platform uses it for its native dialog texts. */

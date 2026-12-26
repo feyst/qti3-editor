@@ -1,5 +1,6 @@
 import type { XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../../types';
+import { quoted } from '../../quoted';
 import { setPrompt } from '../choice';
 import { h, setAttr, setText, setValue, syncList, setReadOnly } from '../dom';
 import type { EditChange, RenderContext } from '../kind';
@@ -328,7 +329,7 @@ function apiOf(root: HTMLElement): PanelApi | null {
   const nameOf = (row: AreaRow): string => {
     const index = model.rows.findIndex((r) => r.id === row.id);
     return row.name.trim()
-      ? `“${row.name.trim()}”`
+      ? quoted(ctx.t, row.name.trim())
       : ctx.t('editor.graphic.row.placeholderName', { n: index + 1 });
   };
   const api: PanelApi = {

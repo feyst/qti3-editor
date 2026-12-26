@@ -27,6 +27,7 @@
   "scoring.say.partOf": "tá {a} le fáil sa téacs {b}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "“{text}”",
   "scoring.rule.if": "Má",
   "scoring.rule.else-if": "Murach sin, má",
   "scoring.rule.else": "Murach sin",

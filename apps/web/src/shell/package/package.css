@@ -239,6 +239,11 @@
   align-items: center;
   margin: var(--qe-space-2) 0;
 }
+/* Room for the hint in the box, also in a longer language. */
+.qe-pkg-find .qe-input {
+  flex: 1 1 14rem;
+  max-width: 28rem;
+}
 .qe-pkg-count {
   color: var(--qe-text-muted);
 }

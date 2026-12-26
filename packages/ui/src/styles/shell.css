@@ -569,7 +569,6 @@ footer:focus-visible {
   align-items: center;
   gap: 0.3077rem;
   flex: none;
-  width: 19.2308rem;
   height: var(--qe-h-tbtn);
   padding-inline-start: 0.6154rem;
   margin-inline-start: 0.3077rem;
@@ -577,7 +576,6 @@ footer:focus-visible {
 }
 
 .qe-contextgroup:not([data-empty='true']) {
-  width: auto;
   flex-wrap: wrap;
   height: auto;
   min-height: var(--qe-h-tbtn);
@@ -587,8 +585,12 @@ footer:focus-visible {
   flex: none;
 }
 
+/* Empty, it takes no room: 250 px of nothing sent Check and Preview to a second row at 1024 px. */
 .qe-contextgroup[data-empty='true'] {
-  border-inline-start-color: transparent;
+  width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .qe-contextgroup-name {
@@ -598,7 +600,10 @@ footer:focus-visible {
   white-space: nowrap;
 }
 
+/* A tooltip only tells: a click goes through it to what lies under it, such as a document tab
+   (walkthrough 2026-12-26, steps 11-20: "Add test part" lay over the tab bar and took the click). */
 .qe-tooltip {
+  pointer-events: none;
   background: var(--qe-surface);
   color: var(--qe-text);
   border: 1px solid var(--qe-ctrl-border);
@@ -761,6 +766,9 @@ footer:focus-visible {
 
 .qe-tablist {
   display: flex;
+  /* Three tabs with long names do not fit a narrow panel: they wrap, the window never scrolls
+     sideways (WCAG 1.4.10). */
+  flex-wrap: wrap;
   background: var(--qe-panel);
   border-bottom: 1px solid var(--qe-rule-strong);
   border-bottom-color: var(--qe-rule);
@@ -1643,6 +1651,30 @@ footer:focus-visible {
 
 .qe-shell[data-narrow='true'] .qe-splitter {
   display: none;
+}
+
+/* Narrow also has the Package and Properties buttons: tighter bars keep the main toolbar and the
+   status bar on one row in most languages at 1024 px. */
+/* Icon buttons stay above the 24 px target (WCAG 2.5.8). */
+.qe-shell[data-narrow='true'] .qe-toolbar:not(.qe-toolbar-overflow) {
+  gap: 1px;
+}
+.qe-shell[data-narrow='true'] .qe-toolbar:not(.qe-toolbar-overflow) .qe-tbtn {
+  min-width: 2rem;
+}
+.qe-shell[data-narrow='true'] .qe-toolbar:not(.qe-toolbar-overflow) .qe-tbtn-text {
+  padding: 0 0.3846rem;
+}
+.qe-shell[data-narrow='true'] .qe-toolbar:not(.qe-toolbar-overflow) .qe-toolbar-sep {
+  margin-inline: 0.1538rem;
+}
+
+.qe-shell[data-narrow='true'] .qe-statusbar {
+  gap: var(--qe-space-2);
+}
+
+.qe-shell[data-narrow='true'] .qe-status-grow {
+  min-width: 6rem;
 }
 
 .qe-shell[data-compact='true'] .qe-tb-secondary {

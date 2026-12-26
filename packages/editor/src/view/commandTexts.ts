@@ -33,6 +33,9 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.questionAddedWithAnswers':
     'Inserted: {{kind}}. Type the question, Enter goes to the first answer.',
 
+  'editor.page.cmd.questionAddedAtAnswer':
+    'Inserted: {{kind}}. The text above is the question; type the first answer.',
+
   'editor.page.cmd.formulaInserted': 'Equation inserted.',
   'editor.page.cmd.horizontalLineInserted': 'Horizontal line inserted.',
   'editor.page.cmd.definitionList': 'Definition list.',

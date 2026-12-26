@@ -1,5 +1,7 @@
 import { validation, type XmlDocument } from '@qti3-editor/qti-model';
 import { problemsOf, type Problem } from '../problems';
+import { editorT } from '../editorTexts';
+import { quoted } from '@qti3-editor/editor';
 
 /**
  * The problems of a test document as the shell lists them (the validation layer's problems of the
@@ -11,6 +13,6 @@ export function validateTest(doc: XmlDocument, draft = true): Problem[] {
     // "in section" alone does not say which one: name it by its title (walkthrough 23 Dec, H2)
     const at = p.source ? validation.resolvePath(doc, p.source.location) : undefined;
     const title = at?.attributes['title']?.trim();
-    return title ? { ...p, place: `${p.place} “${title}”` } : p;
+    return title ? { ...p, place: `${p.place} ${quoted(editorT, title)}` } : p;
   });
 }

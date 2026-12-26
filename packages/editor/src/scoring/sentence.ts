@@ -21,7 +21,7 @@ export function sayExpr(n: Expr, env: Partial<ExprEnv> = {}, tr: Tr = trEn): str
     return bt === 'float'
       ? String(+tx === +tx ? +tx : tx)
       : bt === 'string'
-        ? `“${tx}”`
+        ? L('quoted', { text: tx })
         : bt === 'identifier'
           ? env.optLabel
             ? env.optLabel(tx)

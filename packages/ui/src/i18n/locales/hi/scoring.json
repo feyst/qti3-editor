@@ -27,6 +27,7 @@
   "scoring.say.partOf": "{b} में {a} शामिल है",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "“{text}”",
   "scoring.rule.if": "यदि",
   "scoring.rule.else-if": "अन्यथा यदि",
   "scoring.rule.else": "अन्यथा",

@@ -50,6 +50,7 @@ const en: Record<string, string> = {
   'scoring.say.partOf': '{b} contains {a}',
   'scoring.say.generic': '{name} ({args})',
   'scoring.say.genericSetting': '{name} {value}',
+  'scoring.say.quoted': '“{text}”',
   'scoring.rule.if': 'If',
   'scoring.rule.else-if': 'Otherwise if',
   'scoring.rule.else': 'Otherwise',
@@ -280,6 +281,7 @@ const nlFn: Record<string, string> = {
   CUSTOM: 'Eigen operator',
 };
 const nlSay: Record<string, string> = {
+  'say.quoted': '“{text}”',
   'say.question': 'vraag {n}',
   'say.correct': '{q} goed is',
   'say.answered': '{q} beantwoord is',

@@ -533,6 +533,7 @@
       "note": "Tip"
     },
     "todo": "Mangler",
+    "todoLead": "Mangler: ",
     "noCorrect": "Eleverne kan aldrig få dette point.",
     "noCorrectPlace": "Multiple choice, intet korrekt svar",
     "emptyPrompt": "Eleverne ved ikke, hvad de skal svare.",

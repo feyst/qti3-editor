@@ -36,6 +36,7 @@
   "scoring.say.partOf": "{b} 包含 {a}",
   "scoring.say.generic": "{name}（{args}）",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "「{text}」",
   "scoring.rule.if": "如果",
   "scoring.rule.else-if": "否則如果",
   "scoring.rule.else": "否則",

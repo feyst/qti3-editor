@@ -9,7 +9,7 @@ import {
 import { checkCondition, checkExpr, fits, plainTypeA } from './check';
 import type { ExprDecl, ExprEnv, ExprProblem } from './expr';
 import type { Branch, Rule } from './ruleTypes';
-import type { Tr } from './texts';
+import { trEn, type Tr } from './texts';
 import { elementsOf, fmtNum, qel, textNode } from './xmlUtil';
 
 /**
@@ -439,7 +439,7 @@ export function envOf(root: XmlElement, tr?: Tr): ExprEnv {
     },
     optLabel: (id) => {
       const t = options.get(id);
-      return t ? `“${t}”` : id;
+      return t ? (tr ?? trEn)('scoring.say.quoted', { text: t }) : id;
     },
   };
 }

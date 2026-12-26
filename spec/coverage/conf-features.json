@@ -835,7 +835,7 @@
       "rows": [
         "asi-3.0.1:p/@aria-label"
       ],
-      "note": "De zes attributen zijn in te stellen op blokken, tabellen, media en interacties (gedeelde dekking, ADR 0008); nog niet op keuzes, inline-opmaak en qti-stimulus-body (ADR 0074, (b)). Voor import en levering (conf§3.3) volstaat lezen en bewaren, en dat is getest."
+      "note": "De zes attributen zijn in te stellen op blokken, tabellen, media en interacties (gedeelde dekking, ADR 0008), op woorden (span) en op qti-stimulus-body en position-object (ADR 0074, (b), gebouwd in batch 53). Op keuzes zijn er vier in te stellen (aria-label, -labelledby, -describedby, -hidden); role en aria-live blijven daar lezen en bewaren, omdat de speler de rol van een keuze bepaalt. Op inline-opmaak anders dan span, en op de delen van ruby, bdi/bdo en label, geldt ook lezen en bewaren (ADR 0074, (c)). Voor import en levering (conf§3.3) volstaat lezen en bewaren, en dat is getest."
     },
     {
       "id": "A-2b",

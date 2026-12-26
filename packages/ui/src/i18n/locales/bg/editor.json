@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: промени на {{count}} места.",
   "editor.page.undo.item": "{{head}}: промяна извън текста (настройки, оценяване или каталог).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "„{{text}}“",
   "editor.page.announce.entering": "Влизане в: {{label}}.",
   "editor.page.announce.situationAuthor": "Страницата отново показва всичко, с етикетите на редактора.",
   "editor.page.announce.situation_other": "Страницата сега показва: {{situation}}. Скрити блокове: {{count}}.",
@@ -6739,5 +6740,6 @@
   "testView.rule.compare.lt": "{{what}} е по-малко от {{value}}",
   "testView.rule.compare.lte": "{{what}} е най-много {{value}}",
   "testView.rule.jumpWhen": "Преход към: {{target}}. Ако: {{condition}}",
-  "testView.rule.onlyWhen": "Само ако: {{condition}}"
+  "testView.rule.onlyWhen": "Само ако: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

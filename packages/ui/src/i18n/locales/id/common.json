@@ -528,6 +528,7 @@
       "note": "Tips"
     },
     "todo": "Perlu dikerjakan",
+    "todoLead": "Perlu dikerjakan: ",
     "noCorrect": "Siswa tidak akan pernah mendapatkan poin ini.",
     "noCorrectPlace": "Pilihan ganda, tidak ada jawaban benar",
     "emptyPrompt": "Siswa tidak akan tahu apa yang harus dijawab.",

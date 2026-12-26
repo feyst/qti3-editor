@@ -528,6 +528,7 @@
       "note": "Mẹo"
     },
     "todo": "Việc cần làm",
+    "todoLead": "Việc cần làm: ",
     "noCorrect": "Học sinh không bao giờ có thể đạt điểm này.",
     "noCorrectPlace": "Trắc nghiệm, chưa có đáp án đúng",
     "emptyPrompt": "Học sinh sẽ không biết phải trả lời gì.",

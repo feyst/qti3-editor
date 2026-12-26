@@ -533,6 +533,7 @@
       "note": "Vinkki"
     },
     "todo": "Kesken",
+    "todoLead": "Kesken: ",
     "noCorrect": "Oppilaat eivät voi koskaan saada tätä pistettä.",
     "noCorrectPlace": "Monivalinta, ei oikeaa vastausta",
     "emptyPrompt": "Oppilaat eivät tiedä, mihin vastata.",

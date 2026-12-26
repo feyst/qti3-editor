@@ -37,6 +37,7 @@ export {
 export * from './texts';
 export * from './types';
 export * from './undoText';
+export * from './quoted';
 export * from './undoNameStep';
 export { stepIsTyping } from './undoKind';
 export * from './interactions';

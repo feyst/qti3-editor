@@ -106,6 +106,7 @@
   "editor.page.undo.changedMany_other": "{{head}} : des modifications à {{count}} endroits.",
   "editor.page.undo.item": "{{head}} : une modification hors du texte (réglages, notation ou catalogue).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "« {{text}} »",
   "editor.page.undo.replace": "{{head}} : Remplacer.",
   "editor.page.undo.replaceAll": "{{head}} : Tout remplacer.",
   "editor.page.announce.entering": "Entrée dans : {{label}}.",
@@ -6887,6 +6888,7 @@
   "importPlain.labelled.import.child-not-allowed": "{{What}} : non converti, car QTI 3.0.1 ne l’autorise pas à cet endroit. Déplacez-le ou réglez-le de nouveau.",
   "importPlain.labelled.import.structure-fixed": "{{What}} : certaines parties étaient dans un ordre ou à un endroit que le format n’autorise pas. C’est corrigé. Vérifiez que tout s’affiche comme prévu.",
   "editor.page.cmd.questionAddedWithAnswers": "Insertion : {{kind}}. Tapez la question ; Entrée passe à la première réponse.",
+  "editor.page.cmd.questionAddedAtAnswer": "Inséré : {{kind}}. Le texte au-dessus est la question ; tapez la première réponse.",
   "editor.page.cmd.questionAdded": "Insertion : {{kind}}.",
   "editor.interaction.match.pairSummaryFree": "{{count}} bonnes paires · paires par élève : sans limite",
   "importPlain.labelled.import.picture-object.no-description": "{{What}} : une image ici n’a pas de description. Décrivez-la pour les personnes qui ne peuvent pas la voir.",
@@ -6941,5 +6943,6 @@
   "editor.ix.slider.factList.none": "De {{lowest}} à {{highest}}, pas {{step}}, pas encore de valeur correcte. {{scoring}}",
   "editor.interaction.try.started": "Essai en tant qu’élève : {{name}}. Échap pour revenir à la modification.",
   "testView.rule.compare.lt": "{{what}} est inférieur à {{value}}",
-  "a11y.catalog.table.editEntry": "Modifier : {{kind}} ({{name}})"
+  "a11y.catalog.table.editEntry": "Modifier : {{kind}} ({{name}})",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

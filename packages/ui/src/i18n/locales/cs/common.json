@@ -543,6 +543,7 @@
       "note": "Tip"
     },
     "todo": "K dokončení",
+    "todoLead": "K dokončení: ",
     "noCorrect": "Žáci tento bod nikdy nemohou získat.",
     "noCorrectPlace": "Výběr z možností, žádná správná odpověď",
     "emptyPrompt": "Žáci nebudou vědět, co mají odpovědět.",

@@ -27,6 +27,7 @@
   "scoring.say.partOf": "{b} sisaldab teksti {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "„{text}“",
   "scoring.rule.if": "Kui",
   "scoring.rule.else-if": "Muidu, kui",
   "scoring.rule.else": "Muidu",

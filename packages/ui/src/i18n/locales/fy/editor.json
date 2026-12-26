@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: feroaringen op {{count}} plakken.",
   "editor.page.undo.item": "{{head}}: in feroaring bûten de tekst (ynstellingen, skoaring of katalogus).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "“{{text}}”",
   "editor.page.announce.entering": "Nei binnen: {{label}}.",
   "editor.page.announce.situationAuthor": "De side lit wer alles sjen, mei labels fan de editor.",
   "editor.page.announce.situation_other": "De side lit no sjen: {{situation}}. {{count}} blokken ferburgen.",
@@ -6739,5 +6740,6 @@
   "testView.rule.compare.lt": "{{what}} is lytser as {{value}}",
   "testView.rule.compare.lte": "{{what}} is op syn heechst {{value}}",
   "testView.rule.jumpWhen": "Gean nei: {{target}}. As: {{condition}}",
-  "testView.rule.onlyWhen": "Allinne as: {{condition}}"
+  "testView.rule.onlyWhen": "Allinne as: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

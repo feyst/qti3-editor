@@ -78,8 +78,23 @@ export const LANGUAGE_CATALOG: readonly LanguageInfo[] = [
  */
 export const PSEUDO_RTL: LanguageInfo = rtl('ar-XA', '[rtl] English', 'Pseudo right to left');
 
+/**
+ * The other one: the English texts with every word about 40% longer, to see what long languages
+ * (Finnish, Greek, German) cut off or push out of place. Taken like PSEUDO_RTL.
+ */
+export const PSEUDO_LONG: LanguageInfo = l('en-XA', '[long] English', 'Pseudo long');
+
+/** A text as PSEUDO_LONG writes it: vowels doubled, then the last letter, per word. */
+export const stretch = (text: string): string =>
+  text.replace(/<[^>]*>|\p{L}{2,}/gu, (word) => {
+    if (word.startsWith('<')) return word;
+    let extra = Math.round(word.length * 0.4);
+    const out = word.replace(/[aeiou]/giu, (v) => (extra-- > 0 ? v + v.toLowerCase() : v));
+    return out + word.slice(-1).repeat(Math.max(0, extra));
+  });
+
 export const languageInfo = (code: string): LanguageInfo | undefined =>
-  code === PSEUDO_RTL.code ? PSEUDO_RTL : LANGUAGE_CATALOG.find((x) => x.code === code);
+  [PSEUDO_RTL, PSEUDO_LONG, ...LANGUAGE_CATALOG].find((x) => x.code === code);
 
 /** The languages offered for these translations: English first, then by their own name. */
 export function offeredLanguages(translated: readonly string[]): LanguageInfo[] {

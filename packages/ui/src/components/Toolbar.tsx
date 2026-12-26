@@ -207,6 +207,7 @@ export function ToolMenuButton({
   controlId,
   className,
   icon,
+  disabledReason,
 }: {
   label: string;
   text: string;
@@ -214,7 +215,24 @@ export function ToolMenuButton({
   controlId?: string;
   className?: string;
   icon?: ReactNode;
+  /**
+   * The menu is off now: the button stays on the arrow-key path, opens nothing and says why, like
+   * `ToolButton`'s `disabledReason` (an empty menu says nothing).
+   */
+  disabledReason?: string;
 }) {
+  if (disabledReason !== undefined)
+    return (
+      <ToolButton
+        label={label}
+        text={text}
+        hasMenu
+        disabledReason={disabledReason}
+        {...(controlId ? { controlId } : {})}
+        {...(className ? { className } : {})}
+        {...(icon ? { icon } : {})}
+      />
+    );
   return (
     <MenuTrigger>
       <Button

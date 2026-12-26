@@ -15,20 +15,18 @@ het oude document dan uit die patch.
 5. Wat de gebruiker merkt: bijna niets. In Try the test blijven de kolommen van Citolab en de onze gelijk; de kolom Citolab geeft geen foutmelding meer bij een NULL-operand of `qti-not` (de verschillen van 17-21 verdwijnen). Nog steeds "This player does not show it" bij feedback na `qti-outcome-maximum` (issue 12), CC2-templates (13) en een rubric met meerdere weergaven (22), tot Citolab ze oplost. Controleer die teksten.
 6. Ook: haal de omwegen uit "Wat er bij de overstap weg kan" hieronder weg, elk met een test. De concepten C1-C4, C6 en C8 staan in `externe-meldingen.md`; de gebruiker beslist over indienen.
 
-> **Bijgewerkt 26 december 2026 (spec-analist, op main 8f0e012d).** Na het snoeien van de e2e op 24-12
-> (`.git/lead-patches/e2e-snoeiplan.md`) waren er drie gaten in de bewaking. Nagelopen op 8f0e012d:
-> - **28, tijdslimieten zonder max-time: gedicht.** `test-preview.spec.ts` controleert dat er dan geen notitie
->   komt, en `playersDiffer.test.tsx` dekt de tekst.
-> - **21 en 30, de rubric-blokken in de toets: nog een gat in e2e.** Alleen vitest dekt ze, met een nagebootste
->   `qti-test` (`preview-citolab/src/test.test.ts`).
-> - **23 en 29, de kolom Citolab van een toets: kleiner gat.** `test-preview-time-up` toont de kolom met de echte
->   speler, maar controleert geen waarde. De waarden dekt alleen vitest (`compat.test.ts`, `outcomesColumn.test.tsx`,
->   `test.test.ts`).
+> **Bijgewerkt 26 december 2026 (spec-analist, op main 55fda11f).** De drie gaten in de bewaking na het snoeien
+> van 24-12 zijn dicht:
+> - **28, tijdslimieten zonder max-time:** `test-preview.spec.ts` ("no note about them") en
+>   `playersDiffer.test.tsx`.
+> - **21 en 30, de rubric-blokken in de toets,** en **23 en 29, de kolom Citolab:** de e2e `test-preview.spec.ts`
+>   "[info§5.120.2] the rubric blocks and the outcome processing of the test in the Citolab player" (sinds 1ff85e17)
+>   controleert met de echte speler welke blokken zichtbaar zijn en wat het totaal is, in beide kolommen.
+> - Sinds batch 54 heeft elke omweg een signaaltest (`packages/preview-citolab/src/player-gaps.test.ts`, en
+>   `watch/cases.mjs`). Die wordt rood als een nieuwe versie van de speler het probleem oplost.
 >
-> Voorstel: één stap in `test-preview.spec.ts` die een toets met een rubric-blok (`view="candidate"`) en een
-> `qti-outcome-processing` opent. Die stap leest het blok in de speler en één waarde in de kolom Citolab. Dat dicht
-> beide gaten met de echte speler. Doe dat vóór je de omwegen 21 en 23 aanpast. Eigenaar: model-dev of ontwerper-a.
-> Schatting: S tot M. Draai bij de overstap stap 4 met deze lijst.
+> Alleen 24 (het vangnet voor `qti-outcome-maximum`) heeft geen e2e, zie de rij hieronder. Draai bij de overstap stap 4
+> met deze lijst.
 
 ## Hoe getest
 

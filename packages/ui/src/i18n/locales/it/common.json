@@ -538,6 +538,7 @@
       "note": "Consiglio"
     },
     "todo": "Da fare",
+    "todoLead": "Da fare: ",
     "noCorrect": "Gli studenti non potranno mai ottenere questo punto.",
     "noCorrectPlace": "Scelta multipla, nessuna risposta corretta",
     "emptyPrompt": "Gli studenti non sapranno cosa rispondere.",

@@ -27,6 +27,7 @@
   "scoring.say.partOf": "{b} شامل {a} است",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "«{text}»",
   "scoring.rule.if": "اگر",
   "scoring.rule.else-if": "وگرنه اگر",
   "scoring.rule.else": "وگرنه",

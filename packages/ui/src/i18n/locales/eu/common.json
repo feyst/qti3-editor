@@ -533,6 +533,7 @@
       "note": "Aholkua"
     },
     "todo": "Egiteko",
+    "todoLead": "Egiteko: ",
     "noCorrect": "Ikasleek ezin dute inoiz puntu hau lortu.",
     "noCorrectPlace": "Aukera anitzekoa, erantzun zuzenik ez",
     "emptyPrompt": "Ikasleek ez dute jakingo zer erantzun.",

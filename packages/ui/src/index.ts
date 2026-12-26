@@ -4,6 +4,7 @@ export {
   isolateArrowValues,
   LANGUAGE_CATALOG,
   languageInfo,
+  PSEUDO_LONG,
   PSEUDO_RTL,
   offeredLanguages,
   resolveLanguage,

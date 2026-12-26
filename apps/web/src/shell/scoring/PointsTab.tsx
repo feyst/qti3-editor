@@ -28,6 +28,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
+import { quoted } from '@qti3-editor/editor';
 import { kindName } from '../plainNames';
 import { answerLabel } from './answerLabel';
 import { withRoot, type Question } from './model';
@@ -451,7 +452,7 @@ export function PointsTab({ sc }: { sc: Scoring }) {
         <p className="qe-sc-help" data-scoring-buttons>
           {s('points.buttons', {
             count: buttons.length,
-            list: buttons.map((q) => `“${q.button ?? ''}”`).join(', '),
+            list: buttons.map((q) => quoted(editorT, q.button ?? '')).join(', '),
           })}
         </p>
       ) : null}

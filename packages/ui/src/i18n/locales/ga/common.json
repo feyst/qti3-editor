@@ -548,6 +548,7 @@
       "note": "Nod"
     },
     "todo": "Le déanamh",
+    "todoLead": "Le déanamh: ",
     "noCorrect": "Ní féidir le daltaí an pointe seo a fháil choíche.",
     "noCorrectPlace": "Ilrogha, gan freagra ceart",
     "emptyPrompt": "Ní bheidh a fhios ag daltaí cad ba cheart dóibh a fhreagairt.",

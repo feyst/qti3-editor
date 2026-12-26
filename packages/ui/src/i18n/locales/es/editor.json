@@ -104,6 +104,7 @@
   "editor.page.undo.typing": "{{head}}: escritura o formato.",
   "editor.page.undo.item": "{{head}}: un cambio fuera del texto (ajustes, puntuación o catálogo).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "«{{text}}»",
   "editor.page.undo.replace": "{{head}}: Reemplazar.",
   "editor.page.undo.replaceAll": "{{head}}: Reemplazar todo.",
   "editor.page.announce.entering": "Entrando en: {{label}}.",
@@ -6887,6 +6888,7 @@
   "importPlain.labelled.import.child-not-allowed": "{{What}}: sin convertir, porque QTI 3.0.1 no lo permite en este lugar. Muévelo a otro sitio o vuelve a configurarlo.",
   "importPlain.labelled.import.structure-fixed": "{{What}}: algunas partes estaban en un orden o en un lugar que el formato no permite. Se ha corregido. Comprueba que se ve como esperas.",
   "editor.page.cmd.questionAddedWithAnswers": "Insertado: {{kind}}. Escribe la pregunta; Intro va a la primera respuesta.",
+  "editor.page.cmd.questionAddedAtAnswer": "Insertado: {{kind}}. El texto de arriba es la pregunta; escribe la primera respuesta.",
   "editor.page.cmd.questionAdded": "Insertado: {{kind}}.",
   "editor.interaction.match.pairSummaryFree": "{{count}} parejas correctas · parejas por alumno: sin límite",
   "importPlain.labelled.import.picture-object.no-description": "{{What}}: una imagen aquí no tiene descripción. Descríbela para las personas que no pueden verla.",
@@ -6941,5 +6943,6 @@
   "editor.ix.slider.factList.none": "De {{lowest}} a {{highest}}, paso {{step}}, aún sin valor correcto. {{scoring}}",
   "editor.interaction.try.started": "Probando como alumno: {{name}}. Esc vuelve a la edición.",
   "testView.rule.compare.lt": "{{what}} es menor que {{value}}",
-  "a11y.catalog.table.editEntry": "Editar: {{kind}} ({{name}})"
+  "a11y.catalog.table.editEntry": "Editar: {{kind}} ({{name}})",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

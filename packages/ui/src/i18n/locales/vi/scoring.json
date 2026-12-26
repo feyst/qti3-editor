@@ -27,6 +27,7 @@
   "scoring.say.partOf": "{b} chứa {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "“{text}”",
   "scoring.rule.if": "Nếu",
   "scoring.rule.else-if": "Nếu không thì nếu",
   "scoring.rule.else": "Nếu không",

@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: muutoksia {{count}} kohdassa.",
   "editor.page.undo.item": "{{head}}: muutos tekstin ulkopuolella (asetukset, pisteytys tai katalogi).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "”{{text}}”",
   "editor.page.announce.entering": "Siirrytään: {{label}}.",
   "editor.page.announce.situationAuthor": "Sivu näyttää taas kaiken editorin merkintöineen.",
   "editor.page.announce.situation_other": "Sivu näyttää nyt: {{situation}}. {{count}} lohkoa piilotettu.",
@@ -6739,5 +6740,6 @@
   "testView.rule.compare.lt": "{{what}} on pienempi kuin {{value}}",
   "testView.rule.compare.lte": "{{what}} on enintään {{value}}",
   "testView.rule.jumpWhen": "Siirry kohtaan: {{target}}. Jos: {{condition}}",
-  "testView.rule.onlyWhen": "Vain jos: {{condition}}"
+  "testView.rule.onlyWhen": "Vain jos: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

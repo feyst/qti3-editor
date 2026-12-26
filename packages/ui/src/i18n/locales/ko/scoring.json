@@ -36,6 +36,7 @@
   "scoring.say.partOf": "{a}이(가) {b}의 일부",
   "scoring.say.generic": "{name}({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "“{text}”",
   "scoring.rule.if": "만약",
   "scoring.rule.else-if": "그렇지 않고 만약",
   "scoring.rule.else": "그렇지 않으면",

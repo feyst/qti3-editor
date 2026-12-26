@@ -10,7 +10,7 @@ import { pk } from './texts';
 export function PackageProblemsNote({ doc }: { doc: Doc }) {
   const { controller } = useShell();
   const counts = usePackageProblemCounts(doc);
-  if (!counts) return null;
+  if (!counts || counts.pending) return null;
   const open = counts.errors + counts.warnings;
   // The test page counts the whole package, as Export for delivery does.
   const scope = 'Package';

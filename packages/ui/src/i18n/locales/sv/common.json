@@ -533,6 +533,7 @@
       "note": "Tips"
     },
     "todo": "Att göra",
+    "todoLead": "Att göra: ",
     "noCorrect": "Eleverna kan aldrig få den här poängen.",
     "noCorrectPlace": "Flerval, inget rätt svar",
     "emptyPrompt": "Eleverna vet inte vad de ska svara.",

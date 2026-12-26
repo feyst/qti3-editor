@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: שינויים ב-{{count}} מקומות.",
   "editor.page.undo.item": "{{head}}: שינוי מחוץ לטקסט (הגדרות, ניקוד או קטלוג).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "\"{{text}}\"",
   "editor.page.announce.entering": "כניסה אל: {{label}}.",
   "editor.page.announce.situationAuthor": "העמוד מציג שוב הכל, עם תוויות העורך.",
   "editor.page.announce.situation_other": "העמוד מציג עכשיו: {{situation}}. {{count}} בלוקים מוסתרים.",
@@ -6948,5 +6949,6 @@
   "testView.rule.compare.lt": "{{what}} מתחת ל-{{value}}",
   "testView.rule.compare.lte": "{{what}} לכל היותר {{value}}",
   "testView.rule.jumpWhen": "מעבר אל: {{target}}. אם: {{condition}}",
-  "testView.rule.onlyWhen": "רק אם: {{condition}}"
+  "testView.rule.onlyWhen": "רק אם: {{condition}}",
+  "editor.arrowPair": "{{from}} ← {{to}}"
 }

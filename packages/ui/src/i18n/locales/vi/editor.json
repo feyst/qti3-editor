@@ -93,6 +93,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: thay đổi ở {{count}} chỗ.",
   "editor.page.undo.item": "{{head}}: một thay đổi ngoài văn bản (cài đặt, chấm điểm hoặc danh mục).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "“{{text}}”",
   "editor.page.announce.entering": "Đang vào: {{label}}.",
   "editor.page.announce.situationAuthor": "Trang lại hiển thị mọi thứ, kèm nhãn của trình soạn thảo.",
   "editor.page.announce.situation_other": "Trang hiện hiển thị: {{situation}}. Đã ẩn {{count}} khối.",
@@ -6530,5 +6531,6 @@
   "testView.rule.compare.lt": "{{what}} nhỏ hơn {{value}}",
   "testView.rule.compare.lte": "{{what}} tối đa là {{value}}",
   "testView.rule.jumpWhen": "Đi đến: {{target}}. Nếu: {{condition}}",
-  "testView.rule.onlyWhen": "Chỉ khi: {{condition}}"
+  "testView.rule.onlyWhen": "Chỉ khi: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

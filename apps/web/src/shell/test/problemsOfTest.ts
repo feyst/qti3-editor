@@ -1,6 +1,7 @@
 import { testOutline } from '@qti3-editor/editor';
 import { getAttribute, isElement, type XmlElement } from '@qti3-editor/qti-model';
 import { editorT } from '../editorTexts';
+import { quoted } from '@qti3-editor/editor';
 import type { Attention, AttentionList } from '../package/attention';
 import { plainParams } from '../plainParams';
 
@@ -79,5 +80,5 @@ export function placeInTest(root: XmlElement, at: NonNullable<Attention['at']>):
     element: plainParams({ element: name }, false)['element'] ?? name,
   });
   const title = getAttribute(found.el, 'title')?.trim();
-  return title ? `${place} “${title}”` : place;
+  return title ? `${place} ${quoted(editorT, title)}` : place;
 }

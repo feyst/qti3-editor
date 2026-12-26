@@ -543,6 +543,7 @@
       "note": "Nasvet"
     },
     "todo": "Za dokončanje",
+    "todoLead": "Za dokončanje: ",
     "noCorrect": "Učenci te točke ne morejo nikoli dobiti.",
     "noCorrectPlace": "Izbirno vprašanje, ni pravilnega odgovora",
     "emptyPrompt": "Učenci ne bodo vedeli, kaj odgovoriti.",

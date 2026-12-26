@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: cambios en {{count}} lugares.",
   "editor.page.undo.item": "{{head}}: un cambio fóra do texto (axustes, puntuación ou catálogo).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "«{{text}}»",
   "editor.page.announce.entering": "Entrando en: {{label}}.",
   "editor.page.announce.situationAuthor": "A páxina volve mostrar todo, coas etiquetas do editor.",
   "editor.page.announce.situation_other": "A páxina mostra agora: {{situation}}. {{count}} bloques agochados.",
@@ -6738,5 +6739,6 @@
   "testView.rule.compare.lt": "{{what}} é menor que {{value}}",
   "testView.rule.compare.lte": "{{what}} é como moito {{value}}",
   "testView.rule.jumpWhen": "Ir a: {{target}}. Se: {{condition}}",
-  "testView.rule.onlyWhen": "Só se: {{condition}}"
+  "testView.rule.onlyWhen": "Só se: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

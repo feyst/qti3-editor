@@ -355,6 +355,8 @@
     "table": "Tabelle",
     "equation": "Formel",
     "insertQuestion": "Frage einfügen",
+    "needsItem": "Öffnen oder erstellen Sie zuerst eine Aufgabe. Die Kacheln auf Start erstellen eine.",
+    "needsPage": "Das gehört auf die Seite einer Aufgabe. Wechseln Sie zuerst zum Tab einer Aufgabe.",
     "check": "Prüfen",
     "preview": "Vorschau"
   },
@@ -533,6 +535,7 @@
       "note": "Tipp"
     },
     "todo": "Zu erledigen",
+    "todoLead": "Zu erledigen: ",
     "noCorrect": "Die Schüler können diesen Punkt nie erhalten.",
     "noCorrectPlace": "Multiple Choice, keine richtige Antwort",
     "emptyPrompt": "Die Schüler wissen nicht, was sie antworten sollen.",

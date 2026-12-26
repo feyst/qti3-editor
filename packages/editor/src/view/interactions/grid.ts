@@ -1,6 +1,7 @@
 import { inlineKey } from './inlineKey';
 import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
+import { quoted } from '../quoted';
 import { isRowEditable, rowPicture, withRowText } from './answerPicture';
 import { patchPictureControls, pictureClick, pictureControls } from './answerPictureRow';
 import { h, setAttr, setText, setValue, syncList, setReadOnly } from './dom';
@@ -369,7 +370,7 @@ export function plainName(t: Translate, xml: XmlElement, id: string): string {
 export const quotedName = (t: Translate, xml: XmlElement, id: string): string => {
   const el = allItems(xml).find((c) => idOf(c) === id);
   const text = el ? textOf(el).trim() || (rowPicture(el)?.alt ?? '').trim() : '';
-  return text ? `“${text}”` : placeholderName(t, xml, id);
+  return text ? quoted(t, text) : placeholderName(t, xml, id);
 };
 
 const newLeftText = (t: Translate, n: number, max: number): string =>

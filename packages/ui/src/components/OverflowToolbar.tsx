@@ -124,6 +124,11 @@ export function OverflowToolbar({
       const gap = parseFloat(style.columnGap) || 0;
       const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
       const sep = measure.querySelector<HTMLElement>('[data-measure-sep]');
+      // A separator takes its margins too: without them the sum is short and More actions sticks out.
+      const sepStyle = sep ? getComputedStyle(sep) : null;
+      const sepMargins = sepStyle
+        ? (parseFloat(sepStyle.marginLeft) || 0) + (parseFloat(sepStyle.marginRight) || 0)
+        : 0;
       const fit: FitEntry[] = entries.map((e) => ({
         id: e.id,
         group: e.group,
@@ -132,7 +137,7 @@ export function OverflowToolbar({
       }));
       const sizes = {
         gap,
-        separator: sep?.getBoundingClientRect().width ?? 0,
+        separator: (sep?.getBoundingClientRect().width ?? 0) + sepMargins,
         more: widths.get('more') ?? 0,
         available: bar.clientWidth - padding,
       };

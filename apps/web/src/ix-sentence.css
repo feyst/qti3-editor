@@ -28,6 +28,10 @@
 .qe-ix-sentence-input[type='number'] {
   width: 6ch;
 }
+/* Empty, the box shows a few words ("no correct value yet"): room to read them. */
+.qe-ix-sentence-input[type='number']:placeholder-shown {
+  width: 24ch;
+}
 .qe-ix-sentence-input[aria-invalid='true'] {
   border-color: var(--qe-error);
 }

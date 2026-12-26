@@ -1,5 +1,6 @@
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
+import { quoted } from '@qti3-editor/editor';
 import type { ItemDocument } from '@qti3-editor/qti-model';
 import { useId, useMemo } from 'react';
 import type { Doc } from '../store';
@@ -47,7 +48,8 @@ export function VoiceReads({
                   <>
                     {b.spoken !== '' && b.spoken !== written ? (
                       <span data-voice-differs>
-                        {written} <em>{editorT('a11y.voice.isReadAs')}</em> “{b.spoken}”
+                        {written} <em>{editorT('a11y.voice.isReadAs')}</em>{' '}
+                        {quoted(editorT, b.spoken)}
                       </span>
                     ) : (
                       <span>{b.spoken !== '' ? b.spoken : written}</span>

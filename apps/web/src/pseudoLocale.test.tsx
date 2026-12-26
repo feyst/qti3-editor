@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { languageInfo, PSEUDO_RTL } from '@qti3-editor/ui';
+import { languageInfo, PSEUDO_LONG, PSEUDO_RTL } from '@qti3-editor/ui';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PopupMenu } from './shell/PopupMenu';
@@ -49,5 +49,16 @@ describe('the pseudo-language for right to left', () => {
     expect(menu.style.right).toBe(`${String(window.innerWidth - edge)}px`);
     expect(menu.style.left).toBe('');
     anchor.remove();
+  });
+});
+
+describe('the pseudo-language of long texts', () => {
+  it('gives the English texts 40% longer, with their values, and is never offered', async () => {
+    const english = (await app('en')).i18n.t('common.closeTab', { title: 'Rivers' });
+    const { i18n, APP_LANGUAGES } = await app(PSEUDO_LONG.code);
+    const long = i18n.t('common.closeTab', { title: 'Rivers' });
+    expect(long.length).toBeGreaterThan(english.length * 1.3);
+    expect(languageInfo(i18n.language)?.rtl).toBeFalsy();
+    expect(APP_LANGUAGES.map((l) => l.code)).not.toContain(PSEUDO_LONG.code);
   });
 });

@@ -48,7 +48,7 @@ function setup() {
 }
 
 describe('Find and Replace with the keyboard', () => {
-  it('Replace with is the next stop after Find, as in Word', () => {
+  it('[ADR 0061] Replace with is the next stop after Find, as in Word', () => {
     const t = setup();
     const stops = [...t.container.querySelectorAll('input, button, select')].filter(
       (el) => !el.hasAttribute('disabled'),
@@ -57,7 +57,7 @@ describe('Find and Replace with the keyboard', () => {
     expect(stops[at + 1]).toBe(t.at('find.with'));
   });
 
-  it('an empty Replace with says in the field and afterwards that the words are deleted', () => {
+  it('[ADR 0061] an empty Replace with says in the field and afterwards that the words are deleted', () => {
     const t = setup();
     expect(t.at('find.with').placeholder).toBe('Nothing: what is found is deleted');
     act(() => {
@@ -70,7 +70,7 @@ describe('Find and Replace with the keyboard', () => {
     expect(t.said()).toBe('2 deleted. Ctrl+Z restores them.');
   });
 
-  it('Undo and Redo of the page name a Replace as Replace, wherever they are pressed (walkthrough 2026-12-25b, L6)', () => {
+  it('[WCAG 4.1.3] Undo and Redo of the page name a Replace as Replace, wherever they are pressed (walkthrough 2026-12-25b, L6)', () => {
     const t = setup();
     act(() => {
       t.find.setReplacement('wasp');

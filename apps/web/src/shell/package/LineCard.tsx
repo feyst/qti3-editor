@@ -337,7 +337,7 @@ export function LineCard({
       ) : null}
       {qn && line.resource ? (
         <p className="qe-pkg-qn">
-          {`imscp:resource identifier=“${line.resource}” type=“${line.resourceType ?? ''}”`}
+          {`imscp:resource identifier="${line.resource}" type="${line.resourceType ?? ''}"`}
         </p>
       ) : null}
       {line.resource ? (

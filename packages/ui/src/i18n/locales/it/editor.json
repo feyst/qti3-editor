@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: modifiche in {{count}} punti.",
   "editor.page.undo.item": "{{head}}: una modifica fuori dal testo (impostazioni, valutazione o catalogo).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "“{{text}}”",
   "editor.page.announce.entering": "Accesso a: {{label}}.",
   "editor.page.announce.situationAuthor": "La pagina mostra di nuovo tutto, con le etichette dell'editor.",
   "editor.page.announce.situation_other": "La pagina ora mostra: {{situation}}. {{count}} blocchi nascosti.",
@@ -6948,5 +6949,6 @@
   "testView.rule.compare.lt": "{{what}} è minore di {{value}}",
   "testView.rule.compare.lte": "{{what}} è al massimo {{value}}",
   "testView.rule.jumpWhen": "Vai a: {{target}}. Se: {{condition}}",
-  "testView.rule.onlyWhen": "Solo se: {{condition}}"
+  "testView.rule.onlyWhen": "Solo se: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

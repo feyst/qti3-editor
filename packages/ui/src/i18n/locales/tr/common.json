@@ -533,6 +533,7 @@
       "note": "Öneri"
     },
     "todo": "Yapılacak",
+    "todoLead": "Yapılacak: ",
     "noCorrect": "Öğrenciler bu puanı hiçbir zaman alamaz.",
     "noCorrectPlace": "Çoktan seçmeli, doğru yanıt yok",
     "emptyPrompt": "Öğrenciler neyi yanıtlayacaklarını bilemez.",

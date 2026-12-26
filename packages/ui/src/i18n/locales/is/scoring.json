@@ -27,6 +27,7 @@
   "scoring.say.partOf": "{b} inniheldur {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "„{text}“",
   "scoring.rule.if": "Ef",
   "scoring.rule.else-if": "Annars ef",
   "scoring.rule.else": "Annars",

@@ -101,6 +101,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: mabadiliko katika mahali {{count}}.",
   "editor.page.undo.item": "{{head}}: badiliko nje ya maandishi (mipangilio, usahihishaji au katalogi).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "“{{text}}”",
   "editor.page.announce.entering": "Unaingia: {{label}}.",
   "editor.page.announce.situationAuthor": "Ukurasa unaonyesha kila kitu tena, pamoja na lebo za kihariri.",
   "editor.page.announce.situation_other": "Ukurasa sasa unaonyesha: {{situation}}. Vipande {{count}} vimefichwa.",
@@ -6730,5 +6731,6 @@
   "testView.rule.onlyWhen": "Tu ikiwa: {{condition}}",
   "validation.TEST-02.needs-part": "Lengo la kuruka \"{{target}}\" si sehemu ya mtihani. Sehemu ya mtihani inaweza kuruka tu hadi sehemu nyingine. Chagua sehemu inayofuata baadaye. Chagua sehemu ya mtihani, kifungu au swali lenye kuruka huku katika muhtasari wa mtihani: chini ya “Masharti na miruko” unaweza kukufuta, au chagua kuruka kwenyewe kisha uchague “Hariri…”.",
   "validation.TEST-02.other-part": "Lengo la kuruka \"{{target}}\" liko katika sehemu nyingine ya mtihani. Swali au kifungu kinaweza kuruka tu ndani ya sehemu yake yenyewe. Chagua lengo katika sehemu hiyohiyo, au weka kuruka kwenye sehemu yenyewe. Chagua sehemu ya mtihani, kifungu au swali lenye kuruka huku katika muhtasari wa mtihani: chini ya “Masharti na miruko” unaweza kukufuta, au chagua kuruka kwenyewe kisha uchague “Hariri…”.",
-  "validation.TEST-02.part-target": "Lengo la kuruka \"{{target}}\" ni sehemu ya mtihani. Swali au kifungu kinaweza kuruka tu hadi swali au kifungu kilicho mbele zaidi katika sehemu hiyohiyo. Chagua lengo jingine, au ruka hadi mwisho wa sehemu hii. Chagua sehemu ya mtihani, kifungu au swali lenye kuruka huku katika muhtasari wa mtihani: chini ya “Masharti na miruko” unaweza kukufuta, au chagua kuruka kwenyewe kisha uchague “Hariri…”."
+  "validation.TEST-02.part-target": "Lengo la kuruka \"{{target}}\" ni sehemu ya mtihani. Swali au kifungu kinaweza kuruka tu hadi swali au kifungu kilicho mbele zaidi katika sehemu hiyohiyo. Chagua lengo jingine, au ruka hadi mwisho wa sehemu hii. Chagua sehemu ya mtihani, kifungu au swali lenye kuruka huku katika muhtasari wa mtihani: chini ya “Masharti na miruko” unaweza kukufuta, au chagua kuruka kwenyewe kisha uchague “Hariri…”.",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

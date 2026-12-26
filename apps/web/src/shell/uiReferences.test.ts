@@ -35,8 +35,18 @@ const files = import.meta.glob<Tree>('../../../../packages/ui/src/i18n/locales/*
   import: 'default',
 });
 
-/** The languages the team writes itself; the others come from a translation round. */
-const CHECKED = ['nl', 'de', 'fr', 'es'];
+/**
+ * The languages the team writes itself; the others come from a translation round. `I18N_STRICT=all`
+ * (or a list such as `ar,he`) checks those too, as `translations.test.ts` does for completeness.
+ */
+const TEAM = ['nl', 'de', 'fr', 'es'];
+const ALL = [
+  ...new Set(Object.keys(files).map((path) => path.split('/').slice(-2)[0] ?? '')),
+].filter((code) => code !== '' && code !== 'en');
+const asked = process.env['I18N_STRICT']?.split(',').filter((code) => code !== '') ?? [];
+const CHECKED = [
+  ...new Set([...TEAM, ...(asked.includes('all') ? ALL : asked.filter((c) => ALL.includes(c)))]),
+].sort();
 
 function textsOf(code: string): Flat {
   const texts: Flat = { ...ENGLISH };

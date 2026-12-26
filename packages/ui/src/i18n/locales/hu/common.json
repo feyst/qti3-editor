@@ -533,6 +533,7 @@
       "note": "Tipp"
     },
     "todo": "Teendő",
+    "todoLead": "Teendő: ",
     "noCorrect": "A tanulók sosem kaphatják meg ezt a pontot.",
     "noCorrectPlace": "Feleletválasztás, nincs helyes válasz",
     "emptyPrompt": "A tanulók nem fogják tudni, mire kell válaszolniuk.",

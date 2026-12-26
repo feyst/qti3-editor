@@ -533,6 +533,7 @@
       "note": "Nõuanne"
     },
     "todo": "Pooleli",
+    "todoLead": "Pooleli: ",
     "noCorrect": "Õpilased ei saa seda punkti kunagi kätte.",
     "noCorrectPlace": "Valikvastus, õige vastus puudub",
     "emptyPrompt": "Õpilased ei tea, mida vastata.",

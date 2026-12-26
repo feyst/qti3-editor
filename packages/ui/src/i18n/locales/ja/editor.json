@@ -93,6 +93,7 @@
   "editor.page.undo.changedMany_other": "{{head}}：{{count}}箇所の変更。",
   "editor.page.undo.item": "{{head}}：本文以外（設定、採点、カタログ）の変更。",
   "editor.page.undo.nothing": "{{head}}。",
+  "editor.quoted": "「{{text}}」",
   "editor.page.announce.entering": "編集中：{{label}}。",
   "editor.page.announce.situationAuthor": "ページにすべてが、エディターのラベル付きで再び表示されています。",
   "editor.page.announce.situation_other": "ページの表示：{{situation}}。{{count}}個のブロックが非表示です。",
@@ -6530,5 +6531,6 @@
   "testView.rule.compare.lt": "{{what}} が {{value}} 未満",
   "testView.rule.compare.lte": "{{what}} が {{value}} 以下",
   "testView.rule.jumpWhen": "移動先：{{target}}。条件：{{condition}}",
-  "testView.rule.onlyWhen": "次の場合のみ：{{condition}}"
+  "testView.rule.onlyWhen": "次の場合のみ：{{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

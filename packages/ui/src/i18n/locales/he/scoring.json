@@ -27,6 +27,7 @@
   "scoring.say.partOf": "{b} מכיל את {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "\"{text}\"",
   "scoring.rule.if": "אם",
   "scoring.rule.else-if": "אחרת, אם",
   "scoring.rule.else": "אחרת",

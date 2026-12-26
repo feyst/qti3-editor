@@ -126,6 +126,8 @@ export function copySectionIntoTest(
   doc: TestDocument,
   at: NodePath,
   section: XmlElement,
+  /** How a renamed identifier is written: the app's language decides which way the arrow points. */
+  pair: (from: string, to: string) => string = (from, to) => `${from} → ${to}`,
 ): EditResult {
   const el = elementAt(doc, at);
   const id = el ? getAttribute(el, 'identifier') : undefined;
@@ -142,7 +144,7 @@ export function copySectionIntoTest(
     message: clashes.length ? 'sectionCopiedRenamed' : 'sectionCopied',
     params: {
       title: getAttribute(section, 'title') ?? id,
-      names: clashes.map(([from, to]) => `${from} → ${to}`).join(', '),
+      names: clashes.map(([from, to]) => pair(from, to)).join(', '),
     },
   };
 }

@@ -533,6 +533,7 @@
       "note": "Ushauri"
     },
     "todo": "La kufanya",
+    "todoLead": "La kufanya: ",
     "noCorrect": "Wanafunzi hawawezi kamwe kupata pointi hii.",
     "noCorrectPlace": "Chaguo nyingi, hakuna jibu sahihi",
     "emptyPrompt": "Wanafunzi hawatajua cha kujibu.",

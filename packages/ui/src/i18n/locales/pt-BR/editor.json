@@ -109,6 +109,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: alterações em {{count}} lugares.",
   "editor.page.undo.item": "{{head}}: uma alteração fora do texto (configurações, pontuação ou catálogo).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "“{{text}}”",
   "editor.page.announce.entering": "Entrando: {{label}}.",
   "editor.page.announce.situationAuthor": "A página volta a mostrar tudo, com os rótulos do editor.",
   "editor.page.announce.situation_other": "A página agora mostra: {{situation}}. {{count}} blocos ocultos.",
@@ -6948,5 +6949,6 @@
   "testView.rule.compare.lt": "{{what}} é menor que {{value}}",
   "testView.rule.compare.lte": "{{what}} é no máximo {{value}}",
   "testView.rule.jumpWhen": "Ir para: {{target}}. Se: {{condition}}",
-  "testView.rule.onlyWhen": "Somente se: {{condition}}"
+  "testView.rule.onlyWhen": "Somente se: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

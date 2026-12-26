@@ -355,6 +355,8 @@
     "table": "Table",
     "equation": "Equation",
     "insertQuestion": "Insert question",
+    "needsItem": "Open or create an item first. The tiles on Start make one.",
+    "needsPage": "This goes on the page of an item. Switch to the tab of an item first.",
     "check": "Check",
     "preview": "Preview"
   },
@@ -533,6 +535,7 @@
       "note": "Tip"
     },
     "todo": "To do",
+    "todoLead": "To do: ",
     "noCorrect": "Students can never score this point.",
     "noCorrectPlace": "Multiple choice, no correct answer",
     "emptyPrompt": "Students will not know what to answer.",

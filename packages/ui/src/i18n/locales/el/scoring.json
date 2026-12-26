@@ -36,6 +36,7 @@
   "scoring.say.partOf": "{b} περιέχει {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "«{text}»",
   "scoring.rule.if": "Αν",
   "scoring.rule.else-if": "Αλλιώς, αν",
   "scoring.rule.else": "Αλλιώς",

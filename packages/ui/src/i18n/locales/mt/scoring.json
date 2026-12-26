@@ -27,6 +27,7 @@
   "scoring.say.partOf": "{b} fih {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "“{text}”",
   "scoring.rule.if": "Jekk",
   "scoring.rule.else-if": "Inkella jekk",
   "scoring.rule.else": "Inkella",

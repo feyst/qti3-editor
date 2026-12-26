@@ -125,6 +125,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: athruithe in áiteanna éagsúla ({{count}}).",
   "editor.page.undo.item": "{{head}}: athrú lasmuigh den téacs (socruithe, scóráil nó catalóg).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "“{{text}}”",
   "editor.page.announce.entering": "Ag dul isteach: {{label}}.",
   "editor.page.announce.situationAuthor": "Taispeánann an leathanach gach rud arís, le lipéid an eagarthóra.",
   "editor.page.announce.situation_one": "Taispeánann an leathanach anois: {{situation}}. {{count}} bloc folaithe.",
@@ -7358,5 +7359,6 @@
   "testView.rule.onlyWhen": "Ach amháin má: {{condition}}",
   "validation.TEST-02.needs-part": "Ní cuid den tástáil í an sprioc léime \"{{target}}\". Ní féidir le cuid den tástáil léim ach chuig cuid eile. Roghnaigh cuid níos faide ar aghaidh. Roghnaigh an chuid, an roinn nó an cheist leis an léim seo in imlíne na tástála: faoi \"Coinníollacha agus léimeanna\" is féidir leat í a scriosadh, nó roghnaigh an léim féin agus roghnaigh \"Cuir in eagar…\".",
   "validation.TEST-02.other-part": "Tá an sprioc léime \"{{target}}\" i gcuid eile den tástáil. Ní féidir le ceist ná le roinn léim ach taobh istigh dá cuid féin. Roghnaigh sprioc sa chuid chéanna, nó socraigh an léim ar an gcuid féin. Roghnaigh an chuid, an roinn nó an cheist leis an léim seo in imlíne na tástála: faoi \"Coinníollacha agus léimeanna\" is féidir leat í a scriosadh, nó roghnaigh an léim féin agus roghnaigh \"Cuir in eagar…\".",
-  "validation.TEST-02.part-target": "Is cuid den tástáil í an sprioc léime \"{{target}}\". Ní féidir le ceist ná le roinn léim ach chuig ceist nó roinn níos faide ar aghaidh sa chuid chéanna. Roghnaigh sprioc eile, nó léim go deireadh na coda seo. Roghnaigh an chuid, an roinn nó an cheist leis an léim seo in imlíne na tástála: faoi \"Coinníollacha agus léimeanna\" is féidir leat í a scriosadh, nó roghnaigh an léim féin agus roghnaigh \"Cuir in eagar…\"."
+  "validation.TEST-02.part-target": "Is cuid den tástáil í an sprioc léime \"{{target}}\". Ní féidir le ceist ná le roinn léim ach chuig ceist nó roinn níos faide ar aghaidh sa chuid chéanna. Roghnaigh sprioc eile, nó léim go deireadh na coda seo. Roghnaigh an chuid, an roinn nó an cheist leis an léim seo in imlíne na tástála: faoi \"Coinníollacha agus léimeanna\" is féidir leat í a scriosadh, nó roghnaigh an léim féin agus roghnaigh \"Cuir in eagar…\".",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

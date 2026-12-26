@@ -5,6 +5,7 @@ import {
   parseXsBoolean,
 } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
+import { quoted } from '../quoted';
 import { tryLine } from './tryScore';
 import { h, setAttr, setText, setValue, syncList, setReadOnly } from './dom';
 import type { Binding, EditChange, InteractionKind, RenderContext } from './kind';
@@ -131,7 +132,7 @@ export const isRequired = (xml: XmlElement): boolean =>
 export const optionName = (t: Translate, xml: XmlElement, c: XmlElement): string => {
   const text = textOf(c).trim();
   return text
-    ? `“${text}”`
+    ? quoted(t, text)
     : t('editor.interaction.inline-choice.optionName', { n: optionsOf(xml).indexOf(c) + 1 });
 };
 

@@ -348,7 +348,9 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
             disabled={!section}
             onClick={() => {
               if (!section) return;
-              const result = testOutline.copySectionIntoTest(state.doc, at, section);
+              const result = testOutline.copySectionIntoTest(state.doc, at, section, (from, to) =>
+                editorT('editor.arrowPair', { from, to }),
+              );
               test.apply(result);
             }}
           >

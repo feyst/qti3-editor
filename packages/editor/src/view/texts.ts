@@ -23,6 +23,7 @@ export const VIEW_TEXTS = {
   'editor.page.announce.firstBlock': 'First block.',
   'editor.page.announce.lastBlock': 'Last block.',
   'editor.page.announce.endOfPage': 'End of the page. Type to add text.',
+  'editor.quoted': '“{{text}}”',
   'editor.page.undo.undone': 'Undone',
   'editor.page.undo.redone': 'Redone',
   'editor.page.undo.typing': '{{head}}: typing or formatting.',
@@ -40,6 +41,8 @@ export const VIEW_TEXTS = {
   'editor.page.undo.replaceAll': '{{head}}: Replace all.',
   'editor.page.announce.atomChosen': 'Selected: {{label}}. Enter to edit.',
 
+  // From one value to the other; right to left the catalogue writes "←".
+  'editor.arrowPair': '{{from}} → {{to}}',
   'editor.page.announce.entering': 'Entering: {{label}}.',
   'editor.page.announce.situationAuthor': 'Page shows everything again, with editor labels.',
   'editor.page.announce.situation_other': 'Page now shows: {{situation}}. {{count}} blocks hidden.',

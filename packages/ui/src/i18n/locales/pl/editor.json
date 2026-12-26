@@ -117,6 +117,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: zmiany w {{count}} miejsca.",
   "editor.page.undo.item": "{{head}}: zmiana poza tekstem (ustawienia, punktacja lub katalog).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "„{{text}}”",
   "editor.page.announce.entering": "Wejście do: {{label}}.",
   "editor.page.announce.situationAuthor": "Strona znów pokazuje wszystko, z etykietami edytora.",
   "editor.page.announce.situation_one": "Strona pokazuje teraz: {{situation}}. Ukryto {{count}} blok.",
@@ -7157,5 +7158,6 @@
   "testView.rule.compare.lt": "{{what}} wynosi mniej niż {{value}}",
   "testView.rule.compare.lte": "{{what}} wynosi co najwyżej {{value}}",
   "testView.rule.jumpWhen": "Przejdź do: {{target}}. Jeśli: {{condition}}",
-  "testView.rule.onlyWhen": "Tylko jeśli: {{condition}}"
+  "testView.rule.onlyWhen": "Tylko jeśli: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

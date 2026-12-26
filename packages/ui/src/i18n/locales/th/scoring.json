@@ -27,6 +27,7 @@
   "scoring.say.partOf": "{b} มี {a} อยู่",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "“{text}”",
   "scoring.rule.if": "ถ้า",
   "scoring.rule.else-if": "มิฉะนั้น ถ้า",
   "scoring.rule.else": "มิฉะนั้น",

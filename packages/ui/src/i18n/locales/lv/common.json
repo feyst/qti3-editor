@@ -538,6 +538,7 @@
       "note": "Padoms"
     },
     "todo": "Jāpaveic",
+    "todoLead": "Jāpaveic: ",
     "noCorrect": "Skolēni nekad nevarēs iegūt šo punktu.",
     "noCorrectPlace": "Atbilžu izvēle, nav pareizās atbildes",
     "emptyPrompt": "Skolēni nezinās, ko atbildēt.",

@@ -1,5 +1,6 @@
 import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
+import { quoted } from '../quoted';
 import { rowPicture } from './answerPicture';
 import { patchPictureControls, pictureClick, pictureControls } from './answerPictureRow';
 import { h, setAttr, setText, setValue, syncList, setReadOnly } from './dom';
@@ -307,7 +308,7 @@ const rowLabel = (t: Translate, xml: XmlElement, i: number): string =>
 export function rowName(t: Translate, xml: XmlElement, c: XmlElement): string {
   const i = choicesOf(xml).indexOf(c);
   const text = ownText(c).trim() || (rowPicture(c)?.alt ?? '').trim();
-  return text ? `“${text}”` : t('editor.interaction.choice.answerName', { letter: letter(i) });
+  return text ? quoted(t, text) : t('editor.interaction.choice.answerName', { letter: letter(i) });
 }
 
 function build(host: HTMLElement): HTMLElement {

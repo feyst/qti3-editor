@@ -117,6 +117,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: spremembe na {{count}} mestih.",
   "editor.page.undo.item": "{{head}}: sprememba zunaj besedila (nastavitve, točkovanje ali katalog).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "„{{text}}“",
   "editor.page.announce.entering": "Vstop v: {{label}}.",
   "editor.page.announce.situationAuthor": "Stran spet prikazuje vse, z oznakami urejevalnika.",
   "editor.page.announce.situation_other": "Stran zdaj prikazuje: {{situation}}. Skritih blokov: {{count}}.",
@@ -7156,5 +7157,6 @@
   "testView.rule.compare.lt": "{{what}} je manj kot {{value}}",
   "testView.rule.compare.lte": "{{what}} je največ {{value}}",
   "testView.rule.jumpWhen": "Pojdi na: {{target}}. Če: {{condition}}",
-  "testView.rule.onlyWhen": "Samo če: {{condition}}"
+  "testView.rule.onlyWhen": "Samo če: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

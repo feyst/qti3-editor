@@ -4,6 +4,8 @@ import { focusSoon } from '../../focus';
 import type { LabelOwner, PackageEdit } from '../editApi';
 import { bringIn, canBringIn, listKept, ownerId, removeKept, type RecordInfo } from './model';
 import { lt } from './texts';
+import { editorT } from '../../editorTexts';
+import { quoted } from '@qti3-editor/editor';
 
 const baseName = (p: string): string => p.slice(p.lastIndexOf('/') + 1);
 
@@ -43,7 +45,9 @@ export function ExternalSection({
             {lt('external.holds', {
               file: baseName(r.source),
               lines:
-                lines.length > 0 ? lines.map((x) => `“${x}”`).join('; ') : lt('external.nothing'),
+                lines.length > 0
+                  ? lines.map((x) => quoted(editorT, x)).join('; ')
+                  : lt('external.nothing'),
             })}{' '}
             {info.source === r.source ? lt('external.edits') : ''}
           </p>

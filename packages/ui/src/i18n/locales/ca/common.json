@@ -538,6 +538,7 @@
       "note": "Consell"
     },
     "todo": "Pendent",
+    "todoLead": "Pendent: ",
     "noCorrect": "Els alumnes no podran obtenir mai aquest punt.",
     "noCorrectPlace": "Opció múltiple, sense resposta correcta",
     "emptyPrompt": "Els alumnes no sabran què han de respondre.",

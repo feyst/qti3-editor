@@ -40,6 +40,7 @@
 }
 .qe-sc-layerbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--qe-space-3);
@@ -47,8 +48,12 @@
   background: var(--qe-panel);
   border-bottom: 1px solid var(--qe-rule-strong);
 }
+/* The sentence takes what the buttons leave, but never less than a readable line: then the buttons
+   go to a line of their own (walkthrough 2026-12-26, step 7: ten lines of one or two words). */
 .qe-sc-layertext {
   margin: 0;
+  flex: 1 1 20em;
+  min-width: min(20em, 100%);
 }
 .qe-sc-layerbuttons {
   display: flex;

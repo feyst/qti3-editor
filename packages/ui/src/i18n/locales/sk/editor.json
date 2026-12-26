@@ -117,6 +117,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: zmeny na {{count}} miestach.",
   "editor.page.undo.item": "{{head}}: zmena mimo textu (nastavenia, hodnotenie alebo katalóg).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "„{{text}}“",
   "editor.page.announce.entering": "Vstup do: {{label}}.",
   "editor.page.announce.situationAuthor": "Stránka znova zobrazuje všetko, so štítkami editora.",
   "editor.page.announce.situation_other": "Stránka teraz zobrazuje: {{situation}}. {{count}} blokov je skrytých.",
@@ -7157,5 +7158,6 @@
   "testView.rule.compare.lt": "{{what}} je menej ako {{value}}",
   "testView.rule.compare.lte": "{{what}} je najviac {{value}}",
   "testView.rule.jumpWhen": "Prejsť na: {{target}}. Ak: {{condition}}",
-  "testView.rule.onlyWhen": "Iba ak: {{condition}}"
+  "testView.rule.onlyWhen": "Iba ak: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

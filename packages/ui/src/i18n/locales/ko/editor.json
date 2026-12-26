@@ -93,6 +93,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: {{count}}곳 변경.",
   "editor.page.undo.item": "{{head}}: 텍스트 밖의 변경(설정, 채점 또는 카탈로그).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "“{{text}}”",
   "editor.page.announce.entering": "들어가는 중: {{label}}.",
   "editor.page.announce.situationAuthor": "페이지에 다시 모든 내용이 편집기 레이블과 함께 표시됩니다.",
   "editor.page.announce.situation_other": "페이지 표시: {{situation}}. 블록 {{count}}개가 숨겨졌습니다.",
@@ -6530,5 +6531,6 @@
   "testView.rule.compare.lt": "{{what}}이(가) {{value}} 미만",
   "testView.rule.compare.lte": "{{what}}이(가) {{value}} 이하",
   "testView.rule.jumpWhen": "이동 대상: {{target}}. 조건: {{condition}}",
-  "testView.rule.onlyWhen": "다음 경우에만: {{condition}}"
+  "testView.rule.onlyWhen": "다음 경우에만: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

@@ -27,6 +27,7 @@
   "scoring.say.partOf": "{b} obsahuje {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "„{text}“",
   "scoring.rule.if": "Ak",
   "scoring.rule.else-if": "Inak ak",
   "scoring.rule.else": "Inak",

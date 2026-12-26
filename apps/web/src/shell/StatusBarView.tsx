@@ -184,7 +184,7 @@ export function StatusBarView() {
               }}
             />
           ) : null}
-          {errors + warnings + todo === 0 && !doc.page.checkFailed ? (
+          {errors + warnings + todo === 0 && !pc?.pending && !doc.page.checkFailed ? (
             <ProblemCounter
               kind="none"
               hint={t('status.problemsHint')}

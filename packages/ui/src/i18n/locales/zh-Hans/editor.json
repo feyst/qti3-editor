@@ -93,6 +93,7 @@
   "editor.page.undo.changedMany_other": "{{head}}：{{count}} 处更改。",
   "editor.page.undo.item": "{{head}}：文本以外的更改（设置、计分或目录）。",
   "editor.page.undo.nothing": "{{head}}。",
+  "editor.quoted": "“{{text}}”",
   "editor.page.announce.entering": "进入：{{label}}。",
   "editor.page.announce.situationAuthor": "页面重新显示全部内容，并带有编辑器标签。",
   "editor.page.announce.situation_other": "页面现在显示：{{situation}}。已隐藏 {{count}} 个块。",
@@ -6530,5 +6531,6 @@
   "testView.rule.compare.lt": "{{what}} 小于 {{value}}",
   "testView.rule.compare.lte": "{{what}} 至多为 {{value}}",
   "testView.rule.jumpWhen": "转到：{{target}}。条件：{{condition}}",
-  "testView.rule.onlyWhen": "仅当：{{condition}}"
+  "testView.rule.onlyWhen": "仅当：{{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

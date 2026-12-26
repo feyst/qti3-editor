@@ -533,6 +533,7 @@
       "note": "Consello"
     },
     "todo": "Pendente",
+    "todoLead": "Pendente: ",
     "noCorrect": "O alumnado nunca pode obter este punto.",
     "noCorrectPlace": "Escolla múltiple, sen resposta correcta",
     "emptyPrompt": "O alumnado non saberá que responder.",

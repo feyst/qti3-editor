@@ -528,6 +528,7 @@
       "note": "建議"
     },
     "todo": "待辦",
+    "todoLead": "待辦：",
     "noCorrect": "學生永遠得不到這一分。",
     "noCorrectPlace": "選擇題，沒有正確答案",
     "emptyPrompt": "學生會不知道該回答什麼。",

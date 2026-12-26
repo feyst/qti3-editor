@@ -93,6 +93,7 @@
   "editor.page.undo.changedMany_other": "{{head}}：{{count}} 處變更。",
   "editor.page.undo.item": "{{head}}：文字以外的變更（設定、計分或目錄）。",
   "editor.page.undo.nothing": "{{head}}。",
+  "editor.quoted": "「{{text}}」",
   "editor.page.announce.entering": "進入：{{label}}。",
   "editor.page.announce.situationAuthor": "頁面再次顯示全部內容，並附有編輯器標籤。",
   "editor.page.announce.situation_other": "頁面現在顯示：{{situation}}。已隱藏 {{count}} 個區塊。",
@@ -6530,5 +6531,6 @@
   "testView.rule.compare.lt": "{{what}} 小於 {{value}}",
   "testView.rule.compare.lte": "{{what}} 至多為 {{value}}",
   "testView.rule.jumpWhen": "跳到：{{target}}。條件：{{condition}}",
-  "testView.rule.onlyWhen": "只在以下情況：{{condition}}"
+  "testView.rule.onlyWhen": "只在以下情況：{{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

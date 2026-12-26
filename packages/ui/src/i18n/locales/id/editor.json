@@ -93,6 +93,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: perubahan di {{count}} tempat.",
   "editor.page.undo.item": "{{head}}: perubahan di luar teks (pengaturan, penilaian, atau katalog).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "“{{text}}”",
   "editor.page.announce.entering": "Masuk: {{label}}.",
   "editor.page.announce.situationAuthor": "Halaman kembali menampilkan semuanya, dengan label editor.",
   "editor.page.announce.situation_other": "Halaman sekarang menampilkan: {{situation}}. {{count}} blok disembunyikan.",
@@ -6530,5 +6531,6 @@
   "testView.rule.compare.lt": "{{what}} kurang dari {{value}}",
   "testView.rule.compare.lte": "{{what}} paling banyak {{value}}",
   "testView.rule.jumpWhen": "Buka: {{target}}. Jika: {{condition}}",
-  "testView.rule.onlyWhen": "Hanya jika: {{condition}}"
+  "testView.rule.onlyWhen": "Hanya jika: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

@@ -27,6 +27,7 @@
   "scoring.say.partOf": "{b} balioak {a} dauka",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "“{text}”",
   "scoring.rule.if": "Baldin",
   "scoring.rule.else-if": "Bestela, baldin",
   "scoring.rule.else": "Bestela",

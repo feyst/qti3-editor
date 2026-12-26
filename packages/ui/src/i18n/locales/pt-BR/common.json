@@ -538,6 +538,7 @@
       "note": "Sugestão"
     },
     "todo": "A fazer",
+    "todoLead": "A fazer: ",
     "noCorrect": "Os alunos nunca conseguem obter este ponto.",
     "noCorrectPlace": "Múltipla escolha, nenhuma resposta correta",
     "emptyPrompt": "Os alunos não saberão o que responder.",

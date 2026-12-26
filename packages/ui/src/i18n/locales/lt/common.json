@@ -543,6 +543,7 @@
       "note": "Patarimas"
     },
     "todo": "Liko atlikti",
+    "todoLead": "Liko atlikti: ",
     "noCorrect": "Mokiniai niekada negalės gauti šio taško.",
     "noCorrectPlace": "Pasirinkimas iš kelių, nėra teisingo atsakymo",
     "emptyPrompt": "Mokiniai nežinos, ką atsakyti.",

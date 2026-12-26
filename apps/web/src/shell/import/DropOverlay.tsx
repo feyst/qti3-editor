@@ -56,7 +56,7 @@ export function DropOverlay() {
     }
     const stopNative = platform.storage.onDrop(
       (opened) => {
-        controller.takeIn(opened);
+        void controller.takeIn(opened);
       },
       (error) => {
         controller.refuseFile(error);

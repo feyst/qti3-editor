@@ -7,6 +7,7 @@ import { closeHistory } from '@tiptap/pm/history';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flowPlane } from './flowPlane';
 import { forgetViewsForTests } from './lazyViews';
 import { ReloadBoundary } from './ReloadBoundary';
 import { Shell } from './Shell';
@@ -142,13 +143,18 @@ describe('Start, first use', () => {
     expect(document.querySelector('[data-arrival]')).toBeNull();
     expect(status()).not.toContain('Item 1 of 1');
     expect(q('.qe-pkg-title').textContent).toContain('My package');
-    expect(status()).toContain('No problems');
+    // The package is counted once the page is quiet; until then the bar says nothing about it.
+    await waitFor(() => {
+      expect(status()).toContain('No problems');
+    });
     act(() => {
       fireEvent.click(within(q('.qe-statusbar')).getByRole('button', { name: 'No problems' }));
     });
-    const panel = q('[data-region="problems"]');
-    expect(panel.textContent).toContain('No problems in this package.');
-    expect(panel.textContent).not.toContain('in this item');
+    // A panel that opens counts too; it says nothing until its count is in.
+    await waitFor(() => {
+      expect(q('[data-region="problems"]').textContent).toContain('No problems in this package.');
+    });
+    expect(q('[data-region="problems"]').textContent).not.toContain('in this item');
   });
 
   it('[W-desktop, K4] a saved package is under Recent once closed, in words zip file or folder', async () => {
@@ -263,6 +269,54 @@ describe('toolbar and menus', () => {
   };
   const off = (el: HTMLElement) =>
     el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true';
+
+  it('[WCAG 4.1.2] on Start, Insert question and Paragraph style are off and say why, as in Word without a document (walkthrough 2026-12-26, L3)', () => {
+    const t = boot();
+    for (const id of ['insertQuestion', 'paragraphStyle']) {
+      const el = button(id);
+      expect(off(el), id).toBe(true);
+      const reason = document.getElementById(el.getAttribute('aria-describedby') ?? '');
+      expect(reason?.textContent, id).toBe(
+        'Open or create an item first. The tiles on Start make one.',
+      );
+      act(() => {
+        fireEvent.click(el);
+      });
+      expect(screen.queryByRole('menu'), id).toBeNull();
+    }
+    t.newItem();
+    for (const id of ['insertQuestion', 'paragraphStyle']) expect(off(button(id)), id).toBe(false);
+  });
+
+  it('[WCAG 4.1.2] on a test, Insert question and Paragraph style are off and say why: a test has no page (walkthrough 2026-12-26 steps 11-20)', () => {
+    const t = boot();
+    const item = t.newItem();
+    const editor = t.runtime.controller.page.editor(item);
+    const testId = t.newTest();
+    for (const id of ['insertQuestion', 'paragraphStyle']) {
+      const el = button(id);
+      expect(off(el), id).toBe(true);
+      const reason = document.getElementById(el.getAttribute('aria-describedby') ?? '');
+      expect(reason?.textContent, id).toBe(
+        'This goes on the page of an item. Switch to the tab of an item first.',
+      );
+    }
+    // With the text of instructions or feedback open, the test has a page: then they work.
+    if (!editor) throw new Error('no page editor');
+    let close: () => void = () => undefined;
+    act(() => {
+      close = flowPlane.register({ editor, openDialog: () => undefined });
+      t.runtime.controller.activate(testId);
+    });
+    try {
+      for (const id of ['insertQuestion', 'paragraphStyle'])
+        expect(off(button(id)), id).toBe(false);
+    } finally {
+      act(() => {
+        close();
+      });
+    }
+  });
 
   it('[B1] every item of More is on or off like its button, without a document, on the page and in XML', async () => {
     const t = boot();

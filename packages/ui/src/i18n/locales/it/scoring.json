@@ -36,6 +36,7 @@
   "scoring.say.partOf": "{b} contiene {a}",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "“{text}”",
   "scoring.rule.if": "Se",
   "scoring.rule.else-if": "Altrimenti se",
   "scoring.rule.else": "Altrimenti",

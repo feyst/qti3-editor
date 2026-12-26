@@ -36,6 +36,7 @@
   "scoring.say.partOf": "{b} içinde {a} geçiyor",
   "scoring.say.generic": "{name} ({args})",
   "scoring.say.genericSetting": "{name} {value}",
+  "scoring.say.quoted": "“{text}”",
   "scoring.rule.if": "Eğer",
   "scoring.rule.else-if": "Değilse eğer",
   "scoring.rule.else": "Değilse",

@@ -355,6 +355,8 @@
     "table": "Tabel",
     "equation": "Formule",
     "insertQuestion": "Vraag invoegen",
+    "needsItem": "Open of maak eerst een item. De tegels op Start maken er een.",
+    "needsPage": "Dit hoort op de pagina van een item. Ga eerst naar het tabblad van een item.",
     "check": "Controleren",
     "preview": "Voorbeeld"
   },
@@ -533,6 +535,7 @@
       "note": "Tip"
     },
     "todo": "Nog te doen",
+    "todoLead": "Nog te doen: ",
     "noCorrect": "Leerlingen kunnen dit punt nooit halen.",
     "noCorrectPlace": "Meerkeuze, geen goed antwoord",
     "emptyPrompt": "Leerlingen weten niet wat ze moeten antwoorden.",

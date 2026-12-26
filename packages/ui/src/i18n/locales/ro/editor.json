@@ -109,6 +109,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: modificări în {{count}} de locuri.",
   "editor.page.undo.item": "{{head}}: o modificare în afara textului (setări, punctare sau catalog).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "„{{text}}”",
   "editor.page.announce.entering": "Intrare în: {{label}}.",
   "editor.page.announce.situationAuthor": "Pagina afișează din nou totul, cu etichetele editorului.",
   "editor.page.announce.situation_other": "Pagina afișează acum: {{situation}}. {{count}} de blocuri ascunse.",
@@ -6948,5 +6949,6 @@
   "testView.rule.compare.lt": "{{what}} este sub {{value}}",
   "testView.rule.compare.lte": "{{what}} este cel mult {{value}}",
   "testView.rule.jumpWhen": "Salt la: {{target}}. Dacă: {{condition}}",
-  "testView.rule.onlyWhen": "Doar dacă: {{condition}}"
+  "testView.rule.onlyWhen": "Doar dacă: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }

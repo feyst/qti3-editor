@@ -109,6 +109,7 @@
   "editor.page.undo.changedMany_other": "{{head}}: izmaiņas, vietu skaits: {{count}}.",
   "editor.page.undo.item": "{{head}}: izmaiņa ārpus teksta (iestatījumi, vērtēšana vai katalogs).",
   "editor.page.undo.nothing": "{{head}}.",
+  "editor.quoted": "„{{text}}”",
   "editor.page.announce.entering": "Ieeja: {{label}}.",
   "editor.page.announce.situationAuthor": "Lapā atkal redzams viss, ar redaktora apzīmējumiem.",
   "editor.page.announce.situation_zero": "Lapā tagad redzams: {{situation}}. Paslēpti bloki: {{count}}.",
@@ -6947,5 +6948,6 @@
   "testView.rule.compare.lt": "{{what}} ir mazāks nekā {{value}}",
   "testView.rule.compare.lte": "{{what}} ir ne vairāk kā {{value}}",
   "testView.rule.jumpWhen": "Pāriet uz: {{target}}. Ja: {{condition}}",
-  "testView.rule.onlyWhen": "Tikai tad, ja: {{condition}}"
+  "testView.rule.onlyWhen": "Tikai tad, ja: {{condition}}",
+  "editor.arrowPair": "{{from}} → {{to}}"
 }
