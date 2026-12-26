@@ -2,6 +2,8 @@
 
 Datum: 2026-12-23 · Status: aanvaard (architect, 2026-12-23). Voorstel: frontend-editor.
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig; de e2e-verwijzing is gesnoeid (081abdda). Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Vervangt het concept `concept-details-in-tekstvelden.md` van frontend-editor (verwijderd op
 2026-12-25; staat in de git-geschiedenis): de vraag, de bevindingen en de keuze staan hieronder.
 
@@ -50,6 +52,6 @@ en `qti-simple-choice` een alleen-lezen veld met de XML bewaard. Alleen niet bew
 `captionForms.test.ts`: tien vormen in `figcaption` en in `caption`, byte-voor-byte gelijk na openen en schrijven en
 XSD-geldig (kaal, kaal met mark, `<p>`, `<p id>`, leeg, alleen details, tekst en details, tekst-details-tekst,
 alinea en details, twee alinea's). `format/more.test.ts`: Collapsible text in een bijschrift. `insertRules.test.ts`: geen
-vraag in een bijschrift. e2e `shared-attributes.spec.ts`: de attributen van het bijschrift via "Set attributes of".
+vraag in een bijschrift. e2e `shared-attributes.spec.ts` (gesnoeid in 081abdda): de attributen van het bijschrift via "Set attributes of".
 De regel van de waarschuwing volgt de byte-voor-byte-regel van ADR 0013 (schrijf terug wat er stond): de vorm-vlag is
 neutraal volgens de spec.

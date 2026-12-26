@@ -179,6 +179,8 @@ export interface ShellState {
   nextId: number;
   /** Text for the app-wide polite live region (schil.md section 10). */
   announcement: { text: string; n: number };
+  /** Something the status bar says about one document, until that document is edited. */
+  statusNote: { docId: string; edits: number; text: string } | null;
   /** What "Export for delivery…" wrote, shown in a bar until it is put away (K8 of the keyboard walkthrough). */
   exportDone: ExportDone | null;
   /** Which side panel is open as a drawer in a narrow window. */
@@ -267,6 +269,7 @@ export function createShellStore(): ShellStore {
     dialog: null,
     nextId: 1,
     announcement: { text: '', n: 0 },
+    statusNote: null,
     exportDone: null,
     drawer: null,
     interfaceScale: 1,

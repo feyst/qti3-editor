@@ -6842,15 +6842,7 @@
   "validation.TEST-02.other-part": "La destinazione del salto \"{{target}}\" si trova in un'altra parte del test. Una domanda o una sezione può saltare solo all'interno della propria parte. Scegli una destinazione nella stessa parte, oppure imposta il salto sulla parte stessa. Seleziona nella struttura del test la parte, la sezione o la domanda con questo salto: in \"Condizioni e salti\" puoi eliminarlo, oppure seleziona il salto e scegli \"Modifica…\".",
   "validation.TEST-02.needs-part": "La destinazione del salto \"{{target}}\" non è una parte del test. Una parte del test può saltare solo a un'altra parte. Scegli una parte successiva. Seleziona nella struttura del test la parte, la sezione o la domanda con questo salto: in \"Condizioni e salti\" puoi eliminarlo, oppure seleziona il salto e scegli \"Modifica…\".",
   "importReport.refused.notQti": "non è un item, un test, un testo condiviso o un pacchetto QTI. Una parte inclusa da un item si apre da quell'item, con Apri il file incluso.",
-  "importPlain.import.base-type-changed.result": "Un risultato di {{what}} ora è conservato come numero che può avere decimali, perché una regola di valutazione gliene assegna uno. QTI 3.0.1 richiede che i due corrispondano. I punti restano gli stessi.",
-  "importPlain.import.base-type-changed.values": "Una regola di valutazione di {{what}} metteva un numero intero dove va un numero con decimali. Ora è scritto come numero decimale, come richiede QTI 3.0.1. I punti restano gli stessi.",
-  "importPlain.import.source-error.score-type": "Il punteggio di {{what}} non è memorizzato come numero, quindi non può essere calcolato. Era già così nell'originale: imposta di nuovo il punteggio in Valutazione.",
   "importPlain.import.source-error.passed-type": "Se lo studente ha superato la prova non è memorizzato come sì o no. Era già così nell'originale: impostalo di nuovo in Valutazione.",
-  "importPlain.import.source-error.rule-number": "Una regola di valutazione di {{what}} mescola numeri interi e numeri decimali, cosa che QTI 3.0.1 non consente. Era già così nell'originale: controlla il punteggio in Valutazione e scegli di nuovo la valutazione.",
-  "importPlain.import.source-error.rule-type": "Una regola di valutazione di {{what}} mette in un risultato un valore del tipo sbagliato, quindi il risultato può essere errato o restare vuoto. Era già così nell'originale: controlla il punteggio in Valutazione e scegli di nuovo la valutazione.",
-  "importPlain.import.source-error.rule-target": "Una regola di valutazione di {{what}} scrive in un risultato che non esiste, quindi non ha effetto. Era già così nell'originale: controlla il punteggio in Valutazione e scegli di nuovo la valutazione.",
-  "importPlain.import.source-error.rule-table": "Una regola di valutazione di {{what}} cerca qualcosa in una tabella che non c'è. Era già così nell'originale: controlla il punteggio in Valutazione e scegli di nuovo la valutazione.",
-  "importPlain.import.source-error": "La valutazione di {{what}} contiene un errore che c'era già nell'originale. Controlla il punteggio in Valutazione.",
   "importPlain.import.base-type-changed.rules": "Il punteggio ora è conservato come numero che può avere decimali, come richiede QTI 3.0.1, e le regole di valutazione sono adattate di conseguenza. I punti restano gli stessi.",
   "a11y.catalog.alt.addedEntry": "Aggiunto: {{kind}} ({{name}}). Viene mostrato solo agli studenti il cui profilo lo richiede.",
   "a11y.catalog.alt.deletedEntry": "Eliminato: {{kind}} ({{name}}).",
@@ -6948,5 +6940,10 @@
   "testView.rule.compare.lte": "{{what}} è al massimo {{value}}",
   "testView.rule.jumpWhen": "Vai a: {{target}}. Se: {{condition}}",
   "testView.rule.onlyWhen": "Solo se: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Inserito: {{kind}}. Il testo sopra è la domanda; scrivi la prima risposta.",
+  "tryView.access.emptyAnswer": "Risposta vuota",
+  "sharedSheet.new.saveFirst": "Un testo condiviso è un file di un pacchetto salvato. Salva prima gli item, poi aggiungi il testo condiviso.",
+  "page.props.languageInheritShared": "Come il testo condiviso",
+  "page.props.languageInheritIncluded": "Come il testo in cui è incluso"
 }

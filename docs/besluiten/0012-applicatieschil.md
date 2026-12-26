@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (team, op advies van de jury)
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, blind beoordeeld (`docs/ontwerpen/01-applicatieschil/jury.md`):
 B "Word met weergaven" 63/75, A "Word met een pakketmap ernaast" 61, C "Pages and views" 59.

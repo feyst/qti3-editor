@@ -6638,15 +6638,7 @@
   "validation.TEST-02.other-part": "Hoppmålet ”{{target}}” ligger i en annan provdel. En fråga eller ett avsnitt kan bara hoppa inom sin egen provdel. Välj ett mål i samma provdel, eller ställ in hoppet på själva provdelen. Markera den del, sektion eller fråga som har det här hoppet i provets disposition: under ”Villkor och hopp” kan du ta bort det, eller markera själva hoppet och välj ”Redigera…”.",
   "validation.TEST-02.needs-part": "Hoppmålet ”{{target}}” är ingen provdel. En provdel kan bara hoppa till en annan provdel. Välj en senare provdel. Markera den del, sektion eller fråga som har det här hoppet i provets disposition: under ”Villkor och hopp” kan du ta bort det, eller markera själva hoppet och välj ”Redigera…”.",
   "importReport.refused.notQti": "det är ingen QTI-uppgift, inget prov, ingen gemensam text och inget paket. En del som en uppgift inkluderar öppnas från den uppgiften, med Öppna den inkluderade filen.",
-  "importPlain.import.base-type-changed.result": "Ett resultat i {{what}} lagras nu som ett tal som kan ha decimaler, eftersom en poängregel ger det ett sådant. QTI 3.0.1 kräver att de två stämmer överens. Poängen förblir desamma.",
-  "importPlain.import.base-type-changed.values": "En poängregel i {{what}} satte ett heltal där ett tal med decimaler hör hemma. Det skrivs nu som ett decimaltal, som QTI 3.0.1 kräver. Poängen förblir desamma.",
-  "importPlain.import.source-error.score-type": "Poängen i {{what}} lagras inte som ett tal, så den kan inte räknas. Så var det redan i originalet: ställ in poängen igen i Poängsättning.",
   "importPlain.import.source-error.passed-type": "Om eleven blev godkänd lagras inte som ja eller nej. Så var det redan i originalet: ställ in det igen i Poängsättning.",
-  "importPlain.import.source-error.rule-number": "En poängregel i {{what}} blandar heltal och decimaltal, vilket QTI 3.0.1 inte tillåter. Så var det redan i originalet: kontrollera poängen i Poängsättning och välj poängsättningen igen.",
-  "importPlain.import.source-error.rule-type": "En poängregel i {{what}} lägger ett värde av fel slag i ett resultat, så resultatet kan bli fel eller förbli tomt. Så var det redan i originalet: kontrollera poängen i Poängsättning och välj poängsättningen igen.",
-  "importPlain.import.source-error.rule-target": "En poängregel i {{what}} skriver till ett resultat som inte finns, så den har ingen effekt. Så var det redan i originalet: kontrollera poängen i Poängsättning och välj poängsättningen igen.",
-  "importPlain.import.source-error.rule-table": "En poängregel i {{what}} slår upp något i en tabell som inte finns. Så var det redan i originalet: kontrollera poängen i Poängsättning och välj poängsättningen igen.",
-  "importPlain.import.source-error": "Poängsättningen i {{what}} har ett fel som redan fanns i originalet. Kontrollera poängen i Poängsättning.",
   "importPlain.import.base-type-changed.rules": "Poängen lagras nu som ett tal som kan ha decimaler, som QTI 3.0.1 kräver, och poängreglerna har anpassats efter det. Poängen förblir desamma.",
   "a11y.catalog.alt.addedEntry": "Tillagt: {{kind}} ({{name}}). Det visas bara för elever vars profil ber om det.",
   "a11y.catalog.alt.deletedEntry": "Borttaget: {{kind}} ({{name}}).",
@@ -6739,5 +6731,10 @@
   "testView.rule.compare.lte": "{{what}} är högst {{value}}",
   "testView.rule.jumpWhen": "Gå till: {{target}}. Om: {{condition}}",
   "testView.rule.onlyWhen": "Bara om: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Infogat: {{kind}}. Texten ovanför är frågan; skriv det första svaret.",
+  "tryView.access.emptyAnswer": "Tomt svar",
+  "sharedSheet.new.saveFirst": "En gemensam text är en fil i ett sparat paket. Spara dina uppgifter först och lägg sedan till den gemensamma texten.",
+  "page.props.languageInheritShared": "Samma som den gemensamma texten",
+  "page.props.languageInheritIncluded": "Samma som texten den är infogad i"
 }

@@ -6638,15 +6638,7 @@
   "validation.TEST-02.other-part": "Ez az ugrási cél a teszt egy másik részében van: „{{target}}”. Kérdés vagy szakasz csak a saját részén belül ugorhat. Válasszon célt ugyanabban a részben, vagy állítsa be az ugrást magán a részen. Jelölje ki a teszt vázlatában azt a részt, szakaszt vagy kérdést, amelyhez ez az ugrás tartozik: a „Feltételek és ugrások” alatt törölheti, vagy jelölje ki magát az ugrást, és válassza ezt: „Szerkesztés…”.",
   "validation.TEST-02.needs-part": "Ez az ugrási cél nem tesztrész: „{{target}}”. Tesztrész csak másik részre ugorhat. Válasszon egy későbbi részt. Jelölje ki a teszt vázlatában azt a részt, szakaszt vagy kérdést, amelyhez ez az ugrás tartozik: a „Feltételek és ugrások” alatt törölheti, vagy jelölje ki magát az ugrást, és válassza ezt: „Szerkesztés…”.",
   "importReport.refused.notQti": "nem QTI-item, -teszt, közös szöveg vagy csomag. Az item által beillesztett részt abból az itemből lehet megnyitni, A beillesztett fájl megnyitása paranccsal.",
-  "importPlain.import.base-type-changed.result": "Egy eredmény ({{what}}) most olyan számként tárolódik, amely tizedes is lehet, mert egy pontozási szabály ilyen értéket ad neki. A QTI 3.0.1 előírja, hogy a kettő egyezzen. A pontok nem változnak.",
-  "importPlain.import.base-type-changed.values": "Egy pontozási szabály ({{what}}) egész számot írt oda, ahová tizedes szám való. Most tizedes számként szerepel, ahogy a QTI 3.0.1 előírja. A pontok nem változnak.",
-  "importPlain.import.source-error.score-type": "A pontszám ({{what}}) nem számként van tárolva, ezért nem számolható. Ez már az eredetiben is így volt: állítsa be újra a pontszámot a Pontozás nézetben.",
   "importPlain.import.source-error.passed-type": "Az, hogy a tanuló megfelelt-e, nem igen/nem értékként van tárolva. Ez már az eredetiben is így volt: állítsa be újra a Pontozás nézetben.",
-  "importPlain.import.source-error.rule-number": "Egy pontozási szabály ({{what}}) egész és tizedes számokat kever, amit a QTI 3.0.1 nem enged meg. Ez már az eredetiben is így volt: ellenőrizze a pontszámot a Pontozás nézetben, és válassza ki újra a pontozást.",
-  "importPlain.import.source-error.rule-type": "Egy pontozási szabály ({{what}}) rossz fajtájú értéket ír egy eredménybe, így az eredmény hibás lehet vagy üres maradhat. Ez már az eredetiben is így volt: ellenőrizze a pontszámot a Pontozás nézetben, és válassza ki újra a pontozást.",
-  "importPlain.import.source-error.rule-target": "Egy pontozási szabály ({{what}}) nem létező eredménybe ír, ezért nincs hatása. Ez már az eredetiben is így volt: ellenőrizze a pontszámot a Pontozás nézetben, és válassza ki újra a pontozást.",
-  "importPlain.import.source-error.rule-table": "Egy pontozási szabály ({{what}}) olyan táblázatban keres valamit, amely nincs meg. Ez már az eredetiben is így volt: ellenőrizze a pontszámot a Pontozás nézetben, és válassza ki újra a pontozást.",
-  "importPlain.import.source-error": "A pontozásban ({{what}}) olyan hiba van, amely már az eredetiben is megvolt. Ellenőrizze a pontszámot a Pontozás nézetben.",
   "importPlain.import.base-type-changed.rules": "A pontszám most olyan számként tárolódik, amely tizedes is lehet, ahogy a QTI 3.0.1 előírja, és a pontozási szabályok ehhez igazodnak. A pontok nem változnak.",
   "a11y.catalog.alt.addedEntry": "Hozzáadva: {{kind}} ({{name}}). Csak azoknak a tanulóknak jelenik meg, akiknek a profilja kéri.",
   "a11y.catalog.alt.deletedEntry": "Törölve: {{kind}} ({{name}}).",
@@ -6739,5 +6731,10 @@
   "testView.rule.compare.lte": "{{what}} legfeljebb {{value}}",
   "testView.rule.jumpWhen": "Ugrás ide: {{target}}. Ha: {{condition}}",
   "testView.rule.onlyWhen": "Csak ha: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Beszúrva: {{kind}}. A fenti szöveg a kérdés; írja be az első választ.",
+  "tryView.access.emptyAnswer": "Üres válasz",
+  "sharedSheet.new.saveFirst": "A közös szöveg egy mentett csomag fájlja. Először mentse az itemeket, majd adja hozzá a közös szöveget.",
+  "page.props.languageInheritShared": "Ugyanaz, mint a közös szövegé",
+  "page.props.languageInheritIncluded": "Ugyanaz, mint azé a szövegé, amelybe be van illesztve"
 }

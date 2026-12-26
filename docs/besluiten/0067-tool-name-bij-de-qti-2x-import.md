@@ -3,6 +3,8 @@
 Datum: 2026-12-23 · Status: aanvaard (lead, 2026-12-23, op het spec-oordeel van de spec-analist). Vult aan:
 ADR 0063 (QTI 2.x-import), regel LABEL-01.
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig; gebouwd in `packages/qti-import`. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Vraag
 Het 2.x-item `media_coords.xml` gebruikt `label` op inhoudselementen maar heeft geen `toolName`. De omzetting gaf
 een 3.0-item met label zonder `tool-name`/`tool-version`; LABEL-01 (error) blokkeert dan de export. Moet de omzetter

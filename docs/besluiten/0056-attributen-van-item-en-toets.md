@@ -2,6 +2,8 @@
 
 Datum: 2026-12-12 · Status: besloten (lead, 2026-12-12)
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Spec-analist vond drie groepen zonder UI-plek (`scratchpad/spec-analist/ui-gaten.md`):
 - **20 (6 rijen):** `qti-item-body` met `id`, `class`, `label`, `dir`, `data-catalog-idref`;

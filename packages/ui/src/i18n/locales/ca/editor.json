@@ -6842,15 +6842,7 @@
   "validation.TEST-02.other-part": "La destinació del salt «{{target}}» és en una altra part de la prova. Una pregunta o una secció només pot saltar dins de la seva part. Tria una destinació de la mateixa part, o posa el salt a la part mateixa. Selecciona a l'estructura de la prova la part, la secció o la pregunta amb aquest salt: a «Condicions i salts» el pots suprimir, o selecciona el salt i tria «Edita…».",
   "validation.TEST-02.needs-part": "La destinació del salt «{{target}}» no és una part de la prova. Una part de la prova només pot saltar a una altra part. Tria una part posterior. Selecciona a l'estructura de la prova la part, la secció o la pregunta amb aquest salt: a «Condicions i salts» el pots suprimir, o selecciona el salt i tria «Edita…».",
   "importReport.refused.notQti": "no és un ítem, una prova, un text compartit ni un paquet QTI. Una part que inclou un ítem s'obre des d'aquell ítem, amb Obre el fitxer inclòs.",
-  "importPlain.import.base-type-changed.result": "Un resultat de {{what}} ara es guarda com un nombre que pot tenir decimals, perquè una regla de puntuació n'hi dona un. QTI 3.0.1 exigeix que tots dos coincideixin. Els punts no canvien.",
-  "importPlain.import.base-type-changed.values": "Una regla de puntuació de {{what}} posava un nombre enter on correspon un nombre amb decimals. Ara s'escriu com a nombre decimal, tal com exigeix QTI 3.0.1. Els punts no canvien.",
-  "importPlain.import.source-error.score-type": "La puntuació de {{what}} no es guarda com a nombre, de manera que no es pot comptar. Ja era així a l'original: torna a configurar la puntuació a Puntuació.",
   "importPlain.import.source-error.passed-type": "Si l'alumne ha aprovat no es guarda com a sí o no. Ja era així a l'original: torna-ho a configurar a Puntuació.",
-  "importPlain.import.source-error.rule-number": "Una regla de puntuació de {{what}} barreja nombres enters i nombres decimals, cosa que QTI 3.0.1 no permet. Ja era així a l'original: comprova la puntuació a Puntuació i torna a triar la puntuació.",
-  "importPlain.import.source-error.rule-type": "Una regla de puntuació de {{what}} posa un valor d'un tipus incorrecte en un resultat, de manera que el resultat pot ser erroni o quedar buit. Ja era així a l'original: comprova la puntuació a Puntuació i torna a triar la puntuació.",
-  "importPlain.import.source-error.rule-target": "Una regla de puntuació de {{what}} escriu en un resultat que no existeix, de manera que no té cap efecte. Ja era així a l'original: comprova la puntuació a Puntuació i torna a triar la puntuació.",
-  "importPlain.import.source-error.rule-table": "Una regla de puntuació de {{what}} consulta una taula que no hi és. Ja era així a l'original: comprova la puntuació a Puntuació i torna a triar la puntuació.",
-  "importPlain.import.source-error": "La puntuació de {{what}} té un error que ja hi havia a l'original. Comprova la puntuació a Puntuació.",
   "importPlain.import.base-type-changed.rules": "Ara la puntuació es guarda com un nombre que pot tenir decimals, tal com exigeix QTI 3.0.1, i les regles de puntuació s'han ajustat en conseqüència. Els punts no canvien.",
   "a11y.catalog.alt.addedEntry": "S'ha afegit: {{kind}} ({{name}}). Només es mostra als alumnes el perfil dels quals ho demana.",
   "a11y.catalog.alt.deletedEntry": "S'ha suprimit: {{kind}} ({{name}}).",
@@ -6948,5 +6940,10 @@
   "editor.interaction.choice.answerSummary_one": "Opció múltiple, {{count}} correcta · tries per alumne: {{pick}}",
   "editor.interaction.choice.answerSummary_many": "Opció múltiple, {{count}} correctes · tries per alumne: {{pick}}",
   "editor.interaction.choice.answerSummary": "Opció múltiple, {{count}} correctes · tries per alumne: {{pick}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "S'ha inserit: {{kind}}. El text de dalt és la pregunta; escriu la primera resposta.",
+  "tryView.access.emptyAnswer": "Resposta buida",
+  "sharedSheet.new.saveFirst": "Un text compartit és un fitxer d'un paquet desat. Deseu primer els ítems i després afegiu el text compartit.",
+  "page.props.languageInheritShared": "El mateix que el text compartit",
+  "page.props.languageInheritIncluded": "El mateix que el text on està inclòs"
 }

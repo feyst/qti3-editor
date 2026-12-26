@@ -7022,15 +7022,7 @@
   "validation.TEST-02.other-part": "Šuolio tikslas „{{target}}“ yra kitoje testo dalyje. Klausimas ar skyrius gali pereiti tik savo dalies ribose. Pasirinkite tikslą toje pačioje dalyje arba nustatykite šuolį pačiai daliai. Testo struktūroje pažymėkite dalį, skyrių ar klausimą su šiuo šuoliu: skiltyje „Sąlygos ir šuoliai“ galite jį panaikinti arba pažymėkite patį šuolį ir pasirinkite „Redaguoti…“.",
   "validation.TEST-02.needs-part": "Šuolio tikslas „{{target}}“ nėra testo dalis. Testo dalis gali pereiti tik į kitą dalį. Pasirinkite vėlesnę dalį. Testo struktūroje pažymėkite dalį, skyrių ar klausimą su šiuo šuoliu: skiltyje „Sąlygos ir šuoliai“ galite jį panaikinti arba pažymėkite patį šuolį ir pasirinkite „Redaguoti…“.",
   "importReport.refused.notQti": "tai nėra QTI užduotis, testas, bendras tekstas ar paketas. Dalis, kurią įtraukia užduotis, atidaroma iš tos užduoties mygtuku „Atidaryti įtrauktą failą“.",
-  "importPlain.import.base-type-changed.result": "Rezultatas ({{what}}) dabar saugomas kaip skaičius, kuris gali turėti dešimtainių, nes vertinimo taisyklė jam tokį suteikia. QTI 3.0.1 reikalauja, kad jie sutaptų. Taškai lieka tie patys.",
-  "importPlain.import.base-type-changed.values": "Vertinimo taisyklė ({{what}}) įrašė sveikąjį skaičių ten, kur turi būti skaičius su dešimtainėmis. Dabar jis įrašytas kaip dešimtainis skaičius, kaip reikalauja QTI 3.0.1. Taškai lieka tie patys.",
-  "importPlain.import.source-error.score-type": "Balas ({{what}}) saugomas ne kaip skaičius, todėl jo negalima suskaičiuoti. Taip buvo jau originale: rodinyje Vertinimas nustatykite balą iš naujo.",
   "importPlain.import.source-error.passed-type": "Tai, ar mokinys išlaikė, saugoma ne kaip taip arba ne. Taip buvo jau originale: rodinyje Vertinimas nustatykite tai iš naujo.",
-  "importPlain.import.source-error.rule-number": "Vertinimo taisyklė ({{what}}) maišo sveikuosius ir dešimtainius skaičius, o QTI 3.0.1 to neleidžia. Taip buvo jau originale: rodinyje Vertinimas patikrinkite balą ir vėl pasirinkite vertinimą.",
-  "importPlain.import.source-error.rule-type": "Vertinimo taisyklė ({{what}}) į rezultatą įrašo netinkamos rūšies reikšmę, todėl rezultatas gali būti klaidingas arba likti tuščias. Taip buvo jau originale: rodinyje Vertinimas patikrinkite balą ir vėl pasirinkite vertinimą.",
-  "importPlain.import.source-error.rule-target": "Vertinimo taisyklė ({{what}}) rašo į neegzistuojantį rezultatą, todėl neturi jokio poveikio. Taip buvo jau originale: rodinyje Vertinimas patikrinkite balą ir vėl pasirinkite vertinimą.",
-  "importPlain.import.source-error.rule-table": "Vertinimo taisyklė ({{what}}) kažko ieško lentelėje, kurios nėra. Taip buvo jau originale: rodinyje Vertinimas patikrinkite balą ir vėl pasirinkite vertinimą.",
-  "importPlain.import.source-error": "Vertinimas ({{what}}) turi klaidą, kuri buvo jau originale. Patikrinkite balą rodinyje Vertinimas.",
   "importPlain.import.base-type-changed.rules": "Dabar balas saugomas kaip skaičius, kuris gali turėti dešimtainių, kaip reikalauja QTI 3.0.1, o vertinimo taisyklės atitinkamai pritaikytos. Taškai lieka tie patys.",
   "a11y.catalog.alt.addedEntry": "Įtraukta: {{kind}} ({{name}}). Rodoma tik mokiniams, kurių profilis to reikalauja.",
   "a11y.catalog.alt.deletedEntry": "Panaikinta: {{kind}} ({{name}}).",
@@ -7156,5 +7148,11 @@
   "testView.rule.compare.lte": "{{what}} ne didesnis nei {{value}}",
   "testView.rule.jumpWhen": "Pereiti: {{target}}. Jei: {{condition}}",
   "testView.rule.onlyWhen": "Tik jei: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Įterpta: {{kind}}. Viršuje esantis tekstas yra klausimas; įveskite pirmąjį atsakymą.",
+  "tryView.access.emptyAnswer": "Tuščias atsakymas",
+  "sharedSheet.new.saveFirst": "Bendras tekstas yra įrašyto paketo failas. Pirmiausia įrašykite užduotis, tada pridėkite bendrą tekstą.",
+  "page.props.languageInheritShared": "Tokia pat kaip bendro teksto",
+  "page.props.languageInheritIncluded": "Tokia pat kaip teksto, į kurį jis įtrauktas",
+  "importReport.saveAsZipNeeded": "Viename .xml faile negali tilpti naujas paveikslėlis ar failas. Verčiau įrašykite kaip paketą (.zip)."
 }

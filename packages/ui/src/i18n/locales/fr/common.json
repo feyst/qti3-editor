@@ -454,7 +454,7 @@
       "adjustedUndeclared": "La question utilise des noms qu'elle ne déclare pas : {{list}}. Le lecteur les a reçus sans valeur, pour ne pas s'arrêter.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} sans valeur",
-      "adjustedPicture": "Ce lecteur ne place des zones et des objets que sur une image dans sa propre forme. Dans cet aperçu, il a reçu l'image de la question sous cette forme.",
+      "adjustedPicture": "L'aperçu donne à ce lecteur l'image sous la forme dont il a besoin.",
       "adjustedObject_one": "{{list}} n'est pas affiché dans l'aperçu : seules les images peuvent être affichées comme objet.",
       "adjustedObject_many": "{{list}} ne sont pas affichés dans l'aperçu : seules les images peuvent être affichées comme objet.",
       "adjustedObject_other": "{{list}} ne sont pas affichés dans l'aperçu : seules les images peuvent être affichées comme objet.",
@@ -677,7 +677,9 @@
     },
     "addToPackage": {
       "title": "Ajouter à un paquet",
-      "added": "{{title}} a été ajouté à {{name}}."
+      "added": "{{title}} a été ajouté à {{name}}.",
+      "notAPackage": "{{name}} n’est pas un paquet. Choisissez un paquet (.zip) ou un dossier de paquet. Rien n’a été ajouté.",
+      "noUndo": "Annuler ne remonte pas avant l’ajout : des noms ont changé."
     }
   },
   "infobar": {

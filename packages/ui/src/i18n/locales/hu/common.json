@@ -357,7 +357,9 @@
     "equation": "Egyenlet",
     "insertQuestion": "Kérdés beszúrása",
     "check": "Ellenőrzés",
-    "preview": "Előnézet"
+    "preview": "Előnézet",
+    "needsItem": "Először nyisson meg vagy hozzon létre egy itemet. A Kezdőlap csempéi létrehoznak egyet.",
+    "needsPage": "Ez egy item oldalára való. Először váltson egy item lapjára."
   },
   "context": {
     "multipleChoice": "Feleletválasztás",
@@ -451,7 +453,7 @@
       "adjustedUndeclared": "A kérdés olyan neveket használ, amelyeket nem deklarál: {{list}}. A lejátszó érték nélkül kapta meg őket, hogy ne álljon le.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} érték nélkül",
-      "adjustedPicture": "Ez a lejátszó a területeket és objektumokat csak saját formátumú képen helyezi el. Ebben az előnézetben a kérdés képét ebben a formátumban kapta meg.",
+      "adjustedPicture": "Az előnézet olyan formátumban adja át a képet ennek a lejátszónak, amilyenre szüksége van.",
       "adjustedObject_one": "{{list}} nem jelenik meg az előnézetben: objektumként csak képek jeleníthetők meg.",
       "adjustedObject_other": "{{list}} nem jelennek meg az előnézetben: objektumként csak képek jeleníthetők meg.",
       "adjustedUnchanged": "Maga a kérdés nem változik.",
@@ -662,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Hozzáadás csomaghoz",
-      "added": "{{title}} hozzáadva ehhez: {{name}}."
+      "added": "{{title}} hozzáadva ehhez: {{name}}.",
+      "notAPackage": "A(z) {{name}} nem csomag. Válasszon csomagot (.zip) vagy csomagmappát. Semmi sem került hozzáadásra.",
+      "noUndo": "A visszavonás nem lép a hozzáadás elé: a nevek megváltoztak."
     }
   },
   "infobar": {

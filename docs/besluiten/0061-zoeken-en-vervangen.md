@@ -4,6 +4,8 @@ Datum: 2026-12-19 · Status: aanvaard (2026-12-25; gebouwd: Find and replace, oo
 ontwerper-c in `docs/ontwerpen/find-replace/` (`rationale.md`, `index.html`), dat zij nagelopen
 heeft tegen dit besluit.
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 
 - _Edit › Find_ staat in het menu (`edit.find`) zonder werking. Een editor "zoals Word" heeft Find

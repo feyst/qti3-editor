@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (team, op advies van de jury)
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel (`docs/ontwerpen/03-interactie-editors/3b/jury.md`):
 C "Eén pen, geen gereedschap" 58/75, B "Plaat met legenda" 55, A "Het plaatje met een gebiedenlijst" 52.

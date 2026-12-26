@@ -357,7 +357,9 @@
     "equation": "Ligning",
     "insertQuestion": "Indsæt spørgsmål",
     "check": "Kontrollér",
-    "preview": "Forhåndsvis"
+    "preview": "Forhåndsvis",
+    "needsItem": "Åbn eller opret først en opgave. Felterne på Start opretter en.",
+    "needsPage": "Dette hører til på siden for en opgave. Skift først til fanen for en opgave."
   },
   "context": {
     "multipleChoice": "Multiple choice",
@@ -451,7 +453,7 @@
       "adjustedUndeclared": "Spørgsmålet bruger navne, som det ikke erklærer: {{list}}. Afspilleren fik dem uden værdi, så den ikke stopper.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} uden værdi",
-      "adjustedPicture": "Denne afspiller placerer kun felter og objekter på et billede i sit eget format. I denne forhåndsvisning fik den spørgsmålets billede i det format.",
+      "adjustedPicture": "Forhåndsvisningen giver denne afspiller billedet i den form, den har brug for.",
       "adjustedObject_one": "{{list}} vises ikke i forhåndsvisningen: kun billeder kan vises som objekt.",
       "adjustedObject_other": "{{list}} vises ikke i forhåndsvisningen: kun billeder kan vises som objekt.",
       "adjustedUnchanged": "Selve spørgsmålet ændres ikke.",
@@ -662,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Føj til pakke",
-      "added": "{{title}} er føjet til {{name}}."
+      "added": "{{title}} er føjet til {{name}}.",
+      "notAPackage": "{{name}} er ikke en pakke. Vælg en pakke (.zip) eller en pakkemappe. Intet blev tilføjet.",
+      "noUndo": "Fortryd går ikke tilbage til før tilføjelsen: navne blev ændret."
     }
   },
   "infobar": {

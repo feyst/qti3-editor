@@ -357,7 +357,9 @@
     "equation": "Equação",
     "insertQuestion": "Inserir questão",
     "check": "Verificar",
-    "preview": "Visualização"
+    "preview": "Visualização",
+    "needsItem": "Primeiro abra ou crie um item. Os blocos em Início criam um.",
+    "needsPage": "Isto vai na página de um item. Primeiro mude para a aba de um item."
   },
   "context": {
     "multipleChoice": "Múltipla escolha",
@@ -452,7 +454,7 @@
       "adjustedUndeclared": "A questão usa nomes que não declara: {{list}}. O player os recebeu sem valor, para não parar.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} sem valor",
-      "adjustedPicture": "Este player só posiciona áreas e objetos em uma imagem em um formato próprio. Nesta visualização, ele recebeu a imagem da questão nesse formato.",
+      "adjustedPicture": "A visualização entrega a este player a imagem no formato de que ele precisa.",
       "adjustedObject_one": "{{list}} não é mostrado na visualização: só imagens podem ser mostradas como objeto.",
       "adjustedObject_many": "{{list}} não são mostrados na visualização: só imagens podem ser mostradas como objeto.",
       "adjustedObject_other": "{{list}} não são mostrados na visualização: só imagens podem ser mostradas como objeto.",
@@ -675,7 +677,9 @@
     },
     "addToPackage": {
       "title": "Adicionar a um pacote",
-      "added": "{{title}} foi adicionado a {{name}}."
+      "added": "{{title}} foi adicionado a {{name}}.",
+      "notAPackage": "{{name}} não é um pacote. Escolha um pacote (.zip) ou uma pasta de pacote. Nada foi adicionado.",
+      "noUndo": "Desfazer não volta para antes da adição: os nomes mudaram."
     }
   },
   "infobar": {

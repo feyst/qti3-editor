@@ -357,7 +357,9 @@
     "equation": "Lygtis",
     "insertQuestion": "Įterpti klausimą",
     "check": "Tikrinti",
-    "preview": "Peržiūra"
+    "preview": "Peržiūra",
+    "needsItem": "Pirmiausia atverkite arba sukurkite užduotį. Ją sukuria plytelės skydelyje „Pradžia“.",
+    "needsPage": "Tai dedama užduoties puslapyje. Pirmiausia pereikite į užduoties kortelę."
   },
   "context": {
     "multipleChoice": "Pasirinkimas iš kelių",
@@ -453,7 +455,7 @@
       "adjustedUndeclared": "Klausime naudojami nedeklaruoti pavadinimai: {{list}}. Grotuvas juos gavo be reikšmės, kad nesustotų.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} be reikšmės",
-      "adjustedPicture": "Šis grotuvas sritis ir objektus deda tik ant savo formos paveikslėlio. Šioje peržiūroje jis gavo klausimo paveikslėlį tokia forma.",
+      "adjustedPicture": "Peržiūra pateikia šiam grotuvui paveikslėlį tokia forma, kokios jam reikia.",
       "adjustedObject_one": "Rodinyje Peržiūra nerodoma: {{list}}. Kaip objektą galima rodyti tik paveikslėlius.",
       "adjustedObject_few": "Rodinyje Peržiūra nerodoma: {{list}}. Kaip objektą galima rodyti tik paveikslėlius.",
       "adjustedObject_many": "Rodinyje Peržiūra nerodoma: {{list}}. Kaip objektą galima rodyti tik paveikslėlius.",
@@ -688,7 +690,9 @@
     },
     "addToPackage": {
       "title": "Pridėti į paketą",
-      "added": "{{title}} pridėta į {{name}}."
+      "added": "{{title}} pridėta į {{name}}.",
+      "notAPackage": "{{name}} nėra paketas. Pasirinkite paketą (.zip) arba paketo aplanką. Nieko nepridėta.",
+      "noUndo": "Anuliavimas negrįžta į būseną prieš pridėjimą: pavadinimai pakeisti."
     }
   },
   "infobar": {

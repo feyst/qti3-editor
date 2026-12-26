@@ -5,6 +5,8 @@ Datum: 2026-11-26 · Status: **besloten** door de opdrachtgever (2026-11-26): vo
 licentiecheck leverde iets anders op dan "gewoon MIT"
 ([0001](0001-uitgangspunten-opdrachtgever.md): "MIT, tenzij de licentiecheck … iets anders vraagt").
 
+Audit 2026-12-26 (66da0455): geldt; Citolab is nu 10.0.0-next.106, de licentie van die versie is niet opnieuw nagekeken. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 
 De voorkeur is MIT. [0001](0001-uitgangspunten-opdrachtgever.md) legt vast dat de preview

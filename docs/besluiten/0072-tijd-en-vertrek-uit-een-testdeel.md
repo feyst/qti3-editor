@@ -2,6 +2,8 @@
 
 Datum: 2026-12-24 · Status: besloten (spec-analist, op vraag van ontwerper-a voor Try the test)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Bron: ASI Information Model 3.0.1 (info). Geldt voor Try the test en voor wat de editor over een
 toets zegt; een andere player mag anders doen waar de spec open is.
 

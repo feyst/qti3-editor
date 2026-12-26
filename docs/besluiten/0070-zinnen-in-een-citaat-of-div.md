@@ -4,6 +4,7 @@
 - Datum: 2026-12-24
 - Eigenaar: architect
 - Raakt: ADR 0026 (gap match), interacties.md 2.5, `packages/editor/src/page/mapping.ts`
+- Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig; de e2e-verwijzing is gesnoeid (081abdda). Zie `docs/team/adr-audit-2026-12-26.md`.
 
 ## Context
 
@@ -188,7 +189,7 @@ de XML.
   `div` als zin, geneste en opeenvolgende wrappers (zelfde betekenis, stabiel, XSD-geldig); Enter
   aan het eind en in het midden; wat generiek blijft; een gap match in een `div` van de body; alle corpusinteracties openen als tekst.
 - `packages/editor/test/roundtrip.test.ts` (corpus) blijft groen.
-- e2e `apps/web/e2e/sentence-layout.spec.ts`: het corpusitem gap_match.xml openen, een woord aan een
+- e2e `apps/web/e2e/sentence-layout.spec.ts` (gesnoeid in 081abdda): het corpusitem gap_match.xml openen, een woord aan een
   gat geven, opslaan; de XML houdt het citaat en is XSD-geldig.
 - Tabellen: `packages/editor/test/interactions/sentenceTable.test.ts`:
   - lezen en schrijven met caption, colgroup, thead, lege en kale cellen, rijen direct onder

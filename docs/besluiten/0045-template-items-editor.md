@@ -2,6 +2,8 @@
 
 Datum: 2026-12-04 · Status: besloten (team, op advies van de jury)
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel (`docs/ontwerpen/06-template-items/jury.md`):
 D "Draws" 64/75, C "Make it vary" 60, B "Velden" 52. Alle drie XSD-geldig en zonder afwijking van de

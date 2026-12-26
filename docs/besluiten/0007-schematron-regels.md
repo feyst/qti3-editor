@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (lead, op advies van de qti-spec-analist)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 De ASI 3.0.1-XSD bevat in `xs:appinfo` 52 Schematron-patronen met 7399 asserties
 (`bind-3.0.1#SchematronRules`). XSD-validators voeren die niet uit. Een deel van die regels test

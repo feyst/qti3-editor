@@ -10,8 +10,9 @@ import { st } from './texts';
  * (`stimuli/new-shared-text.xml`, a `qti-assessment-stimulus` with a resource of its own, info§4.3)
  * in the language of the app, one undo step of the package sheet. It opens on its own page,
  * with the cursor in its text, as File › New › Item does. Its tab follows its title, and until it
- * is saved its identifier does too. Without a package it says so: with unsaved questions it asks to
- * save them first.
+ * is saved its identifier does too. With unsaved questions it asks to save them first. With nothing
+ * open it starts a new, empty package, as File › New › Empty package does, so the Start tile does
+ * what it says (walkthrough 2026-12-26c M1).
  */
 export function newSharedText(controller: ShellController): void {
   if (!controller.packageData()) {
@@ -19,8 +20,9 @@ export function newSharedText(controller: ShellController): void {
     if (controller.looseItems().length > 0) {
       controller.openSharedSheet();
       controller.announce(st('new.saveFirst'));
-    } else controller.announce(st('noPackage'));
-    return;
+      return;
+    }
+    controller.newPackage();
   }
   const title = st('new.title');
   let made = '';

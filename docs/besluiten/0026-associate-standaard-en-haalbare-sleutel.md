@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (spec-analist, op vraag van de lead). Aanvulling op ADR 0020 §2.
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Bron: open punten in `docs/ontwerpen/03-interactie-editors/definitief/interacties.md` §7.
 
 ## 1. Standaard voor een nieuwe associate-interactie

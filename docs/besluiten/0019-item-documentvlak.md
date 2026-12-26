@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (team, op advies van de jury); aanvulling xi:include door de lead 2026-12-05
 
+Audit 2026-12-26 (66da0455): deels vervangen: punt 2 (sneltoets van de kantlijn) vervalt door ADR 0052, aanvulling 2026-12-19. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel en a11y-check
 (`docs/ontwerpen/02-item-documentvlak/jury.md`): A "Eén vel, drie brillen" 63/75,

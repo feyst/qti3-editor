@@ -2,6 +2,8 @@
 
 Datum: 2026-12-11 · Status: besloten (spec-analist, interpretatievraag van model-dev via de lead)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Vraag
 `src/rp/item-view.ts` (ADR 0052, plak 3 en 4) heeft een lezing van de spec nodig. Er zijn drie
 punten:

@@ -357,7 +357,9 @@
     "equation": "Równanie",
     "insertQuestion": "Wstaw pytanie",
     "check": "Sprawdź",
-    "preview": "Podgląd"
+    "preview": "Podgląd",
+    "needsItem": "Najpierw otwórz lub utwórz zadanie. Kafelki na ekranie Start tworzą nowe.",
+    "needsPage": "To trafia na stronę zadania. Najpierw przejdź na kartę zadania."
   },
   "context": {
     "multipleChoice": "Wielokrotny wybór",
@@ -453,7 +455,7 @@
       "adjustedUndeclared": "Pytanie używa nazw, których nie deklaruje: {{list}}. Odtwarzacz otrzymał je bez wartości, aby się nie zatrzymał.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} bez wartości",
-      "adjustedPicture": "Ten odtwarzacz umieszcza obszary i obiekty tylko na obrazie we własnej postaci. W tym podglądzie otrzymał obraz pytania w tej postaci.",
+      "adjustedPicture": "Podgląd przekazuje temu odtwarzaczowi obraz w postaci, której potrzebuje.",
       "adjustedObject_one": "Podgląd nie pokazuje: {{list}}. Jako obiekt można pokazać tylko obrazy.",
       "adjustedObject_few": "Podgląd nie pokazuje: {{list}}. Jako obiekt można pokazać tylko obrazy.",
       "adjustedObject_many": "Podgląd nie pokazuje: {{list}}. Jako obiekt można pokazać tylko obrazy.",
@@ -688,7 +690,9 @@
     },
     "addToPackage": {
       "title": "Dodaj do pakietu",
-      "added": "Dodano {{title}} do {{name}}."
+      "added": "Dodano {{title}} do {{name}}.",
+      "notAPackage": "{{name}} nie jest pakietem. Wybierz pakiet (.zip) lub folder pakietu. Nic nie dodano.",
+      "noUndo": "Cofanie nie wraca przed dodanie: nazwy zostały zmienione."
     }
   },
   "infobar": {

@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: aanvaard (2026-12-25; gebouwd: web- en Tauri-build met de platform-adapters, release-workflow). Voorstel: architect
 
+Audit 2026-12-26 (66da0455): geldt en is gebouwd, ook ARM64-Linux (aanvulling 2026-12-25 (3)); updater en ondertekening wachten op de opdrachtgever. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Versies opgehaald op 2026-11-26: `tauri` crate 2.12.7, `@tauri-apps/cli` 2.12.6,
 `@tauri-apps/api` 2.12.5, `@tauri-apps/plugin-fs` 2.7.1, `-dialog` 2.8.4, `-updater` 2.14.1,
 `tauri-apps/tauri-action` v1 (`action-v1.0.0`).

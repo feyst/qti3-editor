@@ -6622,15 +6622,7 @@
   "validation.TEST-02.other-part": "Hüppe sihtkoht \"{{target}}\" on testi teises osas. Küsimus või jaotis saab hüpata ainult oma osa piires. Valige sihtkoht samas osas või määrake hüpe osale endale. Valige testi liigenduses osa, jaotis või küsimus, millel see hüpe on: jaotises „Tingimused ja hüpped“ saate selle kustutada või valida hüppe ise ja seejärel „Redigeeri…“.",
   "validation.TEST-02.needs-part": "Hüppe sihtkoht \"{{target}}\" pole testi osa. Testi osa saab hüpata ainult teisele osale. Valige hilisem osa. Valige testi liigenduses osa, jaotis või küsimus, millel see hüpe on: jaotises „Tingimused ja hüpped“ saate selle kustutada või valida hüppe ise ja seejärel „Redigeeri…“.",
   "importReport.refused.notQti": "see pole QTI ülesanne, test, ühine tekst ega pakett. Osa, mille ülesanne kaasab, avatakse sellest ülesandest käsuga „Ava kaasatud fail“.",
-  "importPlain.import.base-type-changed.result": "Tulemust ({{what}}) hoitakse nüüd arvuna, millel võivad olla kümnendkohad, sest punktiarvestuse reegel annab sellele sellise väärtuse. QTI 3.0.1 nõuab, et need kaks ühtiksid. Punktid jäävad samaks.",
-  "importPlain.import.base-type-changed.values": "Punktiarvestuse reegel ({{what}}) pani täisarvu kohta, kuhu kuulub kümnendkohtadega arv. Nüüd kirjutatakse see kümnendmurruna, nagu nõuab QTI 3.0.1. Punktid jäävad samaks.",
-  "importPlain.import.source-error.score-type": "Punktisumma ({{what}}) pole salvestatud arvuna, seega ei saa seda arvutada. Nii oli see juba originaalis: seadistage punktisumma uuesti vaates Punktiarvestus.",
   "importPlain.import.source-error.passed-type": "See, kas õpilane sooritas, pole salvestatud kui jah või ei. Nii oli see juba originaalis: seadistage see uuesti vaates Punktiarvestus.",
-  "importPlain.import.source-error.rule-number": "Punktiarvestuse reegel ({{what}}) segab täisarve ja kümnendmurde, mida QTI 3.0.1 ei luba. Nii oli see juba originaalis: kontrollige punktisummat vaates Punktiarvestus ja valige punktiarvestus uuesti.",
-  "importPlain.import.source-error.rule-type": "Punktiarvestuse reegel ({{what}}) paneb tulemusse vale liiki väärtuse, seega võib tulemus olla vale või jääda tühjaks. Nii oli see juba originaalis: kontrollige punktisummat vaates Punktiarvestus ja valige punktiarvestus uuesti.",
-  "importPlain.import.source-error.rule-target": "Punktiarvestuse reegel ({{what}}) kirjutab tulemusse, mida pole olemas, seega pole sellel mõju. Nii oli see juba originaalis: kontrollige punktisummat vaates Punktiarvestus ja valige punktiarvestus uuesti.",
-  "importPlain.import.source-error.rule-table": "Punktiarvestuse reegel ({{what}}) otsib midagi tabelist, mida pole olemas. Nii oli see juba originaalis: kontrollige punktisummat vaates Punktiarvestus ja valige punktiarvestus uuesti.",
-  "importPlain.import.source-error": "Punktiarvestuses ({{what}}) on viga, mis oli juba originaalis. Kontrollige punktisummat vaates Punktiarvestus.",
   "importPlain.import.base-type-changed.rules": "Punktisummat hoitakse nüüd arvuna, millel võivad olla kümnendkohad, nagu nõuab QTI 3.0.1, ja punktiarvestuse reeglid on vastavalt kohandatud. Punktid jäävad samaks.",
   "a11y.catalog.alt.addedEntry": "Lisatud: {{kind}} ({{name}}). Seda kuvatakse ainult õpilastele, kelle profiil seda nõuab.",
   "a11y.catalog.alt.deletedEntry": "Kustutatud: {{kind}} ({{name}}).",
@@ -6739,5 +6731,10 @@
   "testView.rule.compare.lte": "{{what}} on kõige rohkem {{value}}",
   "testView.rule.jumpWhen": "Mine: {{target}}. Kui: {{condition}}",
   "testView.rule.onlyWhen": "Ainult siis, kui: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Lisatud: {{kind}}. Ülal olev tekst on küsimus; tippige esimene vastus.",
+  "tryView.access.emptyAnswer": "Tühi vastus",
+  "sharedSheet.new.saveFirst": "Ühine tekst on salvestatud paketi fail. Salvestage esmalt ülesanded ja seejärel lisage ühine tekst.",
+  "page.props.languageInheritShared": "Sama mis ühisel tekstil",
+  "page.props.languageInheritIncluded": "Sama mis tekstil, millesse see on lisatud"
 }

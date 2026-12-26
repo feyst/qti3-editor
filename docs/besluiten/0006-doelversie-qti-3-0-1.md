@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (lead, op advies van de qti-spec-analist)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 1EdTech publiceert twee ASI-XSD's met dezelfde namespace: 3.0.0 (2022) en 3.0.1 (Final Release,
 november 2024), en twee manifest-XSD's: CP 3.0.0 en CP 3.0.1 (status "Candidate Final"). De

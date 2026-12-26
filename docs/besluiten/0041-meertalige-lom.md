@@ -2,6 +2,8 @@
 
 Datum: 2026-12-04 · Status: besloten (2026-12-04) (spec-analist, op vraag van ontwerper-c, stap 10)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Wat de spec zegt
 - CP 3.0.1 staat per resource en per manifest **één** `lom:lom` toe (XSD
   `imsqtiv3p0p1_imscpv1p2_v1p0.xsd`: `ResourceMetadata.Type` en `ManifestMetadata.Type`, `lom:lom`

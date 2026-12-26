@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (spec-analist, op vragen van de conformance-tester)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Bron: open vragen bij `packages/conformance/outcome-cases` en `template-cases`. Algemene lijn als in
 ADR 0018. Waar de spec zwijgt, staat dat erbij.
 

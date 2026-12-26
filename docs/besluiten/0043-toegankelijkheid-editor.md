@@ -2,6 +2,8 @@
 
 Datum: 2026-12-04 · Status: besloten (team, op advies van de jury)
 
+Audit 2026-12-26 (66da0455): geldt; de wijziging van 2026-12-12 is gebouwd (matrixrij `qti-html-content/@xml:lang` staat op getest). Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel (`docs/ontwerpen/07-toegankelijkheid/jury.md`):
 B "Controleren, zoals in Word" 64/75, C "De kantlijn" 63, A 56. A verloor op dekking (`ext:`-supports

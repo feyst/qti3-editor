@@ -7046,15 +7046,7 @@
   "validation.TEST-02.other-part": "Cíl skoku „{{target}}“ je v jiné části testu. Otázka nebo oddíl může skákat jen v rámci své části. Zvolte cíl ve stejné části, nebo nastavte skok přímo na část. V osnově testu vyberte část, oddíl nebo otázku s tímto skokem: v části „Podmínky a skoky“ ho můžete smazat, nebo vyberte samotný skok a zvolte „Upravit…“.",
   "validation.TEST-02.needs-part": "Cíl skoku „{{target}}“ není část testu. Část testu může skočit jen na jinou část. Zvolte pozdější část. V osnově testu vyberte část, oddíl nebo otázku s tímto skokem: v části „Podmínky a skoky“ ho můžete smazat, nebo vyberte samotný skok a zvolte „Upravit…“.",
   "importReport.refused.notQti": "nejde o úlohu, test, sdílený text ani balíček QTI. Část, kterou úloha vkládá, se otevírá z této úlohy pomocí Otevřít vložený soubor.",
-  "importPlain.import.base-type-changed.result": "Výsledek {{what}} se nyní uchovává jako číslo, které může mít desetinná místa, protože mu pravidlo hodnocení takové dává. QTI 3.0.1 vyžaduje, aby se obojí shodovalo. Body zůstávají stejné.",
-  "importPlain.import.base-type-changed.values": "Pravidlo hodnocení {{what}} vkládalo celé číslo tam, kam patří číslo s desetinnými místy. Nyní je zapsáno jako desetinné číslo, jak vyžaduje QTI 3.0.1. Body zůstávají stejné.",
-  "importPlain.import.source-error.score-type": "Skóre {{what}} není uloženo jako číslo, takže ho nelze spočítat. Tak tomu bylo už v originálu: nastavte skóre znovu v Hodnocení.",
   "importPlain.import.source-error.passed-type": "Zda žák uspěl, není uloženo jako ano nebo ne. Tak tomu bylo už v originálu: nastavte to znovu v Hodnocení.",
-  "importPlain.import.source-error.rule-number": "Pravidlo hodnocení {{what}} míchá celá a desetinná čísla, což QTI 3.0.1 nedovoluje. Tak tomu bylo už v originálu: zkontrolujte skóre v Hodnocení a zvolte hodnocení znovu.",
-  "importPlain.import.source-error.rule-type": "Pravidlo hodnocení {{what}} vkládá do výsledku hodnotu nesprávného druhu, takže výsledek může být chybný nebo zůstat prázdný. Tak tomu bylo už v originálu: zkontrolujte skóre v Hodnocení a zvolte hodnocení znovu.",
-  "importPlain.import.source-error.rule-target": "Pravidlo hodnocení {{what}} zapisuje do výsledku, který neexistuje, takže nemá žádný účinek. Tak tomu bylo už v originálu: zkontrolujte skóre v Hodnocení a zvolte hodnocení znovu.",
-  "importPlain.import.source-error.rule-table": "Pravidlo hodnocení {{what}} něco vyhledává v tabulce, která neexistuje. Tak tomu bylo už v originálu: zkontrolujte skóre v Hodnocení a zvolte hodnocení znovu.",
-  "importPlain.import.source-error": "Hodnocení {{what}} obsahuje chybu, která byla už v originálu. Zkontrolujte skóre v Hodnocení.",
   "importPlain.import.base-type-changed.rules": "Skóre se nyní uchovává jako číslo, které může mít desetinná místa, jak vyžaduje QTI 3.0.1, a pravidla hodnocení jsou tomu přizpůsobena. Body zůstávají stejné.",
   "a11y.catalog.alt.addedEntry": "Přidáno: {{kind}} ({{name}}). Zobrazí se jen žákům, jejichž profil to vyžaduje.",
   "a11y.catalog.alt.deletedEntry": "Odstraněno: {{kind}} ({{name}}).",
@@ -7157,5 +7149,10 @@
   "editor.interaction.choice.answerSummary_few": "Výběr z možností, {{count}} správné · volby na žáka: {{pick}}",
   "editor.interaction.choice.answerSummary_many": "Výběr z možností, {{count}} správné · volby na žáka: {{pick}}",
   "editor.interaction.choice.answerSummary": "Výběr z možností, {{count}} správných · volby na žáka: {{pick}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Vloženo: {{kind}}. Text nahoře je otázka; napište první odpověď.",
+  "tryView.access.emptyAnswer": "Prázdná odpověď",
+  "sharedSheet.new.saveFirst": "Sdílený text je soubor uloženého balíčku. Nejprve uložte úlohy a potom přidejte sdílený text.",
+  "page.props.languageInheritShared": "Stejný jako sdílený text",
+  "page.props.languageInheritIncluded": "Stejný jako text, do kterého je vložen"
 }

@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: aanvaard (2026-12-25; gebouwd: React, Tiptap/ProseMirror en de stack hieronder staan in main). Voorstel: architect
 
+Audit 2026-12-26 (66da0455): geldt; gebouwd met twee afwijkingen (gewone CSS in plaats van CSS Modules, geen `i18next-cli`). Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Versies en downloadcijfers zijn op 2026-11-26 opgehaald uit de npm-registry
 (`registry.npmjs.org/<pakket>/latest`, `api.npmjs.org/downloads/point/last-week/<pakket>`)
 en GitHub. Bij de projectsetup pinnen we de dan actuele versies; de getallen hier dienen

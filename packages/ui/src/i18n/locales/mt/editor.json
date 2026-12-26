@@ -7357,5 +7357,11 @@
   "sharedSheet.view.includedBy_few": "Inkluż fi {{count}} items: {{names}}. Bidla tidher f'kollha.",
   "sharedSheet.view.includedBy_many": "Inkluż fi {{count}}-il item: {{names}}. Bidla tidher f'kollha.",
   "sharedSheet.view.includedBy": "Inkluż fi {{count}} item: {{names}}. Bidla tidher f'kollha.",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Imdaħħla: {{kind}}. It-test ta' fuq huwa l-mistoqsija; ikteb l-ewwel tweġiba.",
+  "tryView.access.emptyAnswer": "Tweġiba vojta",
+  "sharedSheet.new.saveFirst": "Silta kondiviża hija fajl ta' pakkett issejvjat. L-ewwel issejvja l-items tiegħek, imbagħad żid is-silta kondiviża.",
+  "page.props.languageInheritShared": "Bħas-silta kondiviża",
+  "page.props.languageInheritIncluded": "Bħat-test li fih hija inkluża",
+  "importReport.saveAsZipNeeded": "Fajl .xml wieħed ma jistax iżomm l-istampa jew il-fajl il-ġdid. Minflok issejvja bħala pakkett (.zip)."
 }

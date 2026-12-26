@@ -5140,6 +5140,8 @@
   "page.props.headingWritten": "Überschrift {{n}} · geschrieben als h{{level}}",
   "page.props.language": "Sprache dieses Textes",
   "page.props.languageInherit": "Wie die Aufgabe",
+  "page.props.languageInheritShared": "Wie der gemeinsame Text",
+  "page.props.languageInheritIncluded": "Wie der Text, in den es eingebunden ist",
   "page.props.look": "Aussehen",
   "page.props.classesAll": "Alle Formatvorlagen und Klassen…",
   "page.props.picture": "Bild",

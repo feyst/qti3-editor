@@ -2,6 +2,8 @@
 
 Datum: 2026-12-04 · Status: besloten (spec-analist, op vraag van de lead na de dekkingsaudit)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Bron: `docs/ontwerpen/dekkingsaudit.md` §1, punten 3, 6, 10 en 13.
 
 ## 1. `qti-custom-interaction` (audit #3)

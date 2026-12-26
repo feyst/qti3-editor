@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (team, op advies van de spec-analist)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Bron: open punten in `docs/ontwerpen/0{4,5,6,7}-*/spec-brief.md`.
 
 | Stap | Punt | Besluit |

@@ -2,6 +2,8 @@
 
 Datum: 2026-12-04 · Status: besloten (spec-analist, op vraag van model-validatie namens de lead)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Wat de spec zegt
 - `data-qti-suppress-tts` [0..1], waarde uit `SuppressTTSEnum`: `computer-read-aloud`,
   `screen-reader` of `all` ("applied to ALL devices") (`info§8.34`).

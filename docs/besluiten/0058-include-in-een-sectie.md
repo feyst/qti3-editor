@@ -2,6 +2,8 @@
 
 Datum: 2026-12-18 · Status: besloten (spec-analist, op vraag van model-pakket via de lead)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Model-pakket bouwt de outline-rij voor een `xi:include` in een toetssectie (ADR 0019, aanvulling
 2026-12-05: Insert › Include from file… "in een toetssectie, als SectionPart"). De vraag: wat mag het

@@ -3,6 +3,8 @@
 Datum: 2026-12-22 · Status: aanvaard (lead, 2026-12-22, op advies van de spec-analist; punt 5 aangevuld en na een correctie van de spec-analist teruggedraaid naar error, dezelfde dag). Vult aan:
 ADR 0055 (rij `colspan`/`rowspan`), regel TABLE-01.
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Vraag
 Uit de spec-review van de tabelketen (spec-analist, 2026-12-22): een cel met `colspan="0"`,
 `colspan="-1"` of `rowspan="0"` komt zonder melding door. De editor bewaart de waarde, maar rekent er

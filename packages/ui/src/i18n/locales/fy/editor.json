@@ -6638,15 +6638,7 @@
   "validation.TEST-02.other-part": "It sprongdoel \"{{target}}\" leit yn in oar toetsdiel. In fraach of seksje kin allinne binnen it eigen diel springe. Kies in doel yn itselde diel, of set de sprong op it diel sels. Selektearje it ûnderdiel, de seksje of de fraach mei dizze sprong yn it oersjoch fan de toets: ûnder \"Betingsten en sprongen\" kinne jo him fuortsmite, of selektearje de sprong sels en kies \"Bewurkje…\".",
   "validation.TEST-02.needs-part": "It sprongdoel \"{{target}}\" is gjin toetsdiel. In toetsdiel kin allinne nei in oar diel springe. Kies in diel dat letter komt. Selektearje it ûnderdiel, de seksje of de fraach mei dizze sprong yn it oersjoch fan de toets: ûnder \"Betingsten en sprongen\" kinne jo him fuortsmite, of selektearje de sprong sels en kies \"Bewurkje…\".",
   "importReport.refused.notQti": "it is gjin QTI-item, toets, dielde tekst of pakket. In diel dat in item ynslút, wurdt fanút dat item iepene, mei It ynsletten bestân iepenje.",
-  "importPlain.import.base-type-changed.result": "In resultaat fan {{what}} wurdt no bewarre as in getal dat desimalen hawwe mei, omdat in skoaringsregel it ien jout. QTI 3.0.1 easket dat dy twa oerienkomme. De punten bliuwe itselde.",
-  "importPlain.import.base-type-changed.values": "In skoaringsregel fan {{what}} sette in hiel getal dêr't in getal mei desimalen heart. It wurdt no skreaun as desimaal getal, sa't QTI 3.0.1 easket. De punten bliuwe itselde.",
-  "importPlain.import.source-error.score-type": "De skoare fan {{what}} is net as getal bewarre, dus hy kin net teld wurde. Dat wie yn it orizjineel al sa: stel de skoare opnij yn yn Skoaring.",
   "importPlain.import.source-error.passed-type": "Oft de learling slagge is, is net bewarre as ja of nee. Dat wie yn it orizjineel al sa: stel it opnij yn yn Skoaring.",
-  "importPlain.import.source-error.rule-number": "In skoaringsregel fan {{what}} mingt hiele getallen en desimale getallen, wat QTI 3.0.1 net tastiet. Dat wie yn it orizjineel al sa: kontrolearje de skoare yn Skoaring en kies de skoaring opnij.",
-  "importPlain.import.source-error.rule-type": "In skoaringsregel fan {{what}} set in wearde fan de ferkearde soarte yn in resultaat, dus it resultaat kin ferkeard wêze of leech bliuwe. Dat wie yn it orizjineel al sa: kontrolearje de skoare yn Skoaring en kies de skoaring opnij.",
-  "importPlain.import.source-error.rule-target": "In skoaringsregel fan {{what}} skriuwt nei in resultaat dat net bestiet, dus hy hat gjin effekt. Dat wie yn it orizjineel al sa: kontrolearje de skoare yn Skoaring en kies de skoaring opnij.",
-  "importPlain.import.source-error.rule-table": "In skoaringsregel fan {{what}} siket wat op yn in tabel dy't der net is. Dat wie yn it orizjineel al sa: kontrolearje de skoare yn Skoaring en kies de skoaring opnij.",
-  "importPlain.import.source-error": "De skoaring fan {{what}} hat in flater dy't al yn it orizjineel siet. Kontrolearje de skoare yn Skoaring.",
   "importPlain.import.base-type-changed.rules": "De skoare wurdt no bewarre as in getal dat desimalen hawwe mei, sa't QTI 3.0.1 easket, en de skoaringsregels binne dêroan oanpast. De punten bliuwe itselde.",
   "a11y.catalog.alt.addedEntry": "Tafoege: {{kind}} ({{name}}). It wurdt allinne toand oan learlingen waans profyl derom freget.",
   "a11y.catalog.alt.deletedEntry": "Fuortsmiten: {{kind}} ({{name}}).",
@@ -6739,5 +6731,10 @@
   "testView.rule.compare.lte": "{{what}} is op syn heechst {{value}}",
   "testView.rule.jumpWhen": "Gean nei: {{target}}. As: {{condition}}",
   "testView.rule.onlyWhen": "Allinne as: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Ynfoege: {{kind}}. De tekst hjirboppe is de fraach; typ it earste antwurd.",
+  "tryView.access.emptyAnswer": "Leech antwurd",
+  "sharedSheet.new.saveFirst": "In dielde tekst is in bestân fan in bewarre pakket. Bewarje earst jo items en foegje dan de dielde tekst ta.",
+  "page.props.languageInheritShared": "Itselde as de dielde tekst",
+  "page.props.languageInheritIncluded": "Itselde as de tekst dêr't it yn opnommen is"
 }

@@ -2,6 +2,8 @@
 
 Datum: 2026-12-04 · Status: besloten (lead, na de dekkingsaudit)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 De dekkingsaudit (`docs/ontwerpen/dekkingsaudit.md`) vond QTI 3-onderdelen zonder plek in de UI.
 De harde eis "alles via de UI instelbaar" (`docs/specs/01-visie-en-uitgangspunten.md`) gaat voor een

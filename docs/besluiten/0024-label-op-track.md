@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (spec-analist, op vraag van de lead)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Regel LABEL-01 eist `tool-name` en `tool-version` op het item zodra een element in de item body
 `label` heeft. Het officiële voorbeeld `qtiv3-examples/packaging/items/audio-video.xml` gaf

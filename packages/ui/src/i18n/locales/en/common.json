@@ -453,7 +453,7 @@
       "adjustedUndeclared": "The question uses names it does not declare: {{list}}. The player got them without a value, so that it does not stop.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} without a value",
-      "adjustedPicture": "This player places areas and objects only on a picture in a form of its own. In this preview it got the picture of the question in that form.",
+      "adjustedPicture": "The preview gives this player the picture in the form it needs.",
       "adjustedObject_one": "{{list}} is not shown in the preview: only pictures can be shown as object.",
       "adjustedObject_other": "{{list}} are not shown in the preview: only pictures can be shown as object.",
       "adjustedUnchanged": "The question itself is not changed.",
@@ -664,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Add to package",
-      "added": "{{title}} is added to {{name}}."
+      "added": "{{title}} is added to {{name}}.",
+      "notAPackage": "{{name}} is not a package. Choose a package (.zip) or a package folder. Nothing was added.",
+      "noUndo": "Undo does not go back to before adding: names were changed."
     }
   },
   "infobar": {

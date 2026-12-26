@@ -357,7 +357,9 @@
     "equation": "公式",
     "insertQuestion": "插入题目",
     "check": "检查",
-    "preview": "预览"
+    "preview": "预览",
+    "needsItem": "请先打开或创建一个试题。“开始”中的磁贴可以创建试题。",
+    "needsPage": "此内容要放在试题页面上。请先切换到某个试题的标签页。"
   },
   "context": {
     "multipleChoice": "选择题",
@@ -450,7 +452,7 @@
       "adjustedUndeclared": "题目使用了未声明的名称：{{list}}。播放器获得的这些名称没有值，以免中断运行。",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} 无值",
-      "adjustedPicture": "此播放器只能在其自有格式的图片上放置区域和对象。在本预览中，它获得的是转换成该格式的题目图片。",
+      "adjustedPicture": "预览按此播放器需要的格式向它提供图片。",
       "adjustedObject_other": "{{list}} 未在预览中显示：只有图片可以作为对象显示。",
       "adjustedUnchanged": "题目本身没有改动。",
       "logged_other": "在本次会话中，预览对 {{count}} 次尝试的计分与编辑器不同。请检查此题目的计分。"
@@ -649,7 +651,9 @@
     },
     "addToPackage": {
       "title": "添加到包",
-      "added": "已将{{title}}添加到{{name}}。"
+      "added": "已将{{title}}添加到{{name}}。",
+      "notAPackage": "{{name}} 不是包。请选择一个包 (.zip) 或包文件夹。未添加任何内容。",
+      "noUndo": "名称已更改，撤消无法回到添加之前。"
     }
   },
   "infobar": {

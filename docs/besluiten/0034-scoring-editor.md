@@ -2,6 +2,8 @@
 
 Datum: 2026-11-27 · Status: besloten (team, op advies van de jury)
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel (`docs/ontwerpen/04-scoring/jury.md`):
 A "The score sheet" 68/75, C "Het scoreblad" 57, B "De score als leesbare lijst" 51.

@@ -357,7 +357,9 @@
     "equation": "Persamaan",
     "insertQuestion": "Sisipkan soal",
     "check": "Periksa",
-    "preview": "Pratinjau"
+    "preview": "Pratinjau",
+    "needsItem": "Buka atau buat item terlebih dahulu. Ubin di Mulai membuatnya.",
+    "needsPage": "Ini ditempatkan di halaman item. Beralihlah dahulu ke tab item."
   },
   "context": {
     "multipleChoice": "Pilihan ganda",
@@ -450,7 +452,7 @@
       "adjustedUndeclared": "Soal ini menggunakan nama yang tidak dideklarasikannya: {{list}}. Pemutar menerimanya tanpa nilai agar tidak berhenti.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} tanpa nilai",
-      "adjustedPicture": "Pemutar ini hanya meletakkan area dan objek pada gambar dalam bentuknya sendiri. Dalam pratinjau ini, pemutar menerima gambar soal dalam bentuk tersebut.",
+      "adjustedPicture": "Pratinjau memberikan gambar kepada pemutar ini dalam bentuk yang diperlukannya.",
       "adjustedObject_other": "{{list}} tidak ditampilkan dalam pratinjau: hanya gambar yang dapat ditampilkan sebagai objek.",
       "adjustedUnchanged": "Soal itu sendiri tidak diubah.",
       "logged_other": "Dalam sesi ini, pratinjau menilai {{count}} percobaan secara berbeda dari editor. Periksa penilaian soal ini."
@@ -649,7 +651,9 @@
     },
     "addToPackage": {
       "title": "Tambahkan ke paket",
-      "added": "{{title}} ditambahkan ke {{name}}."
+      "added": "{{title}} ditambahkan ke {{name}}.",
+      "notAPackage": "{{name}} bukan paket. Pilih paket (.zip) atau folder paket. Tidak ada yang ditambahkan.",
+      "noUndo": "Urungkan tidak kembali ke sebelum penambahan: nama diubah."
     }
   },
   "infobar": {

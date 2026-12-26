@@ -6842,15 +6842,7 @@
   "validation.TEST-02.other-part": "O destino do salto “{{target}}” está em outra parte da prova. Uma questão ou seção só pode saltar dentro da sua própria parte. Escolha um destino na mesma parte ou defina o salto na própria parte. Na Estrutura de tópicos, selecione a parte, a seção ou a questão com este salto: em “Condições e saltos” você pode excluí-lo, ou selecione o próprio salto e escolha “Editar…”.",
   "validation.TEST-02.needs-part": "O destino do salto “{{target}}” não é uma parte da prova. Uma parte da prova só pode saltar para outra parte. Escolha uma parte posterior. Na Estrutura de tópicos, selecione a parte, a seção ou a questão com este salto: em “Condições e saltos” você pode excluí-lo, ou selecione o próprio salto e escolha “Editar…”.",
   "importReport.refused.notQti": "não é um item, prova, texto compartilhado ou pacote QTI. Uma parte que um item inclui é aberta a partir desse item, com Abrir o arquivo incluído.",
-  "importPlain.import.base-type-changed.result": "Um resultado de {{what}} agora é guardado como um número que pode ter casas decimais, porque uma regra de pontuação lhe dá um assim. O QTI 3.0.1 exige que os dois correspondam. Os pontos continuam os mesmos.",
-  "importPlain.import.base-type-changed.values": "Uma regra de pontuação de {{what}} colocava um número inteiro onde cabe um número com casas decimais. Agora ele é escrito como número decimal, como o QTI 3.0.1 exige. Os pontos continuam os mesmos.",
-  "importPlain.import.source-error.score-type": "A pontuação de {{what}} não está guardada como número, então não pode ser contada. Isso já era assim no original: configure a pontuação novamente em Pontuação.",
   "importPlain.import.source-error.passed-type": "Se o aluno foi aprovado não está guardado como sim ou não. Isso já era assim no original: configure novamente em Pontuação.",
-  "importPlain.import.source-error.rule-number": "Uma regra de pontuação de {{what}} mistura números inteiros e números decimais, o que o QTI 3.0.1 não permite. Isso já era assim no original: verifique a pontuação em Pontuação e escolha a pontuação novamente.",
-  "importPlain.import.source-error.rule-type": "Uma regra de pontuação de {{what}} coloca um valor do tipo errado em um resultado, então o resultado pode ficar errado ou vazio. Isso já era assim no original: verifique a pontuação em Pontuação e escolha a pontuação novamente.",
-  "importPlain.import.source-error.rule-target": "Uma regra de pontuação de {{what}} grava em um resultado que não existe, então não tem efeito. Isso já era assim no original: verifique a pontuação em Pontuação e escolha a pontuação novamente.",
-  "importPlain.import.source-error.rule-table": "Uma regra de pontuação de {{what}} consulta algo em uma tabela que não existe. Isso já era assim no original: verifique a pontuação em Pontuação e escolha a pontuação novamente.",
-  "importPlain.import.source-error": "A pontuação de {{what}} tem um erro que já estava no original. Verifique a pontuação em Pontuação.",
   "importPlain.import.base-type-changed.rules": "A pontuação agora é guardada como um número que pode ter casas decimais, como o QTI 3.0.1 exige, e as regras de pontuação foram ajustadas a isso. Os pontos continuam os mesmos.",
   "a11y.catalog.alt.addedEntry": "Adicionado: {{kind}} ({{name}}). Só é mostrado aos alunos cujo perfil pede isso.",
   "a11y.catalog.alt.deletedEntry": "Excluído: {{kind}} ({{name}}).",
@@ -6948,5 +6940,10 @@
   "testView.rule.compare.lte": "{{what}} é no máximo {{value}}",
   "testView.rule.jumpWhen": "Ir para: {{target}}. Se: {{condition}}",
   "testView.rule.onlyWhen": "Somente se: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Inserido: {{kind}}. O texto acima é a pergunta; digite a primeira resposta.",
+  "tryView.access.emptyAnswer": "Resposta vazia",
+  "sharedSheet.new.saveFirst": "Um texto compartilhado é um arquivo de um pacote salvo. Salve primeiro os itens e depois adicione o texto compartilhado.",
+  "page.props.languageInheritShared": "O mesmo do texto compartilhado",
+  "page.props.languageInheritIncluded": "O mesmo do texto em que está incluído"
 }

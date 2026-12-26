@@ -2,6 +2,8 @@
 
 Datum: 2026-12-12 · Status: besloten (lead, 2026-12-12)
 
+Audit 2026-12-26 (66da0455): geldt; in §3 vervangen door de eigen aanvulling 2026-12-19. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Triage van de laatste ontwerprijen (`scratchpad/spec-analist/ui-gaten.md`, groep 8; opdracht lead
 2026-12-12): de gedeelde tekst zelf had geen eigenschappenpaneel. Zonder UI-plek waren
@@ -161,3 +163,16 @@ Besluit van de lead. Een nieuw item (of een nieuwe toets) dat in geen pakket zit
 Word een document opslaat: alleen zichzelf met zijn eigen bestanden, in zijn eigen nieuwe bestand. Een
 pakket dat daarnaast open is, gaat nooit mee en verandert niet. Na de opslag als zip is het een eigen
 pakket. Het item aan het open pakket toevoegen is een aparte actie, geen bijwerking van Ctrl+S.
+- *Add to package…* houdt het tabblad met zijn undo-geschiedenis als alle namen blijven. Moet een
+  naam of identifier veranderen, dan opent de vraag opnieuw en zegt de statusbalk dat undo niet tot
+  vóór het toevoegen gaat: eerdere stappen zouden naar bestanden van anderen wijzen.
+
+## Aanvulling 2026-12-26 (doorloop 2026-12-26c, M1): met niets open maakt *Shared text* een pakket
+Context: de starttegel *Shared text* staat inmiddels wel op het startscherm (§3 zei nog dat hij uit
+bleef). Met niets open deed een klik erop niets zichtbaars: alleen een schermlezer hoorde "Open a
+package first: the sheet shows the items of a package.", een zin over het blad, niet over de tegel.
+Besluit (ontwerper-b, M-punt binnen de opdracht van de lead): staat er niets open, dan maken de tegel en
+*File › New › Shared text* eerst een nieuw, leeg pakket, zoals *File › New › Empty package*, en zetten
+de gedeelde tekst daarin. De Packing list van het nieuwe pakket en de tekst openen elk als tab; de tekst
+staat vooraan. Met losse, nog niet opgeslagen vragen blijft de aanvulling van 2026-12-19 gelden: eerst
+opslaan.

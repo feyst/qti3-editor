@@ -357,7 +357,9 @@
     "equation": "Equazione",
     "insertQuestion": "Inserisci domanda",
     "check": "Controlla",
-    "preview": "Anteprima"
+    "preview": "Anteprima",
+    "needsItem": "Prima apri o crea un item. I riquadri in Inizio ne creano uno.",
+    "needsPage": "Questo va nella pagina di un item. Prima passa alla scheda di un item."
   },
   "context": {
     "multipleChoice": "Scelta multipla",
@@ -452,7 +454,7 @@
       "adjustedUndeclared": "La domanda usa nomi che non dichiara: {{list}}. Il player li ha ricevuti senza valore, così da non bloccarsi.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} senza valore",
-      "adjustedPicture": "Questo player posiziona aree e oggetti solo su un'immagine in un formato proprio. In questa anteprima ha ricevuto l'immagine della domanda in quel formato.",
+      "adjustedPicture": "L'anteprima fornisce a questo player l'immagine nel formato di cui ha bisogno.",
       "adjustedObject_one": "{{list}} non è mostrato nell'anteprima: come oggetto si possono mostrare solo immagini.",
       "adjustedObject_many": "{{list}} non sono mostrati nell'anteprima: come oggetto si possono mostrare solo immagini.",
       "adjustedObject_other": "{{list}} non sono mostrati nell'anteprima: come oggetto si possono mostrare solo immagini.",
@@ -675,7 +677,9 @@
     },
     "addToPackage": {
       "title": "Aggiungi a un pacchetto",
-      "added": "{{title}} è stato aggiunto a {{name}}."
+      "added": "{{title}} è stato aggiunto a {{name}}.",
+      "notAPackage": "{{name}} non è un pacchetto. Scegliere un pacchetto (.zip) o una cartella di pacchetto. Non è stato aggiunto nulla.",
+      "noUndo": "Annulla non torna a prima dell’aggiunta: i nomi sono cambiati."
     }
   },
   "infobar": {

@@ -6622,15 +6622,7 @@
   "validation.TEST-02.other-part": "\"{{target}}\" jauzi-helburua probaren beste zati batean dago. Galdera edo atal batek bere zatiaren barruan soilik egin dezake jauzi. Aukeratu zati bereko helburu bat, edo ezarri jauzia zatian bertan. Hautatu jauzi hau duen zatia, atala edo galdera probaren eskeman: “Baldintzak eta jauziak” atalean ezaba dezakezu, edo hautatu jauzia bera eta aukeratu “Editatu…”.",
   "validation.TEST-02.needs-part": "\"{{target}}\" jauzi-helburua ez da proba-zati bat. Proba-zati batek beste zati batera soilik egin dezake jauzi. Aukeratu geroagoko zati bat. Hautatu jauzi hau duen zatia, atala edo galdera probaren eskeman: “Baldintzak eta jauziak” atalean ezaba dezakezu, edo hautatu jauzia bera eta aukeratu “Editatu…”.",
   "importReport.refused.notQti": "ez da QTI item, proba, testu partekatu edo pakete bat. Item batek txertatzen duen zati bat item horretatik irekitzen da, Ireki txertatutako fitxategia aukerarekin.",
-  "importPlain.import.base-type-changed.result": "Emaitza bat ({{what}}) hamartarrak izan ditzakeen zenbaki gisa gordetzen da orain, puntuaketa-arau batek halakoa ematen diolako. QTI 3.0.1-ek biak bat etortzea eskatzen du. Puntuak berdinak dira.",
-  "importPlain.import.base-type-changed.values": "Puntuaketa-arau batek ({{what}}) zenbaki oso bat jarri zuen hamartarrak dituen zenbaki bat dagokion lekuan. Orain zenbaki hamartar gisa idazten da, QTI 3.0.1-ek eskatzen duen bezala. Puntuak berdinak dira.",
-  "importPlain.import.source-error.score-type": "Puntuazioa ({{what}}) ez dago zenbaki gisa gordeta, eta beraz ezin da zenbatu. Jatorrizkoan ere horrela zegoen: konfiguratu puntuazioa berriro Puntuaketa ikuspegian.",
   "importPlain.import.source-error.passed-type": "Ikasleak gainditu duen ala ez ez dago bai edo ez gisa gordeta. Jatorrizkoan ere horrela zegoen: konfiguratu berriro Puntuaketa ikuspegian.",
-  "importPlain.import.source-error.rule-number": "Puntuaketa-arau batek ({{what}}) zenbaki osoak eta hamartarrak nahasten ditu, eta QTI 3.0.1-ek ez du hori onartzen. Jatorrizkoan ere horrela zegoen: egiaztatu puntuazioa Puntuaketa ikuspegian eta aukeratu puntuaketa berriro.",
-  "importPlain.import.source-error.rule-type": "Puntuaketa-arau batek ({{what}}) mota okerreko balio bat jartzen du emaitza batean, eta beraz emaitza okerra izan daiteke edo hutsik gera daiteke. Jatorrizkoan ere horrela zegoen: egiaztatu puntuazioa Puntuaketa ikuspegian eta aukeratu puntuaketa berriro.",
-  "importPlain.import.source-error.rule-target": "Puntuaketa-arau batek ({{what}}) existitzen ez den emaitza batean idazten du, eta beraz ez du eraginik. Jatorrizkoan ere horrela zegoen: egiaztatu puntuazioa Puntuaketa ikuspegian eta aukeratu puntuaketa berriro.",
-  "importPlain.import.source-error.rule-table": "Puntuaketa-arau batek ({{what}}) existitzen ez den taula batean bilatzen du zerbait. Jatorrizkoan ere horrela zegoen: egiaztatu puntuazioa Puntuaketa ikuspegian eta aukeratu puntuaketa berriro.",
-  "importPlain.import.source-error": "Puntuaketak ({{what}}) jatorrizkoan ere bazegoen akats bat du. Egiaztatu puntuazioa Puntuaketa ikuspegian.",
   "importPlain.import.base-type-changed.rules": "Puntuazioa hamartarrak izan ditzakeen zenbaki gisa gordetzen da orain, QTI 3.0.1-ek eskatzen duen bezala, eta puntuaketa-arauak horren arabera egokitu dira. Puntuak berdinak dira.",
   "a11y.catalog.alt.addedEntry": "Gehituta: {{kind}} ({{name}}). Profilak eskatzen duen ikasleei soilik erakusten zaie.",
   "a11y.catalog.alt.deletedEntry": "Ezabatuta: {{kind}} ({{name}}).",
@@ -6739,5 +6731,10 @@
   "testView.rule.compare.lte": "{{what}} gehienez {{value}} da",
   "testView.rule.jumpWhen": "Joan hona: {{target}}. Baldin: {{condition}}",
   "testView.rule.onlyWhen": "Soilik baldin: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Txertatuta: {{kind}}. Goiko testua galdera da; idatzi lehen erantzuna.",
+  "tryView.access.emptyAnswer": "Erantzun hutsa",
+  "sharedSheet.new.saveFirst": "Testu partekatua gordetako pakete bateko fitxategia da. Gorde itemak lehenik, eta gehitu gero testu partekatua.",
+  "page.props.languageInheritShared": "Testu partekatuaren berdina",
+  "page.props.languageInheritIncluded": "Barne hartzen duen testuaren berdina"
 }

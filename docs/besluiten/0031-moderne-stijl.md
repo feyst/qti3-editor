@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (team, op advies van de jury; opdracht ADR 0028)
 
+Audit 2026-12-26 (66da0455): geldt; vervangt kleur, typografie, vormen en diepte van ADR 0005. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, op de echte app beoordeeld (`docs/ontwerpen/00b-visuele-herziening/jury.md`):
 A "De Office-familie" 64/75, C "Inktband" 62, B "Clear desk" 59.

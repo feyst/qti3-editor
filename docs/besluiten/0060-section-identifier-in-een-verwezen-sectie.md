@@ -2,6 +2,8 @@
 
 Datum: 2026-12-19 · Status: besloten (spec-analist, op vraag van ontwerper-a via de lead)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Vraag
 Mag `section-identifier` in outcome processing verwijzen naar een sectie die binnen een
 `qti-assessment-section-ref` ligt, dus pas zichtbaar is na het volgen van de ref? Het gaat om

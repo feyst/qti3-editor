@@ -641,41 +641,73 @@ export function createController(deps: ControllerDeps) {
           ? platform.storage.openFolder()
           : platform.storage.openPackage());
         if (!opened) return false;
+        // A file that is no package is not left open beside the question: say so instead.
+        const listed = opened.data.files.some(
+          (f) => f.path.split('/').pop()?.toLowerCase() === cp.MANIFEST_PATH,
+        );
+        if (!listed) {
+          const message = i18n.t('dialog.addToPackage.notAPackage', { name: opened.document.name });
+          void opened.document.close();
+          announce(message);
+          await platform.dialogs.message({ title: 'QTI 3 Editor', message, kind: 'warning' });
+          focusDocument();
+          return false;
+        }
         await takeIn(opened);
       } catch (error) {
         refuseFile(error);
         return false;
       }
-      // What was chosen is the package in front now; a file that is no package stays just open.
+      // What was chosen is the package in front now.
       target = packageTargetsOf(docId).find((t) => t.storage === pkgStorage)?.storage;
     } else target = packageTargetsOf(docId).find((t) => t.storage.id === to.id)?.storage;
     if (!target) return false;
     switchPackage(target);
     openPackageList();
     let made: readonly string[] = [];
+    let renamed = 0;
     const host = findHost();
     const added = packageEditOf(host, state().docs)((pkg) => {
-      made = pasteQuestions(
+      ({ made, renamed } = pasteQuestions(
         pkg,
         { items: [path], files },
         packageT('tree.copySuffix'),
         false,
         host.chosenFiles?.(),
-      ).made;
+      ));
     }, `add-to-package:${path}`);
     const [newPath] = made;
     if (!added || newPath === undefined) return false;
     await target.flushRecovery();
-    // The loose document goes: its question is in the package now.
+    // With every name kept, the tab goes over to the package as it is, undo history and all. Under
+    // new names an earlier step would point at files of others: the question is opened afresh.
+    const keeps = newPath === docId && renamed === 0;
     const mine = state()
       .docs.map((d) => d.id)
-      .filter((id) => storages.get(id) === source);
+      .filter((id) => storages.get(id) === source && !(keeps && id === docId));
     stashed.delete(source);
     madeLoose.delete(docId);
     for (const id of mine) await closeNow(id, { keepStorage: true });
+    if (keeps) {
+      media.forget(docId); // the chosen media are files of the package now
+      titleAsked.add(docId);
+      attach(docId, target);
+    }
     await source.close();
     const summary = state().pkg?.items.find((i) => i.id === newPath);
-    if (summary) openItem(summary);
+    if (keeps) {
+      state().activate(docId);
+      page.refresh(docId);
+      focusView('page', docId);
+    } else if (summary) {
+      openItem(summary);
+      const opened = activeDoc(state());
+      if (opened) {
+        const text = i18n.t('dialog.addToPackage.noUndo');
+        state().set({ statusNote: { docId: opened.id, edits: opened.edits, text } });
+        announce(text);
+      }
+    }
     announce(
       i18n.t('dialog.addToPackage.added', {
         title: summary?.title ?? newPath,

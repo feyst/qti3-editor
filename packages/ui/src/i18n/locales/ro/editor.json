@@ -6842,15 +6842,7 @@
   "validation.TEST-02.other-part": "Ținta saltului „{{target}}” se află în altă parte de test. O întrebare sau o secțiune poate sări doar în interiorul propriei părți. Alegeți o țintă din aceeași parte sau setați saltul pe partea însăși. Selectați în structura testului partea, secțiunea sau întrebarea cu acest salt: la „Condiții și salturi” îl puteți șterge sau selectați saltul și alegeți „Editare…”.",
   "validation.TEST-02.needs-part": "Ținta saltului „{{target}}” nu este o parte de test. O parte de test poate sări doar la altă parte. Alegeți o parte ulterioară. Selectați în structura testului partea, secțiunea sau întrebarea cu acest salt: la „Condiții și salturi” îl puteți șterge sau selectați saltul și alegeți „Editare…”.",
   "importReport.refused.notQti": "nu este un item, test, text comun sau pachet QTI. O parte pe care un item o include se deschide din acel item, cu Deschidere fișier inclus.",
-  "importPlain.import.base-type-changed.result": "Un rezultat din {{what}} este păstrat acum ca număr care poate avea zecimale, pentru că o regulă de punctare îi dă o astfel de valoare. QTI 3.0.1 cere ca cele două să se potrivească. Punctele rămân aceleași.",
-  "importPlain.import.base-type-changed.values": "O regulă de punctare din {{what}} punea un număr întreg acolo unde trebuie un număr cu zecimale. Acum este scris ca număr zecimal, așa cum cere QTI 3.0.1. Punctele rămân aceleași.",
-  "importPlain.import.source-error.score-type": "Scorul din {{what}} nu este păstrat ca număr, deci nu poate fi calculat. Așa era deja în original: configurați din nou scorul în Punctare.",
   "importPlain.import.source-error.passed-type": "Faptul că elevul a promovat nu este păstrat ca da sau nu. Așa era deja în original: configurați-l din nou în Punctare.",
-  "importPlain.import.source-error.rule-number": "O regulă de punctare din {{what}} amestecă numere întregi și numere zecimale, ceea ce QTI 3.0.1 nu permite. Așa era deja în original: verificați scorul în Punctare și alegeți din nou punctarea.",
-  "importPlain.import.source-error.rule-type": "O regulă de punctare din {{what}} pune o valoare de tip greșit într-un rezultat, așa că rezultatul poate fi greșit sau poate rămâne gol. Așa era deja în original: verificați scorul în Punctare și alegeți din nou punctarea.",
-  "importPlain.import.source-error.rule-target": "O regulă de punctare din {{what}} scrie într-un rezultat care nu există, deci nu are niciun efect. Așa era deja în original: verificați scorul în Punctare și alegeți din nou punctarea.",
-  "importPlain.import.source-error.rule-table": "O regulă de punctare din {{what}} caută ceva într-un tabel care nu există. Așa era deja în original: verificați scorul în Punctare și alegeți din nou punctarea.",
-  "importPlain.import.source-error": "Punctarea din {{what}} are o greșeală care era deja în original. Verificați scorul în Punctare.",
   "importPlain.import.base-type-changed.rules": "Scorul este păstrat acum ca număr care poate avea zecimale, așa cum cere QTI 3.0.1, iar regulile de punctare sunt ajustate corespunzător. Punctele rămân aceleași.",
   "a11y.catalog.alt.addedEntry": "Adăugat: {{kind}} ({{name}}). Este afișat doar elevilor al căror profil îl cere.",
   "a11y.catalog.alt.deletedEntry": "Șters: {{kind}} ({{name}}).",
@@ -6948,5 +6940,10 @@
   "testView.rule.compare.lte": "{{what}} este cel mult {{value}}",
   "testView.rule.jumpWhen": "Salt la: {{target}}. Dacă: {{condition}}",
   "testView.rule.onlyWhen": "Doar dacă: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Inserat: {{kind}}. Textul de mai sus este întrebarea; tastați primul răspuns.",
+  "tryView.access.emptyAnswer": "Răspuns gol",
+  "sharedSheet.new.saveFirst": "Un text comun este un fișier dintr-un pachet salvat. Salvați mai întâi itemii, apoi adăugați textul comun.",
+  "page.props.languageInheritShared": "La fel ca textul comun",
+  "page.props.languageInheritIncluded": "La fel ca textul în care este inclus"
 }

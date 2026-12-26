@@ -6638,15 +6638,7 @@
   "validation.TEST-02.other-part": "Springmålet »{{target}}« ligger i en anden prøvedel. Et spørgsmål eller en sektion kan kun springe inden for sin egen del. Vælg et mål i samme del, eller sæt springet på selve delen. Markér i prøveoversigten den del, sektion eller det spørgsmål, der har dette spring: under »Betingelser og spring« kan du slette det, eller markér selve springet og vælg »Rediger…«.",
   "validation.TEST-02.needs-part": "Springmålet »{{target}}« er ikke en prøvedel. En prøvedel kan kun springe til en anden del. Vælg en senere del. Markér i prøveoversigten den del, sektion eller det spørgsmål, der har dette spring: under »Betingelser og spring« kan du slette det, eller markér selve springet og vælg »Rediger…«.",
   "importReport.refused.notQti": "det er ikke en QTI-opgave, -prøve, fælles tekst eller pakke. En del, som en opgave inkluderer, åbnes fra den opgave med Åbn den inkluderede fil.",
-  "importPlain.import.base-type-changed.result": "Et resultat for {{what}} gemmes nu som et tal, der kan have decimaler, fordi en pointregel giver det et. QTI 3.0.1 kræver, at de to passer sammen. Pointene forbliver de samme.",
-  "importPlain.import.base-type-changed.values": "En pointregel for {{what}} satte et heltal, hvor der hører et tal med decimaler til. Det skrives nu som et decimaltal, som QTI 3.0.1 kræver. Pointene forbliver de samme.",
-  "importPlain.import.source-error.score-type": "Pointene for {{what}} er ikke gemt som et tal, så de kan ikke tælles. Sådan var det allerede i originalen: sæt pointene op igen i Pointgivning.",
   "importPlain.import.source-error.passed-type": "Om eleven har bestået, er ikke gemt som ja eller nej. Sådan var det allerede i originalen: sæt det op igen i Pointgivning.",
-  "importPlain.import.source-error.rule-number": "En pointregel for {{what}} blander heltal og decimaltal, hvilket QTI 3.0.1 ikke tillader. Sådan var det allerede i originalen: kontrollér pointene i Pointgivning, og vælg pointgivningen igen.",
-  "importPlain.import.source-error.rule-type": "En pointregel for {{what}} sætter en værdi af den forkerte art i et resultat, så resultatet kan blive forkert eller forblive tomt. Sådan var det allerede i originalen: kontrollér pointene i Pointgivning, og vælg pointgivningen igen.",
-  "importPlain.import.source-error.rule-target": "En pointregel for {{what}} skriver til et resultat, der ikke findes, så den har ingen virkning. Sådan var det allerede i originalen: kontrollér pointene i Pointgivning, og vælg pointgivningen igen.",
-  "importPlain.import.source-error.rule-table": "En pointregel for {{what}} slår noget op i en tabel, der ikke findes. Sådan var det allerede i originalen: kontrollér pointene i Pointgivning, og vælg pointgivningen igen.",
-  "importPlain.import.source-error": "Pointgivningen for {{what}} har en fejl, der allerede var i originalen. Kontrollér pointene i Pointgivning.",
   "importPlain.import.base-type-changed.rules": "Pointene gemmes nu som et tal, der kan have decimaler, som QTI 3.0.1 kræver, og pointreglerne er tilpasset. Pointene forbliver de samme.",
   "a11y.catalog.alt.addedEntry": "Tilføjet: {{kind}} ({{name}}). Det vises kun for elever, hvis profil beder om det.",
   "a11y.catalog.alt.deletedEntry": "Slettet: {{kind}} ({{name}}).",
@@ -6739,5 +6731,10 @@
   "testView.rule.compare.lte": "{{what}} er højst {{value}}",
   "testView.rule.jumpWhen": "Gå til: {{target}}. Hvis: {{condition}}",
   "testView.rule.onlyWhen": "Kun hvis: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Indsat: {{kind}}. Teksten ovenfor er spørgsmålet; skriv det første svar.",
+  "tryView.access.emptyAnswer": "Tomt svar",
+  "sharedSheet.new.saveFirst": "En fælles tekst er en fil i en gemt pakke. Gem først dine opgaver, og tilføj derefter den fælles tekst.",
+  "page.props.languageInheritShared": "Samme som den fælles tekst",
+  "page.props.languageInheritIncluded": "Samme som den tekst, den er indsat i"
 }

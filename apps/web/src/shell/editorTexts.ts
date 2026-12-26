@@ -143,6 +143,8 @@ export const APP_TEXTS = {
   'page.props.headingWritten': 'Heading {{n}} · written as h{{level}}',
   'page.props.language': 'Language of this text',
   'page.props.languageInherit': 'Same as the item',
+  'page.props.languageInheritShared': 'Same as the shared text',
+  'page.props.languageInheritIncluded': 'Same as the text it is included in',
   'page.props.look': 'Look',
   'page.props.classesAll': 'All styles and classes…',
   'page.props.picture': 'Picture',

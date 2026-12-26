@@ -1,6 +1,8 @@
 # 0063 — QTI 2.x importeren: omzetten naar QTI 3.0.1 zonder verlies, en melden wat niet kan
 
-Datum: 2026-12-19 · Status: aangenomen (lead, 2026-12-19) met de besluiten hieronder; nog niets gebouwd
+Datum: 2026-12-19 · Status: aangenomen (lead, 2026-12-19) met de besluiten hieronder; gebouwd in `packages/qti-import` (sinds 73e28a99)
+
+Audit 2026-12-26 (66da0455): geldt en is gebouwd. Zie `docs/team/adr-audit-2026-12-26.md`.
 
 ## Besluit van de lead
 1. **Versies:** 2.1 en 2.2, niets anders.

@@ -6818,15 +6818,7 @@
   "validation.TEST-02.other-part": "Pārlēciena mērķis „{{target}}” ir citā testa daļā. Jautājums vai sadaļa var pārlēkt tikai savas daļas robežās. Izvēlieties mērķi tajā pašā daļā vai iestatiet pārlēcienu pašai daļai. Testa kopskatā atlasiet daļu, sadaļu vai jautājumu ar šo pārlēcienu: sadaļā „Nosacījumi un pārejas” varat to dzēst, vai arī atlasiet pašu pārlēcienu un izvēlieties „Rediģēt…”.",
   "validation.TEST-02.needs-part": "Pārlēciena mērķis „{{target}}” nav testa daļa. Testa daļa var pārlēkt tikai uz citu daļu. Izvēlieties daļu, kas seko vēlāk. Testa kopskatā atlasiet daļu, sadaļu vai jautājumu ar šo pārlēcienu: sadaļā „Nosacījumi un pārejas” varat to dzēst, vai arī atlasiet pašu pārlēcienu un izvēlieties „Rediģēt…”.",
   "importReport.refused.notQti": "tas nav QTI uzdevums, tests, kopīgais teksts vai pakotne. Daļu, ko iekļauj uzdevums, atver no šī uzdevuma ar „Atvērt iekļauto failu”.",
-  "importPlain.import.base-type-changed.result": "Rezultāts ({{what}}) tagad tiek glabāts kā skaitlis, kam var būt decimāldaļa, jo vērtēšanas kārtula tam tādu piešķir. QTI 3.0.1 prasa, lai abi sakristu. Punkti paliek tie paši.",
-  "importPlain.import.base-type-changed.values": "Vērtēšanas kārtula ({{what}}) ievietoja veselu skaitli vietā, kur jābūt skaitlim ar decimāldaļu. Tagad tas ir ierakstīts kā decimālskaitlis, kā to prasa QTI 3.0.1. Punkti paliek tie paši.",
-  "importPlain.import.source-error.score-type": "Punktu skaits ({{what}}) netiek glabāts kā skaitlis, tāpēc to nevar saskaitīt. Tā bija jau oriģinālā: iestatiet punktu skaitu vēlreiz skatā Vērtēšana.",
   "importPlain.import.source-error.passed-type": "Tas, vai skolēns ir nokārtojis, netiek glabāts kā jā vai nē. Tā bija jau oriģinālā: iestatiet to vēlreiz skatā Vērtēšana.",
-  "importPlain.import.source-error.rule-number": "Vērtēšanas kārtula ({{what}}) jauc veselus skaitļus un decimālskaitļus, ko QTI 3.0.1 neatļauj. Tā bija jau oriģinālā: pārbaudiet punktu skaitu skatā Vērtēšana un vēlreiz izvēlieties vērtēšanu.",
-  "importPlain.import.source-error.rule-type": "Vērtēšanas kārtula ({{what}}) ievieto rezultātā nepareiza veida vērtību, tāpēc rezultāts var būt nepareizs vai palikt tukšs. Tā bija jau oriģinālā: pārbaudiet punktu skaitu skatā Vērtēšana un vēlreiz izvēlieties vērtēšanu.",
-  "importPlain.import.source-error.rule-target": "Vērtēšanas kārtula ({{what}}) raksta rezultātā, kas neeksistē, tāpēc tai nav nekādas ietekmes. Tā bija jau oriģinālā: pārbaudiet punktu skaitu skatā Vērtēšana un vēlreiz izvēlieties vērtēšanu.",
-  "importPlain.import.source-error.rule-table": "Vērtēšanas kārtula ({{what}}) kaut ko uzmeklē tabulā, kuras nav. Tā bija jau oriģinālā: pārbaudiet punktu skaitu skatā Vērtēšana un vēlreiz izvēlieties vērtēšanu.",
-  "importPlain.import.source-error": "Vērtēšanā ({{what}}) ir kļūda, kas bija jau oriģinālā. Pārbaudiet punktu skaitu skatā Vērtēšana.",
   "importPlain.import.base-type-changed.rules": "Punktu skaits tagad tiek glabāts kā skaitlis, kam var būt decimāldaļa, kā to prasa QTI 3.0.1, un vērtēšanas kārtulas ir attiecīgi pielāgotas. Punkti paliek tie paši.",
   "a11y.catalog.alt.addedEntry": "Pievienots: {{kind}} ({{name}}). Tas tiek rādīts tikai skolēniem, kuru profilā tas ir pieprasīts.",
   "a11y.catalog.alt.deletedEntry": "Dzēsts: {{kind}} ({{name}}).",
@@ -6947,5 +6939,11 @@
   "testView.rule.compare.lte": "{{what}} ir ne vairāk kā {{value}}",
   "testView.rule.jumpWhen": "Pāriet uz: {{target}}. Ja: {{condition}}",
   "testView.rule.onlyWhen": "Tikai tad, ja: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Ievietots: {{kind}}. Augšējais teksts ir jautājums; ierakstiet pirmo atbildi.",
+  "tryView.access.emptyAnswer": "Tukša atbilde",
+  "sharedSheet.new.saveFirst": "Kopīgais teksts ir saglabātas pakotnes fails. Vispirms saglabājiet uzdevumus un pēc tam pievienojiet kopīgo tekstu.",
+  "page.props.languageInheritShared": "Tāda pati kā kopīgajam tekstam",
+  "page.props.languageInheritIncluded": "Tāda pati kā tekstam, kurā tas iekļauts",
+  "importReport.saveAsZipNeeded": "Vienā .xml failā nevar ietilpt jaunais attēls vai fails. Tā vietā saglabājiet kā pakotni (.zip)."
 }

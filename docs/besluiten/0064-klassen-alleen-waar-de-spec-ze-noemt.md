@@ -2,6 +2,8 @@
 
 Datum: 2026-12-19 · Status: besloten (lead; vastgelegd door spec-analist)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Vraag
 De editor biedt klassen uit de gedeelde vocabulaire aan in Properties, bijvoorbeeld onder Layout
 classes en Look. Moet hij een klasse ook aanbieden bij een interactie waarvoor de spec haar niet

@@ -5094,6 +5094,8 @@
   "page.props.headingWritten": "Kop {{n}} · geschreven als h{{level}}",
   "page.props.language": "Taal van deze tekst",
   "page.props.languageInherit": "Zelfde als het item",
+  "page.props.languageInheritShared": "Zelfde als de gedeelde tekst",
+  "page.props.languageInheritIncluded": "Zelfde als de tekst waarin het is opgenomen",
   "page.props.look": "Uiterlijk",
   "page.props.classesAll": "Alle stijlen en klassen…",
   "page.props.picture": "Afbeelding",

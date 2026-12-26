@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (team, op advies van de jury)
 
+Audit 2026-12-26 (66da0455): deels vervangen door ADR 0031 (kleur, schiltypografie, vormen en diepte); de principes gelden. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie onafhankelijke varianten (A "Werkbank en papier", B "Papier op het bureau",
 C "Galley"), blind beoordeeld: B 63/75, A 61, C 57. Zie `docs/ontwerpen/00-visuele-richtlijn/jury.md`.

@@ -1,6 +1,8 @@
-# Stand van het team — 2026-12-26 (main 4e8bdf54, batch 58)
+# Stand van het team — 2026-12-26 (main 66da0455, batch 59 en Citolab next.106)
 
-Deze stand geldt voor main 4e8bdf54 (batch 58). Bijgewerkt door spec-analist. De vorige stand was 55fda11f (batch 55).
+Deze stand geldt voor main 66da0455 (batch 59 en de overstap naar Citolab 10.0.0-next.106). Bijgewerkt door
+spec-analist. De vorige stand was 55fda11f (batch 55). Wat er bij de oplevering nog van de opdrachtgever nodig is, staat
+in `docs/oplevering.md`.
 De lijst met open punten per eigenaar staat in `lead/af-lijst.md` (buiten de repo).
 
 Wie wat heeft gedaan en wat er per onderdeel nog open staat, staat in de teamdocs (`docs/team/<naam>.md`).
@@ -28,16 +30,21 @@ De criteria zijn de vier harde eisen en de principes uit `docs/specs/01-visie-en
 | **Aantoonbaar spec-conform** | **Gehaald voor eigen uitvoer.** Elke uitvoer van de editor gaat in CI door de 3.0.1-XSD; 7705 rijen zijn getest. De regelcatalogus heeft 129 regels. `conf-features.json` koppelt de 150 features uit bijlage A van het Conformance-document aan de matrix: 108 gedekt, 31 levering, 6 deels (bewust, zie de notities) en 5 niet in de XSD. CI is groen op GitHub; de nieuwe verdeling van de browsertests (batch 58) is daar nog niet gedraaid. | `spec/coverage/report.md`, `docs/validatieregels.md`, `spec/coverage/conf-features.json` |
 | **Nooit ongeldige uitvoer** | **Gehaald.** Eigen werk is XSD-geldig. De controle in de app heeft geen bekende gaten ten opzichte van de XSD (`KNOWN_GAPS` is leeg). Het praktijkcorpus QTI 2.x geeft geen ongeldige uitvoer. | `packages/conformance/src/xsd-parity.test.ts`, `docs/team/corpus2x-2026-12-25.md` |
 | **Lossless round trip** | **Gehaald,** behalve 2 van de 81 rijen in packaging (97,5%). | `spec/coverage/report.md` |
-| **Web + Tauri op drie platformen** | **Gebouwd en uitgebracht op GitHub:** de Release-run van 25-12 is groen voor Windows, macOS en Linux (x64; ARM64 sinds batch 53). De installers zijn niet ondertekend. De updater is klaargezet maar staat uit. | ADR 0004, `docs/release.md`, `docs/team/oplevering-vragen.md` |
+| **Web + Tauri op drie platformen** | **Gebouwd en uitgebracht op GitHub:** de Release-run van 25-12 is groen voor Windows, macOS en Linux (x64; ARM64 sinds batch 53). De installers zijn niet ondertekend. De updater is klaargezet maar staat uit. | ADR 0004, `docs/release.md`, `docs/oplevering.md` |
 | **WCAG 2.2 AA van de editor** | **Gehaald volgens de eigen audit.** Van de 55 criteria A en AA voldoen er 44, 11 zijn n.v.t. en geen enkele voldoet niet. R4 en R7 zijn in batch 55 opgelost; R5 is AAA. **Niet met een echte schermlezer gecontroleerd**: het oordeel rust op axe, de toegankelijkheidsboom en toetsenbordproeven. | `docs/team/wcag-2026-12-25.md` |
 | **UX eerst**: een docent zonder QTI-kennis kan zonder handleiding een vraag maken | **Door het team getest** in doorlopen van testen.md, in het Nederlands, Duits, Frans en Spaans. De doorloop van 26-12 (stap 1–20) vond geen H- of M-punten die openbleven; de L-punten zijn in batch 57 opgelost. Stap 21–30 zijn nog niet doorgelopen. **Nog niet met echte docenten.** | `docs/team/doorloop-2026-12-25b.md`, `docs/team/doorloop-2026-12-25c.md`, `docs/team/taalronde-2026-12-25.md` |
 | **i18n vanaf dag één** | **Gehaald.** 46 talen in `locales/`. Engels is de bron; nl, de, fr en es zijn door het team vertaald en gecontroleerd. De andere 41 komen uit vertaalrondes en zijn bijgewerkt tot batch 58: delta2, de CAT-meldingen en pijlen, en de namen van knoppen (uirefs). Elke tekst noemt knoppen in alle talen bij hun echte naam. Geen moedertaalspreker heeft ze nagelezen. | `docs/vertalen.md` |
 
 **Hoe ver.** Technisch zijn alle eisen gehaald. Nog open:
 - in het team een paar kleine punten (zie Open);
-- de besluiten en handtests van de opdrachtgever (`docs/team/oplevering-vragen.md`).
+- de besluiten en handtests van de opdrachtgever (`docs/oplevering.md`).
 
-## Sinds 55fda11f (batch 56–58)
+## Sinds 55fda11f (batch 56–59 en de Citolab-overstap)
+
+- **Citolab.** Het voorbeeld en *Try the test* draaien op 10.0.0-next.106; per omweg staat de uitslag in
+  `docs/team/citolab-10-overstap.md`.
+- **Toegankelijkheid (batch 59).** De woorden van een catalogkaart krijgen hun eigen taal, op het scherm en in de
+  stem; Preview toont de voorleeskaarten. Het besluit over het menu "Advanced" (W26) is vastgelegd.
 
 - **Talen.** De CAT- en pijlronde in 41 talen en de uirefs-ronde in 27 talen zijn geland. Pijlen en richtingsiconen
   spiegelen in rechts-naar-links talen, ook pijlen die de code zelf maakt. Aanhalingstekens volgen de taal. Franse en
@@ -54,14 +61,11 @@ De criteria zijn de vier harde eisen en de principes uit `docs/specs/01-visie-en
 ## Open
 
 Blokkerend voor "af", in het team:
-- **conformance-tester:** CI op GitHub meten na de push van 4e8bdf54. De laatste bekende run duurde 14,1 minuten,
-  met een desktop smoke test van 11,7 minuten in één job; op 4e8bdf54 staat die in drie jobs.
-- **nog niemand:** testen.md stap 21–30 doorlopen (ontwerper-b is vrij).
+- **conformance-tester:** CI op GitHub meten na de volgende push (pushen gaat via de gebruiker). De laatste bekende run
+  duurde 14,1 minuten, met een desktop smoke test van 11,7 minuten in één job; op main staat die nu in drie jobs.
+- **ontwerper-b:** testen.md stap 21–30 doorlopen.
 
-Niet blokkerend: zie `lead/af-lijst.md`. Bijvoorbeeld het paneel Problems op 800 px en het besluit over "Advanced"
-(W26).
-
-Daarna volgt de overstap naar Citolab 10.0.0-next (besluit 26-12).
+Niet blokkerend: zie `lead/af-lijst.md`.
 
 ## Grootte
 
@@ -163,8 +167,9 @@ geminificeerde KiB):
 
 ## Externe stand
 
-- **Citolab qti-components:** `latest` is 9.6.2, waarop wij vastzitten; de overstap naar 10.0.0-next volgt na de rest (besluit 26-12). `next` is 10.0.0-next.106 (22 december;
-  op 26 december, batch 58, nog steeds). Open bij Citolab:
+- **Citolab qti-components:** het voorbeeld draait sinds 66da0455 op 10.0.0-next.106 (besluit 26-12: de nieuwste `next`,
+  niet wachten op 10.0.0); `latest` is nog 9.6.2. Omwegen 8 en 26 zijn weg, 16 en 21–23 aangepast; de nieuwe omweg
+  `areas.ts` dekt C9. Open bij Citolab:
   - 13: CC2-templates worden genegeerd;
   - 22: een rubric block met een `view`-lijst blijft verborgen. Wij werken eromheen met `applyView` en `narrowViews`.
 
@@ -177,11 +182,11 @@ geminificeerde KiB):
   - Citolab: B1 en B2 (issues 13 en 22) en C1–C9;
   - base 16 ("Cannot convert ff") gaat in het artifact.
 
-  Wij dienen niets in; zie punt 8 in `docs/team/oplevering-vragen.md`.
+  Wij dienen niets in; zie 3.6 in `docs/oplevering.md`.
 
 ## Openstaand bij de opdrachtgever
 
-De besluiten staan in `docs/team/oplevering-vragen.md`, elk met opties en ons advies.
+De besluiten staan in `docs/oplevering.md`, elk met opties en ons advies.
 - Al beslist: de repo is openbaar, en vraag 15 is beslist (25-12).
 - Nog open:
   - ondertekening;

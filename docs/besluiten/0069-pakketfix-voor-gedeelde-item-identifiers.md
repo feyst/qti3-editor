@@ -3,6 +3,8 @@
 Datum: 2026-12-23 · Status: aanvaard (2026-12-25; gebouwd: de pakketfix voor PKG-08). Voorstel: model-validatie; lead besliste 2026-12-23
 dat de fix gebouwd wordt; architect-review verwerkt. Vult aan: ADR 0052 (fixes), ADR 0062 (undo van het pakket), regels PKG-08, TEST-10.
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Vraag
 
 De officiële CAT-pakketten (CitoCat, EchoAdapt) openen met meldingen PKG-08 ("deze vraag heeft dezelfde identifier als …")

@@ -357,7 +357,9 @@
     "equation": "Cothromóid",
     "insertQuestion": "Ionsáigh ceist",
     "check": "Seiceáil",
-    "preview": "Réamhamharc"
+    "preview": "Réamhamharc",
+    "needsItem": "Oscail nó cruthaigh mír ar dtús. Cruthaíonn na tíleanna ar Tosaigh ceann.",
+    "needsPage": "Téann sé seo ar leathanach míre. Téigh go dtí cluaisín míre ar dtús."
   },
   "context": {
     "multipleChoice": "Ilrogha",
@@ -454,7 +456,7 @@
       "adjustedUndeclared": "Úsáideann an cheist ainmneacha nach bhfógraíonn sí: {{list}}. Fuair an seinnteoir iad gan luach, ionas nach stopfaidh sé.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} gan luach",
-      "adjustedPicture": "Ní chuireann an seinnteoir seo limistéir agus réada ach ar phictiúr i bhfoirm dá chuid féin. Sa réamhamharc seo fuair sé pictiúr na ceiste san fhoirm sin.",
+      "adjustedPicture": "Tugann an réamhamharc an pictiúr don seinnteoir seo san fhoirm a theastaíonn uaidh.",
       "adjustedObject_one": "Ní thaispeántar {{list}} sa réamhamharc: ní féidir ach pictiúir a thaispeáint mar réad.",
       "adjustedObject_two": "Ní thaispeántar {{list}} sa réamhamharc: ní féidir ach pictiúir a thaispeáint mar réad.",
       "adjustedObject_few": "Ní thaispeántar {{list}} sa réamhamharc: ní féidir ach pictiúir a thaispeáint mar réad.",
@@ -701,7 +703,9 @@
     },
     "addToPackage": {
       "title": "Cuir le pacáiste",
-      "added": "Cuireadh {{title}} le {{name}}."
+      "added": "Cuireadh {{title}} le {{name}}.",
+      "notAPackage": "Ní pacáiste é {{name}}. Roghnaigh pacáiste (.zip) nó fillteán pacáiste. Níor cuireadh aon rud leis.",
+      "noUndo": "Ní théann cealú siar roimh an gcur leis: athraíodh ainmneacha."
     }
   },
   "infobar": {

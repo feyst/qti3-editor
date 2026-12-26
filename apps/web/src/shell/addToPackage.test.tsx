@@ -2,7 +2,9 @@
 // "Add to package…" for a question that is in none (A4.1; cp-3.0.1 imscp:resource).
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
+import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { StatusBarView } from './StatusBarView';
 import { activeDoc } from './store';
 import { createTestRuntime } from './testing';
 import { filesSince } from './undoJournal';
@@ -14,6 +16,7 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = () => undefined;
 });
 afterEach(() => {
+  cleanup();
   document.body.replaceChildren();
 });
 
@@ -156,5 +159,61 @@ describe('[cp-3.0.1:imscp:resource] Add to package', () => {
     made.runtime.controller.openItem(summary);
     const id = activeDoc(made.runtime.store.getState())?.id ?? '';
     expect(made.runtime.controller.canAddToPackage(id)).toBe(false);
+  });
+
+  it('says that a chosen file is no package, and leaves it closed', async () => {
+    const made = createTestRuntime({ mode: 'native' });
+    const { runtime, controller } = made;
+    const id = await openLoose(made);
+    const tabs = runtime.store.getState().docs.length;
+    controller.disk.set('/Documents/other.xml', new TextEncoder().encode(xml('other', 'x.png')));
+    controller.nextPick('/Documents/other.xml');
+
+    expect(await runtime.controller.addToPackage(id, 'file')).toBe(false);
+
+    expect(controller.messages.map((m) => m.message).join()).toContain('other is not a package');
+    expect(runtime.store.getState().docs).toHaveLength(tabs);
+    expect(activeDoc(runtime.store.getState())?.id).toBe(id);
+  });
+
+  /** A new question next to the open package, with text typed into it. */
+  async function typed(made: Made, title: string) {
+    const { runtime } = made;
+    await openPackage(made);
+    runtime.controller.requestClosePackage();
+    await expect.poll(() => runtime.store.getState().pkg).toBeNull();
+    const id = runtime.controller.newItem({ title });
+    const host = document.body.appendChild(document.createElement('div'));
+    const editor = runtime.controller.page.mount(id, host);
+    if (!editor) throw new Error('no editor');
+    editor.view.dispatch(editor.view.state.tr.insertText('Typed before adding.'));
+    await openPackage(made);
+    runtime.store.getState().activate(id);
+    return { id, editor };
+  }
+
+  it('[ADR 0062] keeps the undo history of the page when nothing had to be renamed', async () => {
+    const made = createTestRuntime({ mode: 'native' });
+    const { runtime } = made;
+    const { id, editor } = await typed(made, 'Mine');
+    const [target] = runtime.controller.packageTargets(id);
+
+    expect(await runtime.controller.addToPackage(id, { id: target?.id ?? '' })).toBe(true);
+
+    expect(activeDoc(runtime.store.getState())?.id).toBe(id);
+    expect(runtime.store.getState().statusNote).toBeNull();
+    runtime.controller.undoRedo('undo');
+    expect(editor.view.state.doc.textContent).not.toContain('Typed before adding.');
+  });
+
+  it('[ADR 0057] says in the status bar that undo starts again when names had to change', async () => {
+    const made = createTestRuntime({ mode: 'native' });
+    const { runtime, wrapper } = made;
+    // The package has a question of the same name.
+    const { id } = await typed(made, 'q1');
+    const [target] = runtime.controller.packageTargets(id);
+    expect(await runtime.controller.addToPackage(id, { id: target?.id ?? '' })).toBe(true);
+    render(<StatusBarView />, { wrapper });
+    expect(document.body.textContent).toContain('Undo does not go back to before');
   });
 });

@@ -2,6 +2,8 @@
 
 Datum: 2026-12-04 · Status: besloten (2026-12-04) (spec-analist, op vraag van de lead)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Bron: stap 7, ontwerp 3 bevinding 1 ("taal ontbreekt" heeft geen regel); ontwerp 2 meldt het ook.
 Zie `docs/ontwerpen/07-toegankelijkheid/jury-anon/spec-oordeel.md` A2.
 

@@ -2,6 +2,8 @@
 
 Datum: 2026-12-04 · Status: besloten (team, op advies van de jury)
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel in Chromium en WebKit
 (`docs/ontwerpen/09-stimuli-companion/jury.md`): B "Gedeelde tekst als koptekst in Word" 63/75,

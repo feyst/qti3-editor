@@ -357,7 +357,9 @@
     "equation": "Võrrand",
     "insertQuestion": "Lisa küsimus",
     "check": "Kontrolli",
-    "preview": "Eelvaade"
+    "preview": "Eelvaade",
+    "needsItem": "Esmalt avage või looge ülesanne. Avalehe paanid loovad uue.",
+    "needsPage": "See käib ülesande lehele. Esmalt minge ülesande kaardile."
   },
   "context": {
     "multipleChoice": "Valikvastus",
@@ -451,7 +453,7 @@
       "adjustedUndeclared": "Küsimus kasutab nimesid, mida see ei deklareeri: {{list}}. Esitaja sai need ilma väärtuseta, et see ei peatuks.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} ilma väärtuseta",
-      "adjustedPicture": "See esitaja paigutab alasid ja objekte ainult omas vormis pildile. Selles eelvaates sai see küsimuse pildi sellisel kujul.",
+      "adjustedPicture": "Eelvaade annab sellele esitajale pildi kujul, mida see vajab.",
       "adjustedObject_one": "Eelvaates ei kuvata: {{list}}. Objektina saab kuvada ainult pilte.",
       "adjustedObject_other": "Eelvaates ei kuvata: {{list}}. Objektina saab kuvada ainult pilte.",
       "adjustedUnchanged": "Küsimust ennast ei muudeta.",
@@ -662,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Lisa paketti",
-      "added": "{{title}} on lisatud paketti {{name}}."
+      "added": "{{title}} on lisatud paketti {{name}}.",
+      "notAPackage": "{{name}} ei ole pakett. Valige pakett (.zip) või paketikaust. Midagi ei lisatud.",
+      "noUndo": "Tagasivõtmine ei ulatu lisamisele eelnevasse aega: nimed muutusid."
     }
   },
   "infobar": {

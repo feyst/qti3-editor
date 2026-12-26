@@ -432,7 +432,19 @@ function ClassPicker({ sel }: { sel: Selected }) {
 const isList = (node: PMNode) =>
   node.type.name === 'bullet_list' || node.type.name === 'ordered_list';
 
-function LanguageRow({ sel }: { sel: Selected }) {
+/**
+ * What a text without a language of its own takes it from: the item, the shared text (its
+ * `xml:lang`, info§4.3) or, for an included file, the text it is included in (walkthrough 2026-12-26c, L4).
+ */
+function useLanguageInherit(doc: Doc): string {
+  const included = useIsIncludedFile(doc);
+  if (doc.view !== 'sharedText') return editorT('page.props.languageInherit');
+  return editorT(
+    included ? 'page.props.languageInheritIncluded' : 'page.props.languageInheritShared',
+  );
+}
+
+function LanguageRow({ sel, inherit }: { sel: Selected; inherit: string }) {
   const { t } = useTranslation();
   const lang = attrString(sel.node, 'lang');
   const known = LANGS.some(([v]) => v === lang);
@@ -451,7 +463,7 @@ function LanguageRow({ sel }: { sel: Selected }) {
             });
           }}
         >
-          <option value="">{editorT('page.props.languageInherit')}</option>
+          <option value="">{inherit}</option>
           {known || lang === '' ? null : <option value={lang}>{lang}</option>}
           {LANGS.map(([v, key]) => (
             <option key={v} value={v}>
@@ -644,6 +656,7 @@ function NothingSelected() {
 export function PageProperties({ doc }: { doc: Doc }) {
   const sel = useSelected(doc);
   const root = useRootLabel(doc);
+  const inherit = useLanguageInherit(doc);
   if (!sel || PLAIN_NO_COMMON.has(sel.node.type.name)) return <NothingSelected />;
   const { node, pos, editor } = sel;
   const type = node.type.name;
@@ -670,7 +683,7 @@ export function PageProperties({ doc }: { doc: Doc }) {
           {type === 'xinclude_block' || type === 'xinclude_inline' ? (
             <IncludeProperties editor={editor} node={node} pos={pos} docId={doc.id} />
           ) : null}
-          {HAS_LANGUAGE.has(type) ? <LanguageRow sel={sel} /> : null}
+          {HAS_LANGUAGE.has(type) ? <LanguageRow sel={sel} inherit={inherit} /> : null}
         </>
       ),
     },

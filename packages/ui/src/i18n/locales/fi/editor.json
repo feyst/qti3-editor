@@ -6638,15 +6638,7 @@
   "validation.TEST-02.other-part": "Hypyn kohde \"{{target}}\" on kokeen toisessa osassa. Kysymys tai osio voi hypätä vain oman osansa sisällä. Valitse kohde samasta osasta tai aseta hyppy itse osalle. Valitse kokeen jäsennyksestä osa, osio tai kysymys, jossa tämä hyppy on: kohdassa ”Ehdot ja hypyt” voit poistaa sen, tai valitse itse hyppy ja sitten ”Muokkaa…”.",
   "validation.TEST-02.needs-part": "Hypyn kohde \"{{target}}\" ei ole kokeen osa. Kokeen osa voi hypätä vain toiseen osaan. Valitse myöhempi osa. Valitse kokeen jäsennyksestä osa, osio tai kysymys, jossa tämä hyppy on: kohdassa ”Ehdot ja hypyt” voit poistaa sen, tai valitse itse hyppy ja sitten ”Muokkaa…”.",
   "importReport.refused.notQti": "se ei ole QTI-tehtävä, koe, yhteinen teksti tai paketti. Tiedosto, jonka tehtävä sisällyttää, avataan kyseisestä tehtävästä komennolla Avaa sisällytetty tiedosto.",
-  "importPlain.import.base-type-changed.result": "Tulos ({{what}}) säilytetään nyt lukuna, jossa voi olla desimaaleja, koska pisteytyssääntö antaa sille sellaisen. QTI 3.0.1 edellyttää, että nämä kaksi vastaavat toisiaan. Pisteet pysyvät samoina.",
-  "importPlain.import.base-type-changed.values": "Pisteytyssääntö ({{what}}) asetti kokonaisluvun kohtaan, johon kuuluu desimaaliluku. Se kirjoitetaan nyt desimaalilukuna, kuten QTI 3.0.1 edellyttää. Pisteet pysyvät samoina.",
-  "importPlain.import.source-error.score-type": "Pistemäärää ({{what}}) ei ole tallennettu lukuna, joten sitä ei voi laskea. Näin oli jo alkuperäisessä: määritä pistemäärä uudelleen Pisteytys-näkymässä.",
   "importPlain.import.source-error.passed-type": "Sitä, läpäisikö oppilas, ei ole tallennettu muodossa kyllä tai ei. Näin oli jo alkuperäisessä: määritä se uudelleen Pisteytys-näkymässä.",
-  "importPlain.import.source-error.rule-number": "Pisteytyssääntö ({{what}}) sekoittaa kokonaislukuja ja desimaalilukuja, mitä QTI 3.0.1 ei salli. Näin oli jo alkuperäisessä: tarkista pistemäärä Pisteytys-näkymässä ja valitse pisteytys uudelleen.",
-  "importPlain.import.source-error.rule-type": "Pisteytyssääntö ({{what}}) asettaa tulokseen väärää lajia olevan arvon, joten tulos voi olla virheellinen tai jäädä tyhjäksi. Näin oli jo alkuperäisessä: tarkista pistemäärä Pisteytys-näkymässä ja valitse pisteytys uudelleen.",
-  "importPlain.import.source-error.rule-target": "Pisteytyssääntö ({{what}}) kirjoittaa tulokseen, jota ei ole olemassa, joten sillä ei ole vaikutusta. Näin oli jo alkuperäisessä: tarkista pistemäärä Pisteytys-näkymässä ja valitse pisteytys uudelleen.",
-  "importPlain.import.source-error.rule-table": "Pisteytyssääntö ({{what}}) hakee jotain taulukosta, jota ei ole. Näin oli jo alkuperäisessä: tarkista pistemäärä Pisteytys-näkymässä ja valitse pisteytys uudelleen.",
-  "importPlain.import.source-error": "Pisteytyksessä ({{what}}) on virhe, joka oli jo alkuperäisessä. Tarkista pistemäärä Pisteytys-näkymässä.",
   "importPlain.import.base-type-changed.rules": "Pistemäärä säilytetään nyt lukuna, jossa voi olla desimaaleja, kuten QTI 3.0.1 edellyttää, ja pisteytyssäännöt on mukautettu vastaavasti. Pisteet pysyvät samoina.",
   "a11y.catalog.alt.addedEntry": "Lisätty: {{kind}} ({{name}}). Se näytetään vain oppilaille, joiden profiili sitä pyytää.",
   "a11y.catalog.alt.deletedEntry": "Poistettu: {{kind}} ({{name}}).",
@@ -6739,5 +6731,10 @@
   "testView.rule.compare.lte": "{{what}} on enintään {{value}}",
   "testView.rule.jumpWhen": "Siirry kohtaan: {{target}}. Jos: {{condition}}",
   "testView.rule.onlyWhen": "Vain jos: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Lisätty: {{kind}}. Yllä oleva teksti on kysymys; kirjoita ensimmäinen vastaus.",
+  "tryView.access.emptyAnswer": "Tyhjä vastaus",
+  "sharedSheet.new.saveFirst": "Yhteinen teksti on tallennetun paketin tiedosto. Tallenna ensin tehtäväsi ja lisää sitten yhteinen teksti.",
+  "page.props.languageInheritShared": "Sama kuin yhteisessä tekstissä",
+  "page.props.languageInheritIncluded": "Sama kuin tekstissä, johon se on sisällytetty"
 }

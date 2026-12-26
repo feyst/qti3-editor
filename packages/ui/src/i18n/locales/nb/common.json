@@ -357,7 +357,9 @@
     "equation": "Formel",
     "insertQuestion": "Sett inn spørsmål",
     "check": "Kontroller",
-    "preview": "Forhåndsvis"
+    "preview": "Forhåndsvis",
+    "needsItem": "Åpne eller opprett en oppgave først. Flisene på Start oppretter en.",
+    "needsPage": "Dette hører til på siden for en oppgave. Bytt til fanen for en oppgave først."
   },
   "context": {
     "multipleChoice": "Flervalg",
@@ -451,7 +453,7 @@
       "adjustedUndeclared": "Spørsmålet bruker navn som det ikke deklarerer: {{list}}. Avspilleren fikk dem uten verdi, slik at den ikke stopper.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} uten verdi",
-      "adjustedPicture": "Denne avspilleren plasserer områder og objekter bare på et bilde i et eget format. I denne forhåndsvisningen fikk den bildet i spørsmålet i det formatet.",
+      "adjustedPicture": "Forhåndsvisningen gir denne avspilleren bildet i formatet den trenger.",
       "adjustedObject_one": "{{list}} vises ikke i forhåndsvisningen: bare bilder kan vises som objekt.",
       "adjustedObject_other": "{{list}} vises ikke i forhåndsvisningen: bare bilder kan vises som objekt.",
       "adjustedUnchanged": "Selve spørsmålet er ikke endret.",
@@ -662,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Legg til i pakke",
-      "added": "{{title}} er lagt til i {{name}}."
+      "added": "{{title}} er lagt til i {{name}}.",
+      "notAPackage": "{{name}} er ikke en pakke. Velg en pakke (.zip) eller en pakkemappe. Ingenting ble lagt til.",
+      "noUndo": "Angre går ikke tilbake til før tillegget: navn ble endret."
     }
   },
   "infobar": {

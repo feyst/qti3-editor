@@ -357,7 +357,9 @@
     "equation": "Ekvation",
     "insertQuestion": "Infoga fråga",
     "check": "Kontrollera",
-    "preview": "Förhandsgranska"
+    "preview": "Förhandsgranska",
+    "needsItem": "Öppna eller skapa en uppgift först. Panelerna på Start skapar en.",
+    "needsPage": "Det här hör hemma på sidan för en uppgift. Byt till fliken för en uppgift först."
   },
   "context": {
     "multipleChoice": "Flerval",
@@ -451,7 +453,7 @@
       "adjustedUndeclared": "Frågan använder namn som den inte deklarerar: {{list}}. Spelaren fick dem utan värde, så att den inte stannar.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} utan värde",
-      "adjustedPicture": "Den här spelaren placerar ytor och objekt bara på en bild i ett eget format. I den här förhandsgranskningen fick den frågans bild i det formatet.",
+      "adjustedPicture": "Förhandsgranskningen ger den här spelaren bilden i det format den behöver.",
       "adjustedObject_one": "{{list}} visas inte i förhandsgranskningen: bara bilder kan visas som objekt.",
       "adjustedObject_other": "{{list}} visas inte i förhandsgranskningen: bara bilder kan visas som objekt.",
       "adjustedUnchanged": "Själva frågan ändras inte.",
@@ -662,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Lägg till i paket",
-      "added": "{{title}} har lagts till i {{name}}."
+      "added": "{{title}} har lagts till i {{name}}.",
+      "notAPackage": "{{name}} är inte ett paket. Välj ett paket (.zip) eller en paketmapp. Inget lades till.",
+      "noUndo": "Ångra går inte tillbaka till före tillägget: namn ändrades."
     }
   },
   "infobar": {

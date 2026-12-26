@@ -357,7 +357,9 @@
     "equation": "Rovnica",
     "insertQuestion": "Vložiť otázku",
     "check": "Kontrola",
-    "preview": "Náhľad"
+    "preview": "Náhľad",
+    "needsItem": "Najprv otvorte alebo vytvorte úlohu. Dlaždice na karte Úvod ju vytvoria.",
+    "needsPage": "Toto patrí na stránku úlohy. Najprv prejdite na kartu úlohy."
   },
   "context": {
     "multipleChoice": "Výber z možností",
@@ -453,7 +455,7 @@
       "adjustedUndeclared": "Otázka používa názvy, ktoré nedeklaruje: {{list}}. Prehrávač ich dostal bez hodnoty, aby sa nezastavil.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} bez hodnoty",
-      "adjustedPicture": "Tento prehrávač umiestňuje oblasti a objekty iba na obrázok vo vlastnom formáte. V tomto náhľade dostal obrázok otázky v tomto formáte.",
+      "adjustedPicture": "Náhľad dáva tomuto prehrávaču obrázok vo formáte, ktorý potrebuje.",
       "adjustedObject_one": "{{list}} sa v náhľade nezobrazuje: ako objekt možno zobraziť iba obrázky.",
       "adjustedObject_few": "{{list}} sa v náhľade nezobrazujú: ako objekt možno zobraziť iba obrázky.",
       "adjustedObject_many": "{{list}} sa v náhľade nezobrazujú: ako objekt možno zobraziť iba obrázky.",
@@ -688,7 +690,9 @@
     },
     "addToPackage": {
       "title": "Pridať do balíka",
-      "added": "{{title}}: pridané do {{name}}."
+      "added": "{{title}}: pridané do {{name}}.",
+      "notAPackage": "{{name}} nie je balík. Vyberte balík (.zip) alebo priečinok balíka. Nič nebolo pridané.",
+      "noUndo": "Krok späť sa nevráti pred pridanie: názvy sa zmenili."
     }
   },
   "infobar": {

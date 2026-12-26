@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (team, op advies van de jury)
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel (`docs/ontwerpen/03-interactie-editors/3c/jury.md`):
 C "De zin is het formulier" 59/75, A "Elk object zegt wat de editor weet" 54, B "What students hand in,

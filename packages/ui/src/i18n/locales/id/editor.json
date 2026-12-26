@@ -6418,15 +6418,7 @@
   "validation.TEST-02.other-part": "Tujuan lompatan \"{{target}}\" ada di bagian tes lain. Soal atau seksi hanya dapat melompat di dalam bagiannya sendiri. Pilih tujuan di bagian yang sama, atau atur lompatan pada bagian itu sendiri. Pilih bagian, seksi, atau soal yang memiliki lompatan ini di kerangka tes: di bawah “Kondisi dan lompatan” Anda dapat menghapusnya, atau pilih lompatan itu sendiri lalu pilih “Edit…”.",
   "validation.TEST-02.needs-part": "Tujuan lompatan \"{{target}}\" bukan bagian tes. Bagian tes hanya dapat melompat ke bagian lain. Pilih bagian yang lebih akhir. Pilih bagian, seksi, atau soal yang memiliki lompatan ini di kerangka tes: di bawah “Kondisi dan lompatan” Anda dapat menghapusnya, atau pilih lompatan itu sendiri lalu pilih “Edit…”.",
   "importReport.refused.notQti": "file ini bukan item, tes, teks bersama, atau paket QTI. Bagian yang disertakan oleh sebuah item dibuka dari item tersebut, dengan Buka file yang disertakan.",
-  "importPlain.import.base-type-changed.result": "Sebuah hasil dari {{what}} kini disimpan sebagai bilangan yang boleh memiliki desimal, karena aturan penilaian memberinya nilai seperti itu. QTI 3.0.1 mengharuskan keduanya cocok. Poinnya tetap sama.",
-  "importPlain.import.base-type-changed.values": "Aturan penilaian dari {{what}} menaruh bilangan bulat di tempat yang seharusnya berisi bilangan desimal. Sekarang ditulis sebagai bilangan desimal, sesuai keharusan QTI 3.0.1. Poinnya tetap sama.",
-  "importPlain.import.source-error.score-type": "Skor dari {{what}} tidak disimpan sebagai bilangan, jadi tidak dapat dihitung. Hal ini sudah begitu di file aslinya: atur ulang skor di Penilaian.",
   "importPlain.import.source-error.passed-type": "Apakah siswa lulus tidak disimpan sebagai ya atau tidak. Hal ini sudah begitu di file aslinya: atur ulang di Penilaian.",
-  "importPlain.import.source-error.rule-number": "Aturan penilaian dari {{what}} mencampur bilangan bulat dan bilangan desimal, yang tidak diizinkan oleh QTI 3.0.1. Hal ini sudah begitu di file aslinya: periksa skor di Penilaian dan pilih penilaiannya lagi.",
-  "importPlain.import.source-error.rule-type": "Aturan penilaian dari {{what}} memasukkan nilai berjenis salah ke dalam hasil, sehingga hasilnya bisa salah atau tetap kosong. Hal ini sudah begitu di file aslinya: periksa skor di Penilaian dan pilih penilaiannya lagi.",
-  "importPlain.import.source-error.rule-target": "Aturan penilaian dari {{what}} menulis ke hasil yang tidak ada, sehingga tidak berpengaruh. Hal ini sudah begitu di file aslinya: periksa skor di Penilaian dan pilih penilaiannya lagi.",
-  "importPlain.import.source-error.rule-table": "Aturan penilaian dari {{what}} mencari sesuatu di tabel yang tidak ada. Hal ini sudah begitu di file aslinya: periksa skor di Penilaian dan pilih penilaiannya lagi.",
-  "importPlain.import.source-error": "Penilaian dari {{what}} memiliki kesalahan yang sudah ada di file aslinya. Periksa skor di Penilaian.",
   "importPlain.import.base-type-changed.rules": "Skor kini disimpan sebagai bilangan yang boleh memiliki desimal, sesuai keharusan QTI 3.0.1, dan aturan penilaian disesuaikan. Poinnya tetap sama.",
   "a11y.catalog.alt.addedEntry": "Ditambahkan: {{kind}} ({{name}}). Hanya ditampilkan kepada siswa yang profilnya memintanya.",
   "a11y.catalog.alt.deletedEntry": "Dihapus: {{kind}} ({{name}}).",
@@ -6531,5 +6523,10 @@
   "testView.rule.jumpWhen": "Buka: {{target}}. Jika: {{condition}}",
   "testView.rule.onlyWhen": "Hanya jika: {{condition}}",
   "editor.arrowPair": "{{from}} → {{to}}",
-  "importReport.bar.elsewhere_one": "{{what}} tentang dokumen ini ada di bawah “Belum benar” pada paket."
+  "importReport.bar.elsewhere_one": "{{what}} tentang dokumen ini ada di bawah “Belum benar” pada paket.",
+  "editor.page.cmd.questionAddedAtAnswer": "Disisipkan: {{kind}}. Teks di atas adalah soalnya; ketik jawaban pertama.",
+  "tryView.access.emptyAnswer": "Jawaban kosong",
+  "sharedSheet.new.saveFirst": "Teks bersama adalah file dalam paket yang tersimpan. Simpan item Anda terlebih dahulu, lalu tambahkan teks bersama.",
+  "page.props.languageInheritShared": "Sama dengan teks bersama",
+  "page.props.languageInheritIncluded": "Sama dengan teks tempatnya disertakan"
 }

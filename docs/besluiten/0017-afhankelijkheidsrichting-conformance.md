@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (lead)
 
+Audit 2026-12-26 (66da0455): geldt; aangevuld door ADR 0073; het ESLint-patroon `xmllintRunner` staat in `eslint.config.js`. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 - `packages/qti-model` importeert `@qti3-editor/conformance` nooit, ook niet in tests
   (geen cyclus in de Turborepo-graaf; het model blijft zonder testharnas bruikbaar).
 - `packages/conformance` hangt af van `qti-model`. De koppeling van de RP-engine en de

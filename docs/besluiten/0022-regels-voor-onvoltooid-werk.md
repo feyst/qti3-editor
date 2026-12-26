@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (lead; uitwerking spec-analist, op vraag van model-validatie)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 ADR 0013 zegt dat onvoltooid werk geldige QTI is en als gewoon probleem in de problemenlijst
 komt. De editor heeft die meldingen nodig voor F8 en Check. In de catalogus stonden er geen

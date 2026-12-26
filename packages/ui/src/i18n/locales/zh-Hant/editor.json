@@ -6434,15 +6434,7 @@
   "validation.TEST-02.other-part": "跳轉目標「{{target}}」位於另一個測驗部分。題目或小節只能在自己所屬的測驗部分內跳轉。請選擇同一測驗部分中的目標，或在測驗部分本身設定跳轉。請在測驗大綱中選取帶有此跳轉的測驗部分、小節或題目：可在「條件和跳轉」下刪除它，或選取跳轉本身並選擇「編輯…」。",
   "validation.TEST-02.needs-part": "跳轉目標「{{target}}」不是測驗部分。測驗部分只能跳轉到另一個測驗部分。請選擇後面的測驗部分。請在測驗大綱中選取帶有此跳轉的測驗部分、小節或題目：可在「條件和跳轉」下刪除它，或選取跳轉本身並選擇「編輯…」。",
   "importReport.refused.notQti": "它不是 QTI 試題、測驗、共用文字或套件。試題所引入的部分要從該試題以「開啟引入的檔案」開啟。",
-  "importPlain.import.base-type-changed.result": "{{what}}中的一個結果現在以可含小數的數字保存，因為有計分規則給了它這樣的值。QTI 3.0.1 要求兩者一致。配分維持不變。",
-  "importPlain.import.base-type-changed.values": "{{what}}中的一條計分規則在應為小數的位置放了整數。現在依 QTI 3.0.1 的要求寫成小數。配分維持不變。",
-  "importPlain.import.source-error.score-type": "{{what}}的分數不是以數字保存，因此無法計算。原始檔案中就已是如此：請在「計分」中重新設定分數。",
   "importPlain.import.source-error.passed-type": "學生是否通過不是以「是」或「否」保存。原始檔案中就已是如此：請在「計分」中重新設定。",
-  "importPlain.import.source-error.rule-number": "{{what}}中的一條計分規則混用了整數和小數，QTI 3.0.1 不允許這樣。原始檔案中就已是如此：請在「計分」中檢查分數，並重新選擇計分方式。",
-  "importPlain.import.source-error.rule-type": "{{what}}中的一條計分規則把類型錯誤的值放進結果，因此結果可能錯誤或維持空白。原始檔案中就已是如此：請在「計分」中檢查分數，並重新選擇計分方式。",
-  "importPlain.import.source-error.rule-target": "{{what}}中的一條計分規則寫入一個不存在的結果，因此沒有作用。原始檔案中就已是如此：請在「計分」中檢查分數，並重新選擇計分方式。",
-  "importPlain.import.source-error.rule-table": "{{what}}中的一條計分規則在一個不存在的表格中查詢內容。原始檔案中就已是如此：請在「計分」中檢查分數，並重新選擇計分方式。",
-  "importPlain.import.source-error": "{{what}}的計分有一個原始檔案中就已存在的錯誤。請在「計分」中檢查分數。",
   "importPlain.import.base-type-changed.rules": "分數現在依 QTI 3.0.1 的要求以可含小數的數字保存，計分規則也已相應調整。配分維持不變。",
   "a11y.catalog.alt.addedEntry": "已新增：{{kind}}（{{name}}）。只對個人設定檔有此需求的學生顯示。",
   "a11y.catalog.alt.deletedEntry": "已刪除：{{kind}}（{{name}}）。",
@@ -6532,5 +6524,10 @@
   "testView.rule.onlyWhen": "只在以下情況：{{condition}}",
   "editor.arrowPair": "{{from}} → {{to}}",
   "sharedSheet.item.makeNote_one": "此區塊會成為獨立的文件，供其他試題使用。類似 Word 中的快速組件，但會保持連結：一處變更，各處都會顯示。",
-  "importReport.bar.elsewhere_one": "與這份文件有關的{{what}}位於套件的「尚未正確」之下。"
+  "importReport.bar.elsewhere_one": "與這份文件有關的{{what}}位於套件的「尚未正確」之下。",
+  "editor.page.cmd.questionAddedAtAnswer": "已插入：{{kind}}。上方的文字是題目；請輸入第一個答案。",
+  "tryView.access.emptyAnswer": "空白答案",
+  "sharedSheet.new.saveFirst": "共用文字是已儲存套件中的一個檔案。請先儲存試題，再新增共用文字。",
+  "page.props.languageInheritShared": "與共用文字相同",
+  "page.props.languageInheritIncluded": "與包含它的文字相同"
 }

@@ -357,7 +357,9 @@
     "equation": "Rovnice",
     "insertQuestion": "Vložit otázku",
     "check": "Kontrola",
-    "preview": "Náhled"
+    "preview": "Náhled",
+    "needsItem": "Nejprve otevřete nebo vytvořte úlohu. Dlaždice na kartě Začínáme ji vytvoří.",
+    "needsPage": "Tohle patří na stránku úlohy. Nejprve přejděte na kartu úlohy."
   },
   "context": {
     "multipleChoice": "Výběr z možností",
@@ -453,7 +455,7 @@
       "adjustedUndeclared": "Otázka používá názvy, které nedeklaruje: {{list}}. Přehrávač je dostal bez hodnoty, aby se nezastavil.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} bez hodnoty",
-      "adjustedPicture": "Tento přehrávač umisťuje oblasti a objekty jen na obrázek ve vlastní podobě. V tomto náhledu dostal obrázek otázky v této podobě.",
+      "adjustedPicture": "Náhled dává tomuto přehrávači obrázek v podobě, kterou potřebuje.",
       "adjustedObject_one": "{{list}} se v náhledu nezobrazuje: jako objekt lze zobrazit jen obrázky.",
       "adjustedObject_few": "{{list}} se v náhledu nezobrazují: jako objekt lze zobrazit jen obrázky.",
       "adjustedObject_many": "{{list}} se v náhledu nezobrazují: jako objekt lze zobrazit jen obrázky.",
@@ -688,7 +690,9 @@
     },
     "addToPackage": {
       "title": "Přidat do balíčku",
-      "added": "{{title}}: přidáno do {{name}}."
+      "added": "{{title}}: přidáno do {{name}}.",
+      "notAPackage": "{{name}} není balíček. Vyberte balíček (.zip) nebo složku balíčku. Nic nebylo přidáno.",
+      "noUndo": "Krok zpět se nevrátí před přidání: názvy se změnily."
     }
   },
   "infobar": {

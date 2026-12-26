@@ -454,7 +454,7 @@
       "adjustedUndeclared": "La pregunta usa nombres que no declara: {{list}}. El reproductor los ha recibido sin valor, para que no se detenga.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} sin valor",
-      "adjustedPicture": "Este reproductor solo coloca zonas y objetos en una imagen con un formato propio. En esta vista previa ha recibido la imagen de la pregunta en ese formato.",
+      "adjustedPicture": "La vista previa da a este reproductor la imagen en el formato que necesita.",
       "adjustedObject_one": "{{list}} no se muestra en la vista previa: solo se pueden mostrar imágenes como objeto.",
       "adjustedObject_many": "{{list}} no se muestran en la vista previa: solo se pueden mostrar imágenes como objeto.",
       "adjustedObject_other": "{{list}} no se muestran en la vista previa: solo se pueden mostrar imágenes como objeto.",
@@ -680,7 +680,9 @@
     },
     "addToPackage": {
       "title": "Añadir a un paquete",
-      "added": "{{title}} se ha añadido a {{name}}."
+      "added": "{{title}} se ha añadido a {{name}}.",
+      "notAPackage": "{{name}} no es un paquete. Elija un paquete (.zip) o una carpeta de paquete. No se ha añadido nada.",
+      "noUndo": "Deshacer no vuelve a antes de añadirlo: se cambiaron nombres."
     }
   },
   "infobar": {

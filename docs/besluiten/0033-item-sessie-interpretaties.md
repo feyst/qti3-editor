@@ -2,6 +2,8 @@
 
 Datum: 2026-11-27 · Status: besloten (spec-analist, op vraag van model-dev)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Bron: kopcommentaar van `packages/qti-model/src/rp/item-session.ts`.
 
 | # | Vraag | Spec | Besluit |

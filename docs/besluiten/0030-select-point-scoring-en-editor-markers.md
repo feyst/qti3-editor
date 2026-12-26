@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (spec-analist, op vraag van de lead)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Bron: open punten in `docs/ontwerpen/03-interactie-editors/3b/definitief/grafisch.md` §8.
 
 ## 1. Standaardscore van select point met meerdere punten

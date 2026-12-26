@@ -30,6 +30,9 @@ export function StatusBarView() {
   const pkg = useShellState((s) => s.pkg);
   const docs = useShellState((s) => s.docs);
   const scale = useShellState((s) => s.interfaceScale);
+  const statusNote = useShellState((s) => s.statusNote);
+  const note =
+    doc && statusNote?.docId === doc.id && statusNote.edits === doc.edits ? statusNote.text : null;
   // Below 700 px the status bar keeps the problems and the save message; the rest opens from one button.
   const { compact } = useLayout(scale);
   const [open, setOpen] = useState(false);
@@ -200,6 +203,7 @@ export function StatusBarView() {
         <span role="status" aria-live="polite" data-save-status>
           {saveText}
         </span>
+        {note ? <span data-status-note>{note}</span> : null}
         {xmlPending ? <span data-xml-pending>{editorT('xmlEdit.pending')}</span> : null}
         {downloadButton ? (
           <button type="button" className="qe-linkbtn" onClick={() => void controller.save()}>

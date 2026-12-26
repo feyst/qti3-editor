@@ -2,6 +2,8 @@
 
 Datum: 2026-12-04 · Status: besloten (2026-12-04) (spec-analist, op vraag van de lead)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Bron: stap 9, variant C (bevinding 1, "links/rechts plaatsen"); ADR 0015 nr. 9 (plaatsing met
 `data-stimulus-idref`); ADR 0019 (*Put side by side…*).
 

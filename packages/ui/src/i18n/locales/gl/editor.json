@@ -6614,15 +6614,7 @@
   "validation.TEST-02.other-part": "O destino do salto «{{target}}» está noutra parte da proba. Unha pregunta ou sección só pode saltar dentro da súa propia parte. Escolla un destino na mesma parte ou defina o salto na propia parte. Seleccione na estrutura da proba a parte, sección ou pregunta con este salto: en «Condicións e saltos» pode eliminalo, ou seleccione o propio salto e escolla «Editar…».",
   "validation.TEST-02.needs-part": "O destino do salto «{{target}}» non é unha parte da proba. Unha parte da proba só pode saltar a outra parte. Escolla unha parte posterior. Seleccione na estrutura da proba a parte, sección ou pregunta con este salto: en «Condicións e saltos» pode eliminalo, ou seleccione o propio salto e escolla «Editar…».",
   "importReport.refused.notQti": "non é un ítem, proba, texto compartido nin paquete QTI. Unha parte que inclúe un ítem ábrese desde ese ítem, con Abrir o ficheiro incluído.",
-  "importPlain.import.base-type-changed.result": "Un resultado de {{what}} gárdase agora como un número que pode ter decimais, porque unha regra de puntuación lle dá un así. QTI 3.0.1 esixe que os dous coincidan. Os puntos seguen sendo os mesmos.",
-  "importPlain.import.base-type-changed.values": "Unha regra de puntuación de {{what}} poñía un número enteiro onde corresponde un número con decimais. Agora escríbese como número decimal, como esixe QTI 3.0.1. Os puntos seguen sendo os mesmos.",
-  "importPlain.import.source-error.score-type": "A puntuación de {{what}} non está gardada como número, así que non se pode contar. Xa era así no orixinal: configure de novo a puntuación en Puntuación.",
   "importPlain.import.source-error.passed-type": "Se o alumno aprobou non está gardado como si ou non. Xa era así no orixinal: configúreo de novo en Puntuación.",
-  "importPlain.import.source-error.rule-number": "Unha regra de puntuación de {{what}} mestura números enteiros e números decimais, o que QTI 3.0.1 non permite. Xa era así no orixinal: comprobe a puntuación en Puntuación e escolla de novo a puntuación.",
-  "importPlain.import.source-error.rule-type": "Unha regra de puntuación de {{what}} pon un valor do tipo incorrecto nun resultado, así que o resultado pode quedar mal ou baleiro. Xa era así no orixinal: comprobe a puntuación en Puntuación e escolla de novo a puntuación.",
-  "importPlain.import.source-error.rule-target": "Unha regra de puntuación de {{what}} escribe nun resultado que non existe, así que non ten efecto. Xa era así no orixinal: comprobe a puntuación en Puntuación e escolla de novo a puntuación.",
-  "importPlain.import.source-error.rule-table": "Unha regra de puntuación de {{what}} busca algo nunha táboa que non existe. Xa era así no orixinal: comprobe a puntuación en Puntuación e escolla de novo a puntuación.",
-  "importPlain.import.source-error": "A puntuación de {{what}} ten un erro que xa estaba no orixinal. Comprobe a puntuación en Puntuación.",
   "importPlain.import.base-type-changed.rules": "A puntuación gárdase agora como un número que pode ter decimais, como esixe QTI 3.0.1, e as regras de puntuación axustáronse a iso. Os puntos seguen sendo os mesmos.",
   "a11y.catalog.alt.addedEntry": "Engadido: {{kind}} ({{name}}). Só se mostra ao alumnado cuxo perfil o pide.",
   "a11y.catalog.alt.deletedEntry": "Eliminado: {{kind}} ({{name}}).",
@@ -6738,5 +6730,11 @@
   "testView.rule.compare.lte": "{{what}} é como moito {{value}}",
   "testView.rule.jumpWhen": "Ir a: {{target}}. Se: {{condition}}",
   "testView.rule.onlyWhen": "Só se: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Inserido: {{kind}}. O texto de arriba é a pregunta; escriba a primeira resposta.",
+  "tryView.access.emptyAnswer": "Resposta baleira",
+  "sharedSheet.new.saveFirst": "Un texto compartido é un ficheiro dun paquete gardado. Garde primeiro os ítems e despois engada o texto compartido.",
+  "page.props.languageInheritShared": "O mesmo que o texto compartido",
+  "page.props.languageInheritIncluded": "O mesmo que o texto no que está incluído",
+  "importReport.saveAsZipNeeded": "Un só ficheiro .xml non pode conter a nova imaxe ou o novo ficheiro. Garde como paquete (.zip)."
 }

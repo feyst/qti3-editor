@@ -357,7 +357,9 @@
     "equation": "Denklem",
     "insertQuestion": "Soru ekle",
     "check": "Denetle",
-    "preview": "Önizleme"
+    "preview": "Önizleme",
+    "needsItem": "Önce bir madde açın veya oluşturun. Başlangıç'taki kutucuklar bir tane oluşturur.",
+    "needsPage": "Bu, bir maddenin sayfasına eklenir. Önce bir maddenin sekmesine geçin."
   },
   "context": {
     "multipleChoice": "Çoktan seçmeli",
@@ -451,7 +453,7 @@
       "adjustedUndeclared": "Soru, bildirmediği adlar kullanıyor: {{list}}. Oynatıcı durmasın diye bunları değersiz olarak aldı.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} değersiz",
-      "adjustedPicture": "Bu oynatıcı alanları ve nesneleri yalnızca kendine özgü bir biçimdeki resme yerleştirir. Bu önizlemede sorunun resmini o biçimde aldı.",
+      "adjustedPicture": "Önizleme bu oynatıcıya resmi gereksinim duyduğu biçimde verir.",
       "adjustedObject_one": "Önizlemede gösterilmiyor: {{list}}. Nesne olarak yalnızca resimler gösterilebilir.",
       "adjustedObject_other": "Önizlemede gösterilmiyor: {{list}}. Nesne olarak yalnızca resimler gösterilebilir.",
       "adjustedUnchanged": "Sorunun kendisi değiştirilmez.",
@@ -662,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Pakete ekle",
-      "added": "{{title}}, {{name}} paketine eklendi."
+      "added": "{{title}}, {{name}} paketine eklendi.",
+      "notAPackage": "{{name}} bir paket değil. Bir paket (.zip) veya paket klasörü seçin. Hiçbir şey eklenmedi.",
+      "noUndo": "Geri al, eklemeden öncesine dönmez: adlar değişti."
     }
   },
   "infobar": {

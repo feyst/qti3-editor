@@ -357,7 +357,9 @@
     "equation": "Vienādojums",
     "insertQuestion": "Ievietot jautājumu",
     "check": "Pārbaudīt",
-    "preview": "Priekšskatījums"
+    "preview": "Priekšskatījums",
+    "needsItem": "Vispirms atveriet vai izveidojiet uzdevumu. To izveido sadaļas „Sākums” elementi.",
+    "needsPage": "Šis jāievieto uzdevuma lapā. Vispirms pārslēdzieties uz uzdevuma cilni."
   },
   "context": {
     "multipleChoice": "Atbilžu izvēle",
@@ -452,7 +454,7 @@
       "adjustedUndeclared": "Jautājumā izmantoti nosaukumi, kas tajā nav deklarēti: {{list}}. Atskaņotājs tos saņēma bez vērtības, lai tas neapstātos.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} bez vērtības",
-      "adjustedPicture": "Šis atskaņotājs novieto apgabalus un objektus tikai uz attēla savā formā. Šajā priekšskatījumā tas saņēma jautājuma attēlu šajā formā.",
+      "adjustedPicture": "Priekšskatījums šim atskaņotājam nodod attēlu tādā formā, kāda tam vajadzīga.",
       "adjustedObject_zero": "Priekšskatījumā netiek rādīti: {{list}}. Kā objektu var parādīt tikai attēlus.",
       "adjustedObject_one": "Priekšskatījumā netiek rādīts: {{list}}. Kā objektu var parādīt tikai attēlus.",
       "adjustedObject_other": "Priekšskatījumā netiek rādīti: {{list}}. Kā objektu var parādīt tikai attēlus.",
@@ -675,7 +677,9 @@
     },
     "addToPackage": {
       "title": "Pievienot pakotnei",
-      "added": "{{title}} ir pievienots pakotnei {{name}}."
+      "added": "{{title}} ir pievienots pakotnei {{name}}.",
+      "notAPackage": "{{name}} nav pakotne. Izvēlieties pakotni (.zip) vai pakotnes mapi. Nekas netika pievienots.",
+      "noUndo": "Atsaukšana neatgriež stāvokli pirms pievienošanas: nosaukumi mainīti."
     }
   },
   "infobar": {

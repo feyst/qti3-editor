@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (lead, op advies van de qti-spec-analist)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Het Implementation Guide beschrijft *packaging variants* (`impl§6.6#h.v1jpsaesk9e6`): een
 resource kan via `cpext:variant` naar een alternatieve versie verwijzen. CP 3.0.0 stond

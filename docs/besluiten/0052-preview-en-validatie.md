@@ -2,6 +2,8 @@
 
 Datum: 2026-12-05 · Status: besloten (team, op advies van de jury); aangevuld 2026-12-05 (extra tijd, lege score)
 
+Audit 2026-12-26 (66da0455): geldt en is gebouwd; de player is nu Citolab 10.0.0-next.106, de verwijzingen naar 9.6.2 en de issues zijn historisch (zie de audit). Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel in Chromium en WebKit
 (`docs/ontwerpen/11-preview-validatie/jury.md`): C "The margin" 69/75, B "Print Preview and the

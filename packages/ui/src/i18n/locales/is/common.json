@@ -357,7 +357,9 @@
     "equation": "Jafna",
     "insertQuestion": "Setja inn spurningu",
     "check": "Athuga",
-    "preview": "Forskoða"
+    "preview": "Forskoða",
+    "needsItem": "Opnaðu eða búðu fyrst til verkefni. Flísarnar á „Byrja“ búa það til.",
+    "needsPage": "Þetta á heima á síðu verkefnis. Skiptu fyrst yfir á flipa verkefnis."
   },
   "context": {
     "multipleChoice": "Krossaspurning",
@@ -451,7 +453,7 @@
       "adjustedUndeclared": "Spurningin notar heiti sem hún skilgreinir ekki: {{list}}. Spilarinn fékk þau án gildis svo að hann stöðvist ekki.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} án gildis",
-      "adjustedPicture": "Þessi spilari setur reiti og hluti aðeins á mynd á eigin sniði. Í þessari forskoðun fékk hann mynd spurningarinnar á því sniði.",
+      "adjustedPicture": "Forskoðunin gefur þessum spilara myndina á því sniði sem hann þarf.",
       "adjustedObject_one": "{{list}} er ekki sýnt í forskoðuninni: aðeins myndir er hægt að sýna sem hlut.",
       "adjustedObject_other": "{{list}} eru ekki sýnd í forskoðuninni: aðeins myndir er hægt að sýna sem hlut.",
       "adjustedUnchanged": "Spurningunni sjálfri er ekki breytt.",
@@ -662,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Bæta í pakka",
-      "added": "{{title}} var bætt í {{name}}."
+      "added": "{{title}} var bætt í {{name}}.",
+      "notAPackage": "{{name}} er ekki pakki. Veldu pakka (.zip) eða pakkamöppu. Engu var bætt við.",
+      "noUndo": "Afturkalla fer ekki aftur fyrir viðbótina: nöfnum var breytt."
     }
   },
   "infobar": {

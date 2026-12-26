@@ -2,6 +2,8 @@
 
 Datum: 2026-12-04 · Status: besloten (team, op advies van de jury)
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel (`docs/ontwerpen/05-feedback/jury.md`):
 D "Who sees what" 61/75, C "Schrijf het waar de leerling het ziet" 52, B "Feedback met een

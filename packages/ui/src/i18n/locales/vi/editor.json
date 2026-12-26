@@ -6418,15 +6418,7 @@
   "validation.TEST-02.other-part": "Đích nhảy “{{target}}” nằm trong một phần thi khác. Một câu hỏi hoặc phần chỉ có thể nhảy trong phần thi của chính nó. Hãy chọn một đích trong cùng phần thi, hoặc đặt lệnh nhảy trên chính phần thi đó. Chọn phần thi, phần hoặc câu hỏi có lệnh nhảy này trong cấu trúc bài kiểm tra: trong “Điều kiện và bước nhảy” có thể xóa lệnh nhảy, hoặc chọn chính lệnh nhảy rồi chọn “Chỉnh sửa…”.",
   "validation.TEST-02.needs-part": "Đích nhảy “{{target}}” không phải là một phần thi. Một phần thi chỉ có thể nhảy đến một phần thi khác. Hãy chọn một phần thi đứng sau. Chọn phần thi, phần hoặc câu hỏi có lệnh nhảy này trong cấu trúc bài kiểm tra: trong “Điều kiện và bước nhảy” có thể xóa lệnh nhảy, hoặc chọn chính lệnh nhảy rồi chọn “Chỉnh sửa…”.",
   "importReport.refused.notQti": "đây không phải là mục, bài thi, văn bản dùng chung hay gói QTI. Một phần mà một mục nhúng vào được mở từ chính mục đó, bằng Mở tệp được nhúng.",
-  "importPlain.import.base-type-changed.result": "Một kết quả trong {{what}} giờ được lưu dưới dạng số có thể có phần thập phân, vì một quy tắc chấm điểm gán cho nó giá trị như vậy. QTI 3.0.1 yêu cầu hai thứ này khớp nhau. Số điểm vẫn như cũ.",
-  "importPlain.import.base-type-changed.values": "Một quy tắc chấm điểm trong {{what}} đặt một số nguyên vào chỗ cần số có phần thập phân. Giờ nó được ghi dưới dạng số thập phân, như QTI 3.0.1 yêu cầu. Số điểm vẫn như cũ.",
-  "importPlain.import.source-error.score-type": "Điểm của {{what}} không được lưu dưới dạng số, nên không thể tính được. Bản gốc đã như vậy: hãy thiết lập lại điểm trong Chấm điểm.",
   "importPlain.import.source-error.passed-type": "Việc học sinh đạt hay không không được lưu dưới dạng có hoặc không. Bản gốc đã như vậy: hãy thiết lập lại trong Chấm điểm.",
-  "importPlain.import.source-error.rule-number": "Một quy tắc chấm điểm trong {{what}} trộn lẫn số nguyên và số thập phân, điều mà QTI 3.0.1 không cho phép. Bản gốc đã như vậy: hãy kiểm tra điểm trong Chấm điểm và chọn lại cách chấm điểm.",
-  "importPlain.import.source-error.rule-type": "Một quy tắc chấm điểm trong {{what}} đưa một giá trị sai loại vào một kết quả, nên kết quả có thể sai hoặc để trống. Bản gốc đã như vậy: hãy kiểm tra điểm trong Chấm điểm và chọn lại cách chấm điểm.",
-  "importPlain.import.source-error.rule-target": "Một quy tắc chấm điểm trong {{what}} ghi vào một kết quả không tồn tại, nên không có tác dụng. Bản gốc đã như vậy: hãy kiểm tra điểm trong Chấm điểm và chọn lại cách chấm điểm.",
-  "importPlain.import.source-error.rule-table": "Một quy tắc chấm điểm trong {{what}} tra cứu trong một bảng không tồn tại. Bản gốc đã như vậy: hãy kiểm tra điểm trong Chấm điểm và chọn lại cách chấm điểm.",
-  "importPlain.import.source-error": "Cách chấm điểm của {{what}} có một lỗi vốn đã có trong bản gốc. Hãy kiểm tra điểm trong Chấm điểm.",
   "importPlain.import.base-type-changed.rules": "Điểm giờ được lưu dưới dạng số có thể có phần thập phân, như QTI 3.0.1 yêu cầu, và các quy tắc chấm điểm đã được điều chỉnh cho phù hợp. Số điểm vẫn như cũ.",
   "a11y.catalog.alt.addedEntry": "Đã thêm: {{kind}} ({{name}}). Chỉ hiển thị cho học sinh có hồ sơ yêu cầu.",
   "a11y.catalog.alt.deletedEntry": "Đã xóa: {{kind}} ({{name}}).",
@@ -6531,5 +6523,10 @@
   "testView.rule.jumpWhen": "Đi đến: {{target}}. Nếu: {{condition}}",
   "testView.rule.onlyWhen": "Chỉ khi: {{condition}}",
   "editor.arrowPair": "{{from}} → {{to}}",
-  "importReport.bar.elsewhere_one": "{{what}} về tài liệu này nằm trong “Chưa đúng” của gói."
+  "importReport.bar.elsewhere_one": "{{what}} về tài liệu này nằm trong “Chưa đúng” của gói.",
+  "editor.page.cmd.questionAddedAtAnswer": "Đã chèn: {{kind}}. Văn bản phía trên là câu hỏi; hãy nhập đáp án đầu tiên.",
+  "tryView.access.emptyAnswer": "Đáp án trống",
+  "sharedSheet.new.saveFirst": "Văn bản dùng chung là một tệp của gói đã lưu. Trước tiên hãy lưu các mục của bạn, rồi thêm văn bản dùng chung.",
+  "page.props.languageInheritShared": "Giống như văn bản dùng chung",
+  "page.props.languageInheritIncluded": "Giống như văn bản chứa nó"
 }

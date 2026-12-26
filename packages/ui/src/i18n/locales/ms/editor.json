@@ -6418,15 +6418,7 @@
   "validation.TEST-02.other-part": "Sasaran lompatan \"{{target}}\" berada dalam bahagian ujian yang lain. Soalan atau seksyen hanya boleh melompat dalam bahagiannya sendiri. Pilih sasaran dalam bahagian yang sama, atau tetapkan lompatan pada bahagian itu sendiri. Pilih bahagian, seksyen atau soalan yang mempunyai lompatan ini dalam rangka ujian: di bawah “Syarat dan lompatan” anda boleh memadamnya, atau pilih lompatan itu sendiri dan pilih “Edit…”.",
   "validation.TEST-02.needs-part": "Sasaran lompatan \"{{target}}\" bukan bahagian ujian. Bahagian ujian hanya boleh melompat ke bahagian lain. Pilih bahagian yang kemudian. Pilih bahagian, seksyen atau soalan yang mempunyai lompatan ini dalam rangka ujian: di bawah “Syarat dan lompatan” anda boleh memadamnya, atau pilih lompatan itu sendiri dan pilih “Edit…”.",
   "importReport.refused.notQti": "fail ini bukan item, ujian, teks kongsi atau pakej QTI. Bahagian yang disertakan oleh item dibuka daripada item itu, dengan Buka fail yang disertakan.",
-  "importPlain.import.base-type-changed.result": "Satu hasil bagi {{what}} kini disimpan sebagai nombor yang boleh mempunyai perpuluhan, kerana peraturan pemarkahan memberinya nilai sedemikian. QTI 3.0.1 menghendaki kedua-duanya sepadan. Mata kekal sama.",
-  "importPlain.import.base-type-changed.values": "Satu peraturan pemarkahan bagi {{what}} meletakkan nombor bulat di tempat nombor perpuluhan. Kini ia ditulis sebagai nombor perpuluhan, seperti yang dikehendaki QTI 3.0.1. Mata kekal sama.",
-  "importPlain.import.source-error.score-type": "Skor bagi {{what}} tidak disimpan sebagai nombor, jadi ia tidak boleh dikira. Perkara ini sudah begitu dalam fail asal: tetapkan semula skor dalam Pemarkahan.",
   "importPlain.import.source-error.passed-type": "Sama ada pelajar lulus tidak disimpan sebagai ya atau tidak. Perkara ini sudah begitu dalam fail asal: tetapkannya semula dalam Pemarkahan.",
-  "importPlain.import.source-error.rule-number": "Satu peraturan pemarkahan bagi {{what}} mencampurkan nombor bulat dan nombor perpuluhan, yang tidak dibenarkan oleh QTI 3.0.1. Perkara ini sudah begitu dalam fail asal: semak skor dalam Pemarkahan dan pilih pemarkahan sekali lagi.",
-  "importPlain.import.source-error.rule-type": "Satu peraturan pemarkahan bagi {{what}} memasukkan nilai jenis yang salah ke dalam hasil, jadi hasilnya mungkin salah atau kekal kosong. Perkara ini sudah begitu dalam fail asal: semak skor dalam Pemarkahan dan pilih pemarkahan sekali lagi.",
-  "importPlain.import.source-error.rule-target": "Satu peraturan pemarkahan bagi {{what}} menulis ke hasil yang tidak wujud, jadi ia tiada kesan. Perkara ini sudah begitu dalam fail asal: semak skor dalam Pemarkahan dan pilih pemarkahan sekali lagi.",
-  "importPlain.import.source-error.rule-table": "Satu peraturan pemarkahan bagi {{what}} mencari sesuatu dalam jadual yang tiada. Perkara ini sudah begitu dalam fail asal: semak skor dalam Pemarkahan dan pilih pemarkahan sekali lagi.",
-  "importPlain.import.source-error": "Pemarkahan bagi {{what}} mempunyai kesilapan yang sudah ada dalam fail asal. Semak skor dalam Pemarkahan.",
   "importPlain.import.base-type-changed.rules": "Skor kini disimpan sebagai nombor yang boleh mempunyai perpuluhan, seperti yang dikehendaki QTI 3.0.1, dan peraturan pemarkahan diselaraskan. Mata kekal sama.",
   "a11y.catalog.alt.addedEntry": "Ditambah: {{kind}} ({{name}}). Ia ditunjukkan hanya kepada pelajar yang profilnya memerlukannya.",
   "a11y.catalog.alt.deletedEntry": "Dipadam: {{kind}} ({{name}}).",
@@ -6531,5 +6523,10 @@
   "testView.rule.jumpWhen": "Pergi ke: {{target}}. Jika: {{condition}}",
   "testView.rule.onlyWhen": "Hanya jika: {{condition}}",
   "editor.arrowPair": "{{from}} → {{to}}",
-  "importReport.bar.elsewhere_one": "{{what}} tentang dokumen ini terdapat di bawah “Belum betul” dalam pakej."
+  "importReport.bar.elsewhere_one": "{{what}} tentang dokumen ini terdapat di bawah “Belum betul” dalam pakej.",
+  "editor.page.cmd.questionAddedAtAnswer": "Disisipkan: {{kind}}. Teks di atas ialah soalan; taip jawapan pertama.",
+  "tryView.access.emptyAnswer": "Jawapan kosong",
+  "sharedSheet.new.saveFirst": "Teks kongsi ialah fail dalam pakej yang disimpan. Simpan item anda dahulu, kemudian tambahkan teks kongsi.",
+  "page.props.languageInheritShared": "Sama seperti teks kongsi",
+  "page.props.languageInheritIncluded": "Sama seperti teks tempat ia disertakan"
 }

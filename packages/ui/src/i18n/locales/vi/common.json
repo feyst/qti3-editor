@@ -357,7 +357,9 @@
     "equation": "Phương trình",
     "insertQuestion": "Chèn câu hỏi",
     "check": "Kiểm tra",
-    "preview": "Xem trước"
+    "preview": "Xem trước",
+    "needsItem": "Trước tiên hãy mở hoặc tạo một mục. Các ô trên Bắt đầu sẽ tạo một mục.",
+    "needsPage": "Phần này nằm trên trang của một mục. Trước tiên hãy chuyển sang thẻ của một mục."
   },
   "context": {
     "multipleChoice": "Trắc nghiệm",
@@ -450,7 +452,7 @@
       "adjustedUndeclared": "Câu hỏi dùng những tên mà nó không khai báo: {{list}}. Trình phát nhận chúng mà không có giá trị để không bị dừng.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} không có giá trị",
-      "adjustedPicture": "Trình phát này chỉ đặt vùng và vật lên hình ảnh theo một dạng riêng. Trong bản xem trước này, trình phát nhận hình ảnh của câu hỏi ở dạng đó.",
+      "adjustedPicture": "Bản xem trước đưa hình ảnh cho trình phát này ở dạng mà nó cần.",
       "adjustedObject_other": "{{list}} không được hiện trong bản xem trước: chỉ hình ảnh mới hiện được dưới dạng vật.",
       "adjustedUnchanged": "Bản thân câu hỏi không bị thay đổi.",
       "logged_other": "Trong phiên này, bản xem trước đã chấm {{count}} lần thử khác với trình soạn thảo. Hãy kiểm tra cách chấm điểm của câu hỏi."
@@ -649,7 +651,9 @@
     },
     "addToPackage": {
       "title": "Thêm vào gói",
-      "added": "Đã thêm {{title}} vào {{name}}."
+      "added": "Đã thêm {{title}} vào {{name}}.",
+      "notAPackage": "{{name}} không phải là gói. Hãy chọn một gói (.zip) hoặc thư mục gói. Chưa thêm gì.",
+      "noUndo": "Hoàn tác không quay lại trước khi thêm: tên đã đổi."
     }
   },
   "infobar": {

@@ -2,6 +2,8 @@
 
 Datum: 2026-12-11 · Status: besloten (lead, 2026-12-11); aanvulling 2026-12-11 (fragment als groep)
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Spec-analist vond in de dekkingsmatrix (main abc1503) UI-gaten zonder ontwerpbesluit. Dit besluit
 behandelt drie groepen:

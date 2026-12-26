@@ -142,5 +142,7 @@ describe('[info§2.12] Open the included file', () => {
     expect(document.body.textContent).not.toMatch(/Item \d+ of \d+/);
     // The path above the selection starts at the file, not at "Item text".
     expect(document.body.textContent).not.toContain('Item text');
+    // Its language comes from the text it is included in, not from "the item" (walkthrough 2026-12-26c, L4).
+    expect(document.body.textContent).toContain('Same as the text it is included in');
   });
 });

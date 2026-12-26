@@ -3,6 +3,8 @@
 Datum: 2026-12-04 · Status: besloten (spec-analist, op vraag van de lead na het spec-oordeel van
 stap 6)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## 1. Vaste sleutel in een variërende vraag (AUTH-17)
 
 **Wat de spec zegt.** Een clone is gelijk aan het template, op de waarden van de

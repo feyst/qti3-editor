@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (team, op advies van de spec-analist); gecorrigeerd 2026-12-05 (punt 9 van stap 9)
 
+Audit 2026-12-26 (66da0455): geldt; punt 11 is herzien in de eigen aanvulling (XSD in de app). Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Bron: open punten in `docs/ontwerpen/{08,09,10,11}-*/spec-brief.md`.
 
 | Stap | Punt | Besluit |

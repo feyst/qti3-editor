@@ -357,7 +357,9 @@
     "equation": "Equação",
     "insertQuestion": "Inserir pergunta",
     "check": "Verificar",
-    "preview": "Pré-visualização"
+    "preview": "Pré-visualização",
+    "needsItem": "Primeiro abra ou crie um item. Os mosaicos em Início criam um.",
+    "needsPage": "Isto vai na página de um item. Primeiro mude para o separador de um item."
   },
   "context": {
     "multipleChoice": "Escolha múltipla",
@@ -452,7 +454,7 @@
       "adjustedUndeclared": "A pergunta usa nomes que não declara: {{list}}. O leitor recebeu-os sem valor, para não parar.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} sem valor",
-      "adjustedPicture": "Este leitor só coloca áreas e objetos numa imagem num formato próprio. Nesta pré-visualização recebeu a imagem da pergunta nesse formato.",
+      "adjustedPicture": "A pré-visualização dá a este leitor a imagem no formato de que precisa.",
       "adjustedObject_one": "{{list}} não é mostrado na pré-visualização: só é possível mostrar imagens como objeto.",
       "adjustedObject_many": "{{list}} não são mostrados na pré-visualização: só é possível mostrar imagens como objeto.",
       "adjustedObject_other": "{{list}} não são mostrados na pré-visualização: só é possível mostrar imagens como objeto.",
@@ -675,7 +677,9 @@
     },
     "addToPackage": {
       "title": "Adicionar a um pacote",
-      "added": "{{title}} foi adicionado a {{name}}."
+      "added": "{{title}} foi adicionado a {{name}}.",
+      "notAPackage": "{{name}} não é um pacote. Escolha um pacote (.zip) ou uma pasta de pacote. Nada foi adicionado.",
+      "noUndo": "Anular não recua para antes da adição: os nomes mudaram."
     }
   },
   "infobar": {

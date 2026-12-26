@@ -357,7 +357,9 @@
     "equation": "Ecuație",
     "insertQuestion": "Inserare întrebare",
     "check": "Verificare",
-    "preview": "Previzualizare"
+    "preview": "Previzualizare",
+    "needsItem": "Mai întâi deschideți sau creați un item. Dalele din Start creează unul.",
+    "needsPage": "Acesta se pune pe pagina unui item. Mai întâi treceți la fila unui item."
   },
   "context": {
     "multipleChoice": "Alegere multiplă",
@@ -452,7 +454,7 @@
       "adjustedUndeclared": "Întrebarea folosește nume pe care nu le declară: {{list}}. Playerul le-a primit fără valoare, ca să nu se oprească.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} fără valoare",
-      "adjustedPicture": "Acest player plasează zone și obiecte doar pe o imagine într-o formă proprie. În această previzualizare a primit imaginea întrebării în acea formă.",
+      "adjustedPicture": "Previzualizarea îi dă acestui player imaginea în forma de care are nevoie.",
       "adjustedObject_one": "{{list}} nu este afișat în previzualizare: doar imaginile pot fi afișate ca obiect.",
       "adjustedObject_few": "{{list}} nu sunt afișate în previzualizare: doar imaginile pot fi afișate ca obiect.",
       "adjustedObject_other": "{{list}} nu sunt afișate în previzualizare: doar imaginile pot fi afișate ca obiect.",
@@ -675,7 +677,9 @@
     },
     "addToPackage": {
       "title": "Adăugare la pachet",
-      "added": "{{title}} a fost adăugat la {{name}}."
+      "added": "{{title}} a fost adăugat la {{name}}.",
+      "notAPackage": "{{name}} nu este un pachet. Alegeți un pachet (.zip) sau un dosar de pachet. Nu s-a adăugat nimic.",
+      "noUndo": "Anularea nu revine înainte de adăugare: numele s-au schimbat."
     }
   },
   "infobar": {

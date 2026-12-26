@@ -453,7 +453,7 @@
       "adjustedUndeclared": "Die Frage verwendet Namen, die sie nicht deklariert: {{list}}. Der Player hat sie ohne Wert erhalten, damit er nicht anhält.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} ohne Wert",
-      "adjustedPicture": "Dieser Player platziert Bereiche und Objekte nur auf einem Bild in einer eigenen Form. In dieser Vorschau hat er das Bild der Frage in dieser Form erhalten.",
+      "adjustedPicture": "Die Vorschau gibt diesem Player das Bild in der Form, die er braucht.",
       "adjustedObject_one": "{{list}} wird in der Vorschau nicht angezeigt: Nur Bilder können als Objekt angezeigt werden.",
       "adjustedObject_other": "{{list}} werden in der Vorschau nicht angezeigt: Nur Bilder können als Objekt angezeigt werden.",
       "adjustedUnchanged": "Die Frage selbst wird nicht geändert.",
@@ -664,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Zu Paket hinzufügen",
-      "added": "{{title}} wurde zu {{name}} hinzugefügt."
+      "added": "{{title}} wurde zu {{name}} hinzugefügt.",
+      "notAPackage": "{{name}} ist kein Paket. Wählen Sie ein Paket (.zip) oder einen Paketordner. Es wurde nichts hinzugefügt.",
+      "noUndo": "Rückgängig reicht nicht vor das Hinzufügen zurück: Namen wurden geändert."
     }
   },
   "infobar": {

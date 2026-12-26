@@ -31,8 +31,15 @@ const ROOT_OF: Readonly<Record<TestDocumentKind, string>> = {
   stimulus: 'assessmentStimulus',
 };
 
-/** The IMS CAT namespace of the extension 2.2 packages use for adaptive selection. */
-const NS_CAT = 'https://purl.imsglobal.org/spec/cat/v1p0/schema/xsd/qtiv2-ais.xsd';
+/**
+ * The namespaces 2.2 packages use for adaptive selection: that of IMS CAT, and the temporary one of
+ * TAO in the official EchoAdapt example, with the same elements.
+ */
+const NS_CAT: ReadonlySet<string> = new Set([
+  'https://purl.imsglobal.org/spec/cat/v1p0/schema/xsd/qtiv2-ais.xsd',
+  'http://www.taotesting.com/xsd/ais_v1p0p0',
+]);
+const isCat = (el: XmlElement): boolean => NS_CAT.has(el.ns ?? '');
 const CAT_ELEMENTS: Readonly<Record<string, string>> = {
   adaptiveEngineRef: 'qti-adaptive-engine-ref',
   adaptiveSettingsRef: 'qti-adaptive-settings-ref',
@@ -82,11 +89,11 @@ const asi = (
 
 /** `<qti-selection><adaptiveItemSelection>...` of the converted tree becomes `qti-adaptive-selection`. */
 function adaptiveOf(sel: XmlElement, path: string, pass: Pass): XmlElement | undefined {
-  const cat = kids(sel).find((c) => c.ns === NS_CAT && c.name === 'adaptiveItemSelection');
+  const cat = kids(sel).find((c) => isCat(c) && c.name === 'adaptiveItemSelection');
   if (!cat) return undefined;
   const refs: XmlElement[] = [];
   for (const c of kids(cat)) {
-    const to = c.ns === NS_CAT ? CAT_ELEMENTS[c.name] : undefined;
+    const to = isCat(c) ? CAT_ELEMENTS[c.name] : undefined;
     if (to === undefined) {
       say(
         pass,

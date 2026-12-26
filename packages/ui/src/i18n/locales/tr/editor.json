@@ -6638,15 +6638,7 @@
   "validation.TEST-02.other-part": "Atlama hedefi “{{target}}” testin başka bir kısmında. Bir soru veya bölüm yalnızca kendi kısmı içinde atlayabilir. Aynı kısımda bir hedef seçin ya da atlamayı kısmın kendisinde ayarlayın. Test ana hattında bu atlamanın bulunduğu bölümü, kısmı veya soruyu seçin: \"Koşullar ve atlamalar\" altında silebilirsiniz ya da atlamanın kendisini seçip \"Düzenle…\" öğesini seçin.",
   "validation.TEST-02.needs-part": "Atlama hedefi “{{target}}” testin bir kısmı değil. Testin bir kısmı yalnızca başka bir kısma atlayabilir. Daha sonra gelen bir kısım seçin. Test ana hattında bu atlamanın bulunduğu bölümü, kısmı veya soruyu seçin: \"Koşullar ve atlamalar\" altında silebilirsiniz ya da atlamanın kendisini seçip \"Düzenle…\" öğesini seçin.",
   "importReport.refused.notQti": "bir QTI maddesi, testi, ortak metni veya paketi değil. Bir maddenin içerdiği bir parça, o maddeden Eklenen dosyayı aç ile açılır.",
-  "importPlain.import.base-type-changed.result": "{{what}} içindeki bir sonuç artık ondalıklı olabilen bir sayı olarak tutuluyor, çünkü bir puanlama kuralı ona böyle bir değer veriyor. QTI 3.0.1 ikisinin eşleşmesini gerektirir. Puanlar aynı kalır.",
-  "importPlain.import.base-type-changed.values": "{{what}} içindeki bir puanlama kuralı, ondalıklı bir sayının olması gereken yere tam sayı koyuyordu. Artık QTI 3.0.1'in gerektirdiği gibi ondalıklı sayı olarak yazılıyor. Puanlar aynı kalır.",
-  "importPlain.import.source-error.score-type": "{{what}} içindeki puan sayı olarak saklanmıyor, bu yüzden hesaplanamaz. Bu, özgün dosyada da böyleydi: puanı Puanlama'da yeniden ayarlayın.",
   "importPlain.import.source-error.passed-type": "Öğrencinin geçip geçmediği evet veya hayır olarak saklanmıyor. Bu, özgün dosyada da böyleydi: bunu Puanlama'da yeniden ayarlayın.",
-  "importPlain.import.source-error.rule-number": "{{what}} içindeki bir puanlama kuralı tam sayılarla ondalıklı sayıları karıştırıyor; QTI 3.0.1 buna izin vermez. Bu, özgün dosyada da böyleydi: puanı Puanlama'da denetleyin ve puanlamayı yeniden seçin.",
-  "importPlain.import.source-error.rule-type": "{{what}} içindeki bir puanlama kuralı bir sonuca yanlış türde bir değer koyuyor, bu yüzden sonuç yanlış olabilir veya boş kalabilir. Bu, özgün dosyada da böyleydi: puanı Puanlama'da denetleyin ve puanlamayı yeniden seçin.",
-  "importPlain.import.source-error.rule-target": "{{what}} içindeki bir puanlama kuralı var olmayan bir sonuca yazıyor, bu yüzden hiçbir etkisi yok. Bu, özgün dosyada da böyleydi: puanı Puanlama'da denetleyin ve puanlamayı yeniden seçin.",
-  "importPlain.import.source-error.rule-table": "{{what}} içindeki bir puanlama kuralı, var olmayan bir tabloda bir şey arıyor. Bu, özgün dosyada da böyleydi: puanı Puanlama'da denetleyin ve puanlamayı yeniden seçin.",
-  "importPlain.import.source-error": "{{what}} puanlamasında özgün dosyada da bulunan bir hata var. Puanı Puanlama'da denetleyin.",
   "importPlain.import.base-type-changed.rules": "Puan artık QTI 3.0.1'in gerektirdiği gibi ondalıklı olabilen bir sayı olarak tutuluyor ve puanlama kuralları buna göre ayarlandı. Puanlar aynı kalır.",
   "a11y.catalog.alt.addedEntry": "Eklendi: {{kind}} ({{name}}). Yalnızca profili bunu isteyen öğrencilere gösterilir.",
   "a11y.catalog.alt.deletedEntry": "Silindi: {{kind}} ({{name}}).",
@@ -6739,5 +6731,10 @@
   "testView.rule.compare.lte": "{{what}} en çok {{value}}",
   "testView.rule.jumpWhen": "Şuraya git: {{target}}. Koşul: {{condition}}",
   "testView.rule.onlyWhen": "Yalnızca şu durumda: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Eklendi: {{kind}}. Yukarıdaki metin sorudur; ilk yanıtı yazın.",
+  "tryView.access.emptyAnswer": "Boş yanıt",
+  "sharedSheet.new.saveFirst": "Ortak metin, kaydedilmiş bir paketin dosyasıdır. Önce maddelerinizi kaydedin, sonra ortak metni ekleyin.",
+  "page.props.languageInheritShared": "Ortak metinle aynı",
+  "page.props.languageInheritIncluded": "İçine eklendiği metinle aynı"
 }

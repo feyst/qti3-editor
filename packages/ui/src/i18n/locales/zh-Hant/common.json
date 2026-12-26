@@ -357,7 +357,9 @@
     "equation": "方程式",
     "insertQuestion": "插入題目",
     "check": "檢查",
-    "preview": "預覽"
+    "preview": "預覽",
+    "needsItem": "請先開啟或建立試題。「開始」中的磚格可建立試題。",
+    "needsPage": "此內容要放在試題頁面上。請先切換到某個試題的分頁。"
   },
   "context": {
     "multipleChoice": "選擇題",
@@ -450,7 +452,7 @@
       "adjustedUndeclared": "題目使用了未宣告的名稱：{{list}}。這些名稱以無值的方式提供給播放器，以免它停止運作。",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} 無值",
-      "adjustedPicture": "此播放器只能在其自有格式的圖片上放置區域和物件。在這次預覽中，題目的圖片已轉換成該格式提供給它。",
+      "adjustedPicture": "預覽以此播放器需要的格式將圖片提供給它。",
       "adjustedObject_other": "{{list}} 未在預覽中顯示：只有圖片可以顯示為物件。",
       "adjustedUnchanged": "題目本身沒有變更。",
       "logged_other": "在這個工作階段中，預覽對 {{count}} 次嘗試的計分與編輯器不同。請檢查此題目的計分。"
@@ -649,7 +651,9 @@
     },
     "addToPackage": {
       "title": "加入套件",
-      "added": "已將{{title}}加入{{name}}。"
+      "added": "已將{{title}}加入{{name}}。",
+      "notAPackage": "{{name}} 不是套件。請選擇一個套件 (.zip) 或套件資料夾。未加入任何內容。",
+      "noUndo": "名稱已變更，復原無法回到加入之前。"
     }
   },
   "infobar": {

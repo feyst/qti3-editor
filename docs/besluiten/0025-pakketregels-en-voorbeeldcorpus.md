@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (spec-analist, op vraag van de lead)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Sinds de corpustest de manifesten meeneemt, geven de officiële voorbeelden meldingen voor
 PKG-01, PKG-02, PKG-03, PKG-04, STIM-01 en TEST-05. Bij het beoordelen kwamen drie vragen op

@@ -357,7 +357,9 @@
     "equation": "Ecuación",
     "insertQuestion": "Inserir pregunta",
     "check": "Comprobar",
-    "preview": "Vista previa"
+    "preview": "Vista previa",
+    "needsItem": "Primeiro abra ou cree un ítem. Os mosaicos de Inicio crean un.",
+    "needsPage": "Isto vai na páxina dun ítem. Primeiro cambie á lapela dun ítem."
   },
   "context": {
     "multipleChoice": "Escolla múltiple",
@@ -451,7 +453,7 @@
       "adjustedUndeclared": "A pregunta usa nomes que non declara: {{list}}. O reprodutor recibiunos sen valor para que non se deteña.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} sen valor",
-      "adjustedPicture": "Este reprodutor só coloca áreas e obxectos sobre unha imaxe nun formato propio. Nesta vista previa recibiu a imaxe da pregunta nese formato.",
+      "adjustedPicture": "A vista previa dálle a este reprodutor a imaxe no formato que precisa.",
       "adjustedObject_one": "{{list}} non se mostra na vista previa: só se poden mostrar imaxes como obxecto.",
       "adjustedObject_other": "{{list}} non se mostran na vista previa: só se poden mostrar imaxes como obxecto.",
       "adjustedUnchanged": "A pregunta en si non se modifica.",
@@ -662,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Engadir a un paquete",
-      "added": "Engadiuse {{title}} a {{name}}."
+      "added": "Engadiuse {{title}} a {{name}}.",
+      "notAPackage": "{{name}} non é un paquete. Escolla un paquete (.zip) ou un cartafol de paquete. Non se engadiu nada.",
+      "noUndo": "Desfacer non volve a antes de engadilo: cambiaron os nomes."
     }
   },
   "infobar": {

@@ -6818,15 +6818,7 @@
   "validation.TEST-02.other-part": "Cilj skoka „{{target}}“ nalazi se u drugom dijelu testa. Pitanje ili odjeljak može skočiti samo unutar svojeg dijela. Odaberite cilj u istom dijelu ili postavite skok na sam dio. U strukturi testa označite dio, odjeljak ili pitanje s ovim skokom: pod „Uvjeti i skokovi“ možete ga izbrisati ili označite sam skok i odaberite „Uredi…“.",
   "validation.TEST-02.needs-part": "Cilj skoka „{{target}}“ nije dio testa. Dio testa može skočiti samo na drugi dio. Odaberite kasniji dio. U strukturi testa označite dio, odjeljak ili pitanje s ovim skokom: pod „Uvjeti i skokovi“ možete ga izbrisati ili označite sam skok i odaberite „Uredi…“.",
   "importReport.refused.notQti": "to nije QTI zadatak, test, zajednički tekst ni paket. Dio koji zadatak uključuje otvara se iz tog zadatka pomoću Otvori uključenu datoteku.",
-  "importPlain.import.base-type-changed.result": "Rezultat ({{what}}) sada se čuva kao broj koji smije imati decimale jer mu pravilo bodovanja daje takvu vrijednost. QTI 3.0.1 zahtijeva da se to dvoje podudara. Bodovi ostaju isti.",
-  "importPlain.import.base-type-changed.values": "Pravilo bodovanja ({{what}}) stavilo je cijeli broj na mjesto broja s decimalama. Sada je zapisan kao decimalni broj, kako zahtijeva QTI 3.0.1. Bodovi ostaju isti.",
-  "importPlain.import.source-error.score-type": "Bodovi ({{what}}) nisu spremljeni kao broj pa se ne mogu zbrojiti. Tako je bilo već u izvorniku: ponovno postavite bodove u prikazu Bodovanje.",
   "importPlain.import.source-error.passed-type": "Je li učenik prošao, nije spremljeno kao da ili ne. Tako je bilo već u izvorniku: ponovno to postavite u prikazu Bodovanje.",
-  "importPlain.import.source-error.rule-number": "Pravilo bodovanja ({{what}}) miješa cijele i decimalne brojeve, što QTI 3.0.1 ne dopušta. Tako je bilo već u izvorniku: provjerite bodove u prikazu Bodovanje i ponovno odaberite bodovanje.",
-  "importPlain.import.source-error.rule-type": "Pravilo bodovanja ({{what}}) upisuje u rezultat vrijednost pogrešne vrste pa rezultat može biti pogrešan ili ostati prazan. Tako je bilo već u izvorniku: provjerite bodove u prikazu Bodovanje i ponovno odaberite bodovanje.",
-  "importPlain.import.source-error.rule-target": "Pravilo bodovanja ({{what}}) upisuje u rezultat koji ne postoji pa nema učinka. Tako je bilo već u izvorniku: provjerite bodove u prikazu Bodovanje i ponovno odaberite bodovanje.",
-  "importPlain.import.source-error.rule-table": "Pravilo bodovanja ({{what}}) traži nešto u tablici koja ne postoji. Tako je bilo već u izvorniku: provjerite bodove u prikazu Bodovanje i ponovno odaberite bodovanje.",
-  "importPlain.import.source-error": "Bodovanje ({{what}}) ima pogrešku koja je postojala već u izvorniku. Provjerite bodove u prikazu Bodovanje.",
   "importPlain.import.base-type-changed.rules": "Bodovi se sada čuvaju kao broj koji smije imati decimale, kako zahtijeva QTI 3.0.1, a pravila bodovanja tome su prilagođena. Bodovi ostaju isti.",
   "a11y.catalog.alt.addedEntry": "Dodano: {{kind}} ({{name}}). Prikazuje se samo učenicima čiji to profil traži.",
   "a11y.catalog.alt.deletedEntry": "Izbrisano: {{kind}} ({{name}}).",
@@ -6947,5 +6939,11 @@
   "testView.rule.compare.lte": "{{what}} je najviše {{value}}",
   "testView.rule.jumpWhen": "Idi na: {{target}}. Ako: {{condition}}",
   "testView.rule.onlyWhen": "Samo ako: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Umetnuto: {{kind}}. Tekst iznad je pitanje; upišite prvi odgovor.",
+  "tryView.access.emptyAnswer": "Prazan odgovor",
+  "sharedSheet.new.saveFirst": "Zajednički tekst je datoteka spremljenog paketa. Najprije spremite zadatke, a zatim dodajte zajednički tekst.",
+  "page.props.languageInheritShared": "Isti kao zajednički tekst",
+  "page.props.languageInheritIncluded": "Isti kao tekst u koji je uključen",
+  "importReport.saveAsZipNeeded": "Jedna .xml datoteka ne može sadržavati novu sliku ili datoteku. Umjesto toga spremite kao paket (.zip)."
 }

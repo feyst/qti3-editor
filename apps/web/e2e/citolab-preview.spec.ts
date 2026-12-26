@@ -484,6 +484,10 @@ test('[info§2.3 | info§5.120.2 | info§7.1.5 | impl§5.1.1] the preview opens 
   await expect
     .soft(page.locator('[data-player-adjusted]'))
     .toContainText('The question itself is not changed.');
+  // In a few words, not a lesson about the player (walkthrough 2026-12-26c, L5).
+  await expect
+    .soft(page.locator('[data-player-adjusted]'))
+    .not.toContainText('This player places areas and objects');
 });
 
 /** A glossary entry: support content of the question, never text of it (impl§3.7.10). */

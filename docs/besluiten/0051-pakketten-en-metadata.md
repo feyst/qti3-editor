@@ -2,6 +2,8 @@
 
 Datum: 2026-12-05 · Status: besloten (team, op advies van de jury); aanvulling CSM besloten door de lead 2026-12-05; aanvulling interactionKind besloten door de lead 2026-12-11; aanvulling xml:base besloten door de lead 2026-12-24
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel in Chromium en WebKit
 (`docs/ontwerpen/10-pakketten-metadata/jury.md`): C "De paklijst" 64/75, D "The register" 61, B "File ›

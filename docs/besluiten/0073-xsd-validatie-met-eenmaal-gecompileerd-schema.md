@@ -2,6 +2,8 @@
 
 Status: aangenomen (25 december 2026). Vult [0017](0017-afhankelijkheidsrichting-conformance.md) aan.
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 
 `xmllint-wasm` is de xmllint-tool: elke aanroep leest en compileert het ASI-schema (18 MB) opnieuw,

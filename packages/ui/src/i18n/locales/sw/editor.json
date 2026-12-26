@@ -6730,5 +6730,11 @@
   "validation.TEST-02.needs-part": "Lengo la kuruka \"{{target}}\" si sehemu ya mtihani. Sehemu ya mtihani inaweza kuruka tu hadi sehemu nyingine. Chagua sehemu inayofuata baadaye. Chagua sehemu ya mtihani, kifungu au swali lenye kuruka huku katika muhtasari wa mtihani: chini ya “Masharti na miruko” unaweza kukufuta, au chagua kuruka kwenyewe kisha uchague “Hariri…”.",
   "validation.TEST-02.other-part": "Lengo la kuruka \"{{target}}\" liko katika sehemu nyingine ya mtihani. Swali au kifungu kinaweza kuruka tu ndani ya sehemu yake yenyewe. Chagua lengo katika sehemu hiyohiyo, au weka kuruka kwenye sehemu yenyewe. Chagua sehemu ya mtihani, kifungu au swali lenye kuruka huku katika muhtasari wa mtihani: chini ya “Masharti na miruko” unaweza kukufuta, au chagua kuruka kwenyewe kisha uchague “Hariri…”.",
   "validation.TEST-02.part-target": "Lengo la kuruka \"{{target}}\" ni sehemu ya mtihani. Swali au kifungu kinaweza kuruka tu hadi swali au kifungu kilicho mbele zaidi katika sehemu hiyohiyo. Chagua lengo jingine, au ruka hadi mwisho wa sehemu hii. Chagua sehemu ya mtihani, kifungu au swali lenye kuruka huku katika muhtasari wa mtihani: chini ya “Masharti na miruko” unaweza kukufuta, au chagua kuruka kwenyewe kisha uchague “Hariri…”.",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Imechomekwa: {{kind}}. Maandishi yaliyo juu ndiyo swali; andika jibu la kwanza.",
+  "tryView.access.emptyAnswer": "Jibu tupu",
+  "sharedSheet.new.saveFirst": "Maandishi ya pamoja ni faili ya kifurushi kilichohifadhiwa. Hifadhi vipengee vyako kwanza, kisha ongeza maandishi ya pamoja.",
+  "page.props.languageInheritShared": "Sawa na maandishi ya pamoja",
+  "page.props.languageInheritIncluded": "Sawa na maandishi ambamo yamejumuishwa",
+  "importReport.saveAsZipNeeded": "Faili moja ya .xml haiwezi kubeba picha au faili mpya. Badala yake, hifadhi kama kifurushi (.zip)."
 }

@@ -153,11 +153,11 @@ gelden voor de webversie en de desktopapp; waar het verschilt, staat het erbij.
     open is: de toets volgt mee, en Ctrl+Z zet beide terug.
 23. **Rechts naar links.** Open (met "Open a file or package…") `choice_multiple_rtl.xml` uit
     `spec/examples/qti-examples/qtiv3-examples/packaging/items/`. De tekst van de vraag loopt van rechts naar
-    links; de knoppen en panelen van de editor blijven links-naar-rechts. Een rechts-naar-links-taal voor de
-    app zelf (Arabisch, Hebreeuws) staat nog niet in de lijst, omdat er geen vertaling van is. Wie in de
-    webversie de spiegeling van de editor wil zien, typt in de console van de browser (F12)
-    `document.documentElement.dir = 'rtl'`: het pakketpaneel staat dan rechts, Properties links, en in de
-    menubalk gaat pijl-links naar het volgende menu. De pagina zelf blijft de richting van haar tekst volgen.
+    links; de knoppen en panelen van de editor blijven links-naar-rechts. Wie de spiegeling van de editor
+    wil zien, kiest bij Edit > "Settings…" > "Language of the app" العربية (Arabisch), עברית (Hebreeuws)
+    of فارسی (Perzisch) en herlaadt de pagina: het pakketpaneel staat dan rechts, Properties links, en in
+    de menubalk gaat pijl-links naar het volgende menu. De pagina zelf blijft de richting van haar tekst
+    volgen. Zet de taal daarna terug.
 24. **Alternatieven bij een gedeelde tekst.** Start-tabblad, tegel "Shared text". Typ een zin, bijvoorbeeld
     `Rivers flow to the sea.`, en laat de cursor erin staan. Kies rechts het tabblad Accessibility; onder
     "Alternatives" staat "No alternatives yet." Klik "Add an alternative…": een venster "Alternative for …"
@@ -166,8 +166,9 @@ gelden voor de webversie en de desktopapp; waar het verschilt, staat het erbij.
 25. **Alternatieven bij een pop-up.** In het eerste item: Ctrl+Shift+F, kies bij Where "In a pop-up after
     submitting" en klik "Add feedback". Er staat "Pop-up added under the page." Onder de pagina staat het
     blok "Pop-ups after submitting" met Pop-up 1. Typ bij de tekst `Well done.` en klik "Alternatives for this
-    paragraph…": hetzelfde venster als in stap 24. Na Add zegt de statusbalk "Simpler wording added to
-    paragraph 1."; wie de knop opnieuw kiest, ziet het onder "Already here". Eén Ctrl+Z in de pop-up haalt het
+    paragraph…": hetzelfde venster als in stap 24. Na Add meldt de editor "Added: Simpler wording
+    (paragraph 1). It is shown only to students whose profile asks for it."; wie de knop opnieuw kiest,
+    ziet het onder "Already here". Eén Ctrl+Z in de pop-up haalt het
     weg.
 26. **De taal van de app als taal van de vraag.** Kies Edit > "Settings…" (op de Mac: het appmenu) en bij
     "Language of the app" Nederlands. Er staat "Applies the next time you start the editor or reload the

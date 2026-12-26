@@ -3,6 +3,8 @@
 Datum: 2026-12-19 · Status: aanvaard (lead, op advies van de spec-analist). Bevestigt en vult aan:
 ADR 0014, rij "Match table"; raakt ADR 0063 (import van QTI 2.x).
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Vraag
 Model-pakket meldt dat de ASI 3.0.1-XSD voor `qti-match-table-entry/@target-value` alleen
 basistype-namen toestaat (`boolean`, `float`, …). Een echte waarde zoals `10` is daardoor

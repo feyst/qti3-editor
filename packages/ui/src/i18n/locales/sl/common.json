@@ -357,7 +357,9 @@
     "equation": "Enačba",
     "insertQuestion": "Vstavi vprašanje",
     "check": "Preveri",
-    "preview": "Predogled"
+    "preview": "Predogled",
+    "needsItem": "Najprej odprite ali ustvarite nalogo. Ploščice na zavihku Začetek jo ustvarijo.",
+    "needsPage": "To sodi na stran naloge. Najprej preklopite na zavihek naloge."
   },
   "context": {
     "multipleChoice": "Izbirno vprašanje",
@@ -453,7 +455,7 @@
       "adjustedUndeclared": "Vprašanje uporablja imena, ki jih ne deklarira: {{list}}. Predvajalnik jih je dobil brez vrednosti, da se ne ustavi.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} brez vrednosti",
-      "adjustedPicture": "Ta predvajalnik postavlja območja in predmete samo na sliko v lastni obliki. V tem predogledu je dobil sliko vprašanja v tej obliki.",
+      "adjustedPicture": "Predogled temu predvajalniku da sliko v obliki, ki jo potrebuje.",
       "adjustedObject_one": "{{list}} ni prikazan v predogledu: kot predmet je mogoče prikazati samo slike.",
       "adjustedObject_two": "{{list}} nista prikazana v predogledu: kot predmet je mogoče prikazati samo slike.",
       "adjustedObject_few": "{{list}} niso prikazani v predogledu: kot predmet je mogoče prikazati samo slike.",
@@ -688,7 +690,9 @@
     },
     "addToPackage": {
       "title": "Dodaj v paket",
-      "added": "{{title}}: dodano v {{name}}."
+      "added": "{{title}}: dodano v {{name}}.",
+      "notAPackage": "{{name}} ni paket. Izberite paket (.zip) ali mapo paketa. Nič ni bilo dodano.",
+      "noUndo": "Razveljavitev ne seže pred dodajanje: imena so se spremenila."
     }
   },
   "infobar": {

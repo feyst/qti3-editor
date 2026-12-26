@@ -2,6 +2,8 @@
 
 Datum: 2026-11-27 · Status: besloten (spec-analist, op vraag van de lead)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 Bron: `docs/ontwerpen/08-toets-samensteller/variant-b/rationale.md`, "Bevindingen voor anderen"
 1 en 2.
 

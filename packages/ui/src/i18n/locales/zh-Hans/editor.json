@@ -6434,15 +6434,7 @@
   "validation.TEST-02.other-part": "跳转目标“{{target}}”位于另一个测验部分。题目或小节只能在自己所在的测验部分内跳转。请选择同一测验部分中的目标，或在测验部分本身上设置跳转。请在测验大纲中选中带有此跳转的测验部分、小节或题目：可在“条件和跳转”下删除它，或选中跳转本身并选择“编辑…”。",
   "validation.TEST-02.needs-part": "跳转目标“{{target}}”不是测验部分。测验部分只能跳转到另一个测验部分。请选择后面的测验部分。请在测验大纲中选中带有此跳转的测验部分、小节或题目：可在“条件和跳转”下删除它，或选中跳转本身并选择“编辑…”。",
   "importReport.refused.notQti": "它不是 QTI 试题、测验、共享文本或资源包。试题所包含的部分应从该试题中通过“打开被包含的文件”打开。",
-  "importPlain.import.base-type-changed.result": "{{what}}中的一个结果现在存储为可带小数的数字，因为有计分规则给它赋了这样的值。QTI 3.0.1 要求两者一致。分值保持不变。",
-  "importPlain.import.base-type-changed.values": "{{what}}中的一条计分规则在应为小数的位置放了整数。现在它按 QTI 3.0.1 的要求写为小数。分值保持不变。",
-  "importPlain.import.source-error.score-type": "{{what}}的得分没有存储为数字，因此无法计算。原文件中就已如此：请在“计分”中重新设置得分。",
   "importPlain.import.source-error.passed-type": "学生是否通过没有存储为“是”或“否”。原文件中就已如此：请在“计分”中重新设置。",
-  "importPlain.import.source-error.rule-number": "{{what}}中的一条计分规则混用了整数和小数，QTI 3.0.1 不允许这样。原文件中就已如此：请在“计分”中检查得分，并重新选择计分方式。",
-  "importPlain.import.source-error.rule-type": "{{what}}中的一条计分规则把错误类型的值放入了结果，因此结果可能出错或保持为空。原文件中就已如此：请在“计分”中检查得分，并重新选择计分方式。",
-  "importPlain.import.source-error.rule-target": "{{what}}中的一条计分规则写入了一个不存在的结果，因此不起作用。原文件中就已如此：请在“计分”中检查得分，并重新选择计分方式。",
-  "importPlain.import.source-error.rule-table": "{{what}}中的一条计分规则在一个不存在的表中查找内容。原文件中就已如此：请在“计分”中检查得分，并重新选择计分方式。",
-  "importPlain.import.source-error": "{{what}}的计分有一个原文件中就已存在的错误。请在“计分”中检查得分。",
   "importPlain.import.base-type-changed.rules": "得分现在按 QTI 3.0.1 的要求存储为可带小数的数字，计分规则也已相应调整。分值保持不变。",
   "a11y.catalog.alt.addedEntry": "已添加：{{kind}}（{{name}}）。它仅向个人配置要求此项的学生显示。",
   "a11y.catalog.alt.deletedEntry": "已删除：{{kind}}（{{name}}）。",
@@ -6532,5 +6524,10 @@
   "testView.rule.onlyWhen": "仅当：{{condition}}",
   "editor.arrowPair": "{{from}} → {{to}}",
   "sharedSheet.item.makeNote_one": "该块将成为一个单独的文档，其他试题也可以使用。类似 Word 中的文档部件，但保持链接：一处更改，处处可见。",
-  "importReport.bar.elsewhere_one": "关于此文档的{{what}}位于资源包的“尚不正确”中。"
+  "importReport.bar.elsewhere_one": "关于此文档的{{what}}位于资源包的“尚不正确”中。",
+  "editor.page.cmd.questionAddedAtAnswer": "已插入：{{kind}}。上方的文本是题目；请输入第一个答案。",
+  "tryView.access.emptyAnswer": "空答案",
+  "sharedSheet.new.saveFirst": "共享文本是已保存资源包中的一个文件。请先保存试题，然后添加共享文本。",
+  "page.props.languageInheritShared": "与共享文本相同",
+  "page.props.languageInheritIncluded": "与包含它的文本相同"
 }

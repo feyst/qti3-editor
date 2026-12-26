@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (lead, op advies van de qti-spec-analist)
 
+Audit 2026-12-26 (66da0455): geldt; aangevuld door ADR 0074. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 De dekkingsmatrix heeft 7279 attribuutrijen, waarvan 5499 `role`/`aria-*`: dezelfde attributen,
 één keer gedeclareerd in een basistype (`ARIABaseDType` e.d.), op vrijwel elk element. Eén

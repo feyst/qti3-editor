@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten
 
+Audit 2026-12-26 (66da0455): geldt; licentie en meebeslissen zijn al herzien in de tabel. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 | Vraag | Besluit |
 |---|---|
 | Primaire gebruiker | Docenten én toetsconstructeurs: eenvoudig pad voor docenten, alle QTI-opties één laag dieper (modi). |

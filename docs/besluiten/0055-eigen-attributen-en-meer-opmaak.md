@@ -2,6 +2,8 @@
 
 Datum: 2026-12-11 · Status: besloten (lead, 2026-12-11; ontwerper-d)
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig; twee testverwijzingen zijn bijgewerkt. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Spec-analist vond in de dekkingsmatrix drie groepen zonder UI-plek (`scratchpad/spec-analist/ui-gaten.md`,
 groep 26, 27 en 28, samen 74 rijen):
@@ -172,11 +174,11 @@ daarom beschikbaar op de plek waar auteurs het het eerst zoeken.
 ### 6. Dekking en tests
 - **Matrix:** elke rij van groep 26, 27 en 28 krijgt een control-id (punt 1 en 3) en een UI-tot-XML-test.
   Elementen zonder eigen attribuut (`abbr`, `kbd`, `samp`, …) tellen met hun marks-commando.
-- **Afleidingstest** (`apps/web/src/shell/attributes/own.test.ts`): voor elk element met eigen attributen is elk
+- **Afleidingstest** (`apps/web/src/shell/attributes/own.test.ts` (bestaat niet meer; nu `OwnAttributesSweep.test.tsx`)): voor elk element met eigen attributen is elk
   attribuut gedekt door een bestaande control of door een rij van dit blok; geen attribuut is dubbel gedekt.
 - **UI-tot-XML:** per rijtype één rij van elke soort (enum, boolean, tekst, lijst) in `uiToXml.test.tsx`, plus de
   marks en het ruby-dialoog; elk item eindigt in de XSD-batch van dat bestand.
-- **e2e** (`apps/web/e2e/format-more.spec.ts`, Chromium en WebKit, axe in drie thema's, beide validators):
+- **e2e** (`apps/web/e2e/format-more.spec.ts` (gesnoeid in 081abdda), Chromium en WebKit, axe in drie thema's, beide validators):
   - *Collapsible text* in de itembody schrijft `<div><details>…` en is XSD-geldig; in een `li`, een `td` en een
     `blockquote` schrijft het geen `div`; een geïmporteerde `details` direct in de itembody geeft de melding
     en de oplossing herstelt hem;

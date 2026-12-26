@@ -58,7 +58,7 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     - **Beslist op 25-12-2026 door de opdrachtgever: openbaar is goed.** "Het is ook een abstractie ervan, dus dat
       is geen probleem." De matrix, `schema.ts` en `mathml.ts` blijven in de repo en in de app. De uitweg hierboven is
       niet nodig. De 1EdTech-voorbeelden in CI vallen ook onder het besluit: ze worden opgehaald en niet meegeleverd.
-      Daar is dus niets voor nodig. Zie `docs/team/oplevering-vragen.md`, punt 3.
+      Daar is dus niets voor nodig. Zie `docs/oplevering.md`, bijlage licentiefeiten.
 16. **Melden bij 1EdTech** (externe communicatie, alleen met akkoord): fouten in de XSD en
     ingebedde Schematron (`aria-keyshorts`, niet-negatieve slider-grenzen, typfouten in
     regels, `fallback-configuration`), `target-value` van match tables (ADR 0014), en uit

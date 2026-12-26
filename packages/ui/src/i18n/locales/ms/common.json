@@ -357,7 +357,9 @@
     "equation": "Persamaan",
     "insertQuestion": "Sisip soalan",
     "check": "Semak",
-    "preview": "Pratonton"
+    "preview": "Pratonton",
+    "needsItem": "Buka atau cipta item dahulu. Jubin pada Mula menciptanya.",
+    "needsPage": "Ini diletakkan pada halaman item. Tukar ke tab item dahulu."
   },
   "context": {
     "multipleChoice": "Aneka pilihan",
@@ -450,7 +452,7 @@
       "adjustedUndeclared": "Soalan menggunakan nama yang tidak diisytiharkannya: {{list}}. Pemain menerimanya tanpa nilai supaya tidak berhenti.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} tanpa nilai",
-      "adjustedPicture": "Pemain ini meletakkan kawasan dan objek hanya pada gambar dalam bentuknya sendiri. Dalam pratonton ini pemain menerima gambar soalan dalam bentuk itu.",
+      "adjustedPicture": "Pratonton memberikan gambar kepada pemain ini dalam bentuk yang diperlukannya.",
       "adjustedObject_other": "{{list}} tidak ditunjukkan dalam pratonton: hanya gambar boleh ditunjukkan sebagai objek.",
       "adjustedUnchanged": "Soalan itu sendiri tidak diubah.",
       "logged_other": "Dalam sesi ini pratonton memberi markah {{count}} cubaan secara berbeza daripada editor. Semak pemarkahan soalan."
@@ -649,7 +651,9 @@
     },
     "addToPackage": {
       "title": "Tambah ke pakej",
-      "added": "{{title}} ditambahkan ke {{name}}."
+      "added": "{{title}} ditambahkan ke {{name}}.",
+      "notAPackage": "{{name}} bukan pakej. Pilih pakej (.zip) atau folder pakej. Tiada apa-apa ditambahkan.",
+      "noUndo": "Buat asal tidak kembali ke sebelum penambahan: nama telah diubah."
     }
   },
   "infobar": {

@@ -357,7 +357,9 @@
     "equation": "Formule",
     "insertQuestion": "Fraach ynfoegje",
     "check": "Kontrolearje",
-    "preview": "Foarbyld"
+    "preview": "Foarbyld",
+    "needsItem": "Iepenje of meitsje earst in item. De tegels op Start meitsje ien.",
+    "needsPage": "Dit heart op de side fan in item. Gean earst nei it ljepblêd fan in item."
   },
   "context": {
     "multipleChoice": "Mearkar",
@@ -451,7 +453,7 @@
       "adjustedUndeclared": "De fraach brûkt nammen dy't er net deklarearret: {{list}}. De spiler hat se sûnder wearde krigen, sadat er net stoppet.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} sûnder wearde",
-      "adjustedPicture": "Dizze spiler pleatst gebieten en objekten allinne op in ôfbylding yn in eigen foarm. Yn dit foarbyld hat er de ôfbylding fan de fraach yn dy foarm krigen.",
+      "adjustedPicture": "It foarbyld jout dizze spiler de ôfbylding yn de foarm dy't er nedich hat.",
       "adjustedObject_one": "{{list}} wurdt net toand yn it foarbyld: allinne ôfbyldingen kinne as objekt toand wurde.",
       "adjustedObject_other": "{{list}} wurde net toand yn it foarbyld: allinne ôfbyldingen kinne as objekt toand wurde.",
       "adjustedUnchanged": "De fraach sels is net feroare.",
@@ -662,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Tafoegje oan pakket",
-      "added": "{{title}} is tafoege oan {{name}}."
+      "added": "{{title}} is tafoege oan {{name}}.",
+      "notAPackage": "{{name}} is gjin pakket. Kies in pakket (.zip) of in pakketmap. Der is neat tafoege.",
+      "noUndo": "Ungedien meitsje giet net werom nei foar it tafoegjen: nammen binne feroare."
     }
   },
   "infobar": {

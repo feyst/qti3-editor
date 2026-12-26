@@ -6638,15 +6638,7 @@
   "validation.TEST-02.other-part": "Hoppmålet «{{target}}» er i en annen prøvedel. Et spørsmål eller en seksjon kan bare hoppe innenfor sin egen del. Velg et mål i samme del, eller sett hoppet på selve delen. Velg delen, seksjonen eller spørsmålet med dette hoppet i prøveoversikten: under «Betingelser og hopp» kan du slette det, eller du kan velge selve hoppet og velge «Rediger…».",
   "validation.TEST-02.needs-part": "Hoppmålet «{{target}}» er ikke en prøvedel. En prøvedel kan bare hoppe til en annen del. Velg en senere del. Velg delen, seksjonen eller spørsmålet med dette hoppet i prøveoversikten: under «Betingelser og hopp» kan du slette det, eller du kan velge selve hoppet og velge «Rediger…».",
   "importReport.refused.notQti": "den er ikke en QTI-oppgave, -prøve, felles tekst eller -pakke. En del som en oppgave inkluderer, åpnes fra den oppgaven, med Åpne den inkluderte filen.",
-  "importPlain.import.base-type-changed.result": "Et resultat i {{what}} lagres nå som et tall som kan ha desimaler, fordi en poengregel gir det det. QTI 3.0.1 krever at de to stemmer overens. Poengene forblir de samme.",
-  "importPlain.import.base-type-changed.values": "En poengregel i {{what}} satte et heltall der et tall med desimaler hører hjemme. Det skrives nå som et desimaltall, slik QTI 3.0.1 krever. Poengene forblir de samme.",
-  "importPlain.import.source-error.score-type": "Poengsummen i {{what}} er ikke lagret som et tall, så den kan ikke telles. Slik var det allerede i originalen: sett opp poengsummen på nytt i Poengsetting.",
   "importPlain.import.source-error.passed-type": "Om eleven besto, er ikke lagret som ja eller nei. Slik var det allerede i originalen: sett det opp på nytt i Poengsetting.",
-  "importPlain.import.source-error.rule-number": "En poengregel i {{what}} blander heltall og desimaltall, noe QTI 3.0.1 ikke tillater. Slik var det allerede i originalen: kontroller poengsummen i Poengsetting og velg poengsettingen på nytt.",
-  "importPlain.import.source-error.rule-type": "En poengregel i {{what}} legger en verdi av feil type i et resultat, så resultatet kan bli feil eller forbli tomt. Slik var det allerede i originalen: kontroller poengsummen i Poengsetting og velg poengsettingen på nytt.",
-  "importPlain.import.source-error.rule-target": "En poengregel i {{what}} skriver til et resultat som ikke finnes, så den har ingen virkning. Slik var det allerede i originalen: kontroller poengsummen i Poengsetting og velg poengsettingen på nytt.",
-  "importPlain.import.source-error.rule-table": "En poengregel i {{what}} slår opp i en tabell som ikke finnes. Slik var det allerede i originalen: kontroller poengsummen i Poengsetting og velg poengsettingen på nytt.",
-  "importPlain.import.source-error": "Poengsettingen i {{what}} har en feil som allerede var i originalen. Kontroller poengsummen i Poengsetting.",
   "importPlain.import.base-type-changed.rules": "Poengsummen lagres nå som et tall som kan ha desimaler, slik QTI 3.0.1 krever, og poengreglene er tilpasset til det. Poengene forblir de samme.",
   "a11y.catalog.alt.addedEntry": "Lagt til: {{kind}} ({{name}}). Det vises bare for elever med en profil som ber om det.",
   "a11y.catalog.alt.deletedEntry": "Slettet: {{kind}} ({{name}}).",
@@ -6739,5 +6731,10 @@
   "testView.rule.compare.lte": "{{what}} er høyst {{value}}",
   "testView.rule.jumpWhen": "Gå til: {{target}}. Hvis: {{condition}}",
   "testView.rule.onlyWhen": "Bare hvis: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Satt inn: {{kind}}. Teksten over er spørsmålet; skriv det første svaret.",
+  "tryView.access.emptyAnswer": "Tomt svar",
+  "sharedSheet.new.saveFirst": "En felles tekst er en fil i en lagret pakke. Lagre oppgavene dine først, og legg deretter til den felles teksten.",
+  "page.props.languageInheritShared": "Samme som den felles teksten",
+  "page.props.languageInheritIncluded": "Samme som teksten den er tatt med i"
 }

@@ -6730,5 +6730,11 @@
   "validation.TEST-02.needs-part": "Stökkmarkið „{{target}}“ er ekki prófhluti. Prófhluti getur aðeins stokkið í annan prófhluta. Veldu síðari prófhluta. Veldu prófhlutann, kaflann eða spurninguna með þessu stökki í yfirliti prófs: undir „Skilyrði og stökk“ geturðu eytt því, eða valið sjálft stökkið og valið „Breyta…“.",
   "validation.TEST-02.other-part": "Stökkmarkið „{{target}}“ er í öðrum prófhluta. Spurning eða kafli getur aðeins stokkið innan síns eigin prófhluta. Veldu mark í sama prófhluta, eða settu stökkið á prófhlutann sjálfan. Veldu prófhlutann, kaflann eða spurninguna með þessu stökki í yfirliti prófs: undir „Skilyrði og stökk“ geturðu eytt því, eða valið sjálft stökkið og valið „Breyta…“.",
   "validation.TEST-02.part-target": "Stökkmarkið „{{target}}“ er prófhluti. Spurning eða kafli getur aðeins stokkið í spurningu eða kafla lengra í sama prófhluta. Veldu annað mark, eða stökktu á enda þessa prófhluta. Veldu prófhlutann, kaflann eða spurninguna með þessu stökki í yfirliti prófs: undir „Skilyrði og stökk“ geturðu eytt því, eða valið sjálft stökkið og valið „Breyta…“.",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Sett inn: {{kind}}. Textinn fyrir ofan er spurningin; sláðu inn fyrsta svarið.",
+  "tryView.access.emptyAnswer": "Autt svar",
+  "sharedSheet.new.saveFirst": "Sameiginlegur texti er skrá í vistuðum pakka. Vistaðu verkefnin þín fyrst og bættu svo sameiginlega textanum við.",
+  "page.props.languageInheritShared": "Sama og sameiginlegi textinn",
+  "page.props.languageInheritIncluded": "Sama og textinn sem hann er felldur inn í",
+  "importReport.saveAsZipNeeded": "Ein .xml-skrá getur ekki geymt nýju myndina eða skrána. Vistaðu heldur sem pakka (.zip)."
 }

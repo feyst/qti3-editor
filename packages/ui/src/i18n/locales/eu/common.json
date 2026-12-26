@@ -357,7 +357,9 @@
     "equation": "Ekuazioa",
     "insertQuestion": "Txertatu galdera",
     "check": "Egiaztatu",
-    "preview": "Aurrebista"
+    "preview": "Aurrebista",
+    "needsItem": "Ireki edo sortu item bat lehenik. Hasierako lauzek bat sortzen dute.",
+    "needsPage": "Hau item baten orrian jartzen da. Aldatu lehenik item baten fitxara."
   },
   "context": {
     "multipleChoice": "Aukera anitzekoa",
@@ -451,7 +453,7 @@
       "adjustedUndeclared": "Galderak deklaratzen ez dituen izenak erabiltzen ditu: {{list}}. Erreproduzigailuak baliorik gabe jaso ditu, gelditu ez dadin.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} (baliorik gabe)",
-      "adjustedPicture": "Erreproduzigailu honek bere formatu propioa duen irudi batean soilik kokatzen ditu eremuak eta objektuak. Aurrebista honetan galderaren irudia formatu horretan jaso du.",
+      "adjustedPicture": "Aurrebistak behar duen formatuan ematen dio irudia erreproduzigailu honi.",
       "adjustedObject_one": "Hau ez da aurrebistan erakusten: {{list}}. Irudiak soilik erakus daitezke objektu gisa.",
       "adjustedObject_other": "Hauek ez dira aurrebistan erakusten: {{list}}. Irudiak soilik erakus daitezke objektu gisa.",
       "adjustedUnchanged": "Galdera bera ez da aldatzen.",
@@ -662,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Gehitu pakete batera",
-      "added": "{{title}} {{name}} paketera gehitu da."
+      "added": "{{title}} {{name}} paketera gehitu da.",
+      "notAPackage": "{{name}} ez da pakete bat. Aukeratu pakete bat (.zip) edo pakete-karpeta bat. Ez da ezer gehitu.",
+      "noUndo": "Desegitea ez da gehitu aurrekora itzultzen: izenak aldatu dira."
     }
   },
   "infobar": {

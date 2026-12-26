@@ -952,6 +952,13 @@ input[data-invalid='true'] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  /* A gap, not a margin on the summary: the summary is in the language of the app and keeps its own
+     direction, so its end margin lands on the wrong side in a right-to-left question. */
+  column-gap: var(--qe-space-3);
+}
+
+.qe-ix-foot > .qe-ix-summary {
+  margin-inline-end: 0;
 }
 
 .qe-props-items {

@@ -390,6 +390,34 @@ describe('adaptive selection (IMS CAT)', () => {
   );
 });
 
+// EchoAdapt writes the same selection in the namespace of TAO, "a temporary namespace" by its own
+// comment: without it the section played as an ordinary draw of one question, with no note.
+describe('adaptive selection in the temporary namespace of the EchoAdapt example', () => {
+  const ECHO = join(
+    examples2Dir,
+    'CAT/CAT_Test01_Adaptive_EchoAdapt/CAT_Test01_Adaptive_EchoAdapt/tests/i15211325298566765/test.xml',
+  );
+
+  it.runIf(requireCorpus(ECHO))(
+    '[info§4.4] the official EchoAdapt test: selection becomes qti-adaptive-selection, XSD-valid',
+    async () => {
+      const r = convertTest2(readFileSync(ECHO, 'utf8'));
+      expect(codes(r)).toEqual(['import.adaptive-selection']);
+      const sel = find(parseXml(r.output ?? '').root, 'qti-adaptive-selection');
+      expect(
+        sel?.children.filter((c): c is XmlElement => c.kind === 'element').map((c) => c.name),
+      ).toEqual([
+        'qti-adaptive-engine-ref',
+        'qti-adaptive-settings-ref',
+        'qti-usagedata-ref',
+        'qti-metadata-ref',
+      ]);
+      expect(r.output).not.toContain('qti-selection');
+      expect(await valid(r.output)).toEqual([]);
+    },
+  );
+});
+
 describe('assessmentSection (a file of its own)', () => {
   it('[info§4.2 Root_AssessmentSection] converts to qti-assessment-section; XSD-valid', async () => {
     const r = convertSection2(SECTION);

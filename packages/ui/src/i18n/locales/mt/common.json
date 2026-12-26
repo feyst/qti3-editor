@@ -357,7 +357,9 @@
     "equation": "Ekwazzjoni",
     "insertQuestion": "Daħħal mistoqsija",
     "check": "Iċċekkja",
-    "preview": "Dehra minn qabel"
+    "preview": "Dehra minn qabel",
+    "needsItem": "L-ewwel iftaħ jew oħloq item. Il-madum f'“Bidu” joħloq wieħed.",
+    "needsPage": "Dan imur fil-paġna ta' item. L-ewwel aqleb għat-tab ta' item."
   },
   "context": {
     "multipleChoice": "Għażla multipla",
@@ -454,7 +456,7 @@
       "adjustedUndeclared": "Il-mistoqsija tuża ismijiet li ma tiddikjarax: {{list}}. Il-player irċevihom mingħajr valur, biex ma jieqafx.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} mingħajr valur",
-      "adjustedPicture": "Dan il-player ipoġġi żoni u oġġetti biss fuq stampa f'forma tiegħu. F'din id-dehra minn qabel irċieva l-istampa tal-mistoqsija f'dik il-forma.",
+      "adjustedPicture": "Id-dehra minn qabel tagħti lil dan il-player l-istampa fil-forma li jeħtieġ.",
       "adjustedObject_one": "{{list}} ma jidhirx fid-dehra minn qabel: stampi biss jistgħu jidhru bħala oġġett.",
       "adjustedObject_two": "{{list}} ma jidhrux fid-dehra minn qabel: stampi biss jistgħu jidhru bħala oġġett.",
       "adjustedObject_few": "{{list}} ma jidhrux fid-dehra minn qabel: stampi biss jistgħu jidhru bħala oġġett.",
@@ -701,7 +703,9 @@
     },
     "addToPackage": {
       "title": "Żid ma’ pakkett",
-      "added": "{{title}} żdied ma’ {{name}}."
+      "added": "{{title}} żdied ma’ {{name}}.",
+      "notAPackage": "{{name}} mhux pakkett. Agħżel pakkett (.zip) jew folder ta’ pakkett. Ma żdied xejn.",
+      "noUndo": "Ireġġa’ lura ma jmurx lura għal qabel iż-żieda: inbidlu l-ismijiet."
     }
   },
   "infobar": {

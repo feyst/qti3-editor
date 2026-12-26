@@ -7046,15 +7046,7 @@
   "validation.TEST-02.other-part": "Cel przejścia „{{target}}” jest w innej części testu. Pytanie lub sekcja może przechodzić tylko w obrębie własnej części. Wybierz cel w tej samej części albo ustaw przejście na samej części. Zaznacz w konspekcie testu część, sekcję lub pytanie z tym przejściem: w sekcji „Warunki i skoki” możesz je usunąć albo zaznacz samo przejście i wybierz „Edytuj…”.",
   "validation.TEST-02.needs-part": "Cel przejścia „{{target}}” nie jest częścią testu. Część testu może przejść tylko do innej części. Wybierz część, która występuje później. Zaznacz w konspekcie testu część, sekcję lub pytanie z tym przejściem: w sekcji „Warunki i skoki” możesz je usunąć albo zaznacz samo przejście i wybierz „Edytuj…”.",
   "importReport.refused.notQti": "nie jest to zadanie, test, tekst wspólny ani pakiet QTI. Część dołączaną przez zadanie otwiera się z tego zadania, poleceniem Otwórz dołączony plik.",
-  "importPlain.import.base-type-changed.result": "Wynik w {{what}} jest teraz przechowywany jako liczba, która może mieć część dziesiętną, ponieważ reguła punktowania nadaje mu taką wartość. QTI 3.0.1 wymaga, aby oba się zgadzały. Punkty pozostają takie same.",
-  "importPlain.import.base-type-changed.values": "Reguła punktowania w {{what}} wstawiała liczbę całkowitą tam, gdzie powinna być liczba dziesiętna. Teraz jest zapisana jako liczba dziesiętna, zgodnie z wymaganiami QTI 3.0.1. Punkty pozostają takie same.",
-  "importPlain.import.source-error.score-type": "Wynik w {{what}} nie jest zapisany jako liczba, więc nie można go policzyć. Tak było już w oryginale: ustaw wynik ponownie w widoku Punktacja.",
   "importPlain.import.source-error.passed-type": "Informacja, czy uczeń zaliczył, nie jest zapisana jako tak lub nie. Tak było już w oryginale: ustaw ją ponownie w widoku Punktacja.",
-  "importPlain.import.source-error.rule-number": "Reguła punktowania w {{what}} miesza liczby całkowite i dziesiętne, na co QTI 3.0.1 nie pozwala. Tak było już w oryginale: sprawdź wynik w widoku Punktacja i wybierz punktowanie ponownie.",
-  "importPlain.import.source-error.rule-type": "Reguła punktowania w {{what}} wstawia do wyniku wartość niewłaściwego rodzaju, więc wynik może być błędny lub pozostać pusty. Tak było już w oryginale: sprawdź wynik w widoku Punktacja i wybierz punktowanie ponownie.",
-  "importPlain.import.source-error.rule-target": "Reguła punktowania w {{what}} zapisuje do wyniku, który nie istnieje, więc nic nie zmienia. Tak było już w oryginale: sprawdź wynik w widoku Punktacja i wybierz punktowanie ponownie.",
-  "importPlain.import.source-error.rule-table": "Reguła punktowania w {{what}} szuka czegoś w tabeli, której nie ma. Tak było już w oryginale: sprawdź wynik w widoku Punktacja i wybierz punktowanie ponownie.",
-  "importPlain.import.source-error": "Punktowanie w {{what}} zawiera błąd, który był już w oryginale. Sprawdź wynik w widoku Punktacja.",
   "importPlain.import.base-type-changed.rules": "Wynik jest teraz przechowywany jako liczba, która może mieć część dziesiętną, zgodnie z wymaganiami QTI 3.0.1, a reguły punktowania zostały do tego dostosowane. Punkty pozostają takie same.",
   "a11y.catalog.alt.addedEntry": "Dodano: {{kind}} ({{name}}). Jest pokazywane tylko uczniom, których profil tego wymaga.",
   "a11y.catalog.alt.deletedEntry": "Usunięto: {{kind}} ({{name}}).",
@@ -7157,5 +7149,10 @@
   "testView.rule.compare.lte": "{{what}} wynosi co najwyżej {{value}}",
   "testView.rule.jumpWhen": "Przejdź do: {{target}}. Jeśli: {{condition}}",
   "testView.rule.onlyWhen": "Tylko jeśli: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Wstawiono: {{kind}}. Tekst powyżej to pytanie; wpisz pierwszą odpowiedź.",
+  "tryView.access.emptyAnswer": "Pusta odpowiedź",
+  "sharedSheet.new.saveFirst": "Tekst wspólny to plik zapisanego pakietu. Najpierw zapisz zadania, a potem dodaj tekst wspólny.",
+  "page.props.languageInheritShared": "Taki sam jak tekst wspólny",
+  "page.props.languageInheritIncluded": "Taki sam jak tekst, w którym jest osadzony"
 }

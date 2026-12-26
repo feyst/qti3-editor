@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (lead, op advies van de qti-spec-analist)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Het Implementation Guide (`impl` §3.7.12.4, "Associating a PCI module to the interaction") zegt
 dat de auteur de fallback-configuratie voor module-resolutie aangeeft met het attribuut

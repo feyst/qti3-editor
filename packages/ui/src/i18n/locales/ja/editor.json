@@ -6434,15 +6434,7 @@
   "validation.TEST-02.other-part": "ジャンプ先「{{target}}」はテストの別のパートにあります。設問やセクションは自分のパートの中でしかジャンプできません。同じパートのジャンプ先を選ぶか、パート自体にジャンプを設定してください。テストの構成で、このジャンプがあるパート、セクション、または設問を選択してください。「条件とジャンプ」で削除するか、ジャンプ自体を選択して「編集…」を選びます。",
   "validation.TEST-02.needs-part": "ジャンプ先「{{target}}」はテストパートではありません。テストパートからジャンプできるのは別のパートだけです。後にあるパートを選んでください。テストの構成で、このジャンプがあるパート、セクション、または設問を選択してください。「条件とジャンプ」で削除するか、ジャンプ自体を選択して「編集…」を選びます。",
   "importReport.refused.notQti": "QTI のアイテム、テスト、共有テキスト、パッケージのいずれでもありません。アイテムがインクルードしている部分は、そのアイテムから［インクルードされたファイルを開く］で開きます。",
-  "importPlain.import.base-type-changed.result": "採点ルールが小数を与えるため、{{what}} の結果は小数を含みうる数値として保持されるようになりました。QTI 3.0.1 では両者が一致している必要があります。点数は変わりません。",
-  "importPlain.import.base-type-changed.values": "{{what}} の採点ルールが、小数を入れるべき所に整数を入れていました。QTI 3.0.1 の定めに従い、小数として書かれるようになりました。点数は変わりません。",
-  "importPlain.import.source-error.score-type": "{{what}} の得点が数値として保存されていないため、計算できません。元のファイルからこうなっていました：［採点］で得点を設定し直してください。",
   "importPlain.import.source-error.passed-type": "生徒が合格したかどうかが、はい/いいえとして保存されていません。元のファイルからこうなっていました：［採点］で設定し直してください。",
-  "importPlain.import.source-error.rule-number": "{{what}} の採点ルールで整数と小数が混在しています。これは QTI 3.0.1 では認められていません。元のファイルからこうなっていました：［採点］で得点を確認し、採点方法を選び直してください。",
-  "importPlain.import.source-error.rule-type": "{{what}} の採点ルールが結果に誤った種類の値を入れているため、結果が誤るか空のままになることがあります。元のファイルからこうなっていました：［採点］で得点を確認し、採点方法を選び直してください。",
-  "importPlain.import.source-error.rule-target": "{{what}} の採点ルールが存在しない結果に書き込んでいるため、効果がありません。元のファイルからこうなっていました：［採点］で得点を確認し、採点方法を選び直してください。",
-  "importPlain.import.source-error.rule-table": "{{what}} の採点ルールが存在しない表を参照しています。元のファイルからこうなっていました：［採点］で得点を確認し、採点方法を選び直してください。",
-  "importPlain.import.source-error": "{{what}} の採点には、元のファイルからある誤りがあります。［採点］で得点を確認してください。",
   "importPlain.import.base-type-changed.rules": "QTI 3.0.1 の定めに従い、得点は小数を含みうる数値として保持されるようになり、採点ルールもそれに合わせて調整されました。点数は変わりません。",
   "a11y.catalog.alt.addedEntry": "追加しました：{{kind}}（{{name}}）。プロファイルで必要とされている生徒にだけ表示されます。",
   "a11y.catalog.alt.deletedEntry": "削除しました：{{kind}}（{{name}}）。",
@@ -6531,5 +6523,10 @@
   "testView.rule.jumpWhen": "移動先：{{target}}。条件：{{condition}}",
   "testView.rule.onlyWhen": "次の場合のみ：{{condition}}",
   "editor.arrowPair": "{{from}} → {{to}}",
-  "importReport.bar.elsewhere_one": "このドキュメントに関する {{what}} は、パッケージの［未解決の項目］にあります。"
+  "importReport.bar.elsewhere_one": "このドキュメントに関する {{what}} は、パッケージの［未解決の項目］にあります。",
+  "editor.page.cmd.questionAddedAtAnswer": "挿入しました：{{kind}}。上のテキストが設問です。最初の選択肢を入力してください。",
+  "tryView.access.emptyAnswer": "空の解答",
+  "sharedSheet.new.saveFirst": "共有テキストは、保存したパッケージ内のファイルです。先にアイテムを保存してから、共有テキストを追加してください。",
+  "page.props.languageInheritShared": "共有テキストと同じ",
+  "page.props.languageInheritIncluded": "組み込み先のテキストと同じ"
 }

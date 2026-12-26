@@ -2,6 +2,8 @@
 
 Status: aangenomen (25 december 2026, spec-analist in opdracht van de lead). Vult [0008](0008-dekking-per-declaratie.md) aan.
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde telling `spec-balans-2026-12-25.md` staat niet in de repo. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 
 ADR 0008 §1 laat één generiek control een geërfd attribuut dekken "voor alle elementen die het via dat type krijgen". De
@@ -9,7 +11,7 @@ ADR 0008 §1 laat één generiek control een geërfd attribuut dekken "voor alle
 attribuut wél erven. Het gaat om ongeveer 2.550 attribuutrijen op ongeveer 50 elementen. Die tellen in het rapport als
 UI-gedekt, maar zijn nergens in de UI in te stellen. Hun enige test is de gegenereerde round trip.
 
-De telling staat in `docs/team/spec-balans-2026-12-25.md`, tabel G, op afbfe5b2; op efb214ac is ze gelijk gebleven.
+De telling staat in `docs/team/spec-balans-2026-12-25.md` (niet in de repo), tabel G, op afbfe5b2; op efb214ac is ze gelijk gebleven.
 
 Dit ADR legt per groep en per soort attribuut vast wat we ermee doen:
 

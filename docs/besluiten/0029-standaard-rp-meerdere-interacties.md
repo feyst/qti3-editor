@@ -9,6 +9,8 @@ editor bij order, associate, match en gap match doet (§2b). Aangevuld 2026-12-0
 (§2d). Aangevuld 2026-12-24 (B3, spec-analist): feedback na het indrukken (`END_<H>`), en
 alleen hintknoppen houden een adaptief item open (§2e).
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 De standaardtemplates (`match_correct`, `map_response`, `map_response_point`) kennen alleen de
 responsvariabele `RESPONSE` en de outcome `SCORE` (`info§2.5.1#RPTemplate`, RPT-01). Een item met

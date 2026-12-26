@@ -4,6 +4,7 @@
 - Datum: 2026-12-24
 - Eigenaar: architect (hoe de module draait); model-dev (welke pakketbestanden de player krijgt)
 - Raakt: ADR 0032 punt 4 (PCI), ADR 0052 (preview), ADR 0004 (platformen), `packages/preview-citolab`, `apps/web/src/shell/CitolabPreview.tsx`, `apps/desktop/src-tauri`
+- Audit 2026-12-26 (66da0455): geldt; op 10.0.0-next.106 blijft het omwikkelen van `createIframe` nodig (zie de audit). Zie `docs/team/adr-audit-2026-12-26.md`.
 
 ## Context
 

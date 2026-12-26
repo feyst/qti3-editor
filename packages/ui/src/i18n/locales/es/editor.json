@@ -5305,6 +5305,8 @@
   "page.props.headingWritten": "Título {{n}} · escrito como h{{level}}",
   "page.props.language": "Idioma de este texto",
   "page.props.languageInherit": "Igual que el ítem",
+  "page.props.languageInheritShared": "Igual que el texto compartido",
+  "page.props.languageInheritIncluded": "Igual que el texto en el que está incluido",
   "page.props.look": "Aspecto",
   "page.props.classesAll": "Todos los estilos y clases…",
   "page.props.picture": "Imagen",

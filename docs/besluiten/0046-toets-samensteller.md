@@ -2,6 +2,8 @@
 
 Datum: 2026-12-04 · Status: besloten (team, op advies van de jury); aanvulling bp 5 besloten door de lead 2026-12-05; correctie bp 3 (printed variable in de tekst) door de lead 2026-12-05; aanvulling standaard toetsscore door de lead 2026-12-12
 
+Audit 2026-12-26 (66da0455): deels vervangen: de sneltoets van *Show settings* is Alt+Shift+S (ADR 0052, aanvulling 2026-12-19). Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel in Chromium en WebKit
 (`docs/ontwerpen/08-toets-samensteller/jury.md`): A "The test as an outline" 67/75, B "De toets als

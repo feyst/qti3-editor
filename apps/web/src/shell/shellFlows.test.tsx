@@ -133,8 +133,6 @@ describe('Start, first use', () => {
 
   it('[K2, K9, H5] an empty package from Start starts clean and says the same in status bar and panel', async () => {
     boot();
-    fireEvent.click(q('[data-start-tile="stimulus"]'));
-    expect(q('[data-announcer]').textContent).toMatch(/package/i);
     await act(async () => {
       fireEvent.click(q('[data-start-tile="emptyPackage"]'));
       await Promise.resolve();

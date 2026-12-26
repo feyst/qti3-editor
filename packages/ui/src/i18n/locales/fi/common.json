@@ -357,7 +357,9 @@
     "equation": "Yhtälö",
     "insertQuestion": "Lisää kysymys",
     "check": "Tarkista",
-    "preview": "Esikatselu"
+    "preview": "Esikatselu",
+    "needsItem": "Avaa tai luo ensin tehtävä. Aloitus-näkymän ruudut luovat sellaisen.",
+    "needsPage": "Tämä kuuluu tehtävän sivulle. Siirry ensin tehtävän välilehdelle."
   },
   "context": {
     "multipleChoice": "Monivalinta",
@@ -451,7 +453,7 @@
       "adjustedUndeclared": "Kysymys käyttää nimiä, joita se ei määrittele: {{list}}. Toistin sai ne ilman arvoa, jotta se ei pysähdy.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} ilman arvoa",
-      "adjustedPicture": "Tämä toistin sijoittaa alueita ja kohteita vain omassa muodossaan olevaan kuvaan. Tässä esikatselussa se sai kysymyksen kuvan siinä muodossa.",
+      "adjustedPicture": "Esikatselu antaa tälle toistimelle kuvan siinä muodossa, jota se tarvitsee.",
       "adjustedObject_one": "Kohdetta ei näytetä esikatselussa: {{list}}. Vain kuvia voi näyttää objekteina.",
       "adjustedObject_other": "Kohteita ei näytetä esikatselussa: {{list}}. Vain kuvia voi näyttää objekteina.",
       "adjustedUnchanged": "Itse kysymystä ei muuteta.",
@@ -662,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Lisää pakettiin",
-      "added": "{{title}} lisättiin pakettiin {{name}}."
+      "added": "{{title}} lisättiin pakettiin {{name}}.",
+      "notAPackage": "{{name}} ei ole paketti. Valitse paketti (.zip) tai pakettikansio. Mitään ei lisätty.",
+      "noUndo": "Kumoaminen ei palaa lisäämistä edeltävään aikaan: nimiä muutettiin."
     }
   },
   "infobar": {

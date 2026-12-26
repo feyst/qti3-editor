@@ -453,7 +453,7 @@
       "adjustedUndeclared": "De vraag gebruikt namen die niet gedeclareerd zijn: {{list}}. De speler heeft ze zonder waarde gekregen, zodat hij niet stopt.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} zonder waarde",
-      "adjustedPicture": "Deze speler plaatst gebieden en objecten alleen op een afbeelding in een eigen vorm. In dit voorbeeld heeft hij de afbeelding van de vraag in die vorm gekregen.",
+      "adjustedPicture": "Het voorbeeld geeft deze speler de afbeelding in de vorm die hij nodig heeft.",
       "adjustedObject_one": "{{list}} wordt niet getoond in het voorbeeld: als object kunnen alleen afbeeldingen worden getoond.",
       "adjustedObject_other": "{{list}} worden niet getoond in het voorbeeld: als object kunnen alleen afbeeldingen worden getoond.",
       "adjustedUnchanged": "De vraag zelf is niet veranderd.",
@@ -664,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Aan pakket toevoegen",
-      "added": "{{title}} is toegevoegd aan {{name}}."
+      "added": "{{title}} is toegevoegd aan {{name}}.",
+      "notAPackage": "{{name}} is geen pakket. Kies een pakket (.zip) of een pakketmap. Er is niets toegevoegd.",
+      "noUndo": "Ongedaan maken gaat niet terug tot vóór het toevoegen: namen zijn veranderd."
     }
   },
   "infobar": {

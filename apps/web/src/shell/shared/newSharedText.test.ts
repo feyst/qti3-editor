@@ -19,12 +19,16 @@ describe('a new shared text without a saved package (info§4.3 qti-assessment-st
     expect(activeDoc(store.getState())?.view).toBe('shared');
   });
 
-  it('[info§4.3] with nothing open it asks to open a package', () => {
+  it('[info§4.3] with nothing open it makes a new package with the shared text in it (walkthrough 2026-12-26c M1)', () => {
     const { runtime } = createTestRuntime();
     newSharedText(runtime.controller);
-    expect(runtime.store.getState().announcement.text).toBe(
-      'Open a package first: the sheet shows the items of a package.',
+    const state = runtime.store.getState();
+    expect(state.announcement.text).toBe(
+      'New shared text stimuli/new-shared-text.xml added to the package. Type its text here; its title is in Properties.',
     );
-    expect(runtime.store.getState().docs.some((d) => d.view === 'shared')).toBe(false);
+    expect(activeDoc(state)?.view).toBe('sharedText');
+    expect(runtime.controller.packageData()?.files.map((f) => f.path)).toContain(
+      'stimuli/new-shared-text.xml',
+    );
   });
 });

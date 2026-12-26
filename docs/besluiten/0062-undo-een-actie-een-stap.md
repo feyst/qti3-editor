@@ -3,6 +3,8 @@
 Datum: 2026-12-19 · Status: aanvaard (2026-12-25; gebouwd: één geschiedenis, ook over bestanden). Voorstel: architect, review op vraag van de lead. Nagelopen op main
 7af396c.
 
+Audit 2026-12-26 (66da0455): geldt; de genoemde bestanden en code zijn aanwezig; vier e2e-verwijzingen zijn gesnoeid (081abdda). Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 
 De editor heeft inmiddels zeven geschiedenissen. Elke ADR koos voor zijn eigen deel een goede
@@ -102,17 +104,17 @@ H3 voor de toets en H1 voor een item. Voor de kop van een gedeelde tekst in een 
 
 Gevonden door de code na te lopen op main 7af396c. De gaten met "nagelopen in code" zijn niet met
 een test bewezen; de eigenaar schrijft eerst een falende e2e (zoals `test.fail` in
-`xml-edit-examples.spec.ts`) en lost het dan op.
+`xml-edit-examples.spec.ts` (gesnoeid in 081abdda)) en lost het dan op.
 
 | # | Gat | Bewijs | Model | Eigenaar |
 |---|---|---|---|---|
 | G1 | Titel, label, taal en de andere attributen van het item hebben geen undo. `ItemProperties` schrijft `doc.attrs` via `store.update`, en geen geschiedenis ziet dat. Een XML-Apply verliest ze, omdat `currentItem` er `applyAttrs` overheen legt. | e2e (`xml-edit-examples.spec.ts`, titeltest op `test.fail`); nagelopen in code | §2a | frontend-editor (pageHost) met frontend-properties |
 | G2 | Een item heeft twee geschiedenissen. Een wijziging in Scoring zonder gemounte pagina gaat naar `itemHistory` (H2). Ctrl+Z op de pagina ziet die niet, en Ctrl+Z in Scoring ziet de tekst niet. | nagelopen in code (`editItem`, `stepItem`) | §2a | frontend-editor |
-| G3 | XML-Apply in de XML-weergave (pagina niet gemount) die body én declaraties verandert: de body wordt een stap op `session.state`, maar de delen erbuiten worden de nieuwe basis zonder stap. Ctrl+Z neemt dan alleen de body terug. Verandert alleen iets buiten de body, dan gaat het naar H2. | e2e `xml-edit-undo.spec.ts` (Chromium en WebKit, op `test.fail`) | §2a | frontend-editor; architect breidt de e2e uit met een wijziging buiten de body |
+| G3 | XML-Apply in de XML-weergave (pagina niet gemount) die body én declaraties verandert: de body wordt een stap op `session.state`, maar de delen erbuiten worden de nieuwe basis zonder stap. Ctrl+Z neemt dan alleen de body terug. Verandert alleen iets buiten de body, dan gaat het naar H2. | e2e `xml-edit-undo.spec.ts` (gesnoeid in 081abdda; Chromium en WebKit, op `test.fail`) | §2a | frontend-editor; architect breidt de e2e uit met een wijziging buiten de body |
 | G4 | Pakketlijst en pakketblad hebben twee stapels over dezelfde bytes. Undo in de ene kan een latere wijziging uit de andere overschrijven. | e2e `package-undo.spec.ts` faalt op 93909e9; opgelost (architect) | §2b | frontend-pakket-lijst; voor het blad wijst de lead een eigenaar aan |
 | G5 | Een include met een geïmporteerd fragment: na Ctrl+Z is de include weg, maar het fragment blijft in het pakket. `IncludeDialog` schrijft het bestand met `setPackageFiles`, zonder stap. In een toetssectie (ADR 0058) is dit het "sectiebestand dat blijft" van de lead. | nagelopen in code | §2c | model-pakket (include) |
 | G6 | Een gedeelde tekst bewerken in de kop van een vraag (`SharedHeads.writeBack`): de bytes gaan het pakket in zonder stap. Na het sluiten van de kop kan geen Ctrl+Z het terugnemen (ADR 0050: "nog niet"). *Copy for this question* zijn twee schrijvers: `editItem` en `setPackageFiles`. | nagelopen in code | §2c, §2e | frontend-editor (shared) |
-| G7 | Een gedeelde tekst als tab (`SharedTextView`): de tekst heeft alleen een history zolang de editor gemount is. Wie de tab verlaat en terugkomt, kan het typen niet meer ongedaan maken. (Edit › Undo als commando werkt wel; de eerdere aanname dat het niets doet, klopte niet.) | e2e `shared-text-undo.spec.ts` (op `test.fail`) | §2a voor een stimulus (één history per document, bewaard in een sessie) | frontend-editor (shared) |
+| G7 | Een gedeelde tekst als tab (`SharedTextView`): de tekst heeft alleen een history zolang de editor gemount is. Wie de tab verlaat en terugkomt, kan het typen niet meer ongedaan maken. (Edit › Undo als commando werkt wel; de eerdere aanname dat het niets doet, klopte niet.) | e2e `shared-text-undo.spec.ts` (gesnoeid in 081abdda; op `test.fail`) | §2a voor een stimulus (één history per document, bewaard in een sessie) | frontend-editor (shared) |
 | G8 | *Make shared text*: de nieuwe stimulus blijft na Ctrl+Z in het pakket (bewust, ADR 0050). *New in this package* en een afbeelding voor een gedeelde tekst schrijven bestanden zonder stap. | ADR 0050; nagelopen in code | §2c; de keuze van ADR 0050 vervalt | ontwerper-b: gebouwd in `ontwerper-b-undo-g6-g8.patch` (journaal, *New in this package* als pakketstap, afbeelding als `FilesPatch`); reviewpunten verwerkt. De stap wordt herkend aan `JournalMarkStep(id)` (aanvulling 1), nagelopen door architect op 11c2263: unit 29 en e2e 56 groen. Gesloten |
 | G9 | Undo van een pakketstap schrijft bytes van een bestand dat inmiddels in een tab open is. Bij opslaan schrijft die tab zijn eigen kopie eroverheen, en de undo is weg zonder melding. | e2e `package-undo.spec.ts` faalt op 93909e9; opgelost (architect) | §2d (diepte-controle, melding) | frontend-pakket-lijst |
 | G10 | Replace All in het pakket als één stap (ADR 0061 §5) botst met de regel van `usePackageEdit` dat open documenten niet veranderen. | ADR 0061 | §2d, gebouwd (aanvulling 1): open vragen doen mee via `usePackageEdit` | ontwerper-c (Find-UI), op §2d |
@@ -226,6 +228,6 @@ bestanden van de marks die nog gelden over naar de boom die de laatste wijziging
 (`undoJournal.take` en `tieToTestStep`). Ctrl+Z in de outline neemt dan tekst en afbeelding samen
 terug, ook na Save.
 
-Tests: `picture-undo.spec.ts` ("Ctrl+Z after Save …"), `test-outline.spec.ts` ("[ADR 0062 §2c] a
+Tests: `picture-undo.spec.ts` (gesnoeid in 081abdda) ("Ctrl+Z after Save …"), `test-outline.spec.ts` ("[ADR 0062 §2c] a
 picture in the text of instructions leaves the package …"); beide rood zonder de wijziging.
 `undoJournal.test.ts` (`take`).

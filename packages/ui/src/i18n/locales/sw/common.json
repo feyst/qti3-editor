@@ -357,7 +357,9 @@
     "equation": "Mlinganyo",
     "insertQuestion": "Chomeka swali",
     "check": "Kagua",
-    "preview": "Hakiki"
+    "preview": "Hakiki",
+    "needsItem": "Kwanza fungua au unda kipengee. Vigae kwenye “Anza” huunda kimoja.",
+    "needsPage": "Hiki huwekwa kwenye ukurasa wa kipengee. Kwanza nenda kwenye kichupo cha kipengee."
   },
   "context": {
     "multipleChoice": "Chaguo nyingi",
@@ -451,7 +453,7 @@
       "adjustedUndeclared": "Swali linatumia majina ambayo halijayatangaza: {{list}}. Kicheza kimeyapata bila thamani, ili kisisimame.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} bila thamani",
-      "adjustedPicture": "Kicheza hiki huweka maeneo na vitu kwenye picha katika muundo wake pekee. Katika uhakiki huu kimepata picha ya swali katika muundo huo.",
+      "adjustedPicture": "Uhakiki hukipa kicheza hiki picha katika muundo kinachohitaji.",
       "adjustedObject_one": "{{list}} haionyeshwi katika uhakiki: picha pekee ndizo zinazoweza kuonyeshwa kama kitu.",
       "adjustedObject_other": "{{list}} hazionyeshwi katika uhakiki: picha pekee ndizo zinazoweza kuonyeshwa kama kitu.",
       "adjustedUnchanged": "Swali lenyewe halijabadilishwa.",
@@ -662,7 +664,9 @@
     },
     "addToPackage": {
       "title": "Ongeza kwenye kifurushi",
-      "added": "{{title}} imeongezwa kwenye {{name}}."
+      "added": "{{title}} imeongezwa kwenye {{name}}.",
+      "notAPackage": "{{name}} si kifurushi. Chagua kifurushi (.zip) au folda ya kifurushi. Hakuna kilichoongezwa.",
+      "noUndo": "Kutendua hakurudi kabla ya kuongeza: majina yalibadilishwa."
     }
   },
   "infobar": {

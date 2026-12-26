@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (spec-analist, op vragen van de conformance-tester)
 
+Audit 2026-12-26 (66da0455): geldt (spec-interpretatie); de genoemde regels en tests zijn aanwezig. Zie `docs/team/adr-audit-2026-12-26.md`.
+
 ## Context
 De conformance-tester legde 80 interpretatievragen voor uit de response-processing-testgevallen
 (`packages/conformance/rp-cases`). De bron is het ASI Information Model 3.0, §2.11 (Expressions) en

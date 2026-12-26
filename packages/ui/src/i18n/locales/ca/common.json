@@ -357,7 +357,9 @@
     "equation": "Equació",
     "insertQuestion": "Insereix una pregunta",
     "check": "Comprova",
-    "preview": "Previsualitza"
+    "preview": "Previsualitza",
+    "needsItem": "Primer obriu o creeu un ítem. Les targetes d'Inici en creen un.",
+    "needsPage": "Això va a la pàgina d'un ítem. Primer aneu a la pestanya d'un ítem."
   },
   "context": {
     "multipleChoice": "Opció múltiple",
@@ -452,7 +454,7 @@
       "adjustedUndeclared": "La pregunta fa servir noms que no declara: {{list}}. El reproductor els ha rebut sense valor perquè no s'aturi.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} sense valor",
-      "adjustedPicture": "Aquest reproductor només col·loca zones i objectes sobre una imatge en un format propi. En aquesta previsualització ha rebut la imatge de la pregunta en aquest format.",
+      "adjustedPicture": "La previsualització dona a aquest reproductor la imatge en el format que necessita.",
       "adjustedObject_one": "{{list}} no es mostra a la previsualització: només es poden mostrar imatges com a objecte.",
       "adjustedObject_many": "{{list}} no es mostren a la previsualització: només es poden mostrar imatges com a objecte.",
       "adjustedObject_other": "{{list}} no es mostren a la previsualització: només es poden mostrar imatges com a objecte.",
@@ -675,7 +677,9 @@
     },
     "addToPackage": {
       "title": "Afegeix a un paquet",
-      "added": "S’ha afegit {{title}} a {{name}}."
+      "added": "S’ha afegit {{title}} a {{name}}.",
+      "notAPackage": "{{name}} no és un paquet. Trieu un paquet (.zip) o una carpeta de paquet. No s’ha afegit res.",
+      "noUndo": "Desfer no torna abans de l’addició: s’han canviat els noms."
     }
   },
   "infobar": {

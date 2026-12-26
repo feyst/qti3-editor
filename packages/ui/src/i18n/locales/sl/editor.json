@@ -7022,15 +7022,7 @@
   "validation.TEST-02.other-part": "Cilj skoka „{{target}}“ je v drugem delu testa. Vprašanje ali razdelek lahko skoči le znotraj svojega dela. Izberite cilj v istem delu ali skok nastavite na samem delu. V orisu testa izberite del, razdelek ali vprašanje s tem skokom: pod „Pogoji in skoki“ ga lahko izbrišete, ali pa izberite sam skok in nato „Uredi…“.",
   "validation.TEST-02.needs-part": "Cilj skoka „{{target}}“ ni del testa. Del testa lahko skoči le na drug del. Izberite poznejši del. V orisu testa izberite del, razdelek ali vprašanje s tem skokom: pod „Pogoji in skoki“ ga lahko izbrišete, ali pa izberite sam skok in nato „Uredi…“.",
   "importReport.refused.notQti": "to ni naloga QTI, test, skupno besedilo ali paket. Del, ki ga vključuje naloga, se odpre iz te naloge z gumbom Odpri vključeno datoteko.",
-  "importPlain.import.base-type-changed.result": "Rezultat ({{what}}) se zdaj hrani kot število, ki ima lahko decimalke, ker mu ga da pravilo točkovanja. QTI 3.0.1 zahteva, da se oba ujemata. Točke ostanejo enake.",
-  "importPlain.import.base-type-changed.values": "Pravilo točkovanja ({{what}}) je postavilo celo število tja, kamor spada število z decimalkami. Zdaj je zapisano kot decimalno število, kot zahteva QTI 3.0.1. Točke ostanejo enake.",
-  "importPlain.import.source-error.score-type": "Dosežek ({{what}}) ni shranjen kot število, zato ga ni mogoče prešteti. Tako je bilo že v izvirniku: dosežek znova nastavite v pogledu Točkovanje.",
   "importPlain.import.source-error.passed-type": "Ali je učenec uspešen, ni shranjeno kot da ali ne. Tako je bilo že v izvirniku: to znova nastavite v pogledu Točkovanje.",
-  "importPlain.import.source-error.rule-number": "Pravilo točkovanja ({{what}}) meša cela in decimalna števila, česar QTI 3.0.1 ne dovoljuje. Tako je bilo že v izvirniku: preverite dosežek v pogledu Točkovanje in znova izberite točkovanje.",
-  "importPlain.import.source-error.rule-type": "Pravilo točkovanja ({{what}}) v rezultat vpiše vrednost napačne vrste, zato je rezultat lahko napačen ali ostane prazen. Tako je bilo že v izvirniku: preverite dosežek v pogledu Točkovanje in znova izberite točkovanje.",
-  "importPlain.import.source-error.rule-target": "Pravilo točkovanja ({{what}}) piše v rezultat, ki ne obstaja, zato nima učinka. Tako je bilo že v izvirniku: preverite dosežek v pogledu Točkovanje in znova izberite točkovanje.",
-  "importPlain.import.source-error.rule-table": "Pravilo točkovanja ({{what}}) nekaj poišče v tabeli, ki je ni. Tako je bilo že v izvirniku: preverite dosežek v pogledu Točkovanje in znova izberite točkovanje.",
-  "importPlain.import.source-error": "Točkovanje ({{what}}) ima napako, ki je bila že v izvirniku. Preverite dosežek v pogledu Točkovanje.",
   "importPlain.import.base-type-changed.rules": "Dosežek se zdaj hrani kot število, ki ima lahko decimalke, kot zahteva QTI 3.0.1, pravila točkovanja pa so temu prilagojena. Točke ostanejo enake.",
   "a11y.catalog.alt.addedEntry": "Dodano: {{kind}} ({{name}}). Prikaže se le učencem, katerih profil to zahteva.",
   "a11y.catalog.alt.deletedEntry": "Izbrisano: {{kind}} ({{name}}).",
@@ -7156,5 +7148,11 @@
   "testView.rule.compare.lte": "{{what}} je največ {{value}}",
   "testView.rule.jumpWhen": "Pojdi na: {{target}}. Če: {{condition}}",
   "testView.rule.onlyWhen": "Samo če: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "editor.page.cmd.questionAddedAtAnswer": "Vstavljeno: {{kind}}. Besedilo zgoraj je vprašanje; vnesite prvi odgovor.",
+  "tryView.access.emptyAnswer": "Prazen odgovor",
+  "sharedSheet.new.saveFirst": "Skupno besedilo je datoteka shranjenega paketa. Najprej shranite naloge, nato dodajte skupno besedilo.",
+  "page.props.languageInheritShared": "Enako kot skupno besedilo",
+  "page.props.languageInheritIncluded": "Enako kot besedilo, v katero je vključeno",
+  "importReport.saveAsZipNeeded": "Ena sama datoteka .xml ne more vsebovati nove slike ali datoteke. Namesto tega shranite kot paket (.zip)."
 }

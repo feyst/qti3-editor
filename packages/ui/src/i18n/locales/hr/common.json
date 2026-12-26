@@ -357,7 +357,9 @@
     "equation": "Jednadžba",
     "insertQuestion": "Umetni pitanje",
     "check": "Provjera",
-    "preview": "Pregled"
+    "preview": "Pregled",
+    "needsItem": "Najprije otvorite ili stvorite zadatak. Pločice na kartici Početak stvaraju ga.",
+    "needsPage": "Ovo ide na stranicu zadatka. Najprije prijeđite na karticu zadatka."
   },
   "context": {
     "multipleChoice": "Višestruki izbor",
@@ -452,7 +454,7 @@
       "adjustedUndeclared": "Pitanje koristi nazive koje ne deklarira: {{list}}. Sustav za ispitivanje dobio ih je bez vrijednosti kako se ne bi zaustavio.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} bez vrijednosti",
-      "adjustedPicture": "Ovaj sustav za ispitivanje postavlja područja i objekte samo na sliku u vlastitom obliku. U ovom pregledu dobio je sliku pitanja u tom obliku.",
+      "adjustedPicture": "Pregled ovom sustavu za ispitivanje daje sliku u obliku koji mu je potreban.",
       "adjustedObject_one": "{{list}} se ne prikazuje u pregledu: kao objekt mogu se prikazati samo slike.",
       "adjustedObject_few": "{{list}} se ne prikazuju u pregledu: kao objekt mogu se prikazati samo slike.",
       "adjustedObject_other": "{{list}} se ne prikazuju u pregledu: kao objekt mogu se prikazati samo slike.",
@@ -675,7 +677,9 @@
     },
     "addToPackage": {
       "title": "Dodaj u paket",
-      "added": "{{title}}: dodano u {{name}}."
+      "added": "{{title}}: dodano u {{name}}.",
+      "notAPackage": "{{name}} nije paket. Odaberite paket (.zip) ili mapu paketa. Ništa nije dodano.",
+      "noUndo": "Poništavanje ne seže prije dodavanja: nazivi su promijenjeni."
     }
   },
   "infobar": {
