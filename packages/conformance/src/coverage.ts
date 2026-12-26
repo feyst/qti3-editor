@@ -64,6 +64,11 @@ export interface Matrix {
   readonly expectedRows: number | null;
   /** Spec anchors that tests cite and that deliberately have no row (`anchorsWithoutRow`). */
   readonly anchorsWithoutRow: readonly AnchorWithoutRow[];
+  /**
+   * The elements an author can really set the shared attributes on (`reach.json`, measured by
+   * apps/web attributeReach.test.tsx); `null` without the file: then every element counts.
+   */
+  readonly reach?: ReadonlySet<string> | null;
 }
 
 /**
@@ -94,6 +99,10 @@ export function loadMatrix(dir: string = COVERAGE_DIR): Matrix {
   const index = existsSync(indexPath)
     ? (JSON.parse(readFileSync(indexPath, 'utf8')) as IndexFile)
     : undefined;
+  const reachPath = join(dir, 'reach.json');
+  const reach = existsSync(reachPath)
+    ? new Set((JSON.parse(readFileSync(reachPath, 'utf8')) as { elements: string[] }).elements)
+    : null;
   const names = index?.files
     ? index.files.map((f) => f.file)
     : readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.json'));
@@ -121,6 +130,7 @@ export function loadMatrix(dir: string = COVERAGE_DIR): Matrix {
     files: used,
     expectedRows,
     anchorsWithoutRow: index?.anchorsWithoutRow ?? [],
+    reach,
   };
 }
 
@@ -710,9 +720,13 @@ export function computeCoverage(
     const coverage = shared.get(`${r.declaredIn}|${r.attribute}`);
     return r.element && coverage?.excludes?.includes(r.element) ? undefined : coverage;
   };
+  // One control covers the attribute on every element that inherits it, but only where an author can
+  // reach that element (ADR 0008, addition 2026-12-26).
+  const { reach } = matrix;
+  const reachable = (r: MatrixRow): boolean => !reach || reach.has(r.element ?? '');
   const ownTests = (r: MatrixRow): boolean => (byRow.get(r.id)?.size ?? 0) > 0;
   const effective: Predicates = {
-    hasUi: (r) => Boolean(r.uiLocation) || Boolean(sharedOf(r)?.uiLocation),
+    hasUi: (r) => Boolean(r.uiLocation) || (Boolean(sharedOf(r)?.uiLocation) && reachable(r)),
     hasTests: (r) => ownTests(r) || (sharedOf(r)?.tests?.length ?? 0) > 0,
   };
   const strict: Predicates = { hasUi: (r) => Boolean(r.uiLocation), hasTests: ownTests };
@@ -830,7 +844,9 @@ export function renderReport(r: CoverageReport): string {
       ? 'Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has ' +
         'a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the ' +
         'attribute on every element that inherits it (for example the ARIA attributes), except the ' +
-        'elements in its `excludes` (ADR 0074).'
+        'elements in its `excludes` (ADR 0074). For the UI that holds only for the elements in ' +
+        '`reach.json`: those on which `apps/web/src/shell/attributes/attributeReach.test.tsx` set the ' +
+        'attributes in the panels.'
       : 'Shared coverage is ignored (grouping off): every row needs its own coverage.',
     '',
     `Elements and attributes together, shared coverage included: **UI ${cell(r.overall, 'withUi')}**, **tests ${cell(r.overall, 'withTests')}**.`,
