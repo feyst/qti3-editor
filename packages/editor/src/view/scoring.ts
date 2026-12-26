@@ -11,6 +11,7 @@ import { defaultScoring, SCORING_MODES, type ScoringMode } from './interactions/
 import {
   appendHintRules,
   ATTEMPT_FEEDBACK,
+  completionRule,
   dropUnusedAttemptFeedback,
   endBlockId,
   hasHintRules,
@@ -1014,9 +1015,11 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
     if (options.changed) upgradeHints(children, info);
     // ---- 3c endattempt ---- hint buttons added, removed or changed: the hint rules follow (2a).
     // Also when the rules are missing, as after "try again" is turned off.
+    // A changed question changes the scoring in front of them, as long as they are the editor's own.
     if (
       options.hintsChanged ||
-      (options.interactions.some(isHintButton) && !hasHintRules(children))
+      (options.interactions.some(isHintButton) &&
+        (!hasHintRules(children) || (options.changed && hintRulesAreStandard(children, options))))
     )
       syncHintRules(children, options, info);
     // ADR 0029 section 1: an adaptive item without hint buttons has rules of its own.
@@ -1396,6 +1399,25 @@ const isHintButton = (i: ScoredInteraction): boolean =>
   i.xml.name === 'qti-end-attempt-interaction';
 
 /**
+ * Are the hint and completion rules word for word what the editor writes for these buttons? An
+ * author's own rule can look like one (complete the item only at a score of 1): such an item
+ * keeps its rules when a question changes.
+ */
+function hintRulesAreStandard(children: readonly XmlNode[], options: SyncOptions): boolean {
+  const rpEl = children.find((c): c is XmlElement => isEl(c, 'qti-response-processing'));
+  if (!rpEl) return false;
+  const buttons = options.interactions.filter(isHintButton);
+  const hinted = buttons.filter((b) => b.hint === true).map((b) => b.id);
+  const ours = new Set([
+    ...hinted.map((id) => sig(hintRule(id))),
+    ...buttons.filter((b) => b.end === true).map((b) => sig(hintRule(b.id, endBlockId(b.id)))),
+    sig(completionRule(hinted)),
+  ]);
+  const found = meaningful(rpEl).filter(isHintRule);
+  return found.length === ours.size && found.every((r) => ours.has(sig(r)));
+}
+
+/**
  * Adaptive-safe form (ADR 0029 section 2a): the standard form of the questions that are not hint
  * buttons, then one hint rule per button with a hint block, then the completion rule. A response
  * processing of the author's own (not the standard form) is left alone.
@@ -1448,6 +1470,10 @@ function syncHintRules(children: XmlNode[], options: SyncOptions, info: ScoringI
     options.interactions.map((i) => i.id),
   );
   appendHintRules(children, list, known.form === 'standard' ? known.tail.length : 0);
+  // The same rules as before: the element as it was read, with its white space and comments.
+  const at = children.findIndex((c) => isEl(c, 'qti-response-processing'));
+  const written = children[at];
+  if (rpBefore && written && sig(rpBefore) === sig(written)) children[at] = rpBefore;
 }
 
 // ---- try again after a wrong answer (ADR 0029 section 2c) -------------------------------------
