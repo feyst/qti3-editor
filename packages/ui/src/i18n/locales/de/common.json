@@ -648,12 +648,14 @@
       "latest": "Sie haben die neueste Version.",
       "found": "Version {{version}} ist verfügbar.",
       "notes": "Neuerungen:",
-      "restart": "Speichern Sie zuerst Ihre Arbeit: $t(app.name) wird geschlossen und neu gestartet, um das Update zu installieren.",
+      "restart": "$t(app.name) wird geschlossen und neu gestartet, um das Update zu installieren. Nicht gespeicherte Arbeit können Sie vorher speichern.",
       "failed": "Die Suche nach Updates ist fehlgeschlagen. Prüfen Sie die Internetverbindung und versuchen Sie es später erneut.",
       "installing": "Das Update wird heruntergeladen und installiert…",
       "installFailed": "Das Update konnte nicht installiert werden. Es wurde nichts geändert.",
       "install": "Installieren und neu starten",
-      "later": "Später"
+      "later": "Später",
+      "onStart": "Beim Start von $t(app.name) nach Updates suchen",
+      "show": "Update anzeigen"
     },
     "addToPackage": {
       "title": "Zu Paket hinzufügen",

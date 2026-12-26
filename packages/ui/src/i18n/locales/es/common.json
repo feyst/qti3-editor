@@ -664,12 +664,14 @@
       "latest": "Tienes la versión más reciente.",
       "found": "La versión {{version}} está disponible.",
       "notes": "Novedades:",
-      "restart": "Guarda primero tu trabajo: $t(app.name) se cierra y se vuelve a abrir para instalar la actualización.",
+      "restart": "$t(app.name) se cierra y se vuelve a abrir para instalar la actualización. Antes podrás guardar el trabajo sin guardar.",
       "failed": "No se ha podido comprobar si hay actualizaciones. Comprueba la conexión a Internet e inténtalo más tarde.",
       "installing": "Descargando e instalando la actualización…",
       "installFailed": "No se pudo instalar la actualización. No se ha cambiado nada.",
       "install": "Instalar y reiniciar",
-      "later": "Más tarde"
+      "later": "Más tarde",
+      "onStart": "Buscar actualizaciones al iniciar $t(app.name)",
+      "show": "Mostrar la actualización"
     },
     "addToPackage": {
       "title": "Añadir a un paquete",

@@ -47,6 +47,7 @@ fn main() {
             exit_app::exit_app,
             read_beside::read_beside,
             updater::update_check,
+            updater::update_download,
             updater::update_install
         ])
         .build(tauri::generate_context!())

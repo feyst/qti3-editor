@@ -5,7 +5,7 @@
   "plugins": {
     "updater": {
       "pubkey": "REPLACE_WITH_THE_CONTENTS_OF_qti3-editor.key.pub",
-      "endpoints": ["https://REPLACE_WITH_UPDATE_HOST/latest.json"],
+      "endpoints": ["https://github.com/feyst/qti3-editor/releases/latest/download/latest.json"],
       "windows": {
         "installMode": "passive"
       }
