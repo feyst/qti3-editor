@@ -1570,6 +1570,8 @@
   "editor.page.cmd.pasted": "Pegado desde {{source}}. {{count}} imágenes necesitan una descripción. Informe encima de la página (F6).",
   "editor.page.cmd.pastedClean": "Pegado desde {{source}}. Informe encima de la página (F6).",
   "editor.page.cmd.pasteUndone": "Pegado deshecho.",
+  "editor.page.cmd.pastedCopy": "Pegado.",
+  "editor.page.cmd.pasteNotHere": "Esto no se puede pegar aquí.",
   "props.sec.general": "General",
   "props.sec.answer": "Cómo responden los alumnos",
   "props.sec.correct": "Respuesta correcta y puntos",

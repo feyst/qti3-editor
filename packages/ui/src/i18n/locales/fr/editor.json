@@ -1572,6 +1572,8 @@
   "editor.page.cmd.pasted": "Collé depuis {{source}}. {{count}} images doivent recevoir une description. Rapport au-dessus de la page (F6).",
   "editor.page.cmd.pastedClean": "Collé depuis {{source}}. Rapport au-dessus de la page (F6).",
   "editor.page.cmd.pasteUndone": "Collage annulé.",
+  "editor.page.cmd.pastedCopy": "Collé.",
+  "editor.page.cmd.pasteNotHere": "Cela ne peut pas être collé ici.",
   "props.sec.general": "Général",
   "props.sec.answer": "Comment les élèves répondent",
   "props.sec.correct": "Bonne réponse et points",

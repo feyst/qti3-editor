@@ -1514,6 +1514,8 @@
   "editor.page.cmd.pasted": "Geplakt uit {{source}}. {{count}} afbeeldingen hebben een beschrijving nodig. Verslag boven de pagina (F6).",
   "editor.page.cmd.pastedClean": "Geplakt uit {{source}}. Verslag boven de pagina (F6).",
   "editor.page.cmd.pasteUndone": "Plakken ongedaan gemaakt.",
+  "editor.page.cmd.pastedCopy": "Geplakt.",
+  "editor.page.cmd.pasteNotHere": "Dit kan hier niet geplakt worden.",
   "props.sec.general": "Algemeen",
   "props.sec.answer": "Hoe leerlingen antwoorden",
   "props.sec.correct": "Goed antwoord en punten",

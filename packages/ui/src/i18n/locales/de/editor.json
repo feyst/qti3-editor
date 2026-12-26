@@ -1516,6 +1516,8 @@
   "editor.page.cmd.pasted": "Eingefügt aus {{source}}. {{count}} Bilder brauchen eine Beschreibung. Bericht über der Seite (F6).",
   "editor.page.cmd.pastedClean": "Eingefügt aus {{source}}. Bericht über der Seite (F6).",
   "editor.page.cmd.pasteUndone": "Einfügen rückgängig gemacht.",
+  "editor.page.cmd.pastedCopy": "Eingefügt.",
+  "editor.page.cmd.pasteNotHere": "Das kann hier nicht eingefügt werden.",
   "props.sec.general": "Allgemein",
   "props.sec.answer": "Wie Schüler antworten",
   "props.sec.correct": "Richtige Antwort und Punkte",
