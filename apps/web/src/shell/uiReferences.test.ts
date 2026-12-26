@@ -75,22 +75,34 @@ const NOT_NAMES = [
   'scoring:scoring.parse.',
 ];
 
-const QUOTED = /“([^”]+)”|"([^"]+)"|„([^“”]+)[“”]|«\s?([^»]+?)\s?»|‘([^’]+)’/g;
-const PATH = /[^.:;,()]*?(?:\s›\s[^.:;,()›]+)+/g;
+/**
+ * Quotes as the languages write them: “ ” " „ “ « » » « ‘ ’ ” ”, and 「 」 『 』 ［ ］ in CJK. A " inside a
+ * word is no quote (Hebrew מ"מ).
+ */
+const QUOTED =
+  /“([^”]+)”|(?<!\p{L})"([^"]+)"(?!\p{L})|„([^“”]+)[“”]|»([^«»]+)«|«\s?([^»]+?)\s?»|‘([^’]+)’|”([^”]+)”|「([^」]+)」|『([^』]+)』|［([^］]+)］/gu;
+/** A path ends at punctuation or a quote; scripts without spaces write › without them. */
+const STOP = '.:;,()“”"„«»‘’「」『』［］、。，：；（）،';
+const PATH = new RegExp(`[^${STOP}]*?(?:\\s?›\\s?[^${STOP}›]+)+`, 'g');
+/** Scripts that write words without spaces between them. */
+const SPACELESS =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+
+const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 const bare = (text: string): string => {
   const plain = text
     .replace(/\{\{[^}]*\}\}|\{\w+\}/g, '')
     .replace(/…/g, '')
     .trim();
-  return (plain.split(/\s*:\s/)[0] ?? '').replace(/:$/, '').trim();
+  return (plain.split(/\s*:\s|：/)[0] ?? '').replace(/[:：]$/, '').trim();
 };
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 function labelsOf(texts: Flat): Set<string> {
   const labels = new Set<string>();
   for (const value of Object.values(texts)) {
-    for (const form of [value, value.replace(/\s*\([^)]*\)\s*…?$/, '')]) {
+    for (const form of [value, value.replace(/\s*[(（][^)）]*[)）]\s*…?$/, '')]) {
       const name = bare(form);
       if (name !== '' && name.charAt(0) === name.charAt(0).toUpperCase()) labels.add(name);
     }
@@ -98,10 +110,47 @@ function labelsOf(texts: Flat): Set<string> {
   return labels;
 }
 
+/**
+ * A name as a sentence bends it: a case ending (“ve Vlastnostech” for Vlastnosti), a particle
+ * (변수에서 for 변수, במאפיינים for מאפיינים) or an article in front (b'Daħħal, fil-Proprjetajiet).
+ * Accepted when the name starts with the label, or with the label short of a last vowel or two,
+ * and adds at most four letters; in cased scripts the shared start is five letters or more.
+ * Scripts without spaces do not bend this way.
+ */
+const ENDING = /^[aeiouyàáâãäåæèéêëěìíîïòóôõöøùúûüůýÿąęėįųūıаеиоуыэюяіїєёъьαεηιουωάέήίόύώ]{0,2}$/iu;
+
+function bentFrom(labels: Set<string>): (name: string) => boolean {
+  const byStart = new Map<string, string[]>();
+  for (const label of labels) {
+    const start = label.slice(0, 2);
+    byStart.set(start, [...(byStart.get(start) ?? []), label]);
+  }
+  const stem = (name: string) =>
+    (byStart.get(name.slice(0, 2)) ?? []).some((label) => {
+      let same = 0;
+      while (same < Math.min(label.length, name.length) && label[same] === name[same]) same++;
+      // Short stems of cased scripts match too much (Kitaip is no form of Kita).
+      const least = /\p{Lu}/u.test(name.charAt(0)) ? 5 : 2;
+      return same >= least && ENDING.test(label.slice(same)) && name.length - same <= 4;
+    });
+  return (name) =>
+    !SPACELESS.test(name) &&
+    [
+      name,
+      name.replace(/^\p{L}{1,3}['’]-?|^\p{L}{1,3}-/u, ''),
+      name.replace(/^[בהלמוכש]/u, ''),
+      name.replace(/^[בהלמוכש]{2}/u, ''),
+    ].some((form) => form !== '' && stem(capital(form)));
+}
+
 /** Every name in a text that is no label of its language. */
 function wrongNames(texts: Flat): string[] {
   const labels = labelsOf(texts);
-  const known = (candidate: string) => labels.has(capital(bare(candidate)));
+  const bent = bentFrom(labels);
+  const known = (candidate: string) => {
+    const name = capital(bare(candidate));
+    return labels.has(name) || bent(name);
+  };
   const wrong: string[] = [];
   for (const [key, text] of Object.entries(texts)) {
     if (NOT_NAMES.some((prefix) => key.startsWith(prefix))) continue;
@@ -109,21 +158,30 @@ function wrongNames(texts: Flat): string[] {
       const name = (
         match.slice(1).find((group: string | undefined) => group !== undefined) ?? ''
       ).trim();
-      if (name.includes('{') || !/\p{L}/u.test(name)) continue;
-      if (!known(name)) wrong.push(`${key}: “${name}”`);
+      // A path between quotes is checked part by part below.
+      if (name.includes('{') || name.includes('›') || !/\p{L}/u.test(name)) continue;
+      // “If … otherwise” quotes two labels at once, “File > Save as…” a menu path.
+      if (!name.split(/\s[…>]\s/).every(known)) wrong.push(`${key}: “${name}”`);
     }
     for (const match of text.matchAll(PATH)) {
       const parts = match[0].split('›').map((part) => part.trim());
       parts.forEach((part, index) => {
-        const words = part.split(/\s+/);
-        // The first part may follow other words ("under Rules"), the last may go on ("Tools of").
+        // The first part may follow other words ("under Rules"), the last may go on ("Tools of");
+        // without spaces, letters take the place of words.
+        const units = SPACELESS.test(part)
+          ? Array.from(GRAPHEMES.segment(part), (piece) => piece.segment)
+          : part.split(/\s+/);
+        const glue = SPACELESS.test(part) ? '' : ' ';
         const candidates =
           index === 0
-            ? words.map((_, from) => words.slice(from).join(' '))
+            ? units.map((_, from) => units.slice(from).join(glue))
             : index === parts.length - 1
-              ? words.map((_, to) => words.slice(0, words.length - to).join(' '))
+              ? units.map((_, to) => units.slice(0, units.length - to).join(glue))
               : [part];
-        if (!candidates.some(known)) wrong.push(`${key}: › ${part}`);
+        // A part that is empty sits inside quotes next to the path, which are checked above.
+        if (part === '') return;
+        if (!candidates.some((candidate) => candidate.trim() !== '' && known(candidate)))
+          wrong.push(`${key}: › ${part}`);
       });
     }
   }
@@ -146,5 +204,24 @@ describe('names of buttons, menus and fields in the texts', () => {
     expect(
       wrongNames({ 'editor:a': 'Item', 'editor:b': 'Under Item › Tools of that item.' }),
     ).toEqual(['editor:b: › Tools of that item']);
+  });
+
+  it('reads the quotes, paths and word forms of other languages', () => {
+    const texts = { 'editor:a': 'Insérer', 'editor:b': 'Image', 'editor:c': 'Vlastnosti' };
+    expect(
+      wrongNames({
+        ...texts,
+        'editor:d': 'Utilisez « Insérer › Image » ou ”Insérer”.',
+        'editor:e': 'Najdete je ve Vlastnostech › Image.',
+        'editor:f': 'Utilisez « Insérer › Tableau ».',
+      }),
+    ).toEqual(['editor:f: › Tableau']);
+    expect(
+      wrongNames({
+        'editor:a': '挿入',
+        'editor:b': '画像',
+        'editor:c': '「挿入›画像」を使います。',
+      }),
+    ).toEqual([]);
   });
 });

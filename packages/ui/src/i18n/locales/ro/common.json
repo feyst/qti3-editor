@@ -52,6 +52,7 @@
       "saveAs": "Salvare ca…",
       "saveAsFolder": "Salvare ca folder…",
       "saveAsSingle": "Salvare ca întrebare separată…",
+      "addToPackage": "Adăugare la pachet…",
       "exportDelivery": "Export pentru administrare…",
       "exportMenu": {
         "title": "Export",
@@ -671,6 +672,10 @@
       "installFailed": "Actualizarea nu a putut fi instalată. Nu s-a modificat nimic.",
       "install": "Instalare și repornire",
       "later": "Mai târziu"
+    },
+    "addToPackage": {
+      "title": "Adăugare la pachet",
+      "added": "{{title}} a fost adăugat la {{name}}."
     }
   },
   "infobar": {

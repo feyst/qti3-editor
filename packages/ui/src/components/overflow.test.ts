@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitEntries, mustWrap, type FitEntry } from './overflow';
+import { fitContext, fitEntries, mustWrap, type FitEntry } from './overflow';
 
 const e = (id: string, group: string, rank: number): FitEntry => ({ id, group, rank, width: 100 });
 const ENTRIES = [
@@ -46,5 +46,22 @@ describe('toolbar overflow', () => {
     expect(mustWrap(ENTRIES, fitEntries(ENTRIES, narrow), narrow)).toBe(true);
     const wide = { ...SIZES, available: 450 };
     expect(mustWrap(ENTRIES, fitEntries(ENTRIES, wide), wide)).toBe(false);
+  });
+});
+
+describe('context group fit', () => {
+  const sizes = { name: 90, more: 36, gap: 4, buttons: [80, 120, 130, 100] };
+
+  it('shows the name and every button when there is room, without More', () => {
+    expect(fitContext(sizes, 600)).toEqual({ name: true, shown: 4 });
+  });
+
+  it('keeps the first buttons that fit beside More', () => {
+    expect(fitContext(sizes, 350)).toEqual({ name: true, shown: 2 });
+  });
+
+  it('drops the name before it shows nothing but More', () => {
+    expect(fitContext(sizes, 130)).toEqual({ name: false, shown: 1 });
+    expect(fitContext(sizes, 36)).toEqual({ name: false, shown: 0 });
   });
 });

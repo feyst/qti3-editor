@@ -22,7 +22,7 @@
       "uiLocation": "On-page area rows: add row / draw with pen (graphic associate, graphic gap match)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#HOT_01",
       "tests": [
-        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, select point and position object, played in Try it and Citolab",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, graphic order, select point and position object, played in Citolab",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -21963,7 +21963,7 @@
       "uiLocation": "Insert › Question › Graphic associate (insert.graphicAssociate)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicAssociate.ts#graphicAssociateKind",
       "tests": [
-        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, select point and position object, played in Try it and Citolab",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, graphic order, select point and position object, played in Citolab",
         "packages/editor/test/graphic/graphicAssociate.test.ts::has one area with match-max 1, max-associations written, pair and multiple; valid XML",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -23772,7 +23772,7 @@
       "uiLocation": "Insert › Question › Graphic gap match (insert.graphicGapMatch)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicGapMatch.ts#graphicGapMatchKind",
       "tests": [
-        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, select point and position object, played in Try it and Citolab",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, graphic order, select point and position object, played in Citolab",
         "packages/editor/test/graphic/graphicGapMatch.test.ts::makes a valid object with one label and one area not drawn yet",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -25665,7 +25665,7 @@
       "uiLocation": "Insert › Question › Graphic order (insert.graphicOrder)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicOrder.ts#graphicOrderKind",
       "tests": [
-        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.68 | info§5.61] hotspot and graphic order: areas by keyboard and mouse, the key by keyboard, played in Try it and Citolab",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, graphic order, select point and position object, played in Citolab",
         "packages/editor/test/graphic/graphicOrder.test.ts::has one area not drawn yet, a one-row key and ordered declaration; valid XML",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -27454,7 +27454,7 @@
       "uiLocation": "On-page area rows: add row / draw with pen (hotspot, graphic order)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/hotspot.ts#hotspotKind",
       "tests": [
-        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.68 | info§5.61] hotspot and graphic order: areas by keyboard and mouse, the key by keyboard, played in Try it and Citolab",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.68 | info§5.61] hotspot: areas by keyboard and mouse, the key by keyboard, played in Citolab",
         "packages/editor/test/graphic/areas.test.ts::into the chosen row, else the first not drawn, else a new row before the whole picture",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -29502,7 +29502,7 @@
       "uiLocation": "Canvas drawing/dragging / Properties › This area › coordinates (graphic.area.left/top/right/bottom/cx/cy/r/points)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/hotspot.ts#hotspotKind",
       "tests": [
-        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.68 | info§5.61] hotspot and graphic order: areas by keyboard and mouse, the key by keyboard, played in Try it and Citolab",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.68 | info§5.61] hotspot: areas by keyboard and mouse, the key by keyboard, played in Citolab",
         "apps/web/src/shell/interactionProps/graphicHotspot.test.tsx::This area: name, shape, exact coordinates and the unit",
         "packages/editor/test/graphic/canvas.test.ts::arrows move the area, Shift resizes a rectangle, Ctrl is one pixel"
       ],
@@ -29618,7 +29618,7 @@
       "uiLocation": "Insert › Question › Hotspot (insert.hotspot)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/hotspot.ts#hotspotKind",
       "tests": [
-        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.68 | info§5.61] hotspot and graphic order: areas by keyboard and mouse, the key by keyboard, played in Try it and Citolab",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.68 | info§5.61] hotspot: areas by keyboard and mouse, the key by keyboard, played in Citolab",
         "packages/editor/test/graphic/hotspot.test.ts::makes the object with one area not drawn yet, valid XML, and a frame with a name",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -49446,7 +49446,7 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/positionObject.ts#positionObjectKind",
       "tests": [
         "packages/editor/test/graphic/positionObject.test.ts::has a declaration per object, XSD valid, scored separately",
-        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, select point and position object, played in Try it and Citolab",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, graphic order, select point and position object, played in Citolab",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -51476,7 +51476,7 @@
       "uiLocation": "Insert › Question › Position object (insert.positionObject)",
       "modelPath": "packages/editor/src/view/interactions/graphic/positionObject.ts#positionObjectKind",
       "tests": [
-        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, select point and position object, played in Try it and Citolab",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, graphic order, select point and position object, played in Citolab",
         "packages/editor/test/graphic/positionObject.test.ts::has a declaration per object, XSD valid, scored separately",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -53599,7 +53599,7 @@
       "uiLocation": "Insert › Question › Select point (insert.selectPoint)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/selectPoint.ts#selectPointKind",
       "tests": [
-        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, select point and position object, played in Try it and Citolab",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59 | info§5.128 | info§5.107] graphic gap match, graphic associate, graphic order, select point and position object, played in Citolab",
         "packages/editor/test/graphic/selectPoint.test.ts::a new question has a point response and nothing to score yet",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"

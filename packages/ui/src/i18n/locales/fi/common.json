@@ -52,6 +52,7 @@
       "saveAs": "Tallenna nimellä…",
       "saveAsFolder": "Tallenna kansiona…",
       "saveAsSingle": "Tallenna yksittäisenä kysymyksenä…",
+      "addToPackage": "Lisää pakettiin…",
       "exportDelivery": "Vie toteutusta varten…",
       "exportMenu": {
         "title": "Vie",
@@ -658,6 +659,10 @@
       "installFailed": "Päivitystä ei voitu asentaa. Mikään ei muuttunut.",
       "install": "Asenna ja käynnistä uudelleen",
       "later": "Myöhemmin"
+    },
+    "addToPackage": {
+      "title": "Lisää pakettiin",
+      "added": "{{title}} lisättiin pakettiin {{name}}."
     }
   },
   "infobar": {

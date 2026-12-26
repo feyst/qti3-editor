@@ -389,3 +389,33 @@ describe('Edit XML of selection in the scoring view (ADR 0059)', () => {
     expect(named('points')).toBeNull();
   });
 });
+
+describe('Try scoring of a position object (walkthrough graphic K4)', () => {
+  it('takes the place by a click on the picture, in the pixels of the picture', () => {
+    useScoringStore.setState({ docs: {} });
+    const { runtime, wrapper } = createTestRuntime();
+    const id = runtime.controller.newItem();
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    runtime.controller.page.mount(id, host);
+    runtime.controller.page.editor(id)?.run('insert.interaction', {
+      kind: 'position-object',
+      src: 'images/room.png',
+      alt: 'A room',
+      width: 600,
+      height: 400,
+    });
+    runtime.controller.page.unmount(id);
+    runtime.store.getState().update(id, (d) => {
+      d.view = 'scoring';
+    });
+    const doc = activeDoc(runtime.store.getState());
+    if (!doc) throw new Error('no doc');
+    render(<ScoringView doc={doc} />, { wrapper });
+    // The picture is shown 320 wide, so a click at 220,123 is 412,231 on the picture.
+    fireEvent.click(one('[data-try-picture]'), { detail: 1, clientX: 220, clientY: 123 });
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Question 1' }).value).toBe(
+      '413 231',
+    );
+  });
+});

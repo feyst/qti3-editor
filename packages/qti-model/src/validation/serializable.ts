@@ -177,6 +177,14 @@ function checkContent(el: XmlElement, contentId: string | undefined, issues: Iss
     const result = new Set<number>();
     memo.set(key, result);
     if (!p) return result;
+    // An element that is not next: none of it here, without counting further.
+    if (p[0] === 'el') {
+      const c = children[pos];
+      if (c?.name !== p[1] || c.ns !== (p[4] ?? QTI_ASI_NAMESPACE)) {
+        if (p[2] === 0) result.add(pos);
+        return result;
+      }
+    }
     const [min, max] = p[0] === 'el' ? [p[2], p[3]] : p[0] === 'any' ? [p[3], p[4]] : [p[1], p[2]];
     let current = new Set([pos]);
     if (min === 0) result.add(pos);

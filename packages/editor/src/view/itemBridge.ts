@@ -226,8 +226,14 @@ function interactionsIn(doc: PMNode): Map<string, Placed> {
   return out;
 }
 
+type Hidden = { id: string; placed: Placed }[];
+/** Nodes are immutable and shared between states: each is looked through once. */
+const hiddenByNode = new WeakMap<PMNode, Hidden>();
+
 /** Interactions inside the XML a node keeps in its attributes (not found as page nodes). */
-function hiddenInteractions(n: PMNode): { id: string; placed: Placed }[] {
+function hiddenInteractions(n: PMNode): Hidden {
+  const known = hiddenByNode.get(n);
+  if (known) return known;
   const found: { id: string; placed: Placed }[] = [];
   const walk = (x: unknown): void => {
     if (Array.isArray(x)) {
@@ -243,6 +249,7 @@ function hiddenInteractions(n: PMNode): { id: string; placed: Placed }[] {
     else for (const c of el.children ?? []) walk(c);
   };
   for (const v of Object.values(n.attrs)) walk(v);
+  hiddenByNode.set(n, found);
   return found;
 }
 
@@ -463,14 +470,15 @@ function syncDeclarations(
   const adaptiveBefore = parseXsBoolean(original.root.attributes['adaptive']) === true;
   const adaptive =
     hintAdaptive(doc) ?? parseXsBoolean(written.root.attributes['adaptive']) === true;
+  const hintsBefore = feedbackIdsOfBody(originalBody);
   const hintsChanged =
     hintSignature(ordered.map((i) => [i.id, i.xml, i.hint === true, i.end === true])) !==
       hintSignature(
         [...originals].map(([id, xml]) => [
           id,
           xml,
-          feedbackIdsOfBody(originalBody).has(hintBlockId(id)),
-          feedbackIdsOfBody(originalBody).has(endBlockId(id)),
+          hintsBefore.has(hintBlockId(id)),
+          hintsBefore.has(endBlockId(id)),
         ]),
       ) ||
     (adaptive !== adaptiveBefore &&
@@ -547,13 +555,38 @@ function interactionsChanged(
   return false;
 }
 
+type Synced = ReturnType<typeof syncDeclarations>;
+const syncedByDoc = new WeakMap<PMNode, { item: ItemDocument; result: Synced }>();
+
+/**
+ * The body of `doc` written into `item` and the declarations synchronised. The shell asks this
+ * several times for every state of the page (menus, tab names, checks), so the last answer for a
+ * page state is kept. The caller gets its own root and child list.
+ */
+function synced(item: ItemDocument, doc: PMNode): Synced {
+  let known = syncedByDoc.get(doc);
+  if (known?.item !== item) {
+    known = { item, result: syncDeclarations(applyDocToItem(item, doc), item, doc) };
+    syncedByDoc.set(doc, known);
+  }
+  const { item: written, scoring } = known.result;
+  const { root } = written;
+  return {
+    item: {
+      ...written,
+      root: { ...root, attributes: { ...root.attributes }, children: [...root.children] },
+    },
+    scoring,
+  };
+}
+
 /**
  * The item as it is saved: the body written from `doc` (the same path as Save) and the
  * declarations of the interactions kept in step. ADR 0013: this never refuses; open problems
  * are listed by {@link pageProblemsFor}.
  */
 export function writeItem(item: ItemDocument, doc: PMNode): ItemDocument {
-  return syncDeclarations(applyDocToItem(item, doc), item, doc).item;
+  return synced(item, doc).item;
 }
 
 /**
@@ -573,7 +606,7 @@ export function rescoreItem(next: ItemDocument, before: ItemDocument, doc: PMNod
 
 /** What the scoring of the item is and what changed in it compared with the opened item. */
 export function scoringStatus(item: ItemDocument, doc: PMNode): ScoringInfo {
-  return syncDeclarations(applyDocToItem(item, doc), item, doc).scoring;
+  return synced(item, doc).scoring;
 }
 
 /**
@@ -586,7 +619,7 @@ export function pageProblemsFor(
   doc: PMNode,
   options: validation.ValidateOptions = {},
 ): PageProblem[] {
-  const { item: written, scoring } = syncDeclarations(applyDocToItem(item, doc), item, doc);
+  const { item: written, scoring } = synced(item, doc);
   return [
     ...pageProblems(written, doc, options),
     ...editorProblems(doc, options),

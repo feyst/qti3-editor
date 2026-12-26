@@ -52,6 +52,7 @@
       "saveAs": "Uložit jako…",
       "saveAsFolder": "Uložit jako složku…",
       "saveAsSingle": "Uložit jako jednu otázku…",
+      "addToPackage": "Přidat do balíčku…",
       "exportDelivery": "Exportovat pro zadání…",
       "exportMenu": {
         "title": "Export",
@@ -684,6 +685,10 @@
       "installFailed": "Aktualizaci nelze nainstalovat. Nic se nezměnilo.",
       "install": "Nainstalovat a restartovat",
       "later": "Později"
+    },
+    "addToPackage": {
+      "title": "Přidat do balíčku",
+      "added": "{{title}}: přidáno do {{name}}."
     }
   },
   "infobar": {

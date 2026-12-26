@@ -4411,7 +4411,7 @@
   "sharedSheet.materials.title_one": "Įrankiai {{count}} užduočiai",
   "sharedSheet.materials.title_few": "Įrankiai {{count}} užduotims",
   "sharedSheet.materials.title_many": "Įrankiai (užduočių: {{count}})",
-  "sharedSheet.materials.note": "QTI įrankius nustato kiekvienai užduočiai; tai įrašo juos į kiekvieną užduotį. Kur užduotys skiriasi, laukelyje rodoma „Skiriasi – palikti kiekvieno“, kaip Word rodo žymėjimui su skirtingais šriftais, ir tam nieko neįrašoma.",
+  "sharedSheet.materials.note": "QTI įrankius nustato kiekvienai užduočiai; tai įrašo juos į kiekvieną užduotį. Kur užduotys skiriasi, laukelyje rodoma „Skiriasi – palikti kiekvieno reikšmę“, kaip Word rodo žymėjimui su skirtingais šriftais, ir tam nieko neįrašoma.",
   "sharedSheet.materials.perQuestion": "Kiekvienai užduočiai",
   "sharedSheet.materials.action": "Veiksmas",
   "sharedSheet.materials.same": "Suvienodinti",

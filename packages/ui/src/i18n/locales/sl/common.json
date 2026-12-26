@@ -52,6 +52,7 @@
       "saveAs": "Shrani kot…",
       "saveAsFolder": "Shrani kot mapo…",
       "saveAsSingle": "Shrani kot posamezno vprašanje…",
+      "addToPackage": "Dodaj v paket…",
       "exportDelivery": "Izvozi za izvedbo…",
       "exportMenu": {
         "title": "Izvozi",
@@ -684,6 +685,10 @@
       "installFailed": "Posodobitve ni bilo mogoče namestiti. Nič se ni spremenilo.",
       "install": "Namesti in znova zaženi",
       "later": "Pozneje"
+    },
+    "addToPackage": {
+      "title": "Dodaj v paket",
+      "added": "{{title}}: dodano v {{name}}."
     }
   },
   "infobar": {

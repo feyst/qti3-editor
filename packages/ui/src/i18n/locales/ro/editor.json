@@ -4321,7 +4321,7 @@
   "sharedSheet.materials.title": "Instrumente pentru {{count}} de itemi",
   "sharedSheet.materials.title_few": "Instrumente pentru {{count}} itemi",
   "sharedSheet.materials.title_one": "Instrumente pentru 1 item",
-  "sharedSheet.materials.note": "QTI setează instrumentele per item; aceasta le scrie în fiecare item. Acolo unde itemii diferă, caseta arată „Diferit — păstrare pentru fiecare”, așa cum face Word pentru o selecție cu fonturi amestecate, și nu se scrie nimic pentru ea.",
+  "sharedSheet.materials.note": "QTI setează instrumentele per item; aceasta le scrie în fiecare item. Acolo unde itemii diferă, caseta arată „Diferit — se păstrează fiecare”, așa cum face Word pentru o selecție cu fonturi amestecate, și nu se scrie nimic pentru ea.",
   "sharedSheet.materials.perQuestion": "Pe item",
   "sharedSheet.materials.action": "Acțiune",
   "sharedSheet.materials.same": "Uniformizare",

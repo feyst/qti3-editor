@@ -6532,5 +6532,6 @@
   "testView.rule.compare.lte": "{{what}} paling banyak {{value}}",
   "testView.rule.jumpWhen": "Buka: {{target}}. Jika: {{condition}}",
   "testView.rule.onlyWhen": "Hanya jika: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "importReport.bar.elsewhere_one": "{{what}} tentang dokumen ini ada di bawah “Belum benar” pada paket."
 }

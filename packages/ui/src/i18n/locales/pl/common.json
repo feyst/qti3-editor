@@ -52,6 +52,7 @@
       "saveAs": "Zapisz jako…",
       "saveAsFolder": "Zapisz jako folder…",
       "saveAsSingle": "Zapisz jako pojedyncze pytanie…",
+      "addToPackage": "Dodaj do pakietu…",
       "exportDelivery": "Eksportuj do przeprowadzenia testu…",
       "exportMenu": {
         "title": "Eksportuj",
@@ -684,6 +685,10 @@
       "installFailed": "Nie można zainstalować aktualizacji. Nic nie zostało zmienione.",
       "install": "Zainstaluj i uruchom ponownie",
       "later": "Później"
+    },
+    "addToPackage": {
+      "title": "Dodaj do pakietu",
+      "added": "Dodano {{title}} do {{name}}."
     }
   },
   "infobar": {

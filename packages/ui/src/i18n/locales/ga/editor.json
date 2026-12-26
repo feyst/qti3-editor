@@ -1342,7 +1342,7 @@
   "editor.ix.endAttempt.adaptiveOff": "Níl an mhír oiriúnaitheach: ní fhaigheann daltaí ach iarracht amháin, mar sin ní féidir freagra nua a thabhairt tar éis leide.",
   "editor.ix.endAttempt.titleRequired": "Tá téacs ag teastáil ón gcnaipe.",
   "editor.ix.endAttempt.notHere": "Téann cnaipe leide in alt den leathanach.",
-  "editor.interaction.problem.hintNotAdaptive": "Tá an cnaipe leide seo i mír nach bhfuil oiriúnaitheach: ní fhaigheann daltaí ach iarracht amháin, mar sin ní féidir leo freagairt arís tar éis na leide. Cuir “Is féidir le daltaí freagairt arís” ar siúl ar an gcnaipe.",
+  "editor.interaction.problem.hintNotAdaptive": "Tá an cnaipe leide seo i mír nach bhfuil oiriúnaitheach: ní fhaigheann daltaí ach iarracht amháin, mar sin ní féidir leo freagairt arís tar éis na leide. Cuir “Is féidir le daltaí freagra a thabhairt arís (mír oiriúnaitheach)” ar siúl ar an gcnaipe.",
   "editor.interaction.problem.customOld": "Is seancineál ceiste í an cheist shaincheaptha seo. Taispeánann an t-eagarthóir í agus scríobhann sé ar ais gan athrú í; ní féidir leis í a chur in eagar.",
   "editor.interaction.custom.roledescription": "ceist shaincheaptha",
   "editor.interaction.custom.popoverLabel": "Ceist shaincheaptha (seanstíl)",

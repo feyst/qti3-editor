@@ -52,6 +52,7 @@
       "saveAs": "ذخیره به‌عنوان…",
       "saveAsFolder": "ذخیره به‌صورت پوشه…",
       "saveAsSingle": "ذخیره به‌صورت تک‌سؤال…",
+      "addToPackage": "افزودن به بسته…",
       "exportDelivery": "صدور برای برگزاری…",
       "exportMenu": {
         "title": "صدور",
@@ -658,6 +659,10 @@
       "installFailed": "به‌روزرسانی نصب نشد. چیزی تغییر نکرده است.",
       "install": "نصب و راه‌اندازی دوباره",
       "later": "بعداً"
+    },
+    "addToPackage": {
+      "title": "افزودن به بسته",
+      "added": "{{title}} به {{name}} افزوده شد."
     }
   },
   "infobar": {

@@ -2155,7 +2155,7 @@
   "template.draws.scoreOf": "{{score}} od {{max}}",
   "template.draws.scoreZero": "{{score}}: provjerite bodovanje",
   "template.draws.empty": "(ništa)",
-  "template.draws.failed": "Izvlačenje {{n}}: uvjeti nisu ispunjeni (pokušaji: {{tries}}). Varijable dobivaju svoje početne vrijednosti, a pravila iza „Izvlači ponovno“ i dalje se izvode.",
+  "template.draws.failed": "Izvlačenje {{n}}: uvjeti nisu ispunjeni (pokušaji: {{tries}}). Varijable dobivaju svoje početne vrijednosti, a pravila iza „Izvuci ponovno“ i dalje se izvode.",
   "template.draws.zeroScore": "Izvlačenje {{n}}: točan odgovor ne donosi bodove. Provjerite točan odgovor i bodovanje.",
   "template.draws.tail": "Izvlačenje {{n}}: točan odgovor ima ostatak od zaokruživanja, pa učenik koji upiše ono što je prikazano ne dobiva bodove. U Svojstvima dajte polju za odgovor formulu; uređivač tada zaokružuje oboje.",
   "template.draws.drawn": "Nova izvlačenja.",

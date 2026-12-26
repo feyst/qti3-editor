@@ -51,9 +51,20 @@ function checkPrebuilt(): void {
 }
 if (prebuilt) checkPrebuilt();
 
+// E2E_PART=k/n runs every n-th spec file, starting at the k-th: CI's shards. --shard cuts the files in
+// alphabetical blocks, which put 60% of the test time in the first half (the a11y sweeps); taking
+// turns gives parts of about the same length.
+const [part = 1, parts = 1] = (process.env['E2E_PART'] ?? '1/1').split('/').map(Number);
+if (!(part >= 1 && part <= parts)) throw new Error('E2E_PART must be k/n with 1 <= k <= n');
+const specs = readdirSync(join(here, 'e2e'))
+  .filter((name) => name.endsWith('.spec.ts'))
+  .sort()
+  .filter((_, i) => i % parts === part - 1);
+
 // Chromium and WebKit: macOS and Linux run the app in a WebKit webview (ADR 0004).
 export default defineConfig({
   testDir: './e2e',
+  ...(parts > 1 ? { testMatch: specs.map((name) => `**/${name}`) } : {}),
   // Ten agents share one machine at load 40 and more: a key press can take 30 s there. Only failing
   // tests get slower, passing ones are as fast as before.
   timeout: 60_000,

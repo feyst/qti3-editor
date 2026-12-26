@@ -5,6 +5,7 @@ import { graphicAssociateKind } from '../../src/view/interactions/graphic/graphi
 import { graphicGapMatchKind } from '../../src/view/interactions/graphic/graphicGapMatch';
 import { graphicOrderKind } from '../../src/view/interactions/graphic/graphicOrder';
 import { hotspotKind } from '../../src/view/interactions/graphic/hotspot';
+import { selectPointKind } from '../../src/view/interactions/graphic/selectPoint';
 import type { InteractionKind, TryHandle } from '../../src/view/interactions/kind';
 
 const t = (key: string, params?: Record<string, string | number>) =>
@@ -154,5 +155,15 @@ describe('Try it on a picture with areas (user test #4)', () => {
     expect(host.querySelector('.qe-try-gg-pairs')?.textContent).toMatch(
       /^editor\.arrowPair \{"from":"capital","to":"/,
     );
+  });
+
+  it('select point: Fill in the correct answer gives the point of the key', () => {
+    const point = interaction(
+      `<qti-select-point-interaction response-identifier="RESPONSE" max-choices="1">${IMG}</qti-select-point-interaction>`,
+    );
+    const select = build(selectPointKind, point, ['470 90']);
+    select.handle.fill();
+    expect(select.handle.given()).toEqual(['470 90']);
+    expect(select.host.querySelectorAll('circle').length).toBeGreaterThan(0);
   });
 });

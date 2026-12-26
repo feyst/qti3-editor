@@ -4079,7 +4079,7 @@
   "sharedSheet.dialog.cancel": "Hủy",
   "sharedSheet.materials.open": "Công cụ cho {{count}} mục…",
   "sharedSheet.materials.title": "Công cụ cho {{count}} mục",
-  "sharedSheet.materials.note": "QTI đặt công cụ theo từng mục; thao tác này ghi chúng vào từng mục. Ở chỗ các mục khác nhau, ô sẽ ghi “Khác nhau — giữ nguyên từng mục”, giống như Word làm với vùng chọn có nhiều phông chữ, và không có gì được ghi cho ô đó.",
+  "sharedSheet.materials.note": "QTI đặt công cụ theo từng mục; thao tác này ghi chúng vào từng mục. Ở chỗ các mục khác nhau, ô sẽ ghi “Khác nhau — giữ nguyên từng giá trị”, giống như Word làm với vùng chọn có nhiều phông chữ, và không có gì được ghi cho ô đó.",
   "sharedSheet.materials.perQuestion": "Theo từng mục",
   "sharedSheet.materials.action": "Thao tác",
   "sharedSheet.materials.same": "Đặt giống nhau",
@@ -6284,7 +6284,7 @@
   "importPlain.noun.feedbackInline": "phản hồi",
   "importPlain.noun.modalFeedback": "phản hồi bật lên",
   "importPlain.noun.rubricBlock": "một khối hướng dẫn",
-  "importPlain.noun.templateBlock": "một khối \"Văn bản chỉ hiển thị khi…\"",
+  "importPlain.noun.templateBlock": "một khối “Văn bản chỉ hiện khi…”",
   "importPlain.noun.templateInline": "một phần \"Từ ngữ chỉ hiển thị khi…\"",
   "importPlain.noun.printedVariable": "một giá trị được rút trong văn bản",
   "importPlain.noun.infoControl": "một hộp thông tin",
@@ -6532,5 +6532,6 @@
   "testView.rule.compare.lte": "{{what}} tối đa là {{value}}",
   "testView.rule.jumpWhen": "Đi đến: {{target}}. Nếu: {{condition}}",
   "testView.rule.onlyWhen": "Chỉ khi: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "importReport.bar.elsewhere_one": "{{what}} về tài liệu này nằm trong “Chưa đúng” của gói."
 }

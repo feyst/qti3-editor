@@ -103,6 +103,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
           item('file.saveAsSingle', 'menu.file.saveAsSingle'),
         ]
       : []),
+    item('file.addToPackage', 'menu.file.addToPackage'),
     item('file.exportDelivery', 'menu.file.exportDelivery'),
     sub('file.exportMenu', 'menu.file.exportMenu.title', [
       item('file.export.item', 'menu.file.exportMenu.item'),

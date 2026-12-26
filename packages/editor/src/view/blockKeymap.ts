@@ -130,16 +130,56 @@ function tabInTable(view: EditorView, direction: 1 | -1, env: CommandEnv): boole
   return true;
 }
 
-/** Tab: the next object on the page, then out of the sheet (to the next F6 stop). */
-function tabToObject(view: EditorView, direction: 1 | -1, env: CommandEnv): void {
+/** A Listen button of the margin (a11y/speechMargin) and the block it stands before. */
+function listenStops(view: EditorView): { pos: number; button: HTMLElement }[] {
+  const offsets: number[] = [];
+  view.state.doc.forEach((_node, offset) => offsets.push(offset));
+  return [...view.dom.querySelectorAll<HTMLElement>('[data-qe-listen]')].map((button) => ({
+    pos: offsets[Number(button.dataset['qeListen'])] ?? 0,
+    button,
+  }));
+}
+
+/**
+ * Tab: the next stop on the page (an object, or a Listen button before its block), then out of the
+ * sheet (to the next F6 stop). `from` is the block of the button that has the focus.
+ */
+function tabToObject(view: EditorView, direction: 1 | -1, env: CommandEnv, from?: number): void {
   const { state } = view;
-  const objects = objectPositions(state.doc);
   const sel = state.selection;
-  const next =
-    direction === 1
-      ? objects.find((o) => o.pos >= sel.to)
-      : [...objects].reverse().find((o) => o.end <= sel.from);
+  const text = from === undefined && !(sel instanceof NodeSelection);
+  const forward = direction === 1;
+  // A button sorts before an object at the same place (kind 0 before 1).
+  const at: [number, number] =
+    from !== undefined ? [from, 0] : [sel.from, sel instanceof NodeSelection ? 1 : 0.5];
+  const after = (pos: number, kind: number) => pos > at[0] || (pos === at[0] && kind > at[1]);
+  const stops = [
+    ...objectPositions(state.doc)
+      .filter((o) =>
+        from !== undefined
+          ? after(o.pos, 1) === forward
+          : forward
+            ? o.pos >= sel.to
+            : o.end <= sel.from,
+      )
+      .map((o) => ({ pos: o.pos, kind: 1, button: null as HTMLElement | null })),
+    ...listenStops(view)
+      .filter((l) => {
+        // From a caret in a block, Tab first reaches the button of that block.
+        if (text && forward) return l.pos + (state.doc.nodeAt(l.pos)?.nodeSize ?? 0) > sel.from;
+        if (text) return l.pos < sel.from;
+        return (l.pos !== at[0] || at[1] !== 0) && after(l.pos, 0) === forward;
+      })
+      .map((l) => ({ pos: l.pos, kind: 0, button: l.button })),
+  ].sort((a, b) => a.pos - b.pos || a.kind - b.kind);
+  const next = forward ? stops[0] : stops[stops.length - 1];
+  if (next?.button) {
+    next.button.focus();
+    return;
+  }
   if (next) {
+    // From a button of the margin the focus is not on the sheet yet.
+    if (from !== undefined) view.focus();
     selectObject(view, next.pos);
     const node = view.state.doc.nodeAt(next.pos);
     if (node) env.callbacks.announce(nodeLabel(env.t, node));
@@ -169,7 +209,35 @@ export function createBlockKeymap(env: CommandEnv): Plugin {
     view.dom.focus({ preventScroll: true });
   };
 
+  /** Tab and Escape on a Listen button: the margin keeps its own events from the editor. */
+  const onListenKey = (view: EditorView) => (event: KeyboardEvent) => {
+    const button = (event.target as Element | null)?.closest<HTMLElement>('[data-qe-listen]');
+    if (!button || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key !== 'Tab' && event.key !== 'Escape') return;
+    const stop = listenStops(view).find((l) => l.button === button);
+    if (!stop) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === 'Tab') {
+      tabToObject(view, event.shiftKey ? -1 : 1, env, stop.pos);
+      return;
+    }
+    view.dispatch(
+      view.state.tr.setSelection(Selection.near(view.state.doc.resolve(stop.pos + 1), 1)),
+    );
+    view.focus();
+  };
+
   return new Plugin({
+    view(view) {
+      const listener = onListenKey(view);
+      view.dom.addEventListener('keydown', listener);
+      return {
+        destroy() {
+          view.dom.removeEventListener('keydown', listener);
+        },
+      };
+    },
     props: {
       handleKeyDown(view, event) {
         if (event.isComposing || fromControl(event)) return false;

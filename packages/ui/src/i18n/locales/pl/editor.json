@@ -4434,7 +4434,7 @@
   "sharedSheet.materials.title_few": "Narzędzia dla {{count}} zadań",
   "sharedSheet.materials.title_many": "Narzędzia dla {{count}} zadań",
   "sharedSheet.materials.title_one": "Narzędzia dla 1 zadania",
-  "sharedSheet.materials.note": "QTI ustawia narzędzia dla każdego zadania osobno; to zapisuje je w każdym zadaniu. Tam, gdzie zadania się różnią, pole pokazuje „Różne — zachowaj każde”, tak jak Word przy zaznaczeniu z różnymi czcionkami, i nic nie jest dla niego zapisywane.",
+  "sharedSheet.materials.note": "QTI ustawia narzędzia dla każdego zadania osobno; to zapisuje je w każdym zadaniu. Tam, gdzie zadania się różnią, pole pokazuje „Różne – zachowaj każde”, tak jak Word przy zaznaczeniu z różnymi czcionkami, i nic nie jest dla niego zapisywane.",
   "sharedSheet.materials.perQuestion": "Dla każdego zadania",
   "sharedSheet.materials.action": "Działanie",
   "sharedSheet.materials.same": "Ujednolić",

@@ -6532,5 +6532,6 @@
   "testView.rule.compare.lte": "{{what}}이(가) {{value}} 이하",
   "testView.rule.jumpWhen": "이동 대상: {{target}}. 조건: {{condition}}",
   "testView.rule.onlyWhen": "다음 경우에만: {{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "importReport.bar.elsewhere_one": "이 문서에 관한 {{what}}은(는) 패키지의 “수정 필요”에 있습니다."
 }

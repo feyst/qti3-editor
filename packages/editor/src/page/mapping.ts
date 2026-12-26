@@ -6,7 +6,7 @@ import {
   type XmlElement,
   type XmlNode,
 } from '@qti3-editor/qti-model';
-import { type Fragment, type Mark, type Node as PMNode } from '@tiptap/pm/model';
+import { Fragment, type Mark, type Node as PMNode } from '@tiptap/pm/model';
 import { nodeType, markType } from './schemaAccess';
 import { type CommonAttrs, pickCommon, readAttributes, writeAttributes } from './attrs';
 import {
@@ -117,10 +117,107 @@ export function itemBodyToDoc(body: XmlElement, options: ReadOptions = {}): PMNo
   try {
     const children = blocksFrom(body.children, 'doc');
     const content = children.length ? children : [nodeType('paragraph').create({ implicit: true })];
-    return nodeType('doc').create(common, content);
+    return collapseSpace(nodeType('doc').create(common, content));
   } finally {
     keyOf = null;
   }
+}
+
+/**
+ * White space with a line break or a tab in it: the layout of the source file. Spaces alone stay as
+ * they are, so that what the author typed is the same after saving and opening again. The no-break
+ * space is never part of it.
+ */
+const LAYOUT_RUN = / *[\t\r\n][ \t\r\n]*/g;
+const STARTS_WITH_LAYOUT = /^ *[\t\r\n]/;
+const ENDS_WITH_LAYOUT = /[\t\r\n] *$/;
+
+/** The same for a text shown outside the sheet, such as a prompt in a field of one line. */
+export function collapseLayout(text: string): string {
+  return text.replace(/^ *[\t\r\n][ \t\r\n]*|[ \t\r\n]*[\t\r\n] *$/g, '').replace(LAYOUT_RUN, ' ');
+}
+
+/**
+ * Line breaks and indentation of the source as a player shows them, so that they are not line
+ * breaks on the sheet: one space, and none at the start or end of a block or around a `br`. `pre`
+ * and `xml:space="preserve"` keep every character. A file nobody edits is saved as it was.
+ */
+function collapseSpace(node: PMNode): PMNode {
+  const extra = node.attrs['extra'] as Record<string, string> | undefined;
+  if (node.type.spec.code === true || extra?.['xml:space'] === 'preserve') return node;
+  if (node.isTextblock) {
+    const start = { space: true, layout: false };
+    return node.copy(collapseInline(node.content, start, true));
+  }
+  if (node.isLeaf) return node;
+  const children: PMNode[] = [];
+  node.forEach((child) => children.push(collapseSpace(child)));
+  return node.copy(Fragment.from(children));
+}
+
+/** What came before: it ends in a space (or a block starts here); `layout`: from the layout. */
+interface Before {
+  space: boolean;
+  layout: boolean;
+}
+
+/** The node without the space it ends in; `null` when nothing is left of it. */
+function withoutEndSpace(node: PMNode): PMNode | null {
+  if (node.isText) {
+    const text = (node.text ?? '').replace(/ +$/, '');
+    if (text !== '') return text === node.text ? node : schema.text(text, node.marks);
+    return node.marks.length > 0 ? node : null;
+  }
+  if (node.isLeaf || !node.lastChild) return node;
+  const last = withoutEndSpace(node.lastChild);
+  const children: PMNode[] = [];
+  node.forEach((child, _offset, index) => {
+    if (index < node.childCount - 1) children.push(child);
+  });
+  if (last) children.push(last);
+  return node.copy(Fragment.from(children));
+}
+
+function collapseInline(content: Fragment, before: Before, block: boolean): Fragment {
+  const out: PMNode[] = [];
+  const trimEnd = () => {
+    const last = out.pop();
+    if (!last) return;
+    const trimmed = before.layout ? withoutEndSpace(last) : last;
+    if (trimmed) out.push(trimmed);
+  };
+  content.forEach((child) => {
+    if (child.isText) {
+      const source = child.text ?? '';
+      let text = source.replace(LAYOUT_RUN, ' ');
+      if (before.space && STARTS_WITH_LAYOUT.test(source)) text = text.replace(/^ +/, '');
+      // An element that holds white space only (`<em> </em>`) keeps it: the element stays.
+      if (text === '' && child.marks.length > 0) text = ' ';
+      if (text === '') {
+        before.layout = true;
+        return;
+      }
+      before.space = text.endsWith(' ');
+      before.layout = ENDS_WITH_LAYOUT.test(source);
+      out.push(schema.text(text, child.marks));
+    } else if (child.type.name === 'hard_break') {
+      trimEnd();
+      before.space = true;
+      before.layout = false;
+      out.push(child);
+    } else if (!child.isLeaf) {
+      // An inline part with content of its own (inline feedback).
+      const inside = { ...before };
+      out.push(child.copy(collapseInline(child.content, inside, false)));
+      Object.assign(before, inside);
+    } else {
+      before.space = false;
+      before.layout = false;
+      out.push(child);
+    }
+  });
+  if (block) trimEnd();
+  return Fragment.from(out);
 }
 
 export interface ReadOptions {
@@ -156,7 +253,8 @@ function blocksFrom(children: readonly XmlNode[], context: Context): PMNode[] {
     if (child.kind === 'text') {
       if (child.value !== '') run.push(schema.text(child.value));
     } else if (child.kind === 'element') {
-      if (isInlineElement(child, run.length > 0)) {
+      // White space alone is no text: it does not make an `object` or an include part of a line.
+      if (isInlineElement(child, hasContent())) {
         run.push(...inlineFrom(child, []));
       } else {
         flush();

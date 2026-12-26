@@ -2,7 +2,7 @@ import { parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { itemToDoc } from '../src/page/mapping';
 import { initialDoc, writeItem } from '../src/view/itemBridge';
-import { bodyOf, loadExamples, mergedFingerprint, validateXsd } from './helpers';
+import { asShown, bodyOf, loadExamples, mergedFingerprint, validateXsd } from './helpers';
 
 const items = loadExamples().filter((e) => e.root === 'qti-assessment-item');
 
@@ -44,8 +44,8 @@ describe('item body <-> ProseMirror document (corpus)', () => {
         const written = writeItem(original, pm);
         const xml = serializeItem(written, { asiVersion: 'preserve' });
 
-        const before = mergedFingerprint(bodyOf(original));
-        const after = mergedFingerprint(bodyOf(written));
+        const before = mergedFingerprint(asShown(bodyOf(original)));
+        const after = mergedFingerprint(asShown(bodyOf(written)));
         if (before !== after) {
           const a = before.split('\n');
           const b = after.split('\n');

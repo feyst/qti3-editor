@@ -52,6 +52,7 @@
       "saveAs": "Simpan sebagai…",
       "saveAsFolder": "Simpan sebagai folder…",
       "saveAsSingle": "Simpan sebagai soal tunggal…",
+      "addToPackage": "Tambahkan ke paket…",
       "exportDelivery": "Ekspor untuk pelaksanaan…",
       "exportMenu": {
         "title": "Ekspor",
@@ -645,6 +646,10 @@
       "installFailed": "Pembaruan tidak dapat dipasang. Tidak ada yang berubah.",
       "install": "Pasang dan mulai ulang",
       "later": "Nanti"
+    },
+    "addToPackage": {
+      "title": "Tambahkan ke paket",
+      "added": "{{title}} ditambahkan ke {{name}}."
     }
   },
   "infobar": {

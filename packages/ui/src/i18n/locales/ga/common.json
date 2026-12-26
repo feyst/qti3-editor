@@ -52,6 +52,7 @@
       "saveAs": "Sábháil mar…",
       "saveAsFolder": "Sábháil mar fhillteán…",
       "saveAsSingle": "Sábháil mar cheist aonair…",
+      "addToPackage": "Cuir le pacáiste…",
       "exportDelivery": "Easpórtáil le haghaidh riaracháin…",
       "exportMenu": {
         "title": "Easpórtáil",
@@ -697,6 +698,10 @@
       "installFailed": "Níorbh fhéidir an nuashonrú a shuiteáil. Níl aon rud athraithe.",
       "install": "Suiteáil agus atosaigh",
       "later": "Níos déanaí"
+    },
+    "addToPackage": {
+      "title": "Cuir le pacáiste",
+      "added": "Cuireadh {{title}} le {{name}}."
     }
   },
   "infobar": {

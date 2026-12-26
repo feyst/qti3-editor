@@ -66,7 +66,8 @@ export function RubricRows({
                   ),
                   ...unknown,
                 ];
-                onView(next.join(' '));
+                // The XSD requires a role, so the last one stays ("Choose at least one.").
+                if (next.length > 0) onView(next.join(' '));
               }}
             />{' '}
             {roleText(role)}

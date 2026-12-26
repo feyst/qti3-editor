@@ -52,6 +52,7 @@
       "saveAs": "Enregistrer sous…",
       "saveAsFolder": "Enregistrer comme dossier…",
       "saveAsSingle": "Enregistrer comme question seule…",
+      "addToPackage": "Ajouter à un paquet…",
       "exportDelivery": "Exporter pour la passation…",
       "exportMenu": {
         "title": "Exporter",
@@ -673,6 +674,10 @@
       "installFailed": "La mise à jour n’a pas pu être installée. Rien n’a été modifié.",
       "install": "Installer et redémarrer",
       "later": "Plus tard"
+    },
+    "addToPackage": {
+      "title": "Ajouter à un paquet",
+      "added": "{{title}} a été ajouté à {{name}}."
     }
   },
   "infobar": {

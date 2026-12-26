@@ -52,6 +52,7 @@
       "saveAs": "Guardar como…",
       "saveAsFolder": "Guardar como carpeta…",
       "saveAsSingle": "Guardar como pregunta suelta…",
+      "addToPackage": "Añadir a un paquete…",
       "exportDelivery": "Exportar para aplicación…",
       "exportMenu": {
         "title": "Exportar",
@@ -676,6 +677,10 @@
       "installFailed": "No se pudo instalar la actualización. No se ha cambiado nada.",
       "install": "Instalar y reiniciar",
       "later": "Más tarde"
+    },
+    "addToPackage": {
+      "title": "Añadir a un paquete",
+      "added": "{{title}} se ha añadido a {{name}}."
     }
   },
   "infobar": {

@@ -69,6 +69,7 @@ import { buildArrivalReport } from './package/report';
 import { stepPackageProblem } from './package/stepProblem';
 import { pk as packageT } from './package/texts';
 import { packageEditOf, type PackageEditHost } from './package/applyEdit';
+import { pasteQuestions } from './package/paste';
 // ---- 9 shared ----
 import { SHARED_SHEET_ID, resetSheet } from './shared/sheetDocs';
 import { useSheetStore } from './shared/state';
@@ -574,6 +575,114 @@ export function createController(deps: ControllerDeps) {
     return kind === 'multipleChoice'
       ? newItem({ withChoice: true, title })
       : newItem({ insert: `insert.${kind}`, title });
+  }
+
+  // ---- A4.1 "Add to package…" ---- a question that is in no package is copied into one.
+  /** A question of its own: a new one in no package, or one opened as a loose .xml. */
+  function canAddToPackage(docId: string): boolean {
+    const view = state().docs.find((d) => d.id === docId)?.view;
+    if (view === undefined || view === 'test' || view === 'sharedText' || isPackageView(view))
+      return false;
+    const storage = storages.get(docId);
+    if (!storage || !page.currentItem(docId)) return false;
+    return isLooseItem(docId) || storage.format === 'xml';
+  }
+  /** The open packages the question of `docId` can go into, the one in front first. */
+  function packageTargetsOf(docId: string): Array<{ storage: StorageDocument; name: string }> {
+    const own = storages.get(docId);
+    const open: Array<[StorageDocument, PackageData, string | undefined]> = [];
+    if (pkgStorage && pkgData) open.push([pkgStorage, pkgData, state().pkg?.name]);
+    for (const [storage, other] of stashed) open.push([storage, other.data, other.summary?.name]);
+    return open
+      .filter(
+        ([storage, data]) =>
+          storage !== own &&
+          storage.format !== 'xml' &&
+          data.files.some((f) => f.path === cp.MANIFEST_PATH),
+      )
+      .map(([storage, , name]) => ({ storage, name: name || storage.name }));
+  }
+  const packageTargets = (docId: string): Array<{ id: string; name: string }> =>
+    packageTargetsOf(docId).map((t) => ({ id: t.storage.id, name: t.name }));
+
+  /**
+   * Copies the question of `docId` and its files into a package: an open one (`id`), or one chosen
+   * now (`'file'`, `'folder'`). Names and identifiers that are taken get new ones. The tab becomes
+   * that of the question in the package; a .xml it was opened from stays as it is. False when
+   * nothing was added.
+   */
+  async function addToPackage(
+    docId: string,
+    to: { id: string } | 'file' | 'folder',
+  ): Promise<boolean> {
+    const source = storages.get(docId);
+    const item = page.currentItem(docId);
+    if (!source || !item || !canAddToPackage(docId)) return false;
+    if (hasXmlDraft(docId)) {
+      state().activate(docId);
+      state().setDialog({ kind: 'xmlClose', docId });
+      return false;
+    }
+    // The files as a save of the question alone would write them, read before another file opens.
+    const path = pathOfDoc(docId);
+    const files = new Map(
+      packageDataWithMedia(
+        createPackageData([textFile(path, itemToXml(item))]),
+        path,
+        new Map([...besideOf(docId), ...media.files(docId)]),
+      )
+        .data.files.filter((f) => f.path !== cp.MANIFEST_PATH)
+        .map((f) => [f.path, f.bytes]),
+    );
+    let target: StorageDocument | undefined;
+    if (typeof to === 'string') {
+      try {
+        const opened = await (to === 'folder'
+          ? platform.storage.openFolder()
+          : platform.storage.openPackage());
+        if (!opened) return false;
+        await takeIn(opened);
+      } catch (error) {
+        refuseFile(error);
+        return false;
+      }
+      // What was chosen is the package in front now; a file that is no package stays just open.
+      target = packageTargetsOf(docId).find((t) => t.storage === pkgStorage)?.storage;
+    } else target = packageTargetsOf(docId).find((t) => t.storage.id === to.id)?.storage;
+    if (!target) return false;
+    switchPackage(target);
+    openPackageList();
+    let made: readonly string[] = [];
+    const host = findHost();
+    const added = packageEditOf(host, state().docs)((pkg) => {
+      made = pasteQuestions(
+        pkg,
+        { items: [path], files },
+        packageT('tree.copySuffix'),
+        false,
+        host.chosenFiles?.(),
+      ).made;
+    }, `add-to-package:${path}`);
+    const [newPath] = made;
+    if (!added || newPath === undefined) return false;
+    await target.flushRecovery();
+    // The loose document goes: its question is in the package now.
+    const mine = state()
+      .docs.map((d) => d.id)
+      .filter((id) => storages.get(id) === source);
+    stashed.delete(source);
+    madeLoose.delete(docId);
+    for (const id of mine) await closeNow(id, { keepStorage: true });
+    await source.close();
+    const summary = state().pkg?.items.find((i) => i.id === newPath);
+    if (summary) openItem(summary);
+    announce(
+      i18n.t('dialog.addToPackage.added', {
+        title: summary?.title ?? newPath,
+        name: state().pkg?.name ?? target.name,
+      }),
+    );
+    return true;
   }
 
   /**
@@ -3553,6 +3662,9 @@ export function createController(deps: ControllerDeps) {
     suggestedFormat,
     singleXmlAllowed,
     singleXmlFits,
+    canAddToPackage,
+    packageTargets,
+    addToPackage,
     refuseFile,
     showImportMarker,
     showImportOriginal,

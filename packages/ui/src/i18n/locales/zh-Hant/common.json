@@ -52,6 +52,7 @@
       "saveAs": "另存新檔…",
       "saveAsFolder": "儲存為資料夾…",
       "saveAsSingle": "儲存為單一題目…",
+      "addToPackage": "加入套件…",
       "exportDelivery": "匯出以供施測…",
       "exportMenu": {
         "title": "匯出",
@@ -645,6 +646,10 @@
       "installFailed": "無法安裝更新。沒有任何變更。",
       "install": "安裝並重新啟動",
       "later": "稍後"
+    },
+    "addToPackage": {
+      "title": "加入套件",
+      "added": "已將{{title}}加入{{name}}。"
     }
   },
   "infobar": {

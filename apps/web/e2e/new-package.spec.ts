@@ -1,6 +1,6 @@
 // The first save of a new item opens the saved package (ADR 0057, aanvulling 2026-12-12; ux P1-2
 // point 3, ontwerper-a fault 6): after Save the tree shows the package, the package sheet opens,
-// and Add items… of a new test sees the item.
+// and Add items… of a new test sees the item. Last, a loose .xml is added to that package.
 import { unzipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
 import { newItem, openApp, press } from './helpers';
@@ -68,4 +68,25 @@ test('after the first Save of a new item: the tree shows the package, the sheet 
   await expect(
     page.getByRole('treegrid', { name: 'Test outline' }).locator('tr[data-kind="itemRef"]'),
   ).toHaveCount(1);
+
+  // A question opened on its own goes into the open package: it is preselected, Enter adds (A4.1).
+  await page.evaluate(() => {
+    window.__qti3?.controller.disk.set(
+      '/Documents/wasp.xml',
+      new TextEncoder().encode(
+        '<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="wasp" title="Wasp" adaptive="false" time-dependent="false"><qti-item-body><p>Wasps sting.</p></qti-item-body></qti-assessment-item>',
+      ),
+    );
+    window.__qti3?.controller.nextPick('/Documents/wasp.xml');
+  });
+  await press(page, 'Control+o');
+  await expect(page.getByRole('tab', { name: 'Wasp' })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'File' }).click();
+  await page.getByRole('menuitem', { name: 'Add to package…' }).click();
+  const add = page.getByRole('dialog', { name: 'Add to package' });
+  await expect(add.getByRole('radio', { name: 'bees' })).toBeChecked();
+  await press(page, 'Enter');
+  await expect(add).toBeHidden();
+  await expect(page.getByRole('treeitem', { name: /^Items\s*2$/ })).toBeVisible();
+  await expect(page.getByRole('tab', { name: /^Wasp/ })).toHaveCount(1);
 });

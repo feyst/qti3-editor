@@ -3953,6 +3953,7 @@
   "sharedSheet.keys": "Mit den Pfeiltasten bewegen Sie sich; Umschalt+Pfeil nach oben und Pfeil nach unten nehmen weitere Aufgaben mit. Leertaste zeigt einen gemeinsamen Text an oder entfernt ihn; Eingabetaste auf einem gemeinsamen Text verwendet ihn in anderen Aufgaben oder repariert einen fehlenden. Eingabetaste legt ein Hilfsmittel fest, Entf leert es, Strg+D macht es gleich wie darüber (oder wie die oberste Zeile der Auswahl). Strg+Z macht rückgängig.",
   "sharedSheet.tools": "Symbolleiste Gemeinsame Texte und Hilfsmittel",
   "sharedSheet.noPackage": "Öffnen Sie zuerst ein Paket: Das Blatt zeigt die Aufgaben eines Pakets.",
+  "sharedSheet.new.saveFirst": "Ein gemeinsamer Text ist eine Datei eines gespeicherten Pakets. Speichern Sie zuerst Ihre Aufgaben und fügen Sie dann den gemeinsamen Text hinzu.",
   "sharedSheet.unreadable": "Das Paket kann nicht gelesen werden, daher kann das Blatt es nicht anzeigen.",
   "sharedSheet.noItems": "Das Paket enthält keine Aufgaben.",
   "sharedSheet.unsaved.title": "Unbenanntes Paket",

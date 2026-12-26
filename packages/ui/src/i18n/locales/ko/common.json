@@ -52,6 +52,7 @@
       "saveAs": "다른 이름으로 저장…",
       "saveAsFolder": "폴더로 저장…",
       "saveAsSingle": "단일 문항으로 저장…",
+      "addToPackage": "패키지에 추가…",
       "exportDelivery": "시행용으로 내보내기…",
       "exportMenu": {
         "title": "내보내기",
@@ -645,6 +646,10 @@
       "installFailed": "업데이트를 설치할 수 없습니다. 변경된 내용은 없습니다.",
       "install": "설치 후 다시 시작",
       "later": "나중에"
+    },
+    "addToPackage": {
+      "title": "패키지에 추가",
+      "added": "{{title}}을(를) {{name}}에 추가했습니다."
     }
   },
   "infobar": {

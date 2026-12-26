@@ -52,6 +52,7 @@
       "saveAs": "Salvesta nimega…",
       "saveAsFolder": "Salvesta kaustana…",
       "saveAsSingle": "Salvesta üksiku küsimusena…",
+      "addToPackage": "Lisa paketti…",
       "exportDelivery": "Ekspordi läbiviimiseks…",
       "exportMenu": {
         "title": "Ekspordi",
@@ -658,6 +659,10 @@
       "installFailed": "Värskendust ei saanud installida. Midagi ei muutunud.",
       "install": "Installi ja taaskäivita",
       "later": "Hiljem"
+    },
+    "addToPackage": {
+      "title": "Lisa paketti",
+      "added": "{{title}} on lisatud paketti {{name}}."
     }
   },
   "infobar": {

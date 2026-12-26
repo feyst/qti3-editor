@@ -52,6 +52,7 @@
       "saveAs": "Mentés másként…",
       "saveAsFolder": "Mentés mappaként…",
       "saveAsSingle": "Mentés egyetlen kérdésként…",
+      "addToPackage": "Hozzáadás csomaghoz…",
       "exportDelivery": "Exportálás lebonyolításhoz…",
       "exportMenu": {
         "title": "Exportálás",
@@ -658,6 +659,10 @@
       "installFailed": "A frissítést nem sikerült telepíteni. Semmi sem változott.",
       "install": "Telepítés és újraindítás",
       "later": "Később"
+    },
+    "addToPackage": {
+      "title": "Hozzáadás csomaghoz",
+      "added": "{{title}} hozzáadva ehhez: {{name}}."
     }
   },
   "infobar": {

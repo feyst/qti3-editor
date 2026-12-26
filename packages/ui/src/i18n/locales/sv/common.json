@@ -52,6 +52,7 @@
       "saveAs": "Spara som…",
       "saveAsFolder": "Spara som mapp…",
       "saveAsSingle": "Spara som enskild fråga…",
+      "addToPackage": "Lägg till i paket…",
       "exportDelivery": "Exportera för genomförande…",
       "exportMenu": {
         "title": "Exportera",
@@ -658,6 +659,10 @@
       "installFailed": "Uppdateringen kunde inte installeras. Inget har ändrats.",
       "install": "Installera och starta om",
       "later": "Senare"
+    },
+    "addToPackage": {
+      "title": "Lägg till i paket",
+      "added": "{{title}} har lagts till i {{name}}."
     }
   },
   "infobar": {

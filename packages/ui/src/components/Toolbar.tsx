@@ -1,4 +1,4 @@
-import { useId, type ReactNode, type Ref } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import {
   Button,
   Group,
@@ -14,6 +14,7 @@ import {
   Tooltip,
   TooltipTrigger,
 } from 'react-aria-components';
+import { fitContext } from './overflow';
 
 /**
  * Runs a menu action once the menu has closed and given the focus back (two frames). A key or a
@@ -171,17 +172,95 @@ export function ToolButton(props: ToolButtonProps) {
 }
 
 /**
- * The context group: a fixed 250 px slot for the buttons of the selected object, empty
- * without selection so nothing shifts (schil.md section 4).
+ * The context group: the buttons for the selected object, in the room the toolbar has left, empty
+ * without selection. What does not fit goes into a More actions menu, so the bar keeps its rows and
+ * nothing on the page moves when something is selected (schil.md section 4). The widths are
+ * measured on a hidden copy of the labels.
  */
-export function ContextGroup({ name, children }: { name: string | null; children?: ReactNode }) {
-  if (!name) return <div className="qe-contextgroup" data-empty="true" />;
+export function ContextGroup({
+  name,
+  actions = [],
+  moreLabel,
+}: {
+  name: string | null;
+  actions?: readonly ToolButtonProps[];
+  moreLabel: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ name: true, shown: Number.MAX_SAFE_INTEGER });
+  const signature = [name, ...actions.map((a) => a.text ?? a.label)].join('|');
+
+  useLayoutEffect(() => {
+    const box = ref.current;
+    const measure = measureRef.current;
+    if (!box || !measure) return;
+    const compute = () => {
+      const width = (el: Element) => el.getBoundingClientRect().width;
+      const parts = [...measure.children];
+      const style = getComputedStyle(box);
+      const next = fitContext(
+        {
+          name: parts[0] ? width(parts[0]) : 0,
+          more: parts[1] ? width(parts[1]) : 0,
+          buttons: parts.slice(2).map(width),
+          gap: parseFloat(style.columnGap) || 0,
+        },
+        box.clientWidth -
+          (parseFloat(style.paddingLeft) || 0) -
+          (parseFloat(style.paddingRight) || 0),
+      );
+      setFit((old) => (old.name === next.name && old.shown === next.shown ? old : next));
+    };
+    compute();
+    const observer = new ResizeObserver(compute);
+    observer.observe(box);
+    for (const part of measure.children) observer.observe(part);
+    return () => {
+      observer.disconnect();
+    };
+  }, [signature]);
+
+  if (!name) return <div key="context" className="qe-contextgroup" data-empty="true" />;
+  const rest = actions.slice(fit.shown);
   return (
-    <Group aria-label={name} className="qe-contextgroup">
-      <span className="qe-contextgroup-name" aria-hidden="true">
-        {name}
-      </span>
-      {children}
+    <Group key="context" ref={ref} aria-label={name} className="qe-contextgroup">
+      {fit.name ? (
+        <span className="qe-contextgroup-name" aria-hidden="true">
+          {name}
+        </span>
+      ) : null}
+      {actions.slice(0, fit.shown).map((action) => (
+        <ToolButton key={action.label} {...action} />
+      ))}
+      {rest.length > 0 ? (
+        <ToolMenuButton
+          label={moreLabel}
+          text={'\u22EF'}
+          controlId="context.more"
+          items={rest.map((action) => ({
+            id: action.label,
+            label: action.label,
+            disabled: action.disabled === true || action.disabledReason !== undefined,
+            ...(action.disabledReason ? { reason: action.disabledReason } : {}),
+            onAction: () => {
+              action.onPress?.();
+            },
+          }))}
+        />
+      ) : null}
+      <div ref={measureRef} className="qe-ovf-measure" aria-hidden="true">
+        <span className="qe-contextgroup-name">{name}</span>
+        <span className="qe-tbtn qe-tbtn-text">
+          <span>{'\u22EF'}</span>
+          <span className="qe-tbtn-caret" />
+        </span>
+        {actions.map((action) => (
+          <span key={action.label} className="qe-tbtn qe-tbtn-text">
+            <span>{action.text ?? action.label}</span>
+          </span>
+        ))}
+      </div>
     </Group>
   );
 }

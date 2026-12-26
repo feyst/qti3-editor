@@ -61,4 +61,17 @@ describe('[cp-3.0.1] the status bar of the packing list', () => {
       { timeout: 20_000 },
     );
   }, 30_000);
+
+  it('[ADR 0051] the panel opened next takes over the count of the status bar', async () => {
+    const { doc, list, wrapper } = await openWithReports();
+    const bar = renderHook(() => usePackageProblemCounts(doc), { wrapper });
+    await waitFor(
+      () => {
+        expect(bar.result.current?.pending).toBe(false);
+      },
+      { timeout: 20_000 },
+    );
+    const panel = renderHook(() => usePackageProblemCounts(doc), { wrapper });
+    expect(panel.result.current).toMatchObject({ pending: false, warnings: list.warnings });
+  }, 30_000);
 });

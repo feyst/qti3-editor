@@ -15,7 +15,8 @@ export default class BudgetReporter implements Reporter {
   private readonly spent = new Map<string, number>();
 
   onBegin(config: FullConfig): void {
-    this.shards = config.shard?.total ?? 1;
+    // The parts of CI (E2E_PART, playwright.config.ts) or Playwright's own --shard.
+    this.shards = Number(process.env['E2E_PART']?.split('/')[1] ?? config.shard?.total ?? 1);
   }
 
   onTestEnd(test: TestCase, result: TestResult): void {

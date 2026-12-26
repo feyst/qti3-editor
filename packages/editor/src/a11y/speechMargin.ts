@@ -13,10 +13,10 @@ import { speak, speechAvailable, utterancesOfSegments, voiceBlocks } from './spe
  * "The voice reads …" in the margin per block, with *Listen as written*, and *Read aloud* per
  * block in the student view of the page (ADR 0043). Both are widget decorations: the document
  * never changes. The text comes from `readAs` (qti-model) on the item as Save would write it.
- * The notes of the author are for the eye (`aria-hidden`, out of the Tab order like the rest of
- * the margin): the keyboard has *Listen as written*, and in the student view *Read aloud*, in the
- * Shift+F10 menu of the block ({@link voiceEntries}, WCAG 2.1.1). The Read aloud bar lists the
- * same text for everybody.
+ * The buttons are reached with Tab from the sheet (blockKeymap, `data-qe-listen`) and are also in
+ * the Shift+F10 menu of the block ({@link voiceEntries}, WCAG 2.1.1). The text of a note is hidden
+ * from a screen reader on its own, and describes the button. The Read aloud bar lists the same text
+ * for everybody.
  */
 
 export interface SpeechMarginState {
@@ -68,7 +68,6 @@ function make(tag: 'aside' | 'button', className: string): HTMLElement {
 function listenButton(label: string, play: () => void): HTMLButtonElement {
   const b = make('button', 'qe-voice-listen') as HTMLButtonElement;
   b.textContent = label;
-  b.tabIndex = -1;
   b.addEventListener('mousedown', (e) => {
     e.preventDefault();
   });
@@ -111,6 +110,8 @@ export function createSpeechMarginPlugin(env: {
   itemFor?: (doc: PMNode) => ItemDocument;
 }): Plugin<SpeechMarginState> {
   const { t } = env;
+  // Several editors can be in the page: ids of their own.
+  const ids = `qe-voice-${Math.random().toString(36).slice(2, 7)}`;
   const decorationsFor = (state: EditorState): DecorationSet | null => {
     const mine = speechMarginKey.getState(state);
     const situation = pageViewKey.getState(state)?.situation;
@@ -131,21 +132,23 @@ export function createSpeechMarginPlugin(env: {
             offset,
             (view) => {
               const el = make('aside', 'qe-voice');
-              el.setAttribute('aria-hidden', 'true');
               el.dataset['qeVoice'] = String(index);
               const text = document.createElement('span');
               text.className = 'qe-voice-text';
+              text.id = `${ids}-${String(index)}`;
+              text.setAttribute('aria-hidden', 'true');
               text.textContent =
                 block.quietBlock || say === ''
                   ? t('editor.speech.voice.quiet')
                   : t('editor.speech.voice.reads', { text: say });
               el.append(text);
               if (!block.quietBlock && say !== '' && speechAvailable()) {
-                el.append(
-                  listenButton(t('editor.speech.voice.listen'), () => {
-                    speak([{ text: say, rate: 1, pauseBefore: 0 }], langOf(view), () => undefined);
-                  }),
-                );
+                const listen = listenButton(t('editor.speech.voice.listen'), () => {
+                  speak([{ text: say, rate: 1, pauseBefore: 0 }], langOf(view), () => undefined);
+                });
+                listen.dataset['qeListen'] = String(index);
+                listen.setAttribute('aria-describedby', text.id);
+                el.append(listen);
               }
               return el;
             },
@@ -168,7 +171,7 @@ export function createSpeechMarginPlugin(env: {
                 t('editor.speech.voice.readBlockOf', { text: say.slice(0, 60) }),
               );
               b.dataset['qeReadBlock'] = String(index);
-              b.tabIndex = -1;
+              b.dataset['qeListen'] = String(index);
               b.addEventListener('mousedown', (e) => {
                 e.preventDefault();
               });

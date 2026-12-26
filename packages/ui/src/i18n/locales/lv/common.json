@@ -52,6 +52,7 @@
       "saveAs": "Saglabāt kā…",
       "saveAsFolder": "Saglabāt kā mapi…",
       "saveAsSingle": "Saglabāt kā atsevišķu jautājumu…",
+      "addToPackage": "Pievienot pakotnei…",
       "exportDelivery": "Eksportēt kārtošanai…",
       "exportMenu": {
         "title": "Eksportēt",
@@ -671,6 +672,10 @@
       "installFailed": "Atjauninājumu neizdevās instalēt. Nekas nav mainīts.",
       "install": "Instalēt un restartēt",
       "later": "Vēlāk"
+    },
+    "addToPackage": {
+      "title": "Pievienot pakotnei",
+      "added": "{{title}} ir pievienots pakotnei {{name}}."
     }
   },
   "infobar": {

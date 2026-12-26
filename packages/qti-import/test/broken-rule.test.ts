@@ -22,8 +22,8 @@ const item = (rest: string, body = '<p>x</p>') =>
   `<assessmentItem xmlns="${NS}" identifier="i" title="t" adaptive="false" timeDependent="false">${DECL}<itemBody>${body}</itemBody>${rest}</assessmentItem>`;
 const set = (id: string, v: string) => `<setOutcomeValue identifier="${id}">${v}</setOutcomeValue>`;
 const one = '<baseValue baseType="float">1</baseValue>';
-// `index` without its `n`
-const broken = set('B', `<index><variable identifier="A"/>${one}</index>`);
+// `index` without its `n`, and no number to take it from
+const broken = set('B', '<index><variable identifier="A"/></index>');
 
 const all = (el: XmlElement, name: string): XmlElement[] => [
   ...(el.name === name ? [el] : []),
@@ -61,9 +61,9 @@ describe('a broken rule', () => {
       /<setOutcomeValue[^>]* identifier="B">[\s\S]*<index>/,
     );
     expect(original && textOf(original)).not.toContain('identifier="SCORE"');
-    expect(
-      r.report.messages.some((m) => m.code === 'import.unusable' && m.level === 'warning'),
-    ).toBe(true);
+    // What is scored differently is an error, not a detail: the item becomes a draft (ADR 0063).
+    expect(r.report.messages.find((m) => m.code === 'import.unusable')?.level).toBe('error');
+    expect(r.report.draft).toBe(true);
     await valid(r);
   });
 
@@ -75,6 +75,41 @@ describe('a broken rule', () => {
     expect(original && textOf(original).match(/<index>/g)).toHaveLength(2);
     await valid(r);
   });
+
+  it('[asi-3.0.1:qti-response-processing] an operator of another system takes its rule along, as an error', async () => {
+    // openolat text-entry-3-8.xml (mapTolResponse of BPS)
+    const foreign = set(
+      'B',
+      '<mapTolResponse xmlns="http://bps-system.de/xsd/imsqti_ext_maptolresponse" identifier="R" tolerance="2.0"/>',
+    );
+    const r = convertQti2(
+      item(`<responseProcessing>${set('A', one)}${foreign}</responseProcessing>`),
+    );
+    expect(r.report.messages.find((m) => m.code === 'import.unusable')?.level).toBe('error');
+    await valid(r);
+  });
+});
+
+describe('a constant written as a child where QTI has an attribute', () => {
+  // pie-qti fixtures responseProcessing_patternMatch_caseSensitive and _containerSize_index
+  it.each([
+    ['qti-pattern-match', 'pattern', 'patternMatch', 'string', '[Aa]b'],
+    ['qti-index', 'n', 'index', 'integer', '2'],
+  ])(
+    '[info§5] %s keeps its rule: the constant is its %s',
+    async (name, attribute, old, type, value) => {
+      const r = convertQti2(
+        item(
+          `<responseProcessing>${set('A', `<${old}><variable identifier="A"/><baseValue baseType="${type}">${value}</baseValue></${old}>`)}</responseProcessing>`,
+        ),
+      );
+      const [kept] = all(rootOf(r), name);
+      expect(kept?.attributes[attribute]).toBe(value);
+      expect(kept?.children.filter((c) => c.kind === 'element')).toHaveLength(1);
+      expect(r.report.messages.some((m) => m.code === 'import.unusable')).toBe(false);
+      await valid(r);
+    },
+  );
 });
 
 describe('other corpus leftovers', () => {

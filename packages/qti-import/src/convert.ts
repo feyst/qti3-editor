@@ -546,7 +546,9 @@ function report(ctx: Ctx, repairs: readonly Repair[], nameIn2: (name: string) =>
         break;
       case 'unusable': {
         const what = r.what ?? 'object';
-        const m = say(ctx, 'warning', 'import.unusable', UNUSABLE[what](name), at);
+        // A scoring rule that is gone scores differently: an error, so the item becomes a draft.
+        const level = what === 'scoring' || what === 'totals' ? 'error' : 'warning';
+        const m = say(ctx, level, 'import.unusable', UNUSABLE[what](name), at);
         ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant: what };
         break;
       }

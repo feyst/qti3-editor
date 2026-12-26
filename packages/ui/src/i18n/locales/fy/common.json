@@ -52,6 +52,7 @@
       "saveAs": "Bewarje as…",
       "saveAsFolder": "Bewarje as map…",
       "saveAsSingle": "Bewarje as losse fraach…",
+      "addToPackage": "Tafoegje oan pakket…",
       "exportDelivery": "Eksportearje foar ôfname…",
       "exportMenu": {
         "title": "Eksportearje",
@@ -658,6 +659,10 @@
       "installFailed": "De fernijing koe net ynstallearre wurde. Der is neat feroare.",
       "install": "Ynstallearje en opnij starte",
       "later": "Letter"
+    },
+    "addToPackage": {
+      "title": "Tafoegje oan pakket",
+      "added": "{{title}} is tafoege oan {{name}}."
     }
   },
   "infobar": {

@@ -52,6 +52,7 @@
       "saveAs": "Farklı kaydet…",
       "saveAsFolder": "Klasör olarak kaydet…",
       "saveAsSingle": "Tek soru olarak kaydet…",
+      "addToPackage": "Pakete ekle…",
       "exportDelivery": "Uygulama için dışa aktar…",
       "exportMenu": {
         "title": "Dışa aktar",
@@ -658,6 +659,10 @@
       "installFailed": "Güncelleme yüklenemedi. Hiçbir şey değişmedi.",
       "install": "Yükle ve yeniden başlat",
       "later": "Daha sonra"
+    },
+    "addToPackage": {
+      "title": "Pakete ekle",
+      "added": "{{title}}, {{name}} paketine eklendi."
     }
   },
   "infobar": {

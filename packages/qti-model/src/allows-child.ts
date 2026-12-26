@@ -130,6 +130,13 @@ function repeat(
 ): Set<number> {
   const [min, max] = bounds(id, loose);
   const result = new Set<number>(min === 0 ? starts : []);
+  // An element that is next at none of the positions occurs nowhere: nothing to count.
+  const p = PARTICLES[id];
+  if (p?.[0] === 'el') {
+    const namespace = p[4] ?? QTI_ASI_NAMESPACE;
+    const next = (s: number) => names[s]?.name === p[1] && names[s].ns === namespace;
+    if (![...starts].some(next)) return result;
+  }
   let cur: ReadonlySet<number> = starts;
   for (let k = 1; cur.size > 0 && (max === null || k <= max) && k <= names.length + min + 1; k++) {
     cur = once(id, cur, names, loose);

@@ -11,7 +11,7 @@ import {
 import { flowItem, flowNodes, initialDoc, writeItem } from '@qti3-editor/editor';
 import { convertPackage, convertQti2 } from '@qti3-editor/qti-import';
 import { describe, expect, it } from 'vitest';
-import { mergedFingerprint } from '../../../../packages/editor/test/helpers';
+import { asShown, mergedFingerprint } from '../../../../packages/editor/test/helpers';
 import { examplesDir, loadExamples } from '../../../../packages/qti-model/test/helpers/examples';
 import {
   examples2Dir,
@@ -70,11 +70,14 @@ const savePages = (xml: string): string => {
   return serializeXml({ ...doc, root: visit(doc.root) });
 };
 
-/** The meaning of every page body of a document. */
+/**
+ * The meaning of every page body of a document. The layout of the source inside text is not kept
+ * (packages/editor/test/whitespace.test.ts), so the bodies are compared as a player shows them.
+ */
 const pages = (xml: string): string[] => {
   const found: string[] = [];
   const visit = (el: XmlElement): void => {
-    if (PAGES.includes(el.name)) found.push(mergedFingerprint(el));
+    if (PAGES.includes(el.name)) found.push(mergedFingerprint(asShown(el)));
     else for (const c of el.children) if (c.kind === 'element') visit(c);
   };
   visit(parseXml(xml).root);

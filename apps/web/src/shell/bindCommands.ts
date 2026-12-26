@@ -123,6 +123,17 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
       hasDoc,
     );
   bind(
+    'file.addToPackage',
+    () => {
+      const active = activeDoc(state());
+      if (active) state().setDialog({ kind: 'addToPackage', docId: active.id });
+    },
+    () => {
+      const active = activeDoc(state());
+      return active !== null && c.canAddToPackage(active.id);
+    },
+  );
+  bind(
     'file.closePackage',
     () => {
       c.requestClosePackage();

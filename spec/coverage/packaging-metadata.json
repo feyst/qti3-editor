@@ -41,7 +41,7 @@
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file",
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -96,7 +96,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -151,7 +151,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -202,7 +202,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -258,7 +258,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -312,7 +312,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -367,7 +367,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -398,7 +398,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -445,7 +445,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -502,7 +502,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -549,7 +549,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -580,7 +580,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -611,7 +611,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -660,7 +660,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -693,7 +693,7 @@
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file",
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -724,7 +724,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -755,7 +755,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -788,7 +788,7 @@
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file",
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "exception": {
@@ -850,7 +850,7 @@
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [
         "apps/web/src/shell/package/list.test.ts::the arrival report (ADR 0051, ADR 0006, ADR 0015) > a 3.0.0 package: adapted to 3.0.1, the variant that is lost, a note kept, a foreign note reported",
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies",
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports",
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
       ],
@@ -888,7 +888,7 @@
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [
         "apps/web/src/shell/package/list.test.ts::the arrival report (ADR 0051, ADR 0006, ADR 0015) > a 3.0.0 package: adapted to 3.0.1, the variant that is lost, a note kept, a foreign note reported",
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies",
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports",
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
       ],
@@ -927,7 +927,7 @@
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [
         "apps/web/src/shell/package/list.test.ts::the arrival report (ADR 0051, ADR 0006, ADR 0015) > a 3.0.0 package: adapted to 3.0.1, the variant that is lost, a note kept, a foreign note reported",
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies",
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports",
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
       ],
@@ -1410,9 +1410,9 @@
         "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
         "packages/qti-model/test/package-props.test.ts::moveFileToResource > moves a file entry to another resource; the href of the old one goes, the target without href takes it as its href",
         "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > Keep it in the package lists the file as a webcontent resource and survives finalising (cp-3.0.1)",
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies",
+        "apps/web/e2e/package-list.spec.ts::the packing list by keyboard: F8, F2, delete and Ctrl+Z, and the package is saved valid",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason",
-        "apps/web/e2e/package-list.spec.ts::Contents by keyboard: groups, Find, F2, move, delete with Ctrl+Z, Add files…, and a bank of 200 questions",
+        "apps/web/e2e/package-list.spec.ts::the packing list by keyboard: F8, F2, delete and Ctrl+Z, and the package is saved valid",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > rename keeps the extension, refuses capitals-only differences and writes %20 for a kept space",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > move takes the folder and every question follows",
         "apps/web/e2e/package-tree-menu.spec.ts::[asi-3.0.1] the menu of a file in the package tree: right click, Shift+F10, Rename, Duplicate, and Delete asks first"
@@ -1448,7 +1448,7 @@
         "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > rename keeps the extension, refuses capitals-only differences and writes %20 for a kept space",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > move takes the folder and every question follows",
-        "apps/web/e2e/package-list.spec.ts::Contents by keyboard: groups, Find, F2, move, delete with Ctrl+Z, Add files…, and a bank of 200 questions",
+        "apps/web/e2e/package-list.spec.ts::the packing list by keyboard: F8, F2, delete and Ctrl+Z, and the package is saved valid",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason"
       ],
       "status": "getest",
@@ -1583,7 +1583,7 @@
         "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a foreign element of file/metadata and Remove takes it out",
         "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a LOM line the editor has no field for with its words, and the advice against it",
         "apps/web/src/shell/package/list.test.ts::a note from another program in file/metadata (ADR 0051, herstellen 4) > Remove takes it out; nothing is thrown away before",
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
+        "apps/web/src/shell/package/packingList.test.tsx::[ADR 0051] the arrival report of a package that was brought in > says what was adapted and what is lost, stays until put away, and leads to the reports"
       ],
       "status": "getest",
       "design": {
@@ -1725,9 +1725,9 @@
       "tests": [
         "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
         "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > Keep it in the package lists the file as a webcontent resource and survives finalising (cp-3.0.1)",
-        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies",
+        "apps/web/e2e/package-list.spec.ts::the packing list by keyboard: F8, F2, delete and Ctrl+Z, and the package is saved valid",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason",
-        "apps/web/e2e/package-list.spec.ts::Contents by keyboard: groups, Find, F2, move, delete with Ctrl+Z, Add files…, and a bank of 200 questions",
+        "apps/web/e2e/package-list.spec.ts::the packing list by keyboard: F8, F2, delete and Ctrl+Z, and the package is saved valid",
         "apps/web/src/shell/package/paste.test.ts::Copy and Paste of questions in the packing list (ADR 0051) > [imscp:resource] in another package: the question comes with its picture, unchanged, as a resource of its own",
         "apps/web/e2e/package-tree-menu.spec.ts::[asi-3.0.1] the menu of a file in the package tree: right click, Shift+F10, Rename, Duplicate, and Delete asks first",
         "apps/web/src/shell/package/duplicate.test.ts::Duplicate an item in the package (ux-jury P2-5) > writes a copy next to it, with its own identifier and a title that says copy; same pictures"
@@ -1877,7 +1877,7 @@
         "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > rename keeps the extension, refuses capitals-only differences and writes %20 for a kept space",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > move takes the folder and every question follows",
-        "apps/web/e2e/package-list.spec.ts::Contents by keyboard: groups, Find, F2, move, delete with Ctrl+Z, Add files…, and a bank of 200 questions"
+        "apps/web/e2e/package-list.spec.ts::the packing list by keyboard: F8, F2, delete and Ctrl+Z, and the package is saved valid"
       ],
       "status": "getest",
       "design": {

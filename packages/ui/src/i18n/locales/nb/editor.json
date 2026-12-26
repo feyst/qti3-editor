@@ -1195,7 +1195,7 @@
   "editor.ix.endAttempt.adaptiveOff": "Oppgaven er ikke adaptiv: elevene får bare ett forsøk, så et hint kan ikke følges av et nytt svar.",
   "editor.ix.endAttempt.titleRequired": "Knappen trenger en tekst.",
   "editor.ix.endAttempt.notHere": "En hintknapp hører hjemme i et avsnitt på siden.",
-  "editor.interaction.problem.hintNotAdaptive": "Denne hintknappen er i en oppgave som ikke er adaptiv: elevene får bare ett forsøk, så de kan ikke svare igjen etter hintet. Slå på «Elevene kan svare igjen» på knappen.",
+  "editor.interaction.problem.hintNotAdaptive": "Denne hintknappen er i en oppgave som ikke er adaptiv: elevene får bare ett forsøk, så de kan ikke svare igjen etter hintet. Slå på «Elevene kan svare på nytt (adaptiv oppgave)» på knappen.",
   "editor.interaction.problem.customOld": "Dette egendefinerte spørsmålet er en gammel type spørsmål. Redigeringsprogrammet viser det og skriver det tilbake uendret; det kan ikke redigere det.",
   "editor.interaction.custom.roledescription": "egendefinert spørsmål",
   "editor.interaction.custom.popoverLabel": "Egendefinert spørsmål (gammel type)",

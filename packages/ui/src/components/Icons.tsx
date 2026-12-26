@@ -6,7 +6,7 @@ import type { ReactNode, SVGProps } from 'react';
  */
 type IconProps = Omit<SVGProps<SVGSVGElement>, 'children'>;
 
-function Svg({ children, ...props }: IconProps & { children: ReactNode }) {
+function Svg({ children, ...props }: IconProps & { children?: ReactNode }) {
   return (
     <svg
       viewBox="0 0 16 16"
@@ -27,6 +27,11 @@ function Svg({ children, ...props }: IconProps & { children: ReactNode }) {
   );
 }
 
+/** An icon that points the way of the text or draws its lines: mirrored from right to left. */
+function Mirrored({ className, ...props }: IconProps & { children: ReactNode }) {
+  return <Svg {...props} className={`${className ?? 'qe-icon'} qe-icon-forward`} />;
+}
+
 export const IconSave = (p: IconProps) => (
   <Svg {...p}>
     <path d="M2.75 2.75h8.5l2 2v8.5h-10.5z" />
@@ -39,14 +44,14 @@ export const IconDownload = (p: IconProps) => (
   </Svg>
 );
 export const IconUndo = (p: IconProps) => (
-  <Svg {...p}>
+  <Mirrored {...p}>
     <path d="M5.5 3 2.75 5.75 5.5 8.5M3 5.75h6.25a3.5 3.5 0 0 1 0 7H6" />
-  </Svg>
+  </Mirrored>
 );
 export const IconRedo = (p: IconProps) => (
-  <Svg {...p}>
+  <Mirrored {...p}>
     <path d="m10.5 3 2.75 2.75L10.5 8.5M13 5.75H6.75a3.5 3.5 0 0 0 0 7H10" />
-  </Svg>
+  </Mirrored>
 );
 export const IconBold = (p: IconProps) => (
   <Svg {...p}>
@@ -64,9 +69,9 @@ export const IconUnderline = (p: IconProps) => (
   </Svg>
 );
 export const IconList = (p: IconProps) => (
-  <Svg {...p}>
+  <Mirrored {...p}>
     <path d="M6 4h7.5M6 8h7.5M6 12h7.5M2.5 4h1.5M2.5 8h1.5M2.5 12h1.5" />
-  </Svg>
+  </Mirrored>
 );
 export const IconPicture = (p: IconProps) => (
   <Svg {...p}>
@@ -88,11 +93,10 @@ export const IconChevronDown = (p: IconProps) => (
     <path d="m4 6 4 4 4-4" />
   </Svg>
 );
-/** Points the way on in the text: mirrored from right to left. */
 export const IconChevronRight = (p: IconProps) => (
-  <Svg {...p} className={`${p.className ?? 'qe-icon'} qe-icon-forward`}>
+  <Mirrored {...p}>
     <path d="m6 4 4 4-4 4" />
-  </Svg>
+  </Mirrored>
 );
 export const IconClose = (p: IconProps) => (
   <Svg {...p}>
@@ -126,14 +130,14 @@ export const IconDocument = (p: IconProps) => (
 );
 /** Start tiles: one picture per kind of new work, so the six tiles can be told apart at a glance. */
 export const IconChoice = (p: IconProps) => (
-  <Svg {...p}>
+  <Mirrored {...p}>
     <path d="M2.75 3.5h3v3h-3zM2.75 9.5h3v3h-3zM8 5h5.25M8 11h5.25" />
-  </Svg>
+  </Mirrored>
 );
 export const IconShortAnswer = (p: IconProps) => (
-  <Svg {...p}>
+  <Mirrored {...p}>
     <path d="M2.75 4.25h10.5M2.75 8h5M2.75 12.25h10.5" />
-  </Svg>
+  </Mirrored>
 );
 export const IconTest = (p: IconProps) => (
   <Svg {...p}>

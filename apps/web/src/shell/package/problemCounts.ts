@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useShellState } from '../context';
+import { useShell, useShellState } from '../context';
 import { attentionOf } from './attention';
 import { useCountedPackage } from './usePackageEdit';
 import type { Doc } from '../store';
@@ -33,12 +33,18 @@ export function packagePageScope(
       : null;
 }
 
+/** The last count of each window, so a list that opens takes over what the status bar counted. */
+const lastCounted = new WeakMap<object, PackageProblemCounts & { of: string }>();
+
 export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts | null {
   const loaded = useCountedPackage();
   const scope = packagePageScope(doc?.view);
   // The counts of another package are no answer for this one.
   const of = useShellState((s) => `${s.pkg?.where ?? ''}\n${s.pkg?.name ?? ''}`);
-  const [counts, setCounts] = useState<(PackageProblemCounts & { of: string }) | null>(null);
+  const { controller } = useShell();
+  const [counts, setCounts] = useState<(PackageProblemCounts & { of: string }) | null>(
+    () => lastCounted.get(controller) ?? null,
+  );
   // The check of a whole package is not small: it runs when the page is quiet, not in the key
   // press that changed something (the focus of an outline row would wait for it).
   useEffect(() => {
@@ -49,12 +55,14 @@ export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts |
       // "No problems" must not be followed by an export that refuses (walkthrough 18).
       // The numbers of the list itself, so the two can never differ (doorloop L2).
       const { errors, warnings, notes, todo } = list;
-      setCounts({ errors, warnings, notes, todo, scope, of, pending: false });
+      const counted = { errors, warnings, notes, todo, scope, of, pending: false };
+      lastCounted.set(controller, counted);
+      setCounts(counted);
     }, 300);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [loaded, scope, of]);
+  }, [loaded, scope, of, controller]);
   if (!scope) return null;
   // Until the first count is in, the packing list says nothing about problems rather than "none".
   return counts?.scope === scope && counts.of === of

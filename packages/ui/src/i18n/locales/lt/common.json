@@ -52,6 +52,7 @@
       "saveAs": "Įrašyti kaip…",
       "saveAsFolder": "Įrašyti kaip aplanką…",
       "saveAsSingle": "Įrašyti kaip atskirą klausimą…",
+      "addToPackage": "Pridėti į paketą…",
       "exportDelivery": "Eksportuoti testui vykdyti…",
       "exportMenu": {
         "title": "Eksportuoti",
@@ -684,6 +685,10 @@
       "installFailed": "Naujinimo įdiegti nepavyko. Niekas nepasikeitė.",
       "install": "Įdiegti ir paleisti iš naujo",
       "later": "Vėliau"
+    },
+    "addToPackage": {
+      "title": "Pridėti į paketą",
+      "added": "{{title}} pridėta į {{name}}."
     }
   },
   "infobar": {

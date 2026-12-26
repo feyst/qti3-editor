@@ -52,6 +52,7 @@
       "saveAs": "Salva con nome…",
       "saveAsFolder": "Salva come cartella…",
       "saveAsSingle": "Salva come domanda singola…",
+      "addToPackage": "Aggiungi a un pacchetto…",
       "exportDelivery": "Esporta per la somministrazione…",
       "exportMenu": {
         "title": "Esporta",
@@ -671,6 +672,10 @@
       "installFailed": "Impossibile installare l'aggiornamento. Non è cambiato nulla.",
       "install": "Installa e riavvia",
       "later": "Più tardi"
+    },
+    "addToPackage": {
+      "title": "Aggiungi a un pacchetto",
+      "added": "{{title}} è stato aggiunto a {{name}}."
     }
   },
   "infobar": {

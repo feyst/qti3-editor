@@ -52,6 +52,7 @@
       "saveAs": "Lưu thành…",
       "saveAsFolder": "Lưu thành thư mục…",
       "saveAsSingle": "Lưu thành một câu hỏi riêng…",
+      "addToPackage": "Thêm vào gói…",
       "exportDelivery": "Xuất để tổ chức thi…",
       "exportMenu": {
         "title": "Xuất",
@@ -645,6 +646,10 @@
       "installFailed": "Không thể cài đặt bản cập nhật. Không có gì thay đổi.",
       "install": "Cài đặt và khởi động lại",
       "later": "Để sau"
+    },
+    "addToPackage": {
+      "title": "Thêm vào gói",
+      "added": "Đã thêm {{title}} vào {{name}}."
     }
   },
   "infobar": {

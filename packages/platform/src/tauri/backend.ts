@@ -86,6 +86,23 @@ export function createTauriBackend(options: TauriBackendOptions): StorageBackend
     }
   };
 
+  /**
+   * A dropped path: a .zip or .xml is a file package, anything else is tried as a package folder.
+   * What has an extension and cannot be read as a folder is a file the editor does not open
+   * (notes.docx), and is refused as that, as the web does (dropped-files.ts).
+   */
+  const loadDropped = async (path: string): Promise<PickedPackage> => {
+    if (formatFromFileName(path) !== null) return load(path, false);
+    try {
+      return await load(path, true);
+    } catch (error) {
+      if (!/\.[^./\\]+$/.test(path)) throw error;
+      throw new PlatformError('invalid-package', `Not a .zip or .xml file: ${path}`, {
+        cause: error,
+      });
+    }
+  };
+
   const readRecent = async (): Promise<RecentRow[]> => {
     try {
       if (!(await deps.fs.exists(RECENT_FILE, 'appData'))) return [];
@@ -150,8 +167,7 @@ export function createTauriBackend(options: TauriBackendOptions): StorageBackend
       void deps.window
         .onDropPaths((paths) => {
           const [first] = paths;
-          // A .zip or .xml is a file package; anything else is tried as a package folder.
-          if (first !== undefined) listener(load(first, formatFromFileName(first) === null));
+          if (first !== undefined) listener(loadDropped(first));
         })
         .then((stop) => {
           if (stopped) stop();

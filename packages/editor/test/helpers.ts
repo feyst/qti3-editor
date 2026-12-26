@@ -141,3 +141,97 @@ export const bodyOf = (doc: XmlDocument): XmlElement =>
   doc.root.children.find(
     (c): c is XmlElement => c.kind === 'element' && c.name === 'qti-item-body',
   ) as XmlElement;
+
+// The layout of the source inside text is not kept (test/whitespace.test.ts has the exact rules).
+// A round trip is therefore compared after `asShown`: white space collapsed as a player shows the
+// text (HTML), and nothing else. A no-break space, `pre`, `xml:space="preserve"`, `math` and all
+// text outside the pages (values, card entries) are compared exactly, and a space between two words
+// cannot appear or disappear, also not at the edge of an inline element.
+
+const PAGE_ROOTS = new Set([
+  'qti-item-body',
+  'qti-content-body',
+  'qti-stimulus-body',
+  'qti-modal-feedback',
+]);
+/** White space at their start and end, and around them, is not shown. */
+const BLOCKS = new Set(
+  (
+    'address article aside blockquote caption dd details div dl dt figcaption figure footer h1 h2 h3 ' +
+    'h4 h5 h6 header hr li nav ol p section summary table tbody td tfoot th thead tr ul ' +
+    'qti-item-body qti-content-body qti-stimulus-body qti-modal-feedback qti-feedback-block ' +
+    'qti-template-block qti-rubric-block qti-prompt qti-label qti-gap-text qti-gap-img ' +
+    'qti-simple-choice qti-simple-associable-choice qti-simple-match-set qti-inline-choice'
+  ).split(' '),
+);
+/** Stand in the line as one thing: the space before and after them is shown. */
+const IN_LINE = new Set(
+  (
+    'img object audio video qti-gap qti-text-entry-interaction qti-inline-choice-interaction ' +
+    'qti-end-attempt-interaction qti-printed-variable'
+  ).split(' '),
+);
+
+/** The element with the white space of its pages as a player shows it; for comparing only. */
+export function asShown(root: XmlElement): XmlElement {
+  let atSpace = true;
+  let last: { kind: 'text'; value: string } | null = null;
+  const endLine = (): void => {
+    if (last) last.value = last.value.replace(/ $/, '');
+    last = null;
+    atSpace = true;
+  };
+  const walk = (el: XmlElement, page: boolean): XmlElement => {
+    const inPage = page || PAGE_ROOTS.has(el.name);
+    if (!inPage)
+      return {
+        ...el,
+        children: el.children.map((c) => (c.kind === 'element' ? walk(c, false) : c)),
+      };
+    if (el.name === 'br') {
+      endLine();
+      return el;
+    }
+    if (el.name === 'pre' || el.attributes['xml:space'] === 'preserve') {
+      endLine();
+      return el;
+    }
+    if (el.name === 'math') {
+      atSpace = false;
+      last = null;
+      return el;
+    }
+    const block =
+      BLOCKS.has(el.name) || (el.name.endsWith('-interaction') && !IN_LINE.has(el.name));
+    if (block) endLine();
+    // The space before a picture or a gap is shown: nothing is trimmed there.
+    if (IN_LINE.has(el.name)) last = null;
+    const children = el.children.map((c): XmlNode => {
+      if (c.kind === 'element') return walk(c, true);
+      if (c.kind !== 'text') return c;
+      let value = c.value.replace(/[ \t\r\n]+/g, ' ');
+      if (atSpace) value = value.replace(/^ /, '');
+      const out = { ...c, value };
+      if (value !== '') {
+        atSpace = value.endsWith(' ');
+        last = out;
+      }
+      return out;
+    });
+    if (block) endLine();
+    if (IN_LINE.has(el.name)) {
+      atSpace = false;
+      last = null;
+    }
+    return { ...el, children };
+  };
+  const shown = walk(root, false);
+  endLine();
+  const withoutEmpty = (el: XmlElement): XmlElement => ({
+    ...el,
+    children: el.children
+      .filter((c) => c.kind !== 'text' || c.value !== '')
+      .map((c) => (c.kind === 'element' ? withoutEmpty(c) : c)),
+  });
+  return withoutEmpty(shown);
+}

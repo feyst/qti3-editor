@@ -127,7 +127,7 @@
   "scoring.check.pointsOn.template": "POINTS は設問の解答に使います。{id} は抽選値です",
   "scoring.check.pointsOn.context": "POINTS は設問の解答に使います。{id} は外部からの値です",
   "scoring.check.pointsOn.builtin": "POINTS は設問の解答に使います。{id} は組み込み変数です",
-  "scoring.check.noMapping": "{id} には「解答ごとの点数表」（mapping）がありません",
+  "scoring.check.noMapping": "{id} には「解答ごとの点数」の表（mapping）がありません",
   "scoring.check.areaOn": "AREAPOINTS は点の解答に使います。{id} は点の解答ではありません",
   "scoring.check.noArea": "{id} には点数付きの領域（area mapping）がありません",
   "scoring.check.weightTest": "weight-identifier はテストの採点でのみ使えます",

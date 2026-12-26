@@ -132,6 +132,7 @@ export type DialogState =
   | { kind: 'exportBlocked'; entries?: readonly { text: string; place: string; todo?: true }[] }
   | { kind: 'exportTitle' }
   | { kind: 'saveTitle' }
+  | { kind: 'addToPackage'; docId: string }
   /** Without `path`: the whole document (a test, a shared text). */
   | { kind: 'editXml'; docId: string; path?: ModelPath }
   // ---- 3c pci ----

@@ -52,6 +52,7 @@
       "saveAs": "名前を付けて保存…",
       "saveAsFolder": "フォルダーとして保存…",
       "saveAsSingle": "単一の設問として保存…",
+      "addToPackage": "パッケージに追加…",
       "exportDelivery": "実施用にエクスポート…",
       "exportMenu": {
         "title": "エクスポート",
@@ -645,6 +646,10 @@
       "installFailed": "更新プログラムをインストールできませんでした。何も変更されていません。",
       "install": "インストールして再起動",
       "later": "後で"
+    },
+    "addToPackage": {
+      "title": "パッケージに追加",
+      "added": "{{title}} を {{name}} に追加しました。"
     }
   },
   "infobar": {

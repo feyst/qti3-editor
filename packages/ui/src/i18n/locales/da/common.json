@@ -52,6 +52,7 @@
       "saveAs": "Gem som…",
       "saveAsFolder": "Gem som mappe…",
       "saveAsSingle": "Gem som enkelt spørgsmål…",
+      "addToPackage": "Føj til pakke…",
       "exportDelivery": "Eksportér til afvikling…",
       "exportMenu": {
         "title": "Eksportér",
@@ -658,6 +659,10 @@
       "installFailed": "Opdateringen kunne ikke installeres. Intet er ændret.",
       "install": "Installer og genstart",
       "later": "Senere"
+    },
+    "addToPackage": {
+      "title": "Føj til pakke",
+      "added": "{{title}} er føjet til {{name}}."
     }
   },
   "infobar": {

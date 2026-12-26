@@ -12,6 +12,8 @@ export const SHARED_SHEET_TEXTS = {
     'Arrow keys move; Shift+Up and Down take more items along. Space shows or takes away a shared text; Enter on a shared text uses it in other items, or repairs a missing one. Enter sets a tool, Delete clears it, Ctrl+D makes it the same as above (or the top of the selection). Ctrl+Z undoes.',
   'sharedSheet.tools': 'Shared texts and tools toolbar',
   'sharedSheet.noPackage': 'Open a package first: the sheet shows the items of a package.',
+  'sharedSheet.new.saveFirst':
+    'A shared text is a file of a saved package. Save your items first, then add the shared text.',
   'sharedSheet.unreadable': 'The package cannot be read, so the sheet cannot show it.',
   'sharedSheet.noItems': 'The package has no items.',
   'sharedSheet.unsaved.title': 'Untitled package',

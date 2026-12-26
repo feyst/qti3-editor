@@ -6,6 +6,7 @@ import { setArea } from '../../src/view/interactions/graphic/areas';
 import { circleArea } from '../../src/view/interactions/graphic/geometry';
 import {
   objectScoringOf,
+  positionObjectKind,
   readPositionModel,
   splitPositionModel,
   stagePoints,
@@ -188,5 +189,45 @@ describe('position object: a stage with two objects (info§5.107, info§5.108)',
     const both = scoreItem(item, { RESPONSE: ['100 100'], RESPONSE_2: ['400 300'] });
     expect(both).toMatchObject({ score: 5, max: 5 });
     expect(scoreItem(item, { RESPONSE: ['0 0'], RESPONSE_2: ['400 300'] }).score).toBe(3);
+  });
+});
+
+describe('the words of a position object that is not placed yet (walkthrough graphic K2, K3)', () => {
+  it('says once that the object is not placed, never "not drawn", and then where its place stands', () => {
+    const page = editor();
+    const frame = () => {
+      const dom = page.view.nodeDOM(stage(page).pos);
+      if (!(dom instanceof HTMLElement)) throw new Error('no frame');
+      return dom;
+    };
+    const row = () => frame().querySelector('.qe-gx-row')?.textContent ?? '';
+    const hint = () => frame().querySelector('.qe-canvas-hint')?.textContent ?? '';
+    const pen = () => {
+      frame().querySelector<HTMLElement>('[data-gx="pen"]')?.focus();
+    };
+    expect(row()).toContain('editor.graphic.position.notPlaced');
+    expect(row()).not.toContain('notDrawn');
+    pen();
+    const before = hint();
+    expect(before).toContain('objectNotPlaced');
+    place(page, [{ x: 410, y: 230 }]);
+    expect(row()).toContain('placedAt');
+    pen();
+    expect(hint()).not.toBe(before);
+  });
+
+  it('Try it on the page: Fill in the correct answer puts the object in its place', () => {
+    const page = editor();
+    place(page, [{ x: 410, y: 230 }]);
+    const { attrs } = stage(page);
+    const handle = positionObjectKind.tryIt?.build(document.createElement('div'), {
+      t,
+      xml: attrs['xml'] as XmlElement,
+      key: [],
+      state: (attrs['editor'] as Record<string, unknown> | undefined) ?? {},
+      uid: 'u1',
+    });
+    handle?.fill();
+    expect(handle?.given()).toEqual(['410 230']);
   });
 });

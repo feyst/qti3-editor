@@ -56,8 +56,8 @@ Both leave out rows exempt from tests, as the other test columns.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 18232; linked to at least one matrix row: 17359.
-- References to a section without a matrix row, in tests that link to no row at all: 212.
+- Tests that name a spec reference: 18254; linked to at least one matrix row: 17368.
+- References to a section without a matrix row, in tests that link to no row at all: 213.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 130.
 - References to the QTI 2.x import matrix or a standard template (checked against spec/mapping and spec/rptemplates, no row here): 40.
 - References with a placeholder the scan cannot expand (write the values in the loop as a literal list): 0.

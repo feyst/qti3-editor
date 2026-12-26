@@ -52,6 +52,7 @@
       "saveAs": "Speichern unter…",
       "saveAsFolder": "Als Ordner speichern…",
       "saveAsSingle": "Als einzelne Frage speichern…",
+      "addToPackage": "Zu Paket hinzufügen…",
       "exportDelivery": "Für die Durchführung exportieren…",
       "exportMenu": {
         "title": "Exportieren",
@@ -660,6 +661,10 @@
       "installFailed": "Das Update konnte nicht installiert werden. Es wurde nichts geändert.",
       "install": "Installieren und neu starten",
       "later": "Später"
+    },
+    "addToPackage": {
+      "title": "Zu Paket hinzufügen",
+      "added": "{{title}} wurde zu {{name}} hinzugefügt."
     }
   },
   "infobar": {

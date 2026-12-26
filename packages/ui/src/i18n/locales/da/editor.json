@@ -1195,7 +1195,7 @@
   "editor.ix.endAttempt.adaptiveOff": "Opgaven er ikke adaptiv: eleverne får kun ét forsøg, så en ledetråd kan ikke følges af et nyt svar.",
   "editor.ix.endAttempt.titleRequired": "Knappen skal have en tekst.",
   "editor.ix.endAttempt.notHere": "En ledetrådsknap hører til i et afsnit på siden.",
-  "editor.interaction.problem.hintNotAdaptive": "Denne ledetrådsknap står i en opgave, der ikke er adaptiv: eleverne får kun ét forsøg, så de kan ikke svare igen efter ledetråden. Slå »Eleverne kan svare igen« til på knappen.",
+  "editor.interaction.problem.hintNotAdaptive": "Denne ledetrådsknap står i en opgave, der ikke er adaptiv: eleverne får kun ét forsøg, så de kan ikke svare igen efter ledetråden. Slå »Elever kan svare igen (adaptiv opgave)« til på knappen.",
   "editor.interaction.problem.customOld": "Dette brugerdefinerede spørgsmål er en gammel slags spørgsmål. Editoren viser det og skriver det uændret tilbage; den kan ikke redigere det.",
   "editor.interaction.custom.roledescription": "brugerdefineret spørgsmål",
   "editor.interaction.custom.popoverLabel": "Brugerdefineret spørgsmål (gammel type)",

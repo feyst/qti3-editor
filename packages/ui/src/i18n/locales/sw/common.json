@@ -52,6 +52,7 @@
       "saveAs": "Hifadhi kama…",
       "saveAsFolder": "Hifadhi kama folda…",
       "saveAsSingle": "Hifadhi kama swali moja…",
+      "addToPackage": "Ongeza kwenye kifurushi…",
       "exportDelivery": "Hamisha kwa ajili ya mtihani…",
       "exportMenu": {
         "title": "Hamisha",
@@ -658,6 +659,10 @@
       "installFailed": "Sasisho halikuweza kusakinishwa. Hakuna kilichobadilika.",
       "install": "Sakinisha na uanzishe upya",
       "later": "Baadaye"
+    },
+    "addToPackage": {
+      "title": "Ongeza kwenye kifurushi",
+      "added": "{{title}} imeongezwa kwenye {{name}}."
     }
   },
   "infobar": {

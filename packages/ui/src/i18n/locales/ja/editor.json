@@ -1071,7 +1071,7 @@
   "editor.ix.upload.otherType": "その他の種類…",
   "editor.ix.upload.otherTypeLabel": "その他のファイルの種類（例：application/pdf）",
   "editor.ix.upload.otherAdd": "追加",
-  "editor.ix.upload.notMime": "これはファイルの種類ではありません。image/png のように「タイプ/サブタイプ」の形式で指定してください。",
+  "editor.ix.upload.notMime": "これはファイルの種類ではありません。image/png のようにタイプ/サブタイプの形式で指定してください。",
   "editor.ix.upload.typeRemoved": "ファイルの種類 {{type}} を削除しました。Ctrl+Z で元に戻せます。",
   "editor.ix.upload.anyHint": "種類が指定されていません：生徒はどのファイルでも提出できます。",
   "editor.ix.upload.type.pdf": "PDF ドキュメント",
@@ -6532,5 +6532,6 @@
   "testView.rule.compare.lte": "{{what}} が {{value}} 以下",
   "testView.rule.jumpWhen": "移動先：{{target}}。条件：{{condition}}",
   "testView.rule.onlyWhen": "次の場合のみ：{{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "importReport.bar.elsewhere_one": "このドキュメントに関する {{what}} は、パッケージの［未解決の項目］にあります。"
 }

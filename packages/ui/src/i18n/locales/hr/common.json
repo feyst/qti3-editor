@@ -52,6 +52,7 @@
       "saveAs": "Spremi kao…",
       "saveAsFolder": "Spremi kao mapu…",
       "saveAsSingle": "Spremi kao pojedinačno pitanje…",
+      "addToPackage": "Dodaj u paket…",
       "exportDelivery": "Izvezi za provedbu…",
       "exportMenu": {
         "title": "Izvoz",
@@ -671,6 +672,10 @@
       "installFailed": "Ažuriranje nije moguće instalirati. Ništa nije promijenjeno.",
       "install": "Instaliraj i ponovno pokreni",
       "later": "Kasnije"
+    },
+    "addToPackage": {
+      "title": "Dodaj u paket",
+      "added": "{{title}}: dodano u {{name}}."
     }
   },
   "infobar": {

@@ -22,12 +22,16 @@ afterEach(() => {
   for (const m of mounts.splice(0)) m.remove();
 });
 
-function editor(situation?: Situation) {
+function editor(
+  situation?: Situation,
+  xml = src,
+  leave: (direction: 1 | -1) => void = () => undefined,
+) {
   const mount = document.createElement('div');
   document.body.append(mount);
   mounts.push(mount);
   return createPageEditor(mount, {
-    item: parseItem(src),
+    item: parseItem(xml),
     t: (k, p) => (p ? `${k} ${JSON.stringify(p)}` : k),
     itemLanguage: 'en',
     label: 'x',
@@ -41,7 +45,7 @@ function editor(situation?: Situation) {
       onPasteReport: () => undefined,
       requestDialog: () => undefined,
       requestBlockMenu: () => undefined,
-      requestLeave: () => undefined,
+      requestLeave: leave,
     },
   });
 }
@@ -68,7 +72,7 @@ describe('The voice reads … in the margin', () => {
     expect(notes[0]?.textContent).toContain('editor.speech.voice.reads');
     expect(notes[0]?.textContent).toContain('kilometres per hour');
     expect(notes[1]?.textContent).toContain('editor.speech.voice.quiet');
-    expect(notes[0]?.getAttribute('aria-hidden')).toBe('true');
+    expect(notes[0]?.querySelector('.qe-voice-text')?.getAttribute('aria-hidden')).toBe('true');
     setSpeechMargin(e.view, null);
     expect(e.view.dom.querySelectorAll('.qe-voice')).toHaveLength(0);
   });
@@ -145,5 +149,67 @@ describe('Read aloud per block in the student view of the page', () => {
       'editor.speech.voice.readBlock',
     );
     vi.unstubAllGlobals();
+  });
+});
+
+describe('the Listen buttons of the margin by keyboard (WCAG 2.1.1, 2.4.3)', () => {
+  const two = src.replace(
+    /<qti-item-body>.*<\/qti-item-body>/,
+    '<qti-item-body><p>One</p><p>Two</p></qti-item-body>',
+  );
+  const tab = (from: Element, shiftKey = false) =>
+    from.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true }),
+    );
+  const voice = () => {
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        constructor(readonly text: string) {}
+      },
+    );
+    vi.stubGlobal('speechSynthesis', { speak: () => undefined, cancel: () => undefined });
+  };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('[WCAG 2.1.1 | WCAG 2.4.3] Tab goes from the sheet along the buttons and then out; Shift+Tab back, Escape to the text', () => {
+    voice();
+    const leave = vi.fn();
+    const e = editor(undefined, two, leave);
+    setSpeechMargin(e.view, 'tool');
+    const [first, second] = [...e.view.dom.querySelectorAll<HTMLButtonElement>('.qe-voice-listen')];
+    e.view.focus();
+    tab(e.view.dom);
+    expect(document.activeElement).toBe(first);
+    tab(first as Element);
+    expect(document.activeElement).toBe(second);
+    tab(second as Element);
+    expect(leave).toHaveBeenCalledWith(1);
+    tab(second as Element, true);
+    expect(document.activeElement).toBe(first);
+    first?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.activeElement).toBe(e.view.dom);
+  });
+
+  it('[WCAG 4.1.2] the button is not hidden from a screen reader and says which text it reads', () => {
+    voice();
+    const e = editor(undefined, two);
+    setSpeechMargin(e.view, 'tool');
+    const b = e.view.dom.querySelector('.qe-voice-listen') as HTMLElement;
+    expect(b.closest('[aria-hidden="true"]')).toBeNull();
+    const described = b.getAttribute('aria-describedby') ?? '';
+    expect(e.view.dom.querySelector(`[id="${described}"]`)?.textContent).toContain('One');
+    expect(b.tabIndex).toBe(0);
+  });
+
+  it('[WCAG 2.1.1] Tab reaches Read aloud in the student view', () => {
+    voice();
+    const e = editor({ kind: 'student', key: 'student' } as Situation, two);
+    const first = e.view.dom.querySelector<HTMLButtonElement>('.qe-readblock');
+    e.view.focus();
+    tab(e.view.dom);
+    expect(document.activeElement).toBe(first);
   });
 });

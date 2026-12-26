@@ -1,7 +1,9 @@
 // The history of the package (ADR 0062 §2b, gaps G4 and G9): the packing list and the package sheet
 // change the same files, so they share one history. Ctrl+Z in either tab takes back the last change
 // of the package, and says where it was made. A step that would change a file open in a tab, or a
-// file that changed after the step, is not written: the author is told, and nothing changes.
+// file that changed after the step, is not written: the author is told, and nothing changes. The rest of
+// the history (redo, the messages per tab) is vitest (src/shell/package/packingList.test.tsx,
+// openDocStep.test.ts); here: the keys of one tab reach the change of the other.
 import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
 import { createPackageData, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
@@ -71,7 +73,6 @@ const cell = (page: Page, row: string, column: string) =>
 const said = (page: Page) => page.locator('[data-announcer]');
 const stray = (page: Page) => page.locator('[data-attn]', { hasText: 'notes.txt' });
 const sheetTab = (page: Page) => page.getByRole('tab', { name: /Shared texts and tools/ });
-const listTab = (page: Page) => page.getByRole('tab', { name: /Packing list/ });
 
 /** The sheet, with the calculator of q3 cleared there. */
 async function clearCalculatorInSheet(page: Page): Promise<void> {
@@ -103,18 +104,5 @@ test.describe('The history of the package (ADR 0062)', () => {
     await press(page, 'Control+z');
     await expect(said(page)).toHaveText('Undone: a change made in the packing list.');
     await expect(cell(page, 'items/q3.xml', CALC)).toHaveText(/^—None/);
-    // Then its own.
-    await press(page, 'Control+z');
-    await expect(said(page)).toHaveText('Undone.');
-    await expect(cell(page, 'items/q3.xml', CALC)).toHaveText(/Basic/);
-
-    // The packing list reports the stray file again; Ctrl+Y there redoes the sheet first.
-    await listTab(page).click();
-    await expect(stray(page)).toHaveCount(1);
-    await press(page, 'Control+y');
-    await expect(said(page)).toHaveText('Redone: a change made in Shared texts and tools.');
-    await press(page, 'Control+y');
-    await expect(said(page)).toHaveText('Redone.');
-    await expect(stray(page)).toHaveCount(0);
   });
 });

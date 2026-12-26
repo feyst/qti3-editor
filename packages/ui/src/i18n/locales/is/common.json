@@ -52,6 +52,7 @@
       "saveAs": "Vista sem…",
       "saveAsFolder": "Vista sem möppu…",
       "saveAsSingle": "Vista sem staka spurningu…",
+      "addToPackage": "Bæta í pakka…",
       "exportDelivery": "Flytja út til fyrirlagnar…",
       "exportMenu": {
         "title": "Flytja út",
@@ -658,6 +659,10 @@
       "installFailed": "Ekki tókst að setja upp uppfærsluna. Engu hefur verið breytt.",
       "install": "Setja upp og endurræsa",
       "later": "Síðar"
+    },
+    "addToPackage": {
+      "title": "Bæta í pakka",
+      "added": "{{title}} var bætt í {{name}}."
     }
   },
   "infobar": {

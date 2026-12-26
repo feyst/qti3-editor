@@ -153,6 +153,17 @@ describe('Instructions in an item: Properties in teacher words (info§5.120, woo
     expect(serializeItem(editor.currentItem())).toMatch(/view="candidate scorer ext:reviewer"/);
   });
 
+  // The XSD requires `view` (info§5.160): without a role nobody is shown the block.
+  it('[info§5.120] the last role stays ticked: an empty view is never written', () => {
+    const { editor, rerender } = mount(BLOCK('scorer'));
+    const box = checkbox('scorer');
+    if (!box) throw new Error('no checkbox');
+    fireEvent.click(box);
+    rerender();
+    expect(serializeItem(editor.currentItem())).toMatch(/<qti-rubric-block[^>]*view="scorer"/);
+    expect(checkbox('scorer')?.checked).toBe(true);
+  });
+
   it('shows the QTI values only with Show QTI names', () => {
     mount(BLOCK('candidate'), true);
     const codes = [...document.querySelectorAll('code.qe-qtiname')].map((c) => c.textContent);

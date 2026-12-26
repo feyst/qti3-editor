@@ -52,6 +52,7 @@
       "saveAs": "Issejvja bħala…",
       "saveAsFolder": "Issejvja bħala folder…",
       "saveAsSingle": "Issejvja bħala mistoqsija waħda…",
+      "addToPackage": "Żid ma’ pakkett…",
       "exportDelivery": "Esporta għall-amministrazzjoni…",
       "exportMenu": {
         "title": "Esporta",
@@ -697,6 +698,10 @@
       "installFailed": "L-aġġornament ma setax jiġi installat. Xejn ma nbidel.",
       "install": "Installa u erġa' ibda",
       "later": "Aktar tard"
+    },
+    "addToPackage": {
+      "title": "Żid ma’ pakkett",
+      "added": "{{title}} żdied ma’ {{name}}."
     }
   },
   "infobar": {

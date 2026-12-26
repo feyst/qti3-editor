@@ -3195,7 +3195,7 @@
   "fix.TEST-03.select-all": "انتخاب {{value}}",
   "fix.TEST-03.with-replacement": "اجازهٔ انتخاب یک مورد بیش از یک بار",
   "fix.ARIA-01.remove-role": "برداشتن نقش",
-  "fix.ARIA-04.make-false": "تنظیم روی «علامت‌نخورده»",
+  "fix.ARIA-04.make-false": "تنظیم روی علامت‌نخورده",
   "fix.LANG-01.use-lang": "تغییر هر دو به «{{value}}»",
   "fix.LANG-01.use-xml-lang": "تغییر هر دو به «{{value}}»",
   "fix.TEST-06.remove-attribute": "برداشتن {{attribute}}",

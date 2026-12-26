@@ -564,40 +564,42 @@ footer:focus-visible {
   flex: 1;
 }
 
+/* All the room the bar has left, and never less than the More button: the same with and without a
+   selection, so the rows of the bar do not depend on it. */
 .qe-contextgroup {
+  position: relative;
   display: flex;
+  flex: 1000 1 0;
   align-items: center;
   gap: 0.3077rem;
-  flex: none;
+  min-width: 2.7rem;
   height: var(--qe-h-tbtn);
-  padding-inline-start: 0.6154rem;
-  margin-inline-start: 0.3077rem;
+  padding-inline-start: 0.3077rem;
   border-inline-start: 1px solid var(--qe-rule-strong);
-}
-
-.qe-contextgroup:not([data-empty='true']) {
-  flex-wrap: wrap;
-  height: auto;
-  min-height: var(--qe-h-tbtn);
 }
 
 .qe-contextgroup .qe-tbtn {
   flex: none;
 }
 
-/* Empty, it takes no room: 250 px of nothing sent Check and Preview to a second row at 1024 px. */
 .qe-contextgroup[data-empty='true'] {
-  width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  border-color: transparent;
 }
 
 .qe-contextgroup-name {
   font-size: var(--qe-fs-m);
   color: var(--qe-text-muted);
-  margin-inline-end: 0.3077rem;
   white-space: nowrap;
+}
+
+/* The hidden copy the widths are read from: whole widths, without making anything wider. */
+.qe-contextgroup > .qe-ovf-measure {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 0;
+}
+.qe-contextgroup > .qe-ovf-measure > * {
+  flex: none;
 }
 
 /* A tooltip only tells: a click goes through it to what lies under it, such as a document tab

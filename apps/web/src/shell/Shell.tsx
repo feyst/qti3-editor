@@ -765,28 +765,24 @@ export function Shell() {
               moreItem('insert.equation', t('toolbar.equation')),
             ]}
           />
-          <ContextGroup name={textSelected ? t('context.fromSelection') : null}>
-            {textSelected ? (
-              <>
-                {(
-                  [
-                    ['format.makeGap', 'menu.format.makeGap'],
-                    ['format.makeDropdown', 'menu.format.makeDropdown'],
-                    ['format.makeAnswerBox', 'menu.format.makeAnswerBox'],
-                    ['format.makeSelectable', 'menu.format.makeSelectable'],
-                  ] as const
-                ).map(([id, key]) => (
-                  <ToolButton
-                    key={id}
-                    {...commandButton(id, t(key), null, {
-                      text: t(key),
-                      controlId: `context.${id}`,
-                    })}
-                  />
-                ))}
-              </>
-            ) : null}
-          </ContextGroup>
+          <ContextGroup
+            name={textSelected ? t('context.fromSelection') : null}
+            moreLabel={t('shell.more')}
+            actions={
+              textSelected
+                ? (
+                    [
+                      ['format.makeGap', 'menu.format.makeGap'],
+                      ['format.makeDropdown', 'menu.format.makeDropdown'],
+                      ['format.makeAnswerBox', 'menu.format.makeAnswerBox'],
+                      ['format.makeSelectable', 'menu.format.makeSelectable'],
+                    ] as const
+                  ).map(([id, key]) =>
+                    commandButton(id, t(key), null, { text: t(key), controlId: `context.${id}` }),
+                  )
+                : []
+            }
+          />
           <div className="qe-toolbar-spacer" />
           <ToolButton
             {...commandButton('item.check', t('toolbar.check'), <IconCheck />, {

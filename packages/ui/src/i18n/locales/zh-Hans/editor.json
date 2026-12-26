@@ -1071,7 +1071,7 @@
   "editor.ix.upload.otherType": "其他类型…",
   "editor.ix.upload.otherTypeLabel": "其他文件类型，例如 application/pdf",
   "editor.ix.upload.otherAdd": "添加",
-  "editor.ix.upload.notMime": "这不是文件类型。请使用“类型/子类型”格式，例如 image/png。",
+  "editor.ix.upload.notMime": "这不是文件类型。请使用类型/子类型格式，例如 image/png。",
   "editor.ix.upload.typeRemoved": "已删除文件类型 {{type}}。按 Ctrl+Z 可恢复。",
   "editor.ix.upload.anyHint": "未列出类型：学生可以提交任何文件。",
   "editor.ix.upload.type.pdf": "PDF 文档",
@@ -4142,7 +4142,7 @@
   "sharedSheet.item.selectFirst": "请先选择文本的块（Shift+向下键可选中下一个块），然后选择“设为共享文本”。",
   "sharedSheet.item.defaultTitle": "共享文本",
   "sharedSheet.item.makeTitle": "设为共享文本",
-  "sharedSheet.item.makeNote": "{{count}} 个块将成为一个单独的文档，其他试题也可以使用。类似 Word 中的“文档部件”，但保持链接：一处更改，处处可见。",
+  "sharedSheet.item.makeNote": "{{count}} 个块将成为一个单独的文档，其他试题也可以使用。类似 Word 中的文档部件，但保持链接：一处更改，处处可见。",
   "sharedSheet.item.makeTitleLabel": "标题",
   "sharedSheet.item.makeFile": "在资源包中存储为 {{path}}。",
   "sharedSheet.item.makeAlong": "文本中的术语表词条和外观（样式表）会一起带过去：它们在共享文本中同样有效。",
@@ -6532,5 +6532,7 @@
   "testView.rule.compare.lte": "{{what}} 至多为 {{value}}",
   "testView.rule.jumpWhen": "转到：{{target}}。条件：{{condition}}",
   "testView.rule.onlyWhen": "仅当：{{condition}}",
-  "editor.arrowPair": "{{from}} → {{to}}"
+  "editor.arrowPair": "{{from}} → {{to}}",
+  "sharedSheet.item.makeNote_one": "该块将成为一个单独的文档，其他试题也可以使用。类似 Word 中的文档部件，但保持链接：一处更改，处处可见。",
+  "importReport.bar.elsewhere_one": "关于此文档的{{what}}位于资源包的“尚不正确”中。"
 }

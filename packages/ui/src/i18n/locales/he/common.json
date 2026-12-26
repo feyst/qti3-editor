@@ -52,6 +52,7 @@
       "saveAs": "שמירה בשם…",
       "saveAsFolder": "שמירה כתיקייה…",
       "saveAsSingle": "שמירה כשאלה בודדת…",
+      "addToPackage": "הוספה לחבילה…",
       "exportDelivery": "ייצוא להפעלת מבחן…",
       "exportMenu": {
         "title": "ייצוא",
@@ -671,6 +672,10 @@
       "installFailed": "לא ניתן להתקין את העדכון. שום דבר לא השתנה.",
       "install": "התקנה והפעלה מחדש",
       "later": "מאוחר יותר"
+    },
+    "addToPackage": {
+      "title": "הוספה לחבילה",
+      "added": "{{title}} נוסף אל {{name}}."
     }
   },
   "infobar": {

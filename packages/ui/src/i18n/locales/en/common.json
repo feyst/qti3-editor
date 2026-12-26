@@ -52,6 +52,7 @@
       "saveAs": "Save as…",
       "saveAsFolder": "Save as folder…",
       "saveAsSingle": "Save as single question…",
+      "addToPackage": "Add to package…",
       "exportDelivery": "Export for delivery…",
       "exportMenu": {
         "title": "Export",
@@ -660,6 +661,10 @@
       "installFailed": "The update could not be installed. Nothing has changed.",
       "install": "Install and restart",
       "later": "Later"
+    },
+    "addToPackage": {
+      "title": "Add to package",
+      "added": "{{title}} is added to {{name}}."
     }
   },
   "infobar": {

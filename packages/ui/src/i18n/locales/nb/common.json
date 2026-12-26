@@ -52,6 +52,7 @@
       "saveAs": "Lagre som…",
       "saveAsFolder": "Lagre som mappe…",
       "saveAsSingle": "Lagre som enkeltspørsmål…",
+      "addToPackage": "Legg til i pakke…",
       "exportDelivery": "Eksporter for gjennomføring…",
       "exportMenu": {
         "title": "Eksporter",
@@ -658,6 +659,10 @@
       "installFailed": "Oppdateringen kunne ikke installeres. Ingenting er endret.",
       "install": "Installer og start på nytt",
       "later": "Senere"
+    },
+    "addToPackage": {
+      "title": "Legg til i pakke",
+      "added": "{{title}} er lagt til i {{name}}."
     }
   },
   "infobar": {

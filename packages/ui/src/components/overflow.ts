@@ -67,3 +67,34 @@ export function mustWrap(
 ): boolean {
   return neededWidth(entries, hidden, sizes) > sizes.available;
 }
+
+export interface ContextSizes {
+  /** The visible name before the buttons. */
+  readonly name: number;
+  readonly buttons: readonly number[];
+  /** The "More actions" button. */
+  readonly more: number;
+  readonly gap: number;
+}
+
+/**
+ * How much of the context group fits in `room`: the first `shown` buttons, the rest goes into More
+ * actions. The name goes when not one button fits beside it. More actions alone always "fits": the
+ * bar keeps that much room free, so selecting text never adds a row.
+ */
+export function fitContext(sizes: ContextSizes, room: number): { name: boolean; shown: number } {
+  const count = sizes.buttons.length;
+  const width = (name: boolean, shown: number) => {
+    const parts = sizes.buttons.slice(0, shown);
+    if (name) parts.push(sizes.name);
+    if (shown < count) parts.push(sizes.more);
+    return parts.reduce((sum, w) => sum + w, 0) + sizes.gap * Math.max(0, parts.length - 1);
+  };
+  for (const [name, least] of [
+    [true, 1],
+    [false, 0],
+  ] as const)
+    for (let shown = count; shown >= least; shown -= 1)
+      if (width(name, shown) <= room) return { name, shown };
+  return { name: false, shown: 0 };
+}

@@ -72,3 +72,39 @@ test('the menu bar and the toolbars stay whole in long languages at 1024 and 128
   await expect(page.locator('.qe-side-right [role="tab"]')).toHaveCount(3);
   await expect.poll(() => measure('.qe-menubar')).toEqual(whole);
 });
+
+/**
+ * The buttons for selected text take what room the toolbar has; the rest goes into a ⋯ menu, so
+ * selecting text never adds a second row that would move the page under the pointer.
+ */
+test('selecting text never adds a toolbar row at 1024 and 1280 px', async ({ page }) => {
+  const bar = page.locator('.qe-toolbar:not(.qe-toolbar-overflow)');
+  const group = page.locator('.qe-contextgroup');
+  const height = () => bar.evaluate((el) => el.getBoundingClientRect().height);
+  await page.goto('/');
+  for (const language of ['de', 'es', 'en']) {
+    for (const width of [1280, 1024]) {
+      await page.setViewportSize({ width, height: 768 });
+      await page.evaluate((code) => {
+        localStorage.setItem('qti3-editor.language', code);
+      }, language);
+      await page.reload();
+      await page.locator('[data-start-tile="item"]').click();
+      await expect(page.locator('[role="document"]')).toBeFocused();
+      const before = await height();
+      expect(before, `${language} ${String(width)}`).toBeLessThan(50);
+      await page.keyboard.type('green leaf');
+      await page.keyboard.press('Shift+Home');
+      await expect(group.getByRole('button').first()).toBeVisible();
+      await expect.poll(height, `${language} ${String(width)}`).toBe(before);
+      // All four actions are there: on the bar or in the menu.
+      const more = group.locator('[data-control-id="context.more"]');
+      const shown = await group.locator('[data-control-id^="context.format."]').count();
+      if (shown < 4) {
+        await more.click();
+        await expect(page.getByRole('menu').getByRole('menuitem')).toHaveCount(4 - shown);
+        await page.keyboard.press('Escape');
+      }
+    }
+  }
+});

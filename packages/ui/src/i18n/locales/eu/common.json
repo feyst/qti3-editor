@@ -52,6 +52,7 @@
       "saveAs": "Gorde honela…",
       "saveAsFolder": "Gorde karpeta gisa…",
       "saveAsSingle": "Gorde galdera bakar gisa…",
+      "addToPackage": "Gehitu pakete batera…",
       "exportDelivery": "Esportatu banatzeko…",
       "exportMenu": {
         "title": "Esportatu",
@@ -658,6 +659,10 @@
       "installFailed": "Ezin izan da eguneratzea instalatu. Ez da ezer aldatu.",
       "install": "Instalatu eta berrabiarazi",
       "later": "Geroago"
+    },
+    "addToPackage": {
+      "title": "Gehitu pakete batera",
+      "added": "{{title}} {{name}} paketera gehitu da."
     }
   },
   "infobar": {

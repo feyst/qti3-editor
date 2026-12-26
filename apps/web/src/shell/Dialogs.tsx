@@ -40,6 +40,8 @@ export function Dialogs() {
       return <EditXmlDialog docId={dialog.docId} {...(dialog.path ? { path: dialog.path } : {})} />;
     case 'saveTitle':
       return <ExportTitleDialog save />;
+    case 'addToPackage':
+      return <AddToPackageDialog docId={dialog.docId} />;
     case 'pciSave':
       return <PciSaveDialog docId={dialog.docId} />;
     case 'itemStylesheets':
@@ -119,6 +121,67 @@ function ExportTitleDialog({ save = false }: { save?: boolean }) {
       <p id="qe-export-title-help" className="qe-hint">
         {editorT('page.export.title.help')}
       </p>
+    </ShellDialog>
+  );
+}
+
+/**
+ * "Add to package…" (A4.1): where the question goes. The open packages are listed, the one in front
+ * first and already chosen, so Enter is enough and the author still sees where it goes.
+ */
+function AddToPackageDialog({ docId }: { docId: string }) {
+  const { t } = useTranslation();
+  const { env, controller, platform } = useShell();
+  const close = useClose();
+  const [open] = useState(() => controller.packageTargets(docId));
+  const [chosen, setChosen] = useState(() => open[0]?.id ?? 'file');
+  const choices = [
+    ...open.map((p) => ({ id: p.id, label: p.name })),
+    { id: 'file', label: t('menu.file.open') },
+    ...(platform.storage.capabilities.openFolder
+      ? [{ id: 'folder', label: t('menu.file.openFolder') }]
+      : []),
+  ];
+  const buttons: DialogButton[] = [
+    {
+      id: 'add',
+      label: editorT('testView.add.ok'),
+      role: 'default',
+      onPress: () => {
+        void controller.addToPackage(
+          docId,
+          chosen === 'file' || chosen === 'folder' ? chosen : { id: chosen },
+        );
+      },
+    },
+    { id: 'cancel', label: t('common.cancel'), role: 'cancel' },
+  ];
+  return (
+    <ShellDialog
+      isOpen
+      title={t('dialog.addToPackage.title')}
+      os={env.os}
+      buttons={buttons}
+      onClose={close}
+      dialogId="addToPackage"
+    >
+      <fieldset className="qe-fieldset">
+        <legend className="qe-sr">{t('dialog.addToPackage.title')}</legend>
+        {choices.map((c, index) => (
+          <label key={c.id} className="qe-choice">
+            <input
+              type="radio"
+              name="add-to-package"
+              autoFocus={index === 0}
+              checked={chosen === c.id}
+              onChange={() => {
+                setChosen(c.id);
+              }}
+            />
+            <span>{c.label}</span>
+          </label>
+        ))}
+      </fieldset>
     </ShellDialog>
   );
 }

@@ -144,7 +144,10 @@ jobs:
           fi
       - name: Run the e2e tests
         working-directory: apps/web
-        run: pnpm exec playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/${{ matrix.total }} --pass-with-no-tests --fail-on-flaky-tests
+        env:
+          # Spec files taking turns, not --shard: see playwright.config.ts.
+          E2E_PART: ${{ matrix.shard }}/${{ matrix.total }}
+        run: pnpm exec playwright test --project=${{ matrix.browser }} --pass-with-no-tests --fail-on-flaky-tests
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

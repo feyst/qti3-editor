@@ -1,3 +1,4 @@
+import { collapseLayout } from '../../page/mapping';
 import type { Translate } from '../types';
 
 /** DOM helpers for interaction objects: small, no framework, elements are reused between draws. */
@@ -21,7 +22,9 @@ export function setAttr(el: Element, name: string, value: string | null): void {
 
 /** Sets the value of an input unless it already shows it (keeps the caret while typing). */
 export function setValue(input: HTMLInputElement | HTMLTextAreaElement, value: string): void {
-  if (input.value !== value) input.value = value;
+  // A field of one line shows the layout of the source as a player does; typing writes the text.
+  const shown = input instanceof HTMLInputElement ? collapseLayout(value) : value;
+  if (input.value !== shown) input.value = shown;
 }
 
 export function setText(el: Element, value: string): void {

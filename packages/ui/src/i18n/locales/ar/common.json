@@ -52,6 +52,7 @@
       "saveAs": "حفظ باسم…",
       "saveAsFolder": "حفظ كمجلد…",
       "saveAsSingle": "حفظ كسؤال منفرد…",
+      "addToPackage": "إضافة إلى حزمة…",
       "exportDelivery": "تصدير لإجراء الاختبار…",
       "exportMenu": {
         "title": "تصدير",
@@ -710,6 +711,10 @@
       "installFailed": "تعذّر تثبيت التحديث. لم يتغيّر شيء.",
       "install": "التثبيت وإعادة التشغيل",
       "later": "لاحقًا"
+    },
+    "addToPackage": {
+      "title": "إضافة إلى حزمة",
+      "added": "تمت إضافة {{title}} إلى {{name}}."
     }
   },
   "infobar": {

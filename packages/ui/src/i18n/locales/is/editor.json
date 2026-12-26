@@ -4185,7 +4185,7 @@
   "sharedSheet.materials.open_one": "Verkfæri fyrir {{count}} verkefni…",
   "sharedSheet.materials.title": "Verkfæri fyrir {{count}} verkefni",
   "sharedSheet.materials.title_one": "Verkfæri fyrir {{count}} verkefni",
-  "sharedSheet.materials.note": "QTI stillir verkfæri fyrir hvert verkefni; þetta skrifar þau í hvert verkefni. Þar sem verkefnin eru ólík stendur í reitnum „Ólíkt — halda hverju“, eins og Word gerir fyrir val með blönduðum leturgerðum, og ekkert er skrifað fyrir það.",
+  "sharedSheet.materials.note": "QTI stillir verkfæri fyrir hvert verkefni; þetta skrifar þau í hvert verkefni. Þar sem verkefnin eru ólík stendur í reitnum „Mismunandi — halda hverju“, eins og Word gerir fyrir val með blönduðum leturgerðum, og ekkert er skrifað fyrir það.",
   "sharedSheet.materials.perQuestion": "Fyrir hvert verkefni",
   "sharedSheet.materials.action": "Aðgerð",
   "sharedSheet.materials.same": "Gera eins",

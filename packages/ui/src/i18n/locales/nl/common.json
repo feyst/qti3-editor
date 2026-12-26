@@ -52,6 +52,7 @@
       "saveAs": "Opslaan als…",
       "saveAsFolder": "Opslaan als map…",
       "saveAsSingle": "Opslaan als losse vraag…",
+      "addToPackage": "Aan pakket toevoegen…",
       "exportDelivery": "Exporteren voor afname…",
       "exportMenu": {
         "title": "Exporteren",
@@ -660,6 +661,10 @@
       "installFailed": "De update kon niet worden geïnstalleerd. Er is niets veranderd.",
       "install": "Installeren en opnieuw starten",
       "later": "Later"
+    },
+    "addToPackage": {
+      "title": "Aan pakket toevoegen",
+      "added": "{{title}} is toegevoegd aan {{name}}."
     }
   },
   "infobar": {

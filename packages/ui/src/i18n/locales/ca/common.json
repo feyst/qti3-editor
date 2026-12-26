@@ -52,6 +52,7 @@
       "saveAs": "Anomena i desa…",
       "saveAsFolder": "Desa com a carpeta…",
       "saveAsSingle": "Desa com a pregunta solta…",
+      "addToPackage": "Afegeix a un paquet…",
       "exportDelivery": "Exporta per a l'administració…",
       "exportMenu": {
         "title": "Exporta",
@@ -671,6 +672,10 @@
       "installFailed": "No s'ha pogut instal·lar l'actualització. No ha canviat res.",
       "install": "Instal·la i reinicia",
       "later": "Més tard"
+    },
+    "addToPackage": {
+      "title": "Afegeix a un paquet",
+      "added": "S’ha afegit {{title}} a {{name}}."
     }
   },
   "infobar": {

@@ -3914,6 +3914,7 @@
   "sharedSheet.keys": "Pijltoetsen verplaatsen; Shift+Omhoog en Omlaag nemen meer items mee. Spatie toont een gedeelde tekst of haalt die weg; Enter op een gedeelde tekst gebruikt hem in andere items, of herstelt een ontbrekende. Enter stelt een hulpmiddel in, Delete wist het, Ctrl+D maakt het gelijk aan erboven (of aan de bovenste van de selectie). Ctrl+Z maakt ongedaan.",
   "sharedSheet.tools": "Werkbalk van gedeelde teksten en hulpmiddelen",
   "sharedSheet.noPackage": "Open eerst een pakket: het blad toont de items van een pakket.",
+  "sharedSheet.new.saveFirst": "Een gedeelde tekst is een bestand van een opgeslagen pakket. Sla eerst je items op en voeg dan de gedeelde tekst toe.",
   "sharedSheet.unreadable": "Het pakket kan niet worden gelezen, dus het blad kan het niet tonen.",
   "sharedSheet.noItems": "Het pakket heeft geen items.",
   "sharedSheet.unsaved.title": "Pakket zonder titel",

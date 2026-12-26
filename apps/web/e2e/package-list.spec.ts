@@ -1,12 +1,11 @@
-// The packing list (ADR 0051, variant C "De paklijst"): the arrival report that stays, "Not right yet" with
-// its solutions, Contents with a line per file, and the file actions. Packages are opened through the
-// in-memory disk of the e2e platform; what is saved is checked against the XSDs (impl§6, CP 3.0.1). Copy
-// and paste of questions is vitest (src/shell/package/paste.test.ts, listClipboard.test.ts).
+// The packing list (ADR 0051, variant C "De paklijst") in a real browser: the keys, the focus and what
+// Save writes, checked against the XSDs (impl§6, CP 3.0.1). The arrival report, every solution of "Not
+// right yet", the contents and their file actions, and the 200 question bank are vitest
+// (src/shell/package/packingList.test.tsx); copy and paste is paste.test.ts and listClipboard.test.ts.
 import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
 import { expectNoAxeViolations, openApp, press, expectXsdValid } from './helpers';
-import { waitForIdle } from './idle';
 
 const PKG = '/Documents/Tides.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
@@ -20,15 +19,8 @@ const item = (n: number, body = '', lang = 'en') =>
 </qti-assessment-item>`);
 const img = (src: string) => `<p><img src="${src}" alt="A picture"/></p>`;
 
-interface Options {
-  /** CP 3.0.0 with a variant (the arrival report says it is lost). */
-  readonly old?: boolean;
-  /** A note of another program in file/metadata (not valid: Export blocked until it is removed). */
-  readonly foreign?: boolean;
-}
-
 /** q1 and q2 show images/tide.png; q3 shows images/Moon.png (the file is moon.png); a stray notes.txt. */
-function build(options: Options = {}): cp.QtiPackage {
+function build(): cp.QtiPackage {
   const p = cp.createPackage({ identifier: 'PKG-tides' });
   cp.addStimulus(
     p,
@@ -45,63 +37,12 @@ function build(options: Options = {}): cp.QtiPackage {
   cp.addFile(p, 'images/moon.png', PNG);
   cp.addFile(p, 'notes.txt', new Uint8Array([104, 105]));
   cp.finalizePackage(p);
-  const [r1, r2] = cp.getResources(p.manifest.root).filter((r) => r.href?.startsWith('items/'));
-  const el = (name: string, prefix: string | null, ns: string | null, kids: never[] = []) => ({
-    kind: 'element' as const,
-    name,
-    prefix,
-    ns,
-    namespaces: ns && prefix ? { [prefix]: ns } : {},
-    attributes: {},
-    children: kids,
-  });
-  if (options.foreign && r1) {
-    const file = r1.element.children.find((c) => c.kind === 'element' && c.name === 'file');
-    if (file?.kind === 'element')
-      file.children.push({
-        ...el('metadata', null, file.ns),
-        children: [el('note', 'x', 'urn:other')],
-      });
-  }
-  if (options.old && r1 && r2) {
-    p.manifest.root.attributes['xsi:schemaLocation'] =
-      `${cp.CP_NAMESPACE} https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_imscpv1p2_v1p0.xsd`;
-    r1.element.children.push({
-      ...el('variant', 'cpext', cp.CP_EXTENSION_NAMESPACE),
-      attributes: { identifier: 'v1', identifierref: r2.identifier },
-    });
-  }
   return p;
 }
 
-function packageBytes(options: Options = {}): number[] {
-  const files = [
-    ...cp.writePackage(build(options), { cpVersion: options.old ? 'preserve' : '3.0.1' }).files,
-  ];
+function packageBytes(): number[] {
+  const files = [...cp.writePackage(build(), { cpVersion: '3.0.1' }).files];
   return [...zipPackage(createPackageData(files.map(([path, bytes]) => ({ path, bytes }))))];
-}
-
-/** 200 questions, 10 shared texts, 150 pictures (the size of the school year bank of the design). */
-function bigBytes(): number[] {
-  const p = cp.createPackage({ identifier: 'PKG-bank' });
-  for (let s = 0; s < 10; s += 1)
-    cp.addStimulus(
-      p,
-      parseStimulus(`<?xml version="1.0" encoding="UTF-8"?>
-<qti-assessment-stimulus xmlns="${NS}" identifier="s${String(s)}" title="Text ${String(s)}" xml:lang="en">
-  <qti-stimulus-body><p>Text ${String(s)}</p></qti-stimulus-body>
-</qti-assessment-stimulus>`),
-      { path: `stimuli/s${String(s)}.xml` },
-    );
-  for (let n = 1; n <= 200; n += 1) {
-    cp.addItem(p, item(n, n <= 150 ? img(`../media/p${String(n)}.png`) : ''), {
-      path: `items/q${String(n)}.xml`,
-    });
-    if (n <= 150) cp.addFile(p, `media/p${String(n)}.png`, PNG);
-  }
-  cp.finalizePackage(p);
-  const files = cp.toPackageData(p).data.files;
-  return [...zipPackage(createPackageData(files))];
 }
 
 async function openPackage(page: Page, bytes: number[]): Promise<void> {
@@ -120,15 +61,8 @@ async function openPackage(page: Page, bytes: number[]): Promise<void> {
 }
 
 const list = (page: Page) => page.locator('[data-package-list]');
-const attn = (page: Page, rule: string) => page.locator(`[data-attn][data-rule="${rule}"]`);
 const line = (page: Page, path: string) => page.locator(`[data-line-item="${path}"]`);
 const lineButton = (page: Page, path: string) => page.locator(`[data-line="${path}"]`);
-
-async function showList(page: Page): Promise<void> {
-  await waitForIdle(page);
-  if (!(await list(page).isVisible())) await press(page, 'Control+Shift+p');
-  await expect(list(page)).toBeVisible();
-}
 
 async function savedFiles(page: Page): Promise<Map<string, string>> {
   const bytes = await page.evaluate((p) => {
@@ -157,176 +91,47 @@ async function saveAndCheck(page: Page): Promise<Map<string, string>> {
   return files;
 }
 
-test('the packing list of a package that was brought in: the report, Not right yet with its solutions', async ({
+test('the packing list by keyboard: F8, F2, delete and Ctrl+Z, and the package is saved valid', async ({
   page,
 }) => {
-  test.setTimeout(90_000);
-  await test.step('the arrival report of a 3.0.0 package, and a note of another program', async () => {
-    await openPackage(page, packageBytes({ old: true, foreign: true }));
-    // A package with something to report opens the packing list; the focus is on a line of it.
-    await expect(list(page)).toBeVisible();
-    await expect(page.getByRole('tab', { name: /Packing list/ })).toBeVisible();
-    const arrival = page.locator('[data-arrival]');
-    await expect(arrival).toContainText('Arrival report');
-    await expect(arrival).toContainText('was made for QTI 3.0.0');
-    const adapted = arrival.locator('[data-report-part="adapted"]');
-    await expect(adapted).toContainText('now points to 3.0.1');
-    await expect(adapted).toContainText('has another version');
-    // Put it away and bring it back.
-    await arrival.getByRole('button', { name: 'Put the report away' }).click();
-    await expect(page.locator('[data-arrival-show]')).toBeVisible();
-    await page.locator('[data-arrival-show]').click();
-    await expect(page.locator('[data-arrival]')).toContainText('now points to 3.0.1');
-    // "Not right yet" is counted in the report and jumps to the list.
-    await arrival.getByRole('button', { name: /Not right yet/ }).click();
-    await expect(page.locator('#qe-attention-h')).toBeFocused();
-    // The file of the variant says what is lost (the AfA sentence).
-    await lineButton(page, 'items/q2.xml').click();
-    await expect(line(page, 'items/q2.xml')).toContainText('another version of');
-    await expect(page.locator('[data-afa]').first()).toContainText('QTI 3.0.1 cannot store that');
-    const foreign = attn(page, 'FILE-METADATA');
-    await expect(foreign).toContainText('Export is blocked until you delete it');
-    await foreign.getByRole('button', { name: 'Delete' }).click();
-    await expect(foreign).toHaveCount(0);
-  });
-  await test.step('every report has its solution; F8 reads one', async () => {
-    // The stray file (PKG-01): Remove it, or Keep it in the package.
-    const stray = page.locator('[data-attn][data-rule="PKG-01"]', { hasText: 'notes.txt' });
-    await expect(stray.getByRole('button', { name: 'Delete it' })).toBeVisible();
-    await expect(stray.getByRole('button', { name: 'Keep it in the package' })).toBeVisible();
-    // The missing picture (PKG-01 in q3): Add the file…, Use a file from the package…, Take it out.
-    const missing = page.locator('[data-attn][data-rule="PKG-01"]', { hasText: /Moon\.png/ });
-    await expect(missing.getByRole('button', { name: 'Add the file…' })).toBeVisible();
-    const choose = missing.getByRole('combobox');
-    await expect(choose).toHaveValue('images/moon.png'); // same name, other capitals is chosen
-    await expect(missing.getByRole('button', { name: /Take it out of the item/ })).toBeVisible();
-    // An arrow key in the list does nothing to the package (WCAG 3.2.2); Enter does.
-    await choose.focus();
-    await page.keyboard.press('ArrowDown');
-    await expect(missing).toBeVisible();
-    await page.keyboard.press('Enter');
-    await expect(
-      page.locator('[data-attn][data-rule="PKG-01"]', { hasText: /Moon\.png/ }),
-    ).toHaveCount(0);
-    // F8 reads one report, with its place in the list, never a list of file names.
-    await lineButton(page, 'items/q1.xml').focus();
-    await press(page, 'F8');
-    const said = await page.locator('[data-announcer]').textContent();
-    expect(said).toMatch(/^(Error|Warning|Note) 1 of \d+: /);
-    expect(said?.length ?? 0).toBeLessThan(220);
-    await expect(page.locator('[data-attn][data-current]')).toHaveCount(1);
-    await press(page, 'Shift+F8');
-    // Keep the stray file: it is on the list now and no longer reported.
-    await stray.getByRole('button', { name: 'Keep it in the package' }).click();
-    await expect(page.locator('[data-attn]', { hasText: 'notes.txt' })).toHaveCount(0);
-    // Ctrl+Z undoes the keep, then the point-to.
-    await press(page, 'Control+z');
-    await expect(page.locator('[data-attn]', { hasText: 'notes.txt' })).toHaveCount(1);
-    await press(page, 'Control+z');
-    await expect(
-      page.locator('[data-attn][data-rule="PKG-01"]', { hasText: /Moon\.png/ }),
-    ).toHaveCount(1);
-  });
-  await test.step('a report in a question opens that question in its XML (ADR 0059)', async () => {
-    await showList(page);
-    const missing = page.locator('[data-attn][data-rule="PKG-01"]', { hasText: /Moon\.png/ });
-    await missing.getByRole('button', { name: 'Show in XML view' }).click();
-    await expect(page.locator('[data-xml-editor] .cm-content')).toBeFocused();
-    const text = await page.locator('[data-xml-view]').inputValue();
-    expect(text).toContain('identifier="q3"');
-    const at = text.slice(0, text.indexOf('Moon.png')).split('\n').length;
-    await expect(page.locator('.qe-xmledit')).toContainText(`Line ${String(at)}, column`);
-  });
-});
-
-test('Contents by keyboard: groups, Find, F2, move, delete with Ctrl+Z, Add files…, and a bank of 200 questions', async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
   await openPackage(page, packageBytes());
-  await showList(page);
-  await test.step('find, rename, move, delete and undo', async () => {
-    for (const g of ['questions', 'shared', 'media', 'other'])
-      await expect(page.locator(`[data-group="${g}"]`)).toBeVisible();
-    await expect(page.locator('[data-group="questions"] [data-line-item]')).toHaveCount(3);
-    // Show: not used by anything
-    await page.getByLabel('Show', { exact: true }).selectOption('unused');
-    await expect(page.locator('[data-line-item]')).toHaveCount(3); // notes.txt, moon.png and the shared text
-    await page.getByLabel('Show', { exact: true }).selectOption('all');
-    await page.getByLabel('Find in the package').fill('tide');
-    await expect(page.locator('[data-line-item="images/tide.png"]')).toBeVisible();
-    await expect(page.locator('[data-line-item="items/q1.xml"]')).toHaveCount(0);
-    await page.getByLabel('Find in the package').fill('');
-    // Open a line: Enter; the answer to "what happens if I remove this" is on the line.
-    await lineButton(page, 'images/tide.png').focus();
-    await press(page, 'Enter');
-    await expect(line(page, 'images/tide.png')).toContainText('used by');
-    await expect(line(page, 'images/tide.png').locator('.qe-pkg-preview')).toBeVisible();
-    // Rename: F2; a name that only differs in capitals from another file is refused; a space is a warning.
-    await press(page, 'F2');
-    const name = page.getByLabel('New name for tide.png');
-    await expect(name).toBeFocused();
-    await name.fill('MOON');
-    await expect(line(page, 'images/tide.png')).toContainText(
-      'differs from "images/moon.png" only in upper and lower case',
-    );
-    await name.fill('spring tide');
-    await expect(line(page, 'images/tide.png')).toContainText('A hyphen is safer');
-    await page.getByRole('button', { name: 'Use hyphens instead' }).click();
-    await expect(name).toHaveValue('spring-tide');
-    await press(page, 'Enter');
-    await expect(line(page, 'images/spring-tide.png')).toBeVisible();
-    // The question follows the file, and so does the package panel's tree.
-    await line(page, 'items/q1.xml').getByRole('button').first().click();
-    await expect(line(page, 'items/q1.xml')).toContainText('spring-tide.png');
-    // Move to a folder…
-    await lineButton(page, 'images/spring-tide.png').focus();
-    await page.locator('[data-line-card="images/spring-tide.png"] [data-action="move"]').click();
-    await page.getByLabel('Folder').fill('pictures');
-    await page.keyboard.press('Enter');
-    await expect(line(page, 'pictures/spring-tide.png')).toBeVisible();
-    // Remove: asks first, with the names of the questions; Ctrl+Z puts everything back.
-    await lineButton(page, 'pictures/spring-tide.png').focus();
-    await press(page, 'Delete');
-    const confirm = page.locator('[data-confirm]');
-    await expect(confirm).toContainText('2 documents use this picture');
-    await expect(confirm).toContainText('Question 1');
-    await expect(confirm.getByRole('button', { name: 'Keep it' })).toBeFocused();
-    await confirm.getByRole('button', { name: 'Delete it and take it out of 2 documents' }).click();
-    await expect(line(page, 'pictures/spring-tide.png')).toHaveCount(0);
-    await press(page, 'Control+z');
-    await expect(line(page, 'pictures/spring-tide.png')).toBeVisible();
-    // Saved: the package list and the questions are valid (CP 3.0.1, ASI 3.0.1).
-    const saved = await saveAndCheck(page);
-    expect(saved.get('items/q1.xml')).toContain('../pictures/spring-tide.png');
-    expect(saved.has('pictures/spring-tide.png')).toBe(true);
-    await expectNoAxeViolations(page, 'packing list');
-  });
-  await test.step('Add files…', async () => {
-    const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Add files…' }).click();
-    await (
-      await chooser
-    ).setFiles([{ name: 'extra.png', mimeType: 'image/png', buffer: Buffer.from(PNG) }]);
-    await expect(line(page, 'extra.png')).toContainText('Not used yet · added just now');
-    const saved = await saveAndCheck(page);
-    expect(saved.has('extra.png')).toBe(true);
-    expect(saved.get('imsmanifest.xml')).toContain('extra.png');
-  });
-  await test.step('200 questions fold and Find narrows', async () => {
-    await openPackage(page, bigBytes());
-    await showList(page);
-    const questions = page.locator('[data-group="questions"]');
-    await expect(questions.locator('[data-fold="questions"]')).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
-    await questions.locator('[data-fold="questions"]').click();
-    await expect(questions.locator('[data-line-item]')).toHaveCount(60);
-    await questions.locator('[data-more="questions"]').click();
-    await expect(questions.locator('[data-line-item]')).toHaveCount(120);
-    await page.getByLabel('Find in the package').fill('Question 17');
-    await expect(page.locator('[data-line-item]')).toHaveCount(11); // Question 17 and 170 to 179
-    await page.getByLabel('Find in the package').fill('');
-  });
+  // A package with something to report opens the packing list.
+  await expect(list(page)).toBeVisible();
+  // F8 reads one report, with its place in the list, never a list of file names.
+  await lineButton(page, 'items/q1.xml').focus();
+  await press(page, 'F8');
+  await expect(page.locator('[data-announcer]')).toHaveText(/^(Error|Warning|Note) 1 of \d+: /);
+  await expect(page.locator('[data-attn][data-current]')).toHaveCount(1);
+  // Enter opens a line with its picture; F2 renames, and the focus is in the name.
+  await lineButton(page, 'images/tide.png').focus();
+  await press(page, 'Enter');
+  await expect(line(page, 'images/tide.png').locator('.qe-pkg-preview')).toBeVisible();
+  await press(page, 'F2');
+  const name = page.getByLabel('New name for tide.png');
+  await expect(name).toBeFocused();
+  await name.fill('spring-tide');
+  await press(page, 'Enter');
+  await expect(line(page, 'images/spring-tide.png')).toBeVisible();
+  // Delete asks first and the focus is on keeping it; Ctrl+Z puts the file back.
+  await lineButton(page, 'images/spring-tide.png').focus();
+  await press(page, 'Delete');
+  const confirm = page.locator('[data-confirm]');
+  await expect(confirm.getByRole('button', { name: 'Keep it' })).toBeFocused();
+  await confirm.getByRole('button', { name: 'Delete it and take it out of 2 documents' }).click();
+  await expect(line(page, 'images/spring-tide.png')).toHaveCount(0);
+  await press(page, 'Control+z');
+  await expect(line(page, 'images/spring-tide.png')).toBeVisible();
+  await expectNoAxeViolations(page, 'packing list');
+  // Saved: the package list and the question are valid (CP 3.0.1, ASI 3.0.1).
+  const saved = await saveAndCheck(page);
+  expectXsdValid(saved.get('items/q1.xml') ?? '', 'q1.xml');
+  expect(saved.get('items/q1.xml')).toContain('../images/spring-tide.png');
+  // A report in a question opens that question in its XML (ADR 0059).
+  const missing = page.locator('[data-attn][data-rule="PKG-01"]', { hasText: /Moon\.png/ });
+  await missing.getByRole('button', { name: 'Show in XML view' }).click();
+  await expect(page.locator('[data-xml-editor] .cm-content')).toBeFocused();
+  const text = await page.locator('[data-xml-view]').inputValue();
+  expect(text).toContain('identifier="q3"');
+  const at = text.slice(0, text.indexOf('Moon.png')).split('\n').length;
+  await expect(page.locator('.qe-xmledit')).toContainText(`Line ${String(at)}, column`);
 });

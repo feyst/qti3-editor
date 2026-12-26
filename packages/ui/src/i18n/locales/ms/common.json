@@ -52,6 +52,7 @@
       "saveAs": "Simpan sebagai…",
       "saveAsFolder": "Simpan sebagai folder…",
       "saveAsSingle": "Simpan sebagai soalan tunggal…",
+      "addToPackage": "Tambah ke pakej…",
       "exportDelivery": "Eksport untuk pentadbiran…",
       "exportMenu": {
         "title": "Eksport",
@@ -645,6 +646,10 @@
       "installFailed": "Kemas kini tidak dapat dipasang. Tiada apa-apa yang berubah.",
       "install": "Pasang dan mula semula",
       "later": "Kemudian"
+    },
+    "addToPackage": {
+      "title": "Tambah ke pakej",
+      "added": "{{title}} ditambahkan ke {{name}}."
     }
   },
   "infobar": {

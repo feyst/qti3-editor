@@ -521,6 +521,24 @@ describe('Tauri paths with spaces, non-ASCII characters and Windows separators',
     expect(disk.dropHandlers.size).toBe(0);
   });
 
+  // Walkthrough import 19-12, row 9: notes.docx dropped on the desktop said "Could not read the
+  // package" (in English), for it was tried as a package folder.
+  it('[cp-3.0.1] refuses a dropped file that is no .zip or .xml as such, not as a folder that fails', async () => {
+    const disk = new Disk();
+    disk.files.set('/home/teacher/notes.docx', enc('not a package'));
+    const platform = launch(disk);
+    const refused: unknown[] = [];
+    const stop = platform.storage.onDrop(
+      () => refused.push('opened'),
+      (error) => refused.push(error),
+    );
+    await settle();
+    for (const handler of disk.dropHandlers) handler(['/home/teacher/notes.docx']);
+    await settle();
+    expect(refused).toMatchObject([{ code: 'invalid-package' }]);
+    stop();
+  });
+
   it('tells the app while a drag with files is over the window, until it stops listening', async () => {
     const disk = new Disk();
     const platform = launch(disk);

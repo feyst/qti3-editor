@@ -265,6 +265,12 @@ function written(
   return info.values?.find((v) => v.toLowerCase() === low);
 }
 
+/** The operators that need an attribute some sources write as a constant second child. */
+const CONSTANT_CHILD: Readonly<Record<string, string>> = {
+  'qti-pattern-match': 'pattern',
+  'qti-index': 'n',
+};
+
 /** Changes the converted tree in place. */
 export function repairConverted(root: XmlElement): Repair[] {
   const done: Repair[] = [];
@@ -306,7 +312,24 @@ export function repairConverted(root: XmlElement): Repair[] {
     return [node];
   };
 
+  /**
+   * `patternMatch` and `index` with their pattern or number as a second operand: the attribute they
+   * require (info§5) can only mean that constant, so the rule is kept.
+   */
+  const constantChild = (el: XmlElement) => {
+    const attribute = CONSTANT_CHILD[el.name];
+    if (attribute === undefined || el.attributes[attribute] !== undefined) return;
+    const [, second, ...more] = elements(el);
+    if (second?.name !== 'qti-base-value' || more.length > 0) return;
+    const value = second.children.map((c) => (c.kind === 'text' ? c.value : '')).join('');
+    if (value === '' || (attribute === 'n' && !/^\s*[1-9]\d*\s*$/.test(value))) return;
+    el.attributes[attribute] = attribute === 'n' ? value.trim() : value;
+    el.children = el.children.filter((c) => c !== second);
+    done.push({ kind: 'structure', el });
+  };
+
   const mend = (el: XmlElement) => {
+    constantChild(el);
     // A link that leads nowhere is a plain span.
     if (el.name === 'a' && el.attributes['href'] === undefined && el.children.length > 0) {
       done.push({ kind: 'formatting', el: { ...el } });
