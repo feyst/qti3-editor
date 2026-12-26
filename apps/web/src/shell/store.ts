@@ -147,7 +147,8 @@ export type DialogState =
   | { kind: 'shortcuts' }
   | { kind: 'settings' }
   | { kind: 'about' }
-  | { kind: 'updates' };
+  /** `installFailed`: opened again to say so, after the question about unsaved work took its place. */
+  | { kind: 'updates'; installFailed?: boolean };
 
 /** The result of an export for delivery: a file at `path` (desktop, web with a file picker) or a download. */
 export interface ExportDone {

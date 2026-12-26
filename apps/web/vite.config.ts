@@ -197,6 +197,9 @@ export default defineConfig(({ mode }) => {
       // Most tests need no DOM: node is the default, and a file that renders or touches the document
       // says so on its first line (`// @vitest-environment jsdom`).
       environment: 'node',
+      // The first XSD validation in a worker compiles the schemas, 4 to 5 s on a CI runner, and any test
+      // that validates can be that first one.
+      testTimeout: 30_000,
       setupFiles: ['src/testSetup.ts'],
       // Tests that validate against the XSD take 3 to 5 s on a CI machine: over the default of 5 s now and then.
       testTimeout: 30_000,

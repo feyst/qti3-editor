@@ -653,12 +653,14 @@
       "latest": "Vous avez la dernière version.",
       "found": "La version {{version}} est disponible.",
       "notes": "Nouveautés :",
-      "restart": "Enregistrez d’abord votre travail : $t(app.name) se ferme et redémarre pour installer la mise à jour.",
+      "restart": "$t(app.name) se ferme et redémarre pour installer la mise à jour. Vous pourrez d’abord enregistrer le travail non enregistré.",
       "failed": "Impossible de rechercher des mises à jour. Vérifiez la connexion Internet et réessayez plus tard.",
       "installing": "Téléchargement et installation de la mise à jour…",
       "installFailed": "La mise à jour n’a pas pu être installée. Rien n’a été modifié.",
       "install": "Installer et redémarrer",
-      "later": "Plus tard"
+      "later": "Plus tard",
+      "onStart": "Rechercher des mises à jour au démarrage de $t(app.name)",
+      "show": "Afficher la mise à jour"
     }
   },
   "infobar": {

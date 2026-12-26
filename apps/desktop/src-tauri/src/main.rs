@@ -45,6 +45,7 @@ fn main() {
             save_extension::allow_with_extension,
             exit_app::exit_app,
             updater::update_check,
+            updater::update_download,
             updater::update_install
         ])
         .build(tauri::generate_context!())
