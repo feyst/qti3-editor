@@ -3,6 +3,8 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell } from './context';
+import { flags } from './flags';
+import { NO_CHECK_ON_START } from './UpdateBar';
 
 type Step =
   | { readonly kind: 'checking' }
@@ -10,19 +12,24 @@ type Step =
   | { readonly kind: 'found'; readonly update: UpdateInfo }
   | { readonly kind: 'failed' }
   | { readonly kind: 'installing'; readonly update: UpdateInfo }
-  | { readonly kind: 'installFailed'; readonly update: UpdateInfo };
+  | { readonly kind: 'installFailed' };
 
 /**
  * Help › Check for updates… (desktop build with the updater, docs/release.md): asks the endpoint,
- * says what it found and installs on request. Installing restarts the app.
+ * says what it found and installs on request. Installing asks about unsaved work and restarts the app.
  */
-export function UpdatesDialog() {
+export function UpdatesDialog({ installFailed = false }: { installFailed?: boolean }) {
   const { t } = useTranslation();
   const { env, platform, store } = useShell();
   // Without the updater (a test, or a build without the feature) there is nothing to ask.
   const [step, setStep] = useState<Step>(() =>
-    platform.updates ? { kind: 'checking' } : { kind: 'failed' },
+    installFailed
+      ? { kind: 'installFailed' }
+      : platform.updates
+        ? { kind: 'checking' }
+        : { kind: 'failed' },
   );
+  const [onStart, setOnStart] = useState(() => !flags.get(NO_CHECK_ON_START));
   const close = () => {
     store.getState().setDialog(null);
   };
@@ -30,7 +37,7 @@ export function UpdatesDialog() {
   useEffect(() => {
     let live = true;
     const updates = platform.updates;
-    if (!updates) return;
+    if (!updates || installFailed) return;
     updates.check().then(
       (update) => {
         if (live) setStep(update ? { kind: 'found', update } : { kind: 'latest' });
@@ -42,14 +49,22 @@ export function UpdatesDialog() {
     return () => {
       live = false;
     };
-  }, [platform]);
+  }, [platform, installFailed]);
 
   const install = (update: UpdateInfo) => {
     setStep({ kind: 'installing', update });
-    // On success the app restarts and this page is gone.
-    platform.updates?.install().catch(() => {
-      setStep({ kind: 'installFailed', update });
-    });
+    // On success the app restarts and this page is gone. The question about unsaved work takes the
+    // place of this dialog, so a failure after it opens this one again.
+    platform.updates?.install().then(
+      (installed) => {
+        if (!installed) setStep({ kind: 'found', update });
+      },
+      () => {
+        setStep({ kind: 'installFailed' });
+        if (store.getState().dialog?.kind !== 'updates')
+          store.getState().setDialog({ kind: 'updates', installFailed: true });
+      },
+    );
   };
 
   const closeButton: DialogButton = { id: 'close', label: t('common.close'), role: 'default' };
@@ -100,6 +115,19 @@ export function UpdatesDialog() {
         </>
       ) : null}
       {step.kind === 'found' ? <p>{t('dialog.updates.restart')}</p> : null}
+      {platform.updates ? (
+        <label className="qe-choice">
+          <input
+            type="checkbox"
+            checked={onStart}
+            onChange={(e) => {
+              setOnStart(e.target.checked);
+              flags.set(NO_CHECK_ON_START, !e.target.checked);
+            }}
+          />
+          <span>{t('dialog.updates.onStart')}</span>
+        </label>
+      ) : null}
     </ShellDialog>
   );
 }

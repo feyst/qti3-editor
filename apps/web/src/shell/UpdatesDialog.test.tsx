@@ -11,18 +11,24 @@ import { ShellContextProvider } from './context';
 import { Dialogs } from './Dialogs';
 import { menuSpecs } from './menus';
 import { createShellRuntime } from './runtime';
+import { START_DELAY, UpdateBar } from './UpdateBar';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  localStorage.clear();
+});
 
-function open(updates: Platform['updates']) {
+function open(updates: Platform['updates'], dialog = true) {
   const base = createMemoryPlatform().platform;
   const platform: Platform = { ...base, ...(updates ? { updates } : {}) };
   const runtime = createShellRuntime({ platform });
-  runtime.store.getState().setDialog({ kind: 'updates' });
+  if (dialog) runtime.store.getState().setDialog({ kind: 'updates' });
   render(
     <I18nextProvider i18n={i18n}>
       <ShellServicesProvider services={runtime.services}>
         <ShellContextProvider value={runtime.context}>
+          <UpdateBar />
           <Dialogs />
         </ShellContextProvider>
       </ShellServicesProvider>
@@ -71,10 +77,10 @@ describe('Check for updates', () => {
     let finish: (error?: Error) => void = () => undefined;
     const install = vi.fn(
       () =>
-        new Promise<void>((resolve, reject) => {
+        new Promise<boolean>((resolve, reject) => {
           finish = (error) => {
             if (error) reject(error);
-            else resolve();
+            else resolve(false);
           };
         }),
     );
@@ -85,8 +91,65 @@ describe('Check for updates', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Install and restart' }));
     expect(install).toHaveBeenCalledTimes(1);
     expect(step()?.getAttribute('data-updates-step')).toBe('installing');
+    // Cancel at the question about unsaved work: the update is still on offer.
+    finish();
+    await settle();
+    expect(step()?.getAttribute('data-updates-step')).toBe('found');
+    fireEvent.click(screen.getByRole('button', { name: 'Install and restart' }));
     finish(new Error('signature'));
     await settle();
     expect(step()?.getAttribute('data-updates-step')).toBe('installFailed');
+  });
+});
+
+describe('Looking for updates at the start', () => {
+  const update: UpdateInfo = { version: '0.2.0', notes: '' };
+  const start = async (check: () => Promise<UpdateInfo | null>) => {
+    vi.useFakeTimers();
+    const runtime = open({ check, install: vi.fn() }, false);
+    await act(() => vi.advanceTimersByTimeAsync(START_DELAY));
+    return runtime;
+  };
+  const bar = () => document.querySelector('.qe-infobar');
+
+  it('says in a bar that there is a newer version, and Show update opens the dialog', async () => {
+    const runtime = await start(() => Promise.resolve(update));
+    expect(bar()?.textContent).toContain('Version 0.2.0 is available.');
+    fireEvent.click(screen.getByRole('button', { name: 'Show update' }));
+    expect(runtime.store.getState().dialog).toEqual({ kind: 'updates' });
+    expect(bar()).toBeNull();
+  });
+
+  it('says nothing when this is the latest version or the check fails', async () => {
+    await start(() => Promise.resolve(null));
+    expect(bar()).toBeNull();
+    cleanup();
+    localStorage.clear();
+    await start(() => Promise.reject(new Error('offline')));
+    expect(bar()).toBeNull();
+  });
+
+  it('asks at most once a day, also with a second window', async () => {
+    const check = vi.fn(() => Promise.resolve(update));
+    await start(check);
+    cleanup();
+    await start(check);
+    expect(check).toHaveBeenCalledTimes(1);
+    cleanup();
+    vi.setSystemTime(Date.now() + 25 * 60 * 60 * 1000);
+    open({ check, install: vi.fn() }, false);
+    await act(() => vi.advanceTimersByTimeAsync(START_DELAY));
+    expect(check).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not ask after the author turned it off in the dialog', async () => {
+    const check = vi.fn(() => Promise.resolve(null));
+    open({ check, install: vi.fn() });
+    await settle();
+    fireEvent.click(screen.getByRole('checkbox'));
+    cleanup();
+    check.mockClear();
+    await start(check);
+    expect(check).not.toHaveBeenCalled();
   });
 });

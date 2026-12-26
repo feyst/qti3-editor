@@ -37,6 +37,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { lookAgainForRecovery } from './lateRecovery';
+import { UpdateBar } from './UpdateBar';
 import { useNativeMenu } from './useNativeMenu';
 import { bindShellCommands } from './bindCommands';
 import { useShell, useShellState } from './context';
@@ -791,6 +792,7 @@ export function Shell() {
           {t('infobar.browserCannotSave')}
         </InfoBar>
       ) : null}
+      <UpdateBar />
       <div
         className="qe-body"
         data-package={packageOpen ? 'open' : 'closed'}
