@@ -1,6 +1,7 @@
 // One-shot child process for xmllint-wasm (see index.mjs for why it exists).
 // Protocol: the parent sends one job ({ xml, schema, preload, initialMemoryPages, maxMemoryPages })
-// and gets exactly one reply: { ok: true, result } or { ok: false, message, code }. Then we exit.
+// and gets exactly one reply: { ok: true, result } or { ok: false, message, code }. The parent then
+// disconnects, and we exit.
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -18,5 +19,8 @@ process.once('message', async (job) => {
       code: e && typeof e === 'object' && 'code' in e ? e.code : undefined,
     };
   }
-  process.send(reply, () => process.exit(0));
+  // Not exit after send: the parent can see the exit before it has read the reply. It disconnects
+  // when it has the reply.
+  process.once('disconnect', () => process.exit(0));
+  process.send(reply);
 });
