@@ -88,7 +88,7 @@ describe('attributes of a line break', () => {
 });
 
 describe('the XSD', () => {
-  it('accepts what is written on a mark, a line break and a section', async () => {
+  it('[asi-3.0.1:em/@id] [asi-3.0.1:br/@id] accepts what is written on a mark, a line break and a section', async () => {
     const page = open(
       '<section id="s1" class="x"><p>a <em>one <strong>two</strong></em><br id="b1" class="x"/>c</p></section>',
     );
