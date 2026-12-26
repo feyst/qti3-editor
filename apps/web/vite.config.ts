@@ -201,8 +201,6 @@ export default defineConfig(({ mode }) => {
       // that validates can be that first one.
       testTimeout: 30_000,
       setupFiles: ['src/testSetup.ts'],
-      // Tests that validate against the XSD take 3 to 5 s on a CI machine: over the default of 5 s now and then.
-      testTimeout: 30_000,
       projects: [
         {
           extends: true,
