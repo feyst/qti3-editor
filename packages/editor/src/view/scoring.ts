@@ -250,7 +250,8 @@ export function validTolerance(t: string): boolean {
 
 /**
  * What the opened item says about who scores this question: `external-scored` on `SCORE_<rid>`, or
- * on `SCORE` when the item has one question (its points). `null` when nothing is external.
+ * on `SCORE` when the item has one question (its points). Without it, "scored automatically" and
+ * "not scored" are read from the rules (`readRuleScoring`). `null`: the default of its kind.
  */
 export function readScoringState(
   root: XmlElement,
@@ -276,12 +277,68 @@ export function readScoringState(
       );
     });
   const total = outcomes.find((o) => o.attributes['identifier'] === RULE_SCORE);
-  const decl = own ?? (defaultScoring(xml.name) === 'auto' ? undefined : total);
-  if (!decl) return null;
+  const decl = own ?? (total && totalCovers(root, xml) ? total : undefined);
+  if (!decl) return readRuleScoring(root, xml);
   const scoring = decl.attributes['external-scored'] === 'human' ? 'human' : 'externalMachine';
   const n = Number(decl.attributes['normal-maximum']);
   const known = decl.attributes['normal-maximum'] !== undefined && Number.isFinite(n);
   return { scoring, ...(known && (own || questions === 1) ? { points: n } : {}) };
+}
+
+/** Every interaction in the body, a stage's objects included. */
+function interactionsIn(el: XmlElement): XmlElement[] {
+  return el.children.flatMap((c) =>
+    c.kind !== 'element'
+      ? []
+      : c.attributes['response-identifier'] !== undefined && c.name.endsWith('-interaction')
+        ? [c, ...interactionsIn(c)]
+        : interactionsIn(c),
+  );
+}
+
+/**
+ * Does `external-scored` on `SCORE` (the one total of the item) say something about this question?
+ * - A question a person scores by default: yes.
+ * - One a rule can check: only when no rule scores anything, so the whole item is scored outside.
+ * - One that is not scored by default (a video, a custom question): only when the item has nothing
+ *   else the total can be for. A hint button is never scored.
+ */
+function totalCovers(root: XmlElement, xml: XmlElement): boolean {
+  const fallback = defaultScoring(xml.name);
+  if (fallback === 'human') return true;
+  if (fallback === 'auto') return recognise(root.children, []).form === 'none';
+  return (
+    xml.name !== 'qti-end-attempt-interaction' &&
+    interactionsIn(root).every((i) => defaultScoring(i.name) === 'none')
+  );
+}
+
+/**
+ * The scoring of a question without `external-scored`, where it differs from the default of its kind:
+ * the author chose "scored automatically" for a long answer, or "not scored" for any question. QTI has
+ * no mark for "not scored": the question has no rule while the item is scored by the editor's own
+ * form, or the item has no response processing and no SCORE at all. Own rules and adaptive items say
+ * nothing about it (ADR 0029 section 4).
+ */
+function readRuleScoring(root: XmlElement, xml: XmlElement): { scoring: ScoringMode } | null {
+  const id = xml.attributes['response-identifier'];
+  const fallback = defaultScoring(xml.name);
+  if (id === undefined || fallback === 'none') return null;
+  const { children } = root;
+  if (parseXsBoolean(root.attributes['adaptive']) === true && !hasHintRules(children)) return null;
+  const known = recognise(
+    children,
+    elementsOf(root, 'qti-response-declaration').map((r) => r.attributes['identifier'] ?? ''),
+  );
+  if (known.form === 'custom') return null;
+  const ruled =
+    known.form === 'template' ? id === 'RESPONSE' : known.rules.some((r) => r.id === id);
+  if (ruled) return fallback === 'auto' ? null : { scoring: 'auto' };
+  if (known.form === 'none' && outcomeDecl(children, RULE_SCORE)) return null;
+  // A question that is still without a key has no rule either: that is not a choice.
+  if (fallback === 'auto' && !ruleKindOf(responseDecl(children, id), hasComputedKey(children, id)))
+    return null;
+  return { scoring: 'none' };
 }
 
 /**
@@ -1275,6 +1332,9 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
   if (rules.length === 0 && before.tail.length === 0 && before.lookups.length === 0) {
     if (before.form === 'standard' || before.form === 'template') setRp(children, null);
     ensureMaxScoreOff(children);
+    // "Not scored" for everything: a SCORE that stays 0 would read as a question still to score.
+    if (automatic.length === 0 && external.length === 0 && interactions.some(chosenUnscored))
+      dropUnusedScore(children);
     return finish();
   }
   if (before.form === 'template') info.notices.push('editor.scoring.notice.templateToStandard');
@@ -1301,6 +1361,21 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
       () => outcome('MAXSCORE', {}, total),
     );
   return finish();
+}
+
+/** The author chose "not scored" for a question that is scored by default. */
+const chosenUnscored = (i: ScoredInteraction): boolean =>
+  i.state?.['scoring'] === 'none' && defaultScoring(i.xml.name) !== 'none';
+
+/** Removes SCORE when nothing in the item refers to it (a printed variable, feedback, a rule). */
+function dropUnusedScore(children: XmlNode[]): void {
+  const uses = (n: XmlNode): boolean =>
+    n.kind === 'element' &&
+    (Object.values(n.attributes).includes(RULE_SCORE) || n.children.some(uses));
+  const at = children.findIndex(
+    (c) => isEl(c, 'qti-outcome-declaration') && c.attributes['identifier'] === RULE_SCORE,
+  );
+  if (at >= 0 && !children.some((c, i) => i !== at && uses(c))) children.splice(at, 1);
 }
 
 function ensureMaxScoreOff(children: XmlNode[]): void {
