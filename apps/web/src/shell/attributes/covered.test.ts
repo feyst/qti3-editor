@@ -7,6 +7,7 @@ const host = (over: Partial<HostRows>): HostRows => ({
   textKind: false,
   ownAccessibility: false,
   keepsXml: false,
+  holdsText: true,
   ...over,
 });
 
@@ -17,6 +18,13 @@ describe('coveredByHost: what other rows of Properties already set', () => {
       expect(c(n), n).toBe(true);
     expect(c('data-ssml')).toBe(false);
     expect(c('xml:base')).toBe(false);
+  });
+
+  it('a rule, a picture or a container: the catalog reference has no other row, for text it has', () => {
+    expect(coveredByHost(host({}))('data-catalog-idref')).toBe(true);
+    const c = coveredByHost(host({ type: 'horizontal_rule', holdsText: false }));
+    expect(c('data-catalog-idref')).toBe(false);
+    expect(c('data-qti-suppress-tts')).toBe(true);
   });
 
   it('a picture: class is covered by the section Look; lang is not covered (no Language row)', () => {

@@ -773,6 +773,7 @@ export function PageProperties({ doc }: { doc: Doc }) {
             textKind: TEXT_KIND.has(type),
             ownAccessibility: type === 'interaction' && hasOwnAccessibility(node),
             keepsXml: keepsXml(node),
+            holdsText: node.isTextblock,
           })}
         />
       ),

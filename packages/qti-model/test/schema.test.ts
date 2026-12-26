@@ -73,7 +73,10 @@ describe('generated schema tables (imsqti_asiv3p0p1_v1p0.xsd)', () => {
 
   it('agrees with the coverage matrix of the spec analyst (elements, required attributes)', () => {
     const dir = join(repoRoot, 'spec/coverage');
-    const files = readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'index.json');
+    const { files: list } = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')) as {
+      files: { file: string }[];
+    };
+    const files = list.map((f) => f.file);
     interface Row {
       kind: string;
       schema?: string;

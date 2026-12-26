@@ -54,8 +54,9 @@ function readAttributesOfType(typeName: string): {
   for (const t of [...chain].reverse()) {
     for (const [name, info] of Object.entries(t.attributes)) attrs.set(name, info);
     if (t.anyAttribute) {
-      // An extension adds its wildcard to that of the base: `##other` only when every one is.
-      anyOther = (!any || anyOther) && t.anyAttributeOther === true;
+      // An extension adds its wildcard to the one of its base (XSD 1.0, 3.4.2: the union), so `##other`
+      // on top of `##any` (CustomInteractionDType on BaseSequenceFullDType) is still `##any`.
+      anyOther = t.anyAttributeOther === true && (!any || anyOther);
       any = true;
     }
   }

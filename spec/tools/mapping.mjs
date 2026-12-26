@@ -18,7 +18,7 @@
 //
 // Usage: node mapping.mjs
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readInventory } from './xsd-inventory.mjs';

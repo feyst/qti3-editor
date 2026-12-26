@@ -7,7 +7,7 @@ import {
   type SharedAttributeGroup,
   type XmlElement,
 } from '@qti3-editor/qti-model';
-import { MARK_SPECIFIC_ATTRS, MARK_TAGS, SPECIFIC_ATTRS } from './schema';
+import { MARK_SPECIFIC_ATTRS, MARK_TAGS, SECTION_TAGS, SPECIFIC_ATTRS } from './schema';
 
 /**
  * The attributes shared by every content element (`id`, `class`, `lang`, `dir`, `aria-*`, `role`,
@@ -43,6 +43,7 @@ const NODE_ELEMENTS: Readonly<Record<string, string>> = {
   address: 'address',
   blockquote: 'blockquote',
   horizontal_rule: 'hr',
+  hard_break: 'br',
   bullet_list: 'ul',
   ordered_list: 'ol',
   list_item: 'li',
@@ -105,6 +106,8 @@ const xmlOf = (holder: AttributeHolder): XmlElement | null => {
 export function elementNameOf(holder: AttributeHolder): string | undefined {
   if (holder.isMark === true) return MARK_TAGS[holder.type.name];
   if (storageOf(holder) === 'xml') return xmlOf(holder)?.name;
+  // One node for `div`, `section`, `article`, ...: the tag says which (`SECTION_TAGS`).
+  if (holder.type.name === 'section_block') return (holder.attrs['tag'] as string | null) ?? 'div';
   if (holder.type.name === 'heading') {
     const level = holder.attrs['level'];
     return typeof level === 'number' ? `h${String(level)}` : undefined;
@@ -295,6 +298,7 @@ export function ownDescriptions(element: string): readonly AttributeDescription[
 /** The HTML elements the page can hold as a node or a mark, plus the media file elements (ADR 0055). */
 export const ATTRIBUTE_ELEMENTS: readonly string[] = [
   ...new Set([
+    ...SECTION_TAGS,
     ...Object.values(NODE_ELEMENTS),
     ...Object.values(MARK_TAGS),
     'h1',

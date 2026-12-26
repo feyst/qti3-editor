@@ -66,5 +66,20 @@ describe.skipIf(skipWithoutSpec('xsd'))(
         expect(issues(custom(' xmlns:x="urn:x" x:extra="1"'))).toEqual([]);
       },
     );
+
+    specTest(
+      'info§5.36#Data_CustomInteraction',
+      'qti-custom-interaction takes a data-* attribute: XSD and check both accept (##other added to the ##any of its base)',
+      async () => {
+        const xml = item(
+          '<qti-response-declaration identifier="R" cardinality="single" base-type="string"/>',
+        ).replace(
+          '<p>x</p>',
+          '<div><qti-custom-interaction response-identifier="R" data-pci-height="620px"/></div>',
+        );
+        expect((await validateQti(xml)).valid).toBe(true);
+        expect(issues(xml)).toEqual([]);
+      },
+    );
   },
 );
