@@ -58,7 +58,7 @@ test('scoring by keyboard: own rules, a formula becomes a rule, move, delete, wr
 
   await test.step('Try scoring fills a column', async () => {
     await page.getByRole('button', { name: 'Use correct answers' }).click();
-    await expect(page.locator('[data-scoring-results] .qe-sc-score')).toHaveText('1.0');
+    await expect(page.locator('[data-scoring-results] .qe-sc-score')).toHaveText('1');
     await page.locator('[data-scoring-save-student]').click();
     await expect(page.getByRole('columnheader', { name: 'Student A' })).toBeVisible();
   });

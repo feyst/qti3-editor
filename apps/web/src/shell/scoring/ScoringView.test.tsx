@@ -265,6 +265,20 @@ describe('UI to XML: rules, variables and Try scoring (ADR 0034)', () => {
     expect(panel.textContent).not.toMatch(/Choice[A-C]/);
   });
 
+  it('[asi-3.0.1:qti-outcome-declaration/@base-type] Try scoring writes numbers as the points table does, in the language of the app', async () => {
+    setup();
+    const score = () => one('[data-scoring-results] .qe-sc-score').textContent;
+    tryButton('Use correct answers');
+    expect(score()).toBe('1');
+    const { fmtOutcome } = await import('./values');
+    const half = { cardinality: 'single', baseType: 'float', value: 1.5 } as const;
+    expect(fmtOutcome(half, 'en')).toBe('1.5');
+    expect(fmtOutcome(half, 'nl')).toBe('1,5');
+    expect(fmtOutcome({ cardinality: 'single', baseType: 'identifier', value: 'a' }, 'nl')).toBe(
+      '#a',
+    );
+  });
+
   it('the layer bar says what the template does, without its 1EdTech name; Try scoring fills and clears', () => {
     const { id } = setup();
     const bar = one('[data-scoring-layerbar]').textContent;
@@ -272,9 +286,9 @@ describe('UI to XML: rules, variables and Try scoring (ADR 0034)', () => {
     expect(bar).not.toContain('match_correct');
     tab(id, 'rules');
     tryButton('Use correct answers');
-    expect(one('[data-scoring-results] .qe-sc-score').textContent).toBe('1.0');
+    expect(one('[data-scoring-results] .qe-sc-score').textContent).toBe('1');
     tryButton('Clear');
-    expect(one('[data-scoring-results] .qe-sc-score').textContent).toBe('0.0');
+    expect(one('[data-scoring-results] .qe-sc-score').textContent).toBe('0');
   });
 
   it('[asi-3.0.1:qti-response-processing/@template | asi-3.0.1:qti-variable/@identifier | asi-3.0.1:qti-set-outcome-value/@identifier | asi-3.0.1:qti-base-value/@base-type] own rules are written out without a template; a typed number is a float', () => {

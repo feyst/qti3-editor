@@ -1,5 +1,7 @@
 import {
   createI18n,
+  isolateArrowValues,
+  languageInfo,
   offeredLanguages,
   PSEUDO_RTL,
   resolveLanguage,
@@ -72,7 +74,9 @@ export async function loadLanguage(code: string): Promise<void> {
       .filter(([path]) => parts(path).code === code)
       .map(async ([path, load]) => {
         if (i18n.hasResourceBundle(code, parts(path).ns)) return;
-        i18n.addResourceBundle(code, parts(path).ns, await load(), true, true);
+        const texts = await load();
+        const shown = languageInfo(code)?.rtl ? isolateArrowValues(texts) : texts;
+        i18n.addResourceBundle(code, parts(path).ns, shown, true, true);
       }),
   );
 }

@@ -353,6 +353,13 @@ h3.qe-to-h {
 .qe-to-tablescroll {
   overflow-x: auto;
 }
+/* The words of the column names stay whole too, and the threshold keeps room for a number. */
+.qe-to-feedback th {
+  overflow-wrap: normal;
+}
+.qe-to-feedback input.qe-to-value {
+  min-width: 5rem;
+}
 .qe-to-feedback select.qe-input {
   width: auto;
 }

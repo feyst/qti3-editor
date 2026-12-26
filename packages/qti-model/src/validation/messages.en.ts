@@ -270,15 +270,14 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.ADAPT-01.no-completed':
     'An adaptive item should record in its scoring rules when the student is done.',
   'validation.CAT-04.empty-card':
-    'The accessibility support "{support}" ("{catalog-id}") is empty. Give it content, or delete it.',
+    'The alternative "{support}" ("{catalog-id}") is empty. Give it content, or delete it.',
   'validation.CAT-04.empty-entry':
-    'One entry of the accessibility support "{support}" ("{catalog-id}") is empty: add text or a file.',
+    'One entry of the alternative "{support}" ("{catalog-id}") is empty: add text or a file.',
   'validation.CAT-01.no-catalog':
-    'This text links to accessibility support ("{id}") that does not exist. Add the support, or take the link off.',
+    'This text links to an alternative ("{id}") that does not exist. Add the alternative, or take the link off.',
   'validation.CAT-02.duplicate-support':
-    'The accessibility support "{support}" is added twice to the same text. Keep one of the two.',
-  'validation.CAT-02.multiple-defaults':
-    'Only one entry of an accessibility support can be the default.',
+    'The alternative "{support}" is added twice to the same text. Keep one of the two.',
+  'validation.CAT-02.multiple-defaults': 'Only one entry of an alternative can be the default.',
   'validation.CAT-03.file-missing':
     'The file "{href}" is not in the package. Add the file to the package, or choose another one.',
   'validation.CAT-03.not-verifiable':

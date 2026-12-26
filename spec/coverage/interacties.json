@@ -41741,7 +41741,7 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.8#DataCharacteristic_BaseSequenceXBase.Attr_data-catalog-idref",
-      "uiLocation": "Shift+F10 on the dropdown › Alternatives for the label",
+      "uiLocation": "Properties › Accessibility › Alternatives of the dropdown; Shift+F10 on the dropdown › Alternatives for the label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
         "packages/editor/test/a11y/catalog-rows.test.ts::alternatives on the label of a dropdown (conf§3.3, I-14) > [conf§3.3 | info§5.26 | asi-3.0.1] qti-label: the reference is written on the label, XSD-valid, counted and removed (I-14)"

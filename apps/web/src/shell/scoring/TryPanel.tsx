@@ -2,13 +2,14 @@ import { setMaxScore, type Answer, type ScoringRun } from '@qti3-editor/editor';
 import { useViewHandler } from '../viewHandlers';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { modelMessageText } from '../plainParams';
 import { answerLabel } from './answerLabel';
 import { s, type Scoring } from './useScoring';
 import { withRoot, type Question } from './model';
-import { fmtValue } from './values';
+import { fmtNumber, fmtOutcome } from './values';
 
 const textOf = (el: XmlElement): string =>
   el.children
@@ -274,6 +275,9 @@ function outcomeName(id: string, showQtiNames: boolean): string {
 export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
   const { model, ui } = sc;
   const showQtiNames = useShellState((st) => st.showQtiNames);
+  const { i18n } = useTranslation();
+  const outcomeText = (v: ScoringRun['outcomes'][string]) => fmtOutcome(v, i18n.language);
+  const number = (n: number) => fmtNumber(n, i18n.language);
   // A button is pressed or not; it is no question with an answer (walkthrough adaptive K1).
   const questions = model.questions.filter((q) => q.button === undefined);
   const buttons = model.questions.filter((q) => q.button !== undefined);
@@ -283,7 +287,7 @@ export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
   const maxNum = max?.cardinality === 'single' ? Number(max.value) : NaN;
   const over = Number.isFinite(scoreNum) && Number.isFinite(maxNum) && scoreNum > maxNum;
   const warnings = [
-    ...(over ? [s('try.overMax', { score: String(scoreNum), max: String(maxNum) })] : []),
+    ...(over ? [s('try.overMax', { score: number(scoreNum), max: number(maxNum) })] : []),
     ...now.bad.map((id) => {
       const q = model.questions.find((x) => x.id === id);
       return s('try.badAnswer', { q: q ? String(q.n) : id });
@@ -293,7 +297,7 @@ export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
 
   const check = () => {
     const parts = Object.entries(now.outcomes).map(
-      ([k, v]) => `${outcomeName(k, showQtiNames)} ${fmtValue(v)}`,
+      ([k, v]) => `${outcomeName(k, showQtiNames)} ${outcomeText(v)}`,
     );
     sc.announce(s('try.checked', { outcomes: parts.join(', ') }));
   };
@@ -369,7 +373,7 @@ export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
             sc.patch({
               students: [
                 ...ui.students,
-                { name, answers: ui.answers, score: score ? fmtValue(score) : 'NULL' },
+                { name, answers: ui.answers, score: score ? outcomeText(score) : 'NULL' },
               ],
             });
             sc.announce(s('try.saved', { name }));
@@ -383,7 +387,7 @@ export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
           {Object.entries(now.outcomes).map(([id, v]) => (
             <tr key={id}>
               <th scope="row">{outcomeName(id, showQtiNames)}</th>
-              <td className={id === 'SCORE' ? 'qe-sc-score' : undefined}>{fmtValue(v)}</td>
+              <td className={id === 'SCORE' ? 'qe-sc-score' : undefined}>{outcomeText(v)}</td>
             </tr>
           ))}
         </tbody>
@@ -401,10 +405,10 @@ export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
                 }),
               'scoring-maxscore',
             );
-            sc.announce(s('try.maxSet', { max: String(scoreNum) }));
+            sc.announce(s('try.maxSet', { max: number(scoreNum) }));
           }}
         >
-          {s('try.setMax', { score: String(scoreNum) })}
+          {s('try.setMax', { score: number(scoreNum) })}
         </button>
       ) : null}
       {warnings.length > 0 ? (

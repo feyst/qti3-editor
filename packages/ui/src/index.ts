@@ -1,6 +1,7 @@
 import type {} from './i18n/i18next';
 export {
   createI18n,
+  isolateArrowValues,
   LANGUAGE_CATALOG,
   languageInfo,
   PSEUDO_RTL,

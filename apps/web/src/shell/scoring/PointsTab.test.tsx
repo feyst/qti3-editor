@@ -492,12 +492,12 @@ describe('Try scoring takes pairs in teacher words (doorloop punten geven, point
       fireEvent.click(boxes()[0] as HTMLInputElement);
     });
     rerender();
-    expect(scoreText()).toBe('0.0');
+    expect(scoreText()).toBe('0');
     act(() => {
       fireEvent.click(boxes()[3] as HTMLInputElement);
     });
     rerender();
-    expect(scoreText()).toBe('1.0');
+    expect(scoreText()).toBe('1');
     act(() => {
       runtime.store.getState().set({ showQtiNames: true });
     });
@@ -521,7 +521,7 @@ describe('Try scoring takes pairs in teacher words (doorloop punten geven, point
     });
     rerender();
     expect(boxes().map((b) => b.checked)).toEqual([true, false, false, true]);
-    expect(scoreText()).toBe('1.0');
+    expect(scoreText()).toBe('1');
   });
 
   it('[asi-3.0.1:qti-hotspot-interaction] a hotspot offers its areas as "Area 1", or by hotspot-label', () => {
@@ -534,7 +534,7 @@ describe('Try scoring takes pairs in teacher words (doorloop punten geven, point
       fireEvent.click(radios()[1] as HTMLInputElement);
     });
     rerender();
-    expect(scoreText()).toBe('1.0');
+    expect(scoreText()).toBe('1');
     act(() => {
       runtime.store.getState().set({ showQtiNames: true });
     });
@@ -564,7 +564,7 @@ describe('Try scoring takes pairs in teacher words (doorloop punten geven, point
     });
     rerender();
     expect(boxes().map((b) => b.checked)).toEqual([true, false, false]);
-    expect(scoreText()).toBe('1.0');
+    expect(scoreText()).toBe('1');
   });
 
   it('a typed answer of identifiers that the question does not have is named', () => {

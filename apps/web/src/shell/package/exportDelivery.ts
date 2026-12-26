@@ -1,6 +1,7 @@
-import { cp } from '@qti3-editor/qti-model';
+import { cp, parseSection, parseTest } from '@qti3-editor/qti-model';
 import type { PackageData } from '@qti3-editor/platform';
-import { attentionOf } from './attention';
+import { placeInTest } from '../test/problemsOfTest';
+import { attentionOf, type Attention } from './attention';
 import { indexPackage } from './lines';
 
 /** An error that stops "Export for delivery", in words, with where it is. */
@@ -23,12 +24,25 @@ export function deliveryBlockers(data: PackageData): DeliveryBlocker[] {
   const written = cp.openPackageData(cp.toPackageData(opened).data).opened?.package ?? opened;
   const index = indexPackage(written);
   const list = attentionOf(written, index);
+  // A place in a test in the words of the outline, not its kind and identifier; the test itself
+  // is already named by the group.
+  const placeOf = (path: string | null, e: Attention): string => {
+    if (!e.at) return e.place;
+    if (e.at.kind === 'test') return '';
+    const bytes = path === null ? undefined : written.files.get(path);
+    if (!bytes) return e.place;
+    const xml = cp.bytesToText(bytes);
+    const root = xml.includes('<qti-assessment-test')
+      ? parseTest(xml).root
+      : parseSection(xml).root;
+    return placeInTest(root, e.at) ?? e.place;
+  };
   return list.groups.flatMap((g) =>
     g.entries
       .filter((e) => e.severity === 'error' || e.blocks)
       .map((e) => ({
         text: e.text,
-        place: [g.name, e.place].filter(Boolean).join(' · '),
+        place: [g.name, placeOf(g.path, e)].filter(Boolean).join(' · '),
         ...(e.todo ? { todo: true as const } : {}),
       })),
   );

@@ -342,7 +342,6 @@ export function createAreaCanvas(host: HTMLElement, options: CanvasOptions): Are
   }
 
   function scrollToPen(p: Pt): void {
-    if (view.zoom === 100) return;
     const k = view.zoom / 100;
     const margin = 24;
     const left = p.x * k;

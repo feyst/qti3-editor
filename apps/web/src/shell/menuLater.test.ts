@@ -23,10 +23,19 @@ afterEach(() => {
 function boot(
   runtimeKind?: 'tauri',
   os?: 'windows' | 'macos' | 'linux',
-  updates = runtimeKind === 'tauri',
+  opts: { updates?: boolean; mode?: 'fs-access' | 'download'; nativeMenu?: boolean } = {},
 ) {
-  const { runtime } = createTestRuntime(os ? { os } : {});
-  const env = { ...runtime.env, updates, runtime: runtimeKind ?? runtime.env.runtime };
+  const { runtime } = createTestRuntime({
+    ...(os ? { os } : {}),
+    ...(opts.mode ? { mode: opts.mode } : {}),
+  });
+  const kind = runtimeKind ?? runtime.env.runtime;
+  const env = {
+    ...runtime.env,
+    runtime: kind,
+    updates: opts.updates ?? runtimeKind === 'tauri',
+    nativeMenu: opts.nativeMenu ?? runtime.env.nativeMenu,
+  };
   cleanups.push(
     bindShellCommands(
       {
@@ -57,6 +66,7 @@ describe('every command has a handler (visie: nothing is shown as coming later)'
       'view.interfaceLarger',
       'view.interfaceSmaller',
       'view.interfaceReset',
+      'file.exit',
       'context.menu',
     ];
     const unbound = KEYMAP.map((k) => k.id).filter(
@@ -69,7 +79,10 @@ describe('every command has a handler (visie: nothing is shown as coming later)'
     it(`[asi-3.0.1:qti-assessment-item] desktop (${os}): the whole register`, () => {
       const { commands } = boot('tauri', os).services;
       const ids = commands.list().map((d) => d.id);
-      expect(ids.filter((id) => !commands.isBound(id))).toEqual([]);
+      // Quit on macOS is the app menu's own item, handled by the shell process (appMenu.ts).
+      expect(ids.filter((id) => !commands.isBound(id))).toEqual(
+        os === 'macos' ? ['file.exit'] : [],
+      );
     });
   }
 
@@ -87,12 +100,20 @@ describe('every command has a handler (visie: nothing is shown as coming later)'
     expect(hits.filter((hit) => !runtime.services.commands.isBound(hit.id))).toEqual([]);
   });
 
-  // The menu has the update check only with an updater (ADR 0004); Alt+Q offered it in the web
-  // version too, where it failed.
-  it('[asi-3.0.1:qti-assessment-item] the search offers the update check only with an updater', () => {
-    const offered = (updates: boolean) => {
-      const runtime = boot(undefined, undefined, updates);
-      return createSearchSources(
+  // The search once offered what the menu of that platform leaves out: the update check, a new
+  // window and Exit in the web version, where the first one failed.
+  for (const [name, runtimeKind, os, mode, updates] of [
+    ['web, Windows', undefined, 'windows', 'fs-access', false],
+    ['web, Linux, download only', undefined, 'linux', 'download', false],
+    ['web, macOS', undefined, 'macos', 'fs-access', false],
+    ['desktop, Windows', 'tauri', 'windows', 'fs-access', true],
+    ['desktop, Linux without updater', 'tauri', 'linux', 'fs-access', false],
+    ['desktop, macOS', 'tauri', 'macos', 'fs-access', true],
+  ] as const) {
+    it(`[asi-3.0.1:qti-assessment-item] ${name}: the search offers no command that the menu leaves out`, () => {
+      const nativeMenu = runtimeKind === 'tauri' && os === 'macos';
+      const runtime = boot(runtimeKind, os, { updates, mode, nativeMenu });
+      const found = createSearchSources(
         i18n.t.bind(i18n),
         runtime.services,
         runtime.store,
@@ -100,11 +121,19 @@ describe('every command has a handler (visie: nothing is shown as coming later)'
       )
         .filter((source) => source.id === 'commands')
         .flatMap((source) => source.hits())
-        .some((hit) => hit.id === 'help.checkUpdates');
-    };
-    expect(offered(false)).toBe(false);
-    expect(offered(true)).toBe(true);
-  });
+        .map((hit) => hit.id);
+      const everywhere = menuSpecs(null).flatMap((m) => itemIds(m.items));
+      const here = new Set(menuSpecs(runtime.env).flatMap((m) => itemIds(m.items)));
+      // The macOS desktop has these two in the app menu of the system (appMenu.ts).
+      if (runtime.env.nativeMenu) for (const id of ['help.about', 'edit.settings']) here.add(id);
+      expect(found.length).toBeGreaterThan(0);
+      expect(found.filter((id) => everywhere.includes(id) && !here.has(id))).toEqual([]);
+      // The other way round for what is left out elsewhere: it is there where the menu has it.
+      for (const id of ['help.about', 'edit.settings']) expect(found, id).toContain(id);
+      expect(found.includes('help.checkUpdates')).toBe(updates);
+      expect(found.includes('file.newWindow')).toBe(runtimeKind === 'tauri');
+    });
+  }
 
   it('[asi-3.0.1:qti-assessment-item] a key combination has one meaning: Move and Draw again no longer share keys with other commands', () => {
     const runtime = boot();

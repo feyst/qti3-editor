@@ -131,12 +131,17 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   );
   // Desktop windows: each one has its own tabs, recovery copies and close question. The platform asks about
   // unsaved work before it closes the window; the app ends when the last window is gone.
-  bind('file.newWindow', () => {
-    void platform.lifecycle.openNewWindow();
-  });
-  bind('file.exit', () => {
-    void platform.lifecycle.requestExit();
-  });
+  // Bound where the menu has them, so that Alt+Q offers nothing else.
+  if (env.runtime === 'tauri') {
+    bind('file.newWindow', () => {
+      void platform.lifecycle.openNewWindow();
+    });
+    if (env.os !== 'mac') {
+      bind('file.exit', () => {
+        void platform.lifecycle.requestExit();
+      });
+    }
+  }
   bind(
     'file.close',
     () => {

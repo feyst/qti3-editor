@@ -76,7 +76,8 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
   const all = env === null;
   const desktop = all || env.runtime === 'tauri';
   const inPlace = all || env.canSaveInPlace;
-  const mac = !all && env.os === 'mac';
+  // The macOS desktop has Settings and About in the app menu (appMenu.ts); a browser has no such menu.
+  const inAppMenu = !all && env.runtime === 'tauri' && env.os === 'mac';
   const winLinuxDesktop = all || (env.runtime === 'tauri' && env.os !== 'mac');
 
   const file: Spec[] = [
@@ -137,7 +138,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('edit.findInPackage', 'menu.edit.findInPackage'),
     sep(),
     item('context.menu', 'menu.contextMenu'),
-    ...(mac ? [] : [sep(), item('edit.settings', 'menu.edit.settings')]),
+    ...(inAppMenu ? [] : [sep(), item('edit.settings', 'menu.edit.settings')]),
   ];
 
   const view: Spec[] = [
@@ -352,7 +353,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('help.spec', 'menu.help.spec'),
     // Only a desktop build with the updater (docs/release.md, ADR 0004).
     ...(all || env.updates ? [sep(), item('help.checkUpdates', 'menu.help.checkUpdates')] : []),
-    ...(mac ? [] : [sep(), item('help.about', 'menu.help.about')]),
+    ...(inAppMenu ? [] : [sep(), item('help.about', 'menu.help.about')]),
   ];
 
   return [

@@ -56,3 +56,21 @@ test('feedback for a wrong answer and inside every answer, shown in the Preview'
     expect(gap).not.toBe('no part');
   });
 });
+
+test('[info§4.4] Test score: the feedback table keeps its words whole in a narrow sheet', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openApp(page);
+  await page.locator('[data-start-tile="test"]').focus();
+  await press(page, 'Enter');
+  await page.getByRole('tab', { name: 'Test score' }).click();
+  await page.locator('[data-score-add-feedback]').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Add feedback' }).click();
+  await press(page, 'Escape');
+  const table = page.locator('[data-score-feedback]');
+  const heading = await table.locator('thead th').nth(1).boundingBox();
+  const value = await table.locator('tbody input').nth(1).boundingBox();
+  expect(heading?.height).toBeLessThan(60);
+  expect(value?.width).toBeGreaterThan(60);
+});

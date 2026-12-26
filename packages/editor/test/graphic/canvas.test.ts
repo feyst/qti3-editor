@@ -165,6 +165,27 @@ describe('pen', () => {
   });
 });
 
+describe('pen in a large picture', () => {
+  it('[WCAG 2.4.7 | WCAG 2.1.1] the view follows the pen at 100% when the picture is larger than the stage', () => {
+    const { canvas, key } = setup([], {
+      image: { src: 'images/map.png', alt: 'A map', width: 1600, height: 1200 },
+    });
+    Object.defineProperties(canvas.stage, {
+      clientWidth: { value: 500 },
+      clientHeight: { value: 400 },
+      scrollLeft: { value: 0, writable: true },
+      scrollTop: { value: 0, writable: true },
+    });
+    // The pen starts in the middle (800, 600): the first step brings it into view.
+    key('ArrowDown');
+    expect(canvas.stage.scrollLeft).toBeGreaterThan(300);
+    expect(canvas.stage.scrollTop).toBeGreaterThan(200);
+    const top = canvas.stage.scrollTop;
+    for (let i = 0; i < 5; i += 1) key('ArrowDown');
+    expect(canvas.stage.scrollTop).toBe(top + 50);
+  });
+});
+
 describe('drawing', () => {
   it('Space sets points; Enter finishes: one point is a circle, two a rectangle, three a free shape', () => {
     const one = setup();

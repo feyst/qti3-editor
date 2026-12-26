@@ -56,3 +56,20 @@ describe('[info§5.35] an open to-do stops the export, also of an item no test u
     expect(blockers.map((b) => [b.text, b.todo])).toEqual([['Give the correct answer.', true]]);
   });
 });
+
+const emptySection = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="${NS}" identifier="test-1" title="Space quiz">
+  <qti-test-part identifier="part-1" navigation-mode="linear" submission-mode="individual">
+    <qti-assessment-section identifier="section-B" title="Moons" visible="true"/>
+  </qti-test-part>
+</qti-assessment-test>`;
+
+describe('[info§4.4] a to-do in a test says where in words, not in identifiers', () => {
+  it('names the section by its title', () => {
+    const p = cp.createPackage({ identifier: 'PKG' });
+    cp.addTest(p, emptySection, { path: 'test.xml' });
+    const places = deliveryBlockers(cp.toPackageData(p).data).map((b) => b.place);
+    expect(places).toContain('Space quiz · In: section “Moons”');
+    expect(places.join(' ')).not.toMatch(/section-B|test-1/);
+  });
+});

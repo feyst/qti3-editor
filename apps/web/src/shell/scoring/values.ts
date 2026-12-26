@@ -24,6 +24,21 @@ export function fmtValue(v: Value | undefined): string {
   return `${open}${v.value.map(one).join(', ')}${close}`;
 }
 
+/** A number as a teacher reads it, in the language of the app: "2", "1.5" ("1,5" in Dutch). */
+export const fmtNumber = (n: number, language: string): string =>
+  new Intl.NumberFormat(language, { maximumFractionDigits: 6, useGrouping: false }).format(n);
+
+/** An outcome of Try scoring: numbers as the points table writes them, the rest in formula notation. */
+export function fmtOutcome(v: Value | undefined, language: string): string {
+  if (
+    v?.cardinality === 'single' &&
+    (v.baseType === 'float' || v.baseType === 'integer') &&
+    typeof v.value === 'number'
+  )
+    return fmtNumber(v.value, language);
+  return fmtValue(v);
+}
+
 const isTrue = (v: Value | undefined): boolean =>
   v?.cardinality === 'single' && v.baseType === 'boolean' && v.value === true;
 

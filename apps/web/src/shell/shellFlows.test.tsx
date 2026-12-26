@@ -34,6 +34,22 @@ beforeAll(() => {
 });
 afterEach(cleanup);
 
+/** The environment of the platform, overridden as in an e2e build; undone after each test. */
+const as = (env: string) => {
+  vi.stubEnv('MODE', 'e2e');
+  window.history.replaceState(null, '', `/?env=${env}`);
+};
+afterEach(() => {
+  vi.unstubAllEnvs();
+  window.history.replaceState(null, '', '/');
+});
+
+/** Exit and New window are the desktop's. */
+function bootDesktop() {
+  as('os:linux,runtime:tauri');
+  return boot({ os: 'linux' });
+}
+
 const QUESTION = 'Which pigment makes a leaf green?';
 
 function boot(opts: Parameters<typeof createTestRuntime>[0] = {}) {
@@ -424,7 +440,7 @@ describe('Close package and Exit ask like Word', () => {
   });
 
   it('[A2] the question names three and counts the rest; Cancel keeps the window', async () => {
-    const t = boot({ os: 'linux' });
+    const t = bootDesktop();
     for (const words of ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo']) {
       t.newItem();
       t.type(words);
@@ -441,7 +457,7 @@ describe('Close package and Exit ask like Word', () => {
   });
 
   it('[A1, A2] New window opens one; Exit without unsaved work ends the app at once', async () => {
-    const t = boot({ os: 'linux' });
+    const t = bootDesktop();
     await t.run('file.newWindow');
     expect(t.controller.state.newWindows).toBe(1);
     await t.run('file.exit');
@@ -451,7 +467,7 @@ describe('Close package and Exit ask like Word', () => {
   });
 
   it("[A2] Don't save leaves without saving and keeps no recovery copy", async () => {
-    const t = boot({ os: 'linux' });
+    const t = bootDesktop();
     t.newItem();
     t.type('Unsaved words');
     await act(async () => {
@@ -469,16 +485,16 @@ describe('Close package and Exit ask like Word', () => {
   });
 
   it('[A2] Cancel in the Save as dialog of Exit keeps the window', async () => {
-    const t = boot({ os: 'linux' });
+    const t = bootDesktop();
     t.newItem();
     t.type('Unsaved words');
     await t.run('file.exit');
+    // Nothing queued: the system's Save window is cancelled.
     await press('Save');
     await waitFor(() => {
-      expect(dialog().textContent).toContain('One file');
+      expect(screen.queryByRole('dialog')).toBeNull();
     });
-    await press('Cancel');
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(t.controller.state.exited).toBe(false);
     expect(t.controller.state.closed).toBe(false);
     expect(activeDoc(t.state())).toBeTruthy();
   });
@@ -901,14 +917,6 @@ describe('a converted package (web walkthrough W-M4)', () => {
 });
 
 describe('platform differences and the package filter', () => {
-  const as = (env: string) => {
-    vi.stubEnv('MODE', 'e2e');
-    window.history.replaceState(null, '', `/?env=${env}`);
-  };
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    window.history.replaceState(null, '', '/');
-  });
   const openNew = () => {
     act(() => {
       fireEvent.click(screen.getByRole('menuitem', { name: 'File' }));

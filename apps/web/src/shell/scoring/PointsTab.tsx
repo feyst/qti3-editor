@@ -25,6 +25,7 @@ import {
 } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { kindName } from '../plainNames';
@@ -34,6 +35,7 @@ import { CommitInput } from './CommitInput';
 import { useSideScroll } from './SideScroll';
 import { TemplateLocation } from './TemplateLocation';
 import { s, useRevision, type Scoring } from './useScoring';
+import { fmtNumber } from './values';
 
 /** The interaction element of a question in the item body. */
 function interactionOf(root: XmlElement, rid: string): XmlElement | undefined {
@@ -112,6 +114,8 @@ export function PointsTab({ sc }: { sc: Scoring }) {
   const { controller } = useShell();
   const showQtiNames = useShellState((st) => st.showQtiNames);
   const ids = useId();
+  const { i18n } = useTranslation();
+  const number = (n: number) => fmtNumber(n, i18n.language);
   const open = sc.ui.question;
   const setOpen = (question: string | null) => {
     sc.patch({ question });
@@ -353,7 +357,7 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                       ? s('points.byRules')
                       : highest === null
                         ? s('points.unknown')
-                        : fmt(highest)}
+                        : number(highest)}
                   </td>
                 </tr>
                 {expanded ? (
@@ -436,7 +440,9 @@ export function PointsTab({ sc }: { sc: Scoring }) {
               <th scope="row" colSpan={4}>
                 {s('points.highest')}
               </th>
-              <td data-scoring-highest>{max ?? s('points.unknown')}</td>
+              <td data-scoring-highest>
+                {max === undefined ? s('points.unknown') : number(Number(max))}
+              </td>
             </tr>
           </tfoot>
         </table>
@@ -614,6 +620,7 @@ function AnswerPoints({
   lowest: number | null;
   onChange: (answer: AnswerOption, value: string) => void;
 }) {
+  const { i18n } = useTranslation();
   const ids = useId();
   return (
     <table className="qe-sc-table qe-sc-answers" data-scoring-answers>
@@ -662,7 +669,7 @@ function AnswerPoints({
         {lowest !== null ? (
           <tr>
             <td colSpan={2} className="qe-prop-hint" data-scoring-lowest>
-              {s('points.lowest', { n: lowest.toString().replace('-', '\u2212') })}
+              {s('points.lowest', { n: fmtNumber(lowest, i18n.language).replace('-', '\u2212') })}
             </td>
           </tr>
         ) : null}
