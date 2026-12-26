@@ -197,7 +197,7 @@ describe('Properties of a shared text (ADR 0057)', () => {
     expect(cp.bytesToText(bytes() ?? new Uint8Array())).toContain('identifier="bees-2026"');
   });
 
-  it('[conf§3.3] the text itself takes the ARIA subset (ADR 0074 G5)', async () => {
+  it('[conf§3.3] the text itself takes the ARIA subset (ADR 0076 G5)', async () => {
     const { runtime, wrapper } = await openSheet();
     cleanup();
     render(<StimulusProperties path="stimuli/bees.xml" />, { wrapper });

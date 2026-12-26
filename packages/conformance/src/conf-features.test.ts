@@ -6,7 +6,7 @@ import { COVERAGE_DIR, SPEC_DIR } from './paths';
 
 /**
  * The feature list of the Conformance and Certification document (conf, appendix A) mapped to the matrix
- * (`spec/coverage/conf-features.json`, ADR 0074 and the spec balance of 2026-12-25). It keeps the mapping honest:
+ * (`spec/coverage/conf-features.json`, ADR 0076 and the spec balance of 2026-12-25). It keeps the mapping honest:
  * every feature of the appendix is there, every row it names exists, and a feature marked covered names only rows
  * with a place in the UI and no exception.
  */
@@ -33,7 +33,7 @@ const rows = new Map(matrix.rows.map((r) => [r.id, r]));
 /** The element of an attribute row id: `asi-3.0.1:qti-gap-img/@lang` → `qti-gap-img`, without a `[Type]` suffix. */
 const elementOf = (id: string): string =>
   (id.slice(id.indexOf(':') + 1).split('/@')[0] ?? '').split('[')[0] ?? '';
-/** A shared coverage (ADR 0008) that reaches the row: same declaration and attribute, element not excluded (ADR 0074). */
+/** A shared coverage (ADR 0008) that reaches the row: same declaration and attribute, element not excluded (ADR 0076). */
 const sharedUi = (r: MatrixRow): boolean =>
   r.kind === 'attribute' &&
   matrix.shared.some(
@@ -43,7 +43,7 @@ const sharedUi = (r: MatrixRow): boolean =>
       Boolean(s.uiLocation) &&
       !((s as { excludes?: readonly string[] }).excludes ?? []).includes(elementOf(r.id)),
   );
-/** An exception still to be built (ADR 0074 `pending`) does not count as covered. */
+/** An exception still to be built (ADR 0076 `pending`) does not count as covered. */
 const pending = (r: MatrixRow): boolean =>
   Boolean((r.exception as { pending?: boolean } | undefined)?.pending);
 const CONF = join(SPEC_DIR, 'docs', 'conf.html');

@@ -31,7 +31,7 @@ export interface RowException {
   /** What is not required: `ui` (no uiLocation), `tests` or `all`. */
   readonly scope: 'ui' | 'tests' | 'all';
   readonly reason: string;
-  /** Still to be built (ADR 0074): left out of the figures, and listed as open. */
+  /** Still to be built (ADR 0076): left out of the figures, and listed as open. */
   readonly pending?: boolean;
 }
 
@@ -51,7 +51,7 @@ export interface SharedCoverage {
   readonly attribute: string;
   readonly uiLocation?: string | null;
   readonly tests?: readonly string[];
-  /** Elements that inherit the attribute but that this coverage does not reach (ADR 0074). */
+  /** Elements that inherit the attribute but that this coverage does not reach (ADR 0076). */
   readonly excludes?: readonly string[];
 }
 
@@ -844,7 +844,7 @@ export function renderReport(r: CoverageReport): string {
       ? 'Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has ' +
         'a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the ' +
         'attribute on every element that inherits it (for example the ARIA attributes), except the ' +
-        'elements in its `excludes` (ADR 0074). For the UI that holds only for the elements in ' +
+        'elements in its `excludes` (ADR 0076). For the UI that holds only for the elements in ' +
         '`reach.json`: those on which `apps/web/src/shell/attributes/attributeReach.test.tsx` set the ' +
         'attributes in the panels.'
       : 'Shared coverage is ignored (grouping off): every row needs its own coverage.',

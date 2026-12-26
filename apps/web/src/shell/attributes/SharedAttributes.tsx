@@ -539,7 +539,7 @@ const ownSectionMark = (marks: readonly Mark[]): Mark | undefined =>
         .length > 0,
   );
 
-export function writeMark(editor: PageEditor, mark: Mark, patch: Record<string, unknown>): void {
+function writeMark(editor: PageEditor, mark: Mark, patch: Record<string, unknown>): void {
   const tr = changeMarkHere(editor.view.state, mark, patch);
   if (tr) editor.view.dispatch(tr);
 }
@@ -629,7 +629,7 @@ function choicesOf(sel: Selected, covered?: (name: string) => boolean): Choice[]
 }
 
 /** The rows of one object; a new object (another `key`) starts with no errors. */
-export function AttributeRows({
+function AttributeRows({
   object,
   write,
   covered,

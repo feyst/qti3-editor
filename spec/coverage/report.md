@@ -7,27 +7,27 @@ A row has a UI location when `uiLocation` is set. It has a test when `tests` is 
 `packages/conformance/README.md`). Linked tests are not checked for passing here; the test
 run itself does that.
 
-Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes), except the elements in its `excludes` (ADR 0074).
+Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes), except the elements in its `excludes` (ADR 0076). For the UI that holds only for the elements in `reach.json`: those on which `apps/web/src/shell/attributes/attributeReach.test.tsx` set the attributes in the panels.
 
-Elements and attributes together, shared coverage included: **UI 100.0% (5114/5114)**, **tests 100.0% (7705/7705)**.
-Per row, own coverage only (no shared coverage): **UI 21.3% (1090/5114)**, **tests 100.0% (7705/7705)**.
+Elements and attributes together, shared coverage included: **UI 100.0% (7356/7356)**, **tests 100.0% (7705/7705)**.
+Per row, own coverage only (no shared coverage): **UI 13.2% (974/7356)**, **tests 100.0% (7705/7705)**.
 The first figure counts an inherited attribute as covered when one generic control or test covers
 it on every element (ADR 0008); the second asks each row for its own. Read both.
 
-Rows with a UI exception are not in these figures (see "Exceptions"). Counted against every element and attribute, without leaving any out: **UI 66.4% (5114/7705)**; 2591 rows have an exception.
+Rows with a UI exception are not in these figures (see "Exceptions"). Counted against every element and attribute, without leaving any out: **UI 95.5% (7356/7705)**; 349 rows have an exception.
 
 ## Elements and attributes
 
 | Category | Elements UI | Elements tests | Attributes UI (shared incl.) | Attributes tests (shared incl.) | Attributes UI per row | Attributes tests per row | of which round trip only | Round trip: model | Round trip: via the editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) | 100.0% (56/56) | 100.0% (59/59) | 0 | 100.0% (59/59) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (1463/1463) | 100.0% (2050/2050) | 19.8% (290/1463) | 100.0% (2050/2050) | 1076 | 100.0% (2050/2050) | 100.0% (2050/2050) |
+| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.9% (200/2012) | 100.0% (2050/2050) | 1667 | 100.0% (2050/2050) | 100.0% (2050/2050) |
 | Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 0 | 100.0% (72/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (80/80) | 100.0% (80/80) | 100.0% (2529/2529) | 100.0% (4363/4363) | 5.2% (131/2529) | 100.0% (4363/4363) | 2135 | 100.0% (4363/4363) | 100.0% (4363/4363) |
-| Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) | 11.0% (21/191) | 100.0% (194/194) | 144 | 100.0% (194/194) | 100.0% (194/194) |
-| Templates (declaraties, processing, template-content) | 100.0% (18/18) | 100.0% (18/18) | 100.0% (249/249) | 100.0% (253/253) | 9.2% (23/249) | 100.0% (253/253) | 192 | 100.0% (253/253) | 100.0% (253/253) |
-| Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) | 50.9% (59/116) | 100.0% (119/119) | 48 | 100.0% (119/119) | 100.0% (119/119) |
-| Stimulus | 100.0% (3/3) | 100.0% (3/3) | 100.0% (18/18) | 100.0% (67/67) | 100.0% (18/18) | 100.0% (67/67) | 0 | 100.0% (67/67) | 100.0% (67/67) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (80/80) | 100.0% (80/80) | 100.0% (4174/4174) | 100.0% (4363/4363) | 2.5% (105/4174) | 100.0% (4363/4363) | 3559 | 100.0% (4363/4363) | 100.0% (4363/4363) |
+| Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) | 11.0% (21/191) | 100.0% (194/194) | 141 | 100.0% (194/194) | 100.0% (194/194) |
+| Templates (declaraties, processing, template-content) | 100.0% (18/18) | 100.0% (18/18) | 100.0% (249/249) | 100.0% (253/253) | 9.2% (23/249) | 100.0% (253/253) | 188 | 100.0% (253/253) | 100.0% (253/253) |
+| Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) | 50.9% (59/116) | 100.0% (119/119) | 47 | 100.0% (119/119) | 100.0% (119/119) |
+| Stimulus | 100.0% (3/3) | 100.0% (3/3) | 100.0% (66/66) | 100.0% (67/67) | 27.3% (18/66) | 100.0% (67/67) | 41 | 100.0% (67/67) | 100.0% (67/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 100.0% (35/35) | 100.0% (42/42) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) | 0 | 100.0% (21/21) | 100.0% (21/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (87/87) | 100.0% (117/117) | 100.0% (12/12) | 100.0% (81/81) | 100.0% (12/12) | 100.0% (81/81) | 0 | 97.5% (79/81) | 97.5% (79/81) |
 
@@ -56,8 +56,8 @@ Both leave out rows exempt from tests, as the other test columns.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 18278; linked to at least one matrix row: 17374.
-- References to a section without a matrix row, in tests that link to no row at all: 216.
+- Tests that name a spec reference: 18288; linked to at least one matrix row: 17377.
+- References to a section without a matrix row, in tests that link to no row at all: 217.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 134.
 - References to the QTI 2.x import matrix or a standard template (checked against spec/mapping and spec/rptemplates, no row here): 40.
 - References with a placeholder the scan cannot expand (write the values in the loop as a literal list): 0.
@@ -76,7 +76,6 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 - ADR 0043, scope ui: 7 row(s). Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12).
 - ADR 0051, scope ui: 77 row(s). The reason differs per row; see the matrix.
 - ADR 0055, scope ui: 108 row(s). Properties › Table › Columns (table.setColgroups) maakt col en colgroup met hun span en een breedteklasse (qti-width-*), maar de caret staat er nooit in, dus Properties › Attributes kan hun overige attributen niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen waarden blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. Dit geldt voor alle gedeelde attributen van col en colgroup (ADR 0055, aanvulling 2026-12-12 en 2026-12-22).
-- ADR 0074, scope ui: 2242 row(s). The reason differs per row; see the matrix.
 
 Spec anchors that tests cite and that deliberately have no row (`anchorsWithoutRow` in
 `index.json`): no element or attribute, so nothing to count. Tests that cite only such an

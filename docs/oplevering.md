@@ -18,7 +18,7 @@ De volledige stand staat in `docs/status.md`. Kort:
 
 | Eis | Stand |
 |---|---|
-| Elk QTI 3.0-element en -attribuut in de UI | **Gehaald**: 100% (5114 van 5114), met gedeelde dekking (ADR 0008, 0074). |
+| Elk QTI 3.0-element en -attribuut in de UI | **Gehaald**: 100% (7356 van 7356), met gedeelde dekking (ADR 0008). |
 | Aantoonbaar spec-conform | **Gehaald**: alle uitvoer gaat in CI door de 3.0.1-XSD; 7705 rijen zijn getest. |
 | Nooit ongeldige uitvoer | **Gehaald**: geen bekende gaten tussen de controle in de app en de XSD. |
 | Lossless round trip | **Gehaald**, op 2 van de 81 packaging-rijen na. |

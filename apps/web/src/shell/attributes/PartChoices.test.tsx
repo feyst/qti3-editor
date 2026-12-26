@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// The attributes of the parts of a question (ADR 0074 G2): class, keep out of read-aloud and the
-// naming ARIA attributes, set in the tab Accessibility and written on the part.
+// The attributes of the parts of a question, set through "Set attributes of" (ADR 0008) and written
+// on the part.
 import {
   createPageEditor,
   selectionInfo,
@@ -15,7 +15,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CONTROLS } from '../controls';
 import { ShellContextProvider } from '../context';
 import { editorT } from '../editorTexts';
-import { PageAccessibility } from '../PageProperties';
+import { PageProperties } from '../PageProperties';
 import { activeDoc } from '../store';
 import { createTestRuntime } from '../testing';
 import { stubLayout, xsdErrors } from '../testingPage';
@@ -81,22 +81,17 @@ function setup(body: string) {
     });
     const doc = activeDoc(runtime.store.getState());
     if (!doc) throw new Error('no doc');
-    return <PageAccessibility doc={doc} />;
+    return <PageProperties doc={doc} />;
   };
   const r = render(ui(), { wrapper: Wrapper });
-  const section = () => document.querySelector<HTMLElement>('[data-part-attributes]');
+  // The last of each: the block of "Set attributes of" is at the end of Properties.
   const control = (control_: string) =>
-    section()?.querySelector<HTMLInputElement>(
-      `[data-control-id="${control_}"]`,
-    ) as HTMLInputElement;
+    [...document.querySelectorAll<HTMLInputElement>(`[data-control-id="${control_}"]`)]
+      .filter((e) => !e.closest('[data-attributes-of]'))
+      .at(-1) as HTMLInputElement;
   return {
-    section,
     control,
     xml: () => serializeItem(editor.currentItem()),
-    parts: () =>
-      [...(control('page.attr.scope') as unknown as HTMLSelectElement).options].map(
-        (o) => o.textContent,
-      ),
     choose: (label: string) => {
       const select = control('page.attr.scope') as unknown as HTMLSelectElement;
       const option = [...select.options].find((o) => o.textContent === label);
@@ -128,25 +123,25 @@ const CASES: [string, string, string, string][] = [
   [
     'qti-prompt',
     '<qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-prompt>Which?</qti-prompt><qti-simple-choice identifier="A">North</qti-simple-choice></qti-choice-interaction>',
-    'Question: Which?',
+    'Question or instruction: Which?',
     'qti-prompt',
   ],
   [
     'qti-inline-choice',
     '<p>It is <qti-inline-choice-interaction response-identifier="RESPONSE"><qti-inline-choice identifier="A">hot</qti-inline-choice></qti-inline-choice-interaction>.</p>',
-    'Option: hot',
+    'Answer: hot',
     'qti-inline-choice',
   ],
   [
     'qti-simple-associable-choice',
     '<qti-associate-interaction response-identifier="RESPONSE"><qti-simple-associable-choice identifier="A" match-max="1">Sun</qti-simple-associable-choice></qti-associate-interaction>',
-    'Item to pair: Sun',
+    'Answer: Sun',
     'qti-simple-associable-choice',
   ],
   [
     'qti-gap-text',
     '<qti-gap-match-interaction response-identifier="RESPONSE"><qti-gap-text identifier="A" match-max="1">one</qti-gap-text><p>It is <qti-gap identifier="G1"/>.</p></qti-gap-match-interaction>',
-    'Word to drag: one',
+    'Piece to drag: one',
     'qti-gap-text',
   ],
   [
@@ -158,7 +153,7 @@ const CASES: [string, string, string, string][] = [
   [
     'qti-hottext',
     '<qti-hottext-interaction response-identifier="RESPONSE" max-choices="1"><p>Pick <qti-hottext identifier="A">this</qti-hottext>.</p></qti-hottext-interaction>',
-    'Word to select: this',
+    'Selectable word: this',
     'qti-hottext',
   ],
   [
@@ -176,13 +171,13 @@ const CASES: [string, string, string, string][] = [
   [
     'qti-gap-img',
     '<qti-gap-match-interaction response-identifier="RESPONSE"><qti-gap-img identifier="P1" match-max="1"><img src="a.png" alt="a" width="10" height="10"/></qti-gap-img><p>It is <qti-gap identifier="G1"/>.</p></qti-gap-match-interaction>',
-    'Picture to drag: P1',
+    'Piece to drag: P1',
     'qti-gap-img',
   ],
   [
     'qti-label',
     '<p>It is <qti-inline-choice-interaction response-identifier="RESPONSE"><qti-label>Pick one</qti-label><qti-inline-choice identifier="A">hot</qti-inline-choice></qti-inline-choice-interaction>.</p>',
-    'Label: Pick one',
+    'Visible label: Pick one',
     'qti-label',
   ],
 ];
@@ -209,17 +204,8 @@ describe('[info§2.3] the attributes of the parts of a question: UI to XML', () 
     ])
       expect(tag).toContain(attribute);
     expect(await xsdErrors(xml)).toEqual([]);
-    for (const el of document.querySelectorAll<HTMLElement>(
-      '[data-part-attributes] [data-control-id]',
-    ))
-      expect(Object.keys(CONTROLS)).toContain(el.dataset['controlId']);
-  });
-
-  it('[conf§3.3] a part offers no role, aria-live, other ARIA, id, label or data attribute', () => {
-    const s = setup(CASES[0]?.[1] ?? '');
-    expect(s.control('page.attr.aria-label')).toBeTruthy();
-    for (const name of ['role', 'aria-live', 'aria-flowto', 'id', 'label', 'data-name'])
-      expect(s.control(`page.attr.${name}`)).toBeNull();
+    for (const name of ['class', 'aria-label', 'data-qti-suppress-tts'])
+      expect(Object.keys(CONTROLS)).toContain(s.control(`page.attr.${name}`).dataset['controlId']);
   });
 
   it.each(CASES)(
