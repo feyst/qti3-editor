@@ -145,12 +145,13 @@ Dat gaat vóór die aanvulling: wat gebouwd is, is beter dan (c), en de spec sta
 | Element | Was | Wordt | Waar in de UI | Spec |
 |---|---|---|---|---|
 | qti-gap | c | gebouwd | Shift+F10 op de gap › Alternatives | `data-catalog-idref` via BaseSequenceXBaseEmpty (info§5.21.8); de gap zelf is info§5.55 |
-| qti-label | b | gebouwd | Shift+F10 op de dropdown › Alternatives for the label | `data-catalog-idref` via BaseSequenceXBase (info§5.20.8); het label is info§5.82 |
+| qti-label | b | gebouwd | Properties › Accessibility › Alternatives van de dropdown, en Shift+F10 op de dropdown › Alternatives for the label | `data-catalog-idref` via BaseSequenceXBase (info§5.20.8); het label is info§5.82 |
 
-- Beide rijen hebben een `uiLocation` en een test (`packages/editor/test/a11y/catalog-rows.test.ts`) en geen exception meer.
+- Beide rijen krijgen een `uiLocation` en een test (`packages/editor/test/a11y/catalog-rows.test.ts`) en verliezen hun
+  exception. De patch voor de matrix is van toegankelijkheid; in batch 53 stonden de rijen nog op (c) en (b).
 - De reden uit de tweede aanvulling dat een gap leeg is, blijft waar. De alternatieven voor de inhoud horen nog steeds
   bij qti-gap-text en qti-gap-img. Een catalog op de gap zelf kan wel dienen voor een aanwijzing over de plek, zoals
   een gesproken "vak 2". De spec zegt niet waarvoor een auteur hem gebruikt.
-- De plek wijkt af van wat de tweede aanvulling voor qti-label noemde (Properties › Accessibility). Het contextmenu
-  van de dropdown is net zo vindbaar en volgt de andere catalogmenu's (G6).
+- Voor qti-label is de plek die de tweede aanvulling noemde (Properties › Accessibility) er ook gekomen. Daarnaast is er
+  het contextmenu van de dropdown, net als bij de andere catalogmenu's (G6).
 - I-14 blijft "gedekt".

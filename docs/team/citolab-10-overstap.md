@@ -103,6 +103,58 @@ De nummers in de eerste kolom zijn de nummers van deze lijst. Een citolab-issue 
 | 31 | Sneltoetsen in de capture-fase van `window` (adapter note 4: het tekstveld slikt alle toetsen) | **Niet nagegaan** in next.106. | `citolab-preview` "desktop: F5 …", `keyboard-first-use` |
 | 32 | `::part(button)` van de end-attempt-knop in de kleuren van de app (adapter note 2) | Geen fout van Citolab, alleen onze stijl; **niet nagegaan**. | `a11y-sweep` (axe) |
 
+## Welke test wordt rood als Citolab het zelf oplost
+
+Stand 26 december 2026 (model-validatie), basis 8f0e012d. De tests in de tabellen hierboven bewaken
+vooral dat een omweg **werkt**; die blijven groen als de player het zelf goed gaat doen. Het signaal
+komt uit twee plaatsen, die allebei de kale player zonder adapter draaien:
+
+- **gaps**: `packages/preview-citolab/src/player-gaps.test.ts` (vitest, in `pnpm test`). Rood na een
+  update betekent: de player doet dit nu anders.
+- **watch N**: geval N in `packages/preview-citolab/watch/cases.mjs` (`watch.mjs`, Chromium en
+  WebKit; checklist stap 3). De run eindigt met code 1 en meldt `CHANGED from open`.
+- **repro**: `src/engine-diff/repro.test.ts` (vitest).
+
+Nagegaan door gaps en watch ook op next.106 te draaien: de regels met "slaat aan" worden daar rood
+of `fixed`.
+
+| # | Omweg | Test die rood wordt | Status |
+|---|---|---|---|
+| 1 | context-variabele | watch C1 | had al; blijft open op next.106 |
+| 2 | `QTI_CONTEXT`-veld | watch C2 | had al; open |
+| 3 | niet-gedeclareerde variabele | geen | niet nodig: de stap blijft voor de melding aan de auteur, en ook 9.6.2 gooit er in een kale pagina niet op (`qti-is-null`) |
+| 4 | `object` als afbeelding | watch 23 | **toegevoegd**; open. Controle met `img`: `fixed` |
+| 5 | modules uit het pakket | geen | niet nodig: ons beleid (ADR 0071) |
+| 6 | `sandbox` op de PCI-frame | gaps "it has no pci-sandbox option" | **toegevoegd**; slaat aan |
+| 7 | CSP in de PCI-frame | gaps "… has no Content-Security-Policy" | **toegevoegd**; open |
+| 8 | `qti-catalog-info` weghalen | watch 5 | had al; slaat aan (`fixed`) |
+| 9 | stimulus niet ophalen | geen (watch G-stimulus bewaakt dat de omweg werkt) | niet nodig: onze keuze (offline) |
+| 10 | gedeelde teksten plaatsen | geen | niet nodig: volgt uit 9 |
+| 11 | template-waarden | watch C3-math, C3-param | had al; open |
+| 12 | naam van veld en slider | watch 3-text, 3-slider | had al; open |
+| 13 | "geen waarde" op de slider | watch 3-slider-empty (alleen Chromium) | **toegevoegd**; open |
+| 14 | rollen en groepsnaam | watch 4-roles | had al; open. Een groep voor meerdere keuzes heeft geen geval |
+| 15 | `end-attempt` opvangen | geen | niet nodig: we leunen op gedrag dat werkt; `walkthrough-adaptive-hints` wordt rood als het verdwijnt |
+| 16 | poging beëindigen, 9.x-tak | gaps rij 22 (versiefamilie) | **toegevoegd**: als die rood is, kunnen de 9.x-takken weg |
+| 17 | wachten op template processing | geen | niet nodig: we leunen op werkend gedrag (`citolab-preview`) |
+| 18 | fout bij renderen melden | geen | niet nodig: vangnet voor elke fout |
+| 19 | `applyView` | geen | niet nodig: volgt uit ons ontwerp zonder `qti-item` |
+| 20 | `view` met meerdere waarden | watch 22, repro (`view-list`) | had al; open |
+| 21 | `postLoadTransformCallback` | gaps "a test has testContext and the item copy hook" | **toegevoegd**; slaat aan |
+| 22 | `cito-test-*`-events | gaps "it speaks the cito-test events" | **toegevoegd**; slaat aan |
+| 23 | `testContext` | gaps "a test has testContext …" | **toegevoegd**; slaat aan |
+| 24 | outcome processing met onbekend element | watch 12 | had al; open |
+| 25 | Next over de grens van een part | watch 9 | had al; open |
+| 26 | voorwaarden in een niet-lineair part | gaps "it applies a pre-condition inside a nonlinear part" | **toegevoegd**; slaat aan |
+| 27 | ons eigen plan van de toets | geen | niet nodig: onze keuze (marge en player gelijk) |
+| 28 | eigen klok | watch 8, 8-notices | had al; 8-notices slaat aan (`qc-test-time-up`), 8 open |
+| 29 | outcome processing op verzoek | geen | niet nodig: de extra aanroep mag blijven |
+| 30 | `view` op de toets | watch 22, repro (`view-list`) | had al; open |
+| 31 | sneltoetsen in de capture-fase | gaps "a text entry keeps every key to itself" | **toegevoegd**; ook next.106 houdt de toetsen vast |
+| 32 | stijl van de end-attempt-knop | geen | niet nodig: alleen onze stijl |
+
+Wordt een test in **gaps** rood: haal de omweg weg die de testnaam noemt, en daarna de test.
+
 ## Wat er bij de overstap weg kan
 
 Haal elke omweg weg met een test die zonder de omweg groen blijft, en draai de e2e uit de laatste
@@ -156,7 +208,7 @@ Deze draaien niet met de echte player: bij de overstap bewaken `test-preview*` e
 
 ## Niet nagegaan
 
-- 31 en 32 in next.106.
+- 32 in next.106 (31: zie "Welke test wordt rood").
 - De verschiltest en de e2e zelf met next.106. Model-dev heeft die gedraaid: `citolab-preview`,
   `test-preview` en `preview-rubric-view` waren groen in Chromium en WebKit.
 - `max-choices` (issue 2): we hebben daar geen omweg voor. next.106 heeft een nieuwe optie

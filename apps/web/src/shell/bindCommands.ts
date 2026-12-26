@@ -1034,9 +1034,12 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('help.about', () => {
     state().setDialog({ kind: 'about' });
   });
-  bind('help.checkUpdates', () => {
-    state().setDialog({ kind: 'updates' });
-  });
+  // Only with an updater, as in the menu: what is not bound is not in Alt+Q either.
+  if (env.updates) {
+    bind('help.checkUpdates', () => {
+      state().setDialog({ kind: 'updates' });
+    });
+  }
 
   if (!env.nativeMenu) {
     bind('menubar.focus', () => menubar.current?.focusBar());

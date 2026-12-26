@@ -25,6 +25,7 @@ const axNodes = async (page) => {
       name: n.name?.value ?? '',
       properties: (n.properties ?? []).map((p) => p.name),
       value: n.value?.value,
+      valuetext: (n.properties ?? []).find((p) => p.name === 'valuetext')?.value?.value,
     }));
 };
 
@@ -52,6 +53,21 @@ export const cases = [
       sliders: (await axNodes(page)).filter((n) => n.role === 'slider').map((n) => n.name),
     }),
     fixed: (r) => r.sliders.length === 1 && r.sliders[0] === 'How sure?',
+  },
+  {
+    id: '3-slider-empty',
+    title: 'an unset slider does not say that it has no value',
+    spec: 'WCAG 2.2 SC 4.1.2',
+    file: 'i3-slider.xml',
+    score: false,
+    chromium: true,
+    // Any words will do; a number (the middle of the scale) or nothing is the fault.
+    probe: async (page) => ({
+      values: (await axNodes(page))
+        .filter((n) => n.role === 'slider')
+        .map((n) => n.valuetext ?? ''),
+    }),
+    fixed: (r) => r.values.length === 1 && /\p{L}/u.test(r.values[0]),
   },
   {
     id: '4-roles',
@@ -182,6 +198,22 @@ export const cases = [
       r.shown['candidate'] === true &&
       r.shown['candidate tutor'] === true &&
       r.shown['scorer'] === false,
+  },
+  {
+    id: '23',
+    title: 'the areas of a graphic interaction on an object picture are not placed',
+    spec: 'info§5.68.5',
+    file: 'i23-object-picture.xml',
+    score: false,
+    probe: async (page) => {
+      await page.waitForTimeout(500);
+      return {
+        placed: await page
+          .locator('qti-hotspot-choice')
+          .evaluateAll((all) => all.map((e) => e.style.left !== '' && e.style.top !== '')),
+      };
+    },
+    fixed: (r) => r.placed.length === 2 && r.placed.every(Boolean),
   },
   {
     id: 'C1',

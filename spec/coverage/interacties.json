@@ -15399,15 +15399,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseEmptyDType",
       "specRef": "info§5.21.8#DataCharacteristic_BaseSequenceXBaseEmpty.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 on the gap › Alternatives",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-rows.test.ts::alternatives on every kind of choice (conf§3.3, I-14) > [conf§3.3 | info§5.26 | asi-3.0.1] %s: the reference is written on the choice, XSD-valid, read back and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(c) G2: een gap is leeg; alternatieven horen bij wat erin komt (gap-text, gap-img) en bij de tekst eromheen (aanvulling ADR 0074 (2), 25-12)."
-      },
       "design": {
         "adr": [
           "0023"
@@ -41744,16 +41741,12 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.8#DataCharacteristic_BaseSequenceXBase.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 on the dropdown › Alternatives for the label",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/a11y/catalog-rows.test.ts::alternatives on the label of a dropdown (conf§3.3, I-14) > [conf§3.3 | info§5.26 | asi-3.0.1] qti-label: the reference is written on the label, XSD-valid, counted and removed (I-14)"
+      ],
       "status": "getest",
-      "exception": {
-        "adr": "0074",
-        "scope": "ui",
-        "reason": "(b, gepland) G2: catalog op het zichtbare label van een dropdown, zoals op qti-prompt; Properties › Accessibility › Alternatives (aanvulling ADR 0074 (2), 25-12).",
-        "pending": true
-      },
       "design": {
         "adr": [
           "0023"

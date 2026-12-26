@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
+import { DEFAULT_ACCESS_WORDS } from './access';
 import { exposeChoices } from './choice-roles';
 
 /** A choice as the player draws it: its focusable control is inside the shadow root. */
@@ -43,5 +44,13 @@ describe('[WCAG 2.2 SC 4.1.2] exposeChoices', () => {
     exposeChoices(document.body)();
     expect(yes?.getAttribute('role')).toBe('checkbox');
     expect(yes?.getAttribute('aria-label')).toBe('Yes');
+  });
+
+  it('names an answer without text in the words of the editor', () => {
+    const [yes] = mount(true);
+    if (yes) yes.textContent = '';
+    exposeChoices(document.body, { ...DEFAULT_ACCESS_WORDS, emptyAnswer: 'Leeg antwoord' })();
+    const control = yes?.shadowRoot?.querySelector('[part="control"]');
+    expect(control?.getAttribute('aria-label')).toBe('Leeg antwoord');
   });
 });

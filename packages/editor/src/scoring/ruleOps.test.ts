@@ -526,6 +526,39 @@ describe('sentences (scoring.md sections 5 and 12 item 2)', () => {
     expect(s[2]?.children?.[0]?.text).toBe('Stop.');
   });
 
+  // info§2.11: a translation decides where the condition and the colon go
+  it('takes every head line of the summary whole from the catalogue [info§2.11#Main2p11]', () => {
+    const turned: Tr = (key, params) => {
+      const forms: Record<string, string> = {
+        'scoring.row.ifLine': '{x} -- if',
+        'scoring.row.elseIfLine': '{x} -- or if',
+        'scoring.row.elseLine': 'else!',
+        'scoring.row.groupLine': 'group!',
+        'scoring.row.groupNamedLine': '{name} <- group',
+      };
+      const form = forms[key];
+      return form
+        ? form.replace(/\{(\w+)\}/g, (_, k: string) => String(params?.[k] ?? ''))
+        : tr(key, params);
+    };
+    const s = summarize(
+      [
+        cond('c', br('i', 'if', [], V('a')), br('ei', 'else-if', [], V('b')), br('el', 'else')),
+        { u: 'g', t: 'frag', label: 'Bonus', rules: [] },
+        { u: 'h', t: 'frag', label: '', rules: [] },
+      ],
+      sayExpr,
+      turned,
+    );
+    expect(s.map((n) => n.text)).toEqual([
+      'a -- if',
+      'b -- or if',
+      'else!',
+      'Bonus <- group',
+      'group!',
+    ]);
+  });
+
   it('turns one rule into one sentence', () => {
     expect(ruleSentence(rules[0] as Rule, sayExpr, tr)).toBe(
       'If c: SCORE becomes q1. Otherwise: nothing',

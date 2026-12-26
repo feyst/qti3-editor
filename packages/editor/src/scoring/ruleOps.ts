@@ -720,16 +720,14 @@ export function summarize(rules: Rule[], sayExpr: SayExpr, tr: Tr): SummaryNode[
     switch (r.t) {
       case 'cond':
         for (const b of r.br) {
-          const head = tr(
-            b.t === 'if'
-              ? 'scoring.row.sumIf'
-              : b.t === 'else-if'
-                ? 'scoring.row.sumElseIf'
-                : 'scoring.row.sumElse',
-          );
           out.push({
             u: b.u,
-            text: b.t === 'else' ? `${head}:` : `${head} ${say(sayExpr, b.x, tr)}:`,
+            text:
+              b.t === 'else'
+                ? tr('scoring.row.elseLine')
+                : tr(b.t === 'if' ? 'scoring.row.ifLine' : 'scoring.row.elseIfLine', {
+                    x: say(sayExpr, b.x, tr),
+                  }),
             children: list(b.u, b.rules),
           });
         }
@@ -752,7 +750,9 @@ export function summarize(rules: Rule[], sayExpr: SayExpr, tr: Tr): SummaryNode[
       case 'frag':
         out.push({
           u: r.u,
-          text: `${tr('scoring.row.groupSum')}${r.label ? ` “${r.label}”` : ''}:`,
+          text: r.label
+            ? tr('scoring.row.groupNamedLine', { name: r.label })
+            : tr('scoring.row.groupLine'),
           children: list(r.u, r.rules),
         });
         break;

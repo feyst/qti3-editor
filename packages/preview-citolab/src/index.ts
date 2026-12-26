@@ -316,7 +316,7 @@ export async function mountPreviewItem(
   };
   // In the capture phase: the player's item stops the event on its way up.
   host.addEventListener(RESPONSE_EVENT, onResponse, true);
-  const stopChoiceRoles = exposeChoices(host);
+  const stopChoiceRoles = exposeChoices(host, options.accessWords);
   const stopClickToPlace = clickToPlace(host);
   const stopAccess = exposeInteractions(host, options.accessWords);
   syncSliders(host, inputNames);

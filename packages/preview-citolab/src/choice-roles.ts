@@ -8,17 +8,16 @@
  * It only sets attributes on the player's elements and changes nothing of how the player works.
  */
 
+import { DEFAULT_ACCESS_WORDS, type AccessWords } from './access';
+
 interface ChoiceElement extends HTMLElement {
   checked?: boolean;
   disabled?: boolean;
 }
 
-/** The name of an answer that has no text yet: the player shows an empty box. */
-const EMPTY_CHOICE = 'Empty answer';
-
 let promptCounter = 0;
 
-function sync(host: HTMLElement): void {
+function sync(host: HTMLElement, words: AccessWords): void {
   for (const group of Array.from(host.querySelectorAll<HTMLElement>('qti-choice-interaction'))) {
     const max = Number(group.getAttribute('max-choices') ?? '1');
     const single = max === 1;
@@ -42,7 +41,7 @@ function sync(host: HTMLElement): void {
         (i) => i.getAttribute('alt') ?? '',
       );
       const text = [choice.textContent, ...alts].join(' ').replace(/\s+/g, ' ').trim();
-      target.setAttribute('aria-label', text !== '' ? text : EMPTY_CHOICE);
+      target.setAttribute('aria-label', text !== '' ? text : words.emptyAnswer);
       target.setAttribute('aria-checked', String(choice.checked === true));
       if (choice.disabled === true) target.setAttribute('aria-disabled', 'true');
       else target.removeAttribute('aria-disabled');
@@ -51,13 +50,16 @@ function sync(host: HTMLElement): void {
 }
 
 /** Keeps the roles and checked states of the choices in `host` current; returns the stop function. */
-export function exposeChoices(host: HTMLElement): () => void {
+export function exposeChoices(
+  host: HTMLElement,
+  words: AccessWords = DEFAULT_ACCESS_WORDS,
+): () => void {
   let frame = 0;
   const later = (): void => {
     if (frame !== 0) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      sync(host);
+      sync(host, words);
     });
   };
   const events = ['click', 'keyup', 'change', 'qti-interaction-response'] as const;
@@ -69,7 +71,7 @@ export function exposeChoices(host: HTMLElement): () => void {
     attributes: true,
     attributeFilter: ['disabled', 'checked'],
   });
-  sync(host);
+  sync(host, words);
   later();
   return () => {
     for (const e of events) host.removeEventListener(e, later);

@@ -21,6 +21,7 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
+import { languageName } from './LangPicker';
 import type { Doc } from '../store';
 import { speak, speechAvailable, stopSpeaking } from './webSpeech';
 import { afterDialogFrame } from '../focus';
@@ -429,14 +430,6 @@ const LANGUAGES = [
   'tr',
   'zh',
 ];
-
-function languageName(code: string): string {
-  try {
-    return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
 
 function LanguageDialog({ doc, request }: { doc: Doc; request: Request }) {
   const { env, controller } = useShell();

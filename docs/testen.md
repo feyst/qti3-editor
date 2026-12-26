@@ -32,7 +32,7 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
 ### Een item maken
 
 1. **Starten.** Open de app. Je ziet het Start-tabblad met de tegels Item ("A blank page for one or more
-   questions"), Multiple choice, Short answer, Test, Shared text en Empty package, en "Open a file or package…". Menu bovenaan; rechts de kolom met de tabbladen Selection, Item en Accessibility (de eigenschappen).
+   questions"), Multiple choice, Short answer, Test, Shared text en Empty package, en "Open a file or package…". Bovenaan staat het menu. Rechts staat de kolom voor de eigenschappen, met de kop Selection en de tekst "Nothing open.". De tabbladen Selection, Item en Accessibility verschijnen daar zodra er een item open is (stap 2).
 2. **Nieuw item.** Kies de tegel Item. Er opent een tabblad "Untitled item" met de cursor op een lege
    regel. Typ als eerste regel `Rivers of the Netherlands`, Enter, en op de tweede regel
    `Which river is the longest in the Netherlands?`. Het tabblad heet nu "Rivers of the Netherlands". (De

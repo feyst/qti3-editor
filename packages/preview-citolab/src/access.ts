@@ -18,6 +18,8 @@
 /** The words; `{n}`, `{m}`, `{name}`, `{x}` and `{y}` are filled in. */
 export interface AccessWords {
   answer: string;
+  /** An answer of a question of the choice kind that has no text yet. */
+  emptyAnswer: string;
   area: string;
   gap: string;
   position: string;
@@ -45,6 +47,7 @@ export interface AccessWords {
 
 export const DEFAULT_ACCESS_WORDS: AccessWords = {
   answer: 'Answer {n}',
+  emptyAnswer: 'Empty answer',
   area: 'Area {n}',
   gap: 'Gap {n}',
   position: 'Position {n}',

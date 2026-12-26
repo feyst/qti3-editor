@@ -212,7 +212,10 @@
         "ruler": "Rula",
         "protractor": "Protrakta",
         "other": "Zana nyingine…"
-      }
+      },
+      "figure": "Kielelezo chenye maelezo mafupi",
+      "horizontalLine": "Mstari mlalo",
+      "lineBreak": "Kikatizo cha mstari"
     },
     "format": {
       "title": "Umbizo",
@@ -228,7 +231,11 @@
         "bulleted": "Orodha ya vitone",
         "numbered": "Orodha ya namba",
         "indent": "Sogeza kipengee ngazi moja ndani",
-        "outdent": "Sogeza kipengee ngazi moja nje"
+        "outdent": "Sogeza kipengee ngazi moja nje",
+        "address": "Anwani",
+        "code": "Msimbo",
+        "definitionList": "Orodha ya fasili",
+        "quote": "Nukuu"
       },
       "language": "Lugha ya uteuzi…",
       "classes": "Madarasa ya mtindo…",
@@ -261,7 +268,8 @@
           "big": "Maandishi makubwa zaidi",
           "tt": "Maandishi ya taipureta",
           "acronym": "Akronimu"
-        }
+        },
+        "code": "Msimbo wa kompyuta"
       },
       "makeGap": "Fanya pengo",
       "makeDropdown": "Fanya orodha kunjuzi",
@@ -285,7 +293,8 @@
         "mergeBelow": "Unganisha kisanduku na kisanduku cha chini",
         "split": "Gawanya kisanduku",
         "headerColumn": "Safu wima ya kichwa: washa au zima",
-        "delete": "Futa jedwali"
+        "delete": "Futa jedwali",
+        "footerRow": "Safu mlalo ya chini: washa au zima"
       }
     },
     "item": {
@@ -456,7 +465,8 @@
       "test": "Mtihani",
       "sharedText": "Maandishi ya pamoja",
       "package": "Kifurushi",
-      "accessibility": "Ufikivu"
+      "accessibility": "Ufikivu",
+      "includedFile": "Faili iliyojumuishwa"
     },
     "nothing": "Hakuna kilichochaguliwa.",
     "itemProperties": "Sifa za kipengee",
@@ -577,7 +587,8 @@
       "scoring": "Usahihishaji",
       "preview": "Hakiki"
     },
-    "pageZoom": "Kuza ukurasa {{percent}}%"
+    "pageZoom": "Kuza ukurasa {{percent}}%",
+    "positionFile": "Faili iliyojumuishwa"
   },
   "dialog": {
     "save": {

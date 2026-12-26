@@ -22,6 +22,7 @@ export const TRY_VIEW_TEXTS = {
   'tryView.input.noValue': 'No value',
   // Choices, places and keys the player does not name itself (preview-citolab `access.ts`).
   'tryView.access.answer': 'Answer {n}',
+  'tryView.access.emptyAnswer': 'Empty answer',
   'tryView.access.area': 'Area {n}',
   'tryView.access.gap': 'Gap {n}',
   'tryView.access.position': 'Position {n}',

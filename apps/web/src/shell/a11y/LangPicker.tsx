@@ -1,17 +1,13 @@
 import { useState } from 'react';
+import { languageTagName } from '../contentLanguage';
 import { editorT } from '../editorTexts';
 import type { ControlId } from '../controls';
 
 const COMMON = ['en', 'nl', 'de', 'fr', 'es', 'ar', 'pl', 'tr', 'uk', 'it', 'pt', 'zh'] as const;
 
-/** The English name of a language code (names are data of the platform, not UI texts). */
+/** The name of a language code in the language of the app (data of the platform, not a UI text). */
 export function languageName(code: string): string {
-  if (code === '') return '';
-  try {
-    return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code;
-  } catch {
-    return code;
-  }
+  return code === '' ? '' : languageTagName(code);
 }
 
 const OTHER = '\u0000other';

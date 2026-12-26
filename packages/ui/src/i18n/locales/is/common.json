@@ -212,7 +212,10 @@
         "ruler": "Reglustika",
         "protractor": "Gráðubogi",
         "other": "Annað verkfæri…"
-      }
+      },
+      "figure": "Mynd með myndatexta",
+      "horizontalLine": "Lárétt lína",
+      "lineBreak": "Línuskil"
     },
     "format": {
       "title": "Snið",
@@ -228,7 +231,11 @@
         "bulleted": "Punktalisti",
         "numbered": "Númeraður listi",
         "indent": "Færa listaatriði inn um eitt stig",
-        "outdent": "Færa listaatriði út um eitt stig"
+        "outdent": "Færa listaatriði út um eitt stig",
+        "address": "Heimilisfang",
+        "code": "Kóði",
+        "definitionList": "Skilgreiningalisti",
+        "quote": "Tilvitnun"
       },
       "language": "Tungumál vals…",
       "classes": "Stílklasar…",
@@ -261,7 +268,8 @@
           "big": "Stærri texti",
           "tt": "Ritvélartexti",
           "acronym": "Upphafsstafaheiti"
-        }
+        },
+        "code": "Tölvukóði"
       },
       "makeGap": "Gera að eyðu",
       "makeDropdown": "Gera að fellilista",
@@ -285,7 +293,8 @@
         "mergeBelow": "Sameina hólf við hólfið fyrir neðan",
         "split": "Skipta hólfi",
         "headerColumn": "Fyrirsagnardálkur af eða á",
-        "delete": "Eyða töflu"
+        "delete": "Eyða töflu",
+        "footerRow": "Fótarlína af eða á"
       }
     },
     "item": {
@@ -456,7 +465,8 @@
       "test": "Próf",
       "sharedText": "Sameiginlegur texti",
       "package": "Pakki",
-      "accessibility": "Aðgengi"
+      "accessibility": "Aðgengi",
+      "includedFile": "Innfelld skrá"
     },
     "nothing": "Ekkert valið.",
     "itemProperties": "Eiginleikar verkefnis",
@@ -577,7 +587,8 @@
       "scoring": "Stigagjöf",
       "preview": "Forskoðun"
     },
-    "pageZoom": "Aðdráttur síðu {{percent}}%"
+    "pageZoom": "Aðdráttur síðu {{percent}}%",
+    "positionFile": "Innfelld skrá"
   },
   "dialog": {
     "save": {

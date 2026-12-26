@@ -5398,7 +5398,7 @@
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > is XSD-valid with all attributes set, and reads back the same (one batch)",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > every element tied to a coverage has the attribute in the XSD, of the same type as the representative"
       ],
-      "scope": "caption, figcaption, summary, figure, details, li, td, th, tr, thead, tbody, tfoot (Set attributes of, from the caret inside them), audio/video on the page outside a media question, picture and ruby kept from the XML; plus qti-prompt and qti-simple-choice of a question (Shift+F10 on the prompt or an answer); NOT colgroup, bdi, bdo, label, rb/rp/rt/rtc, the other parts inside a question (qti-gap, qti-label; the other choices and qti-stimulus-body have rows of their own), NOT qti-stimulus-body by this entry, NOT audio/video inside a media question",
+      "scope": "caption, figcaption, summary, figure, details, li, td, th, tr, thead, tbody, tfoot (Set attributes of, from the caret inside them), audio/video on the page outside a media question, picture and ruby kept from the XML; plus qti-prompt and qti-simple-choice of a question (Shift+F10 on the prompt or an answer); NOT colgroup, bdi, bdo, label, rb/rp/rt/rtc, the other parts inside a question (the other choices, qti-gap, qti-label and qti-stimulus-body have rows of their own), NOT qti-stimulus-body by this entry, NOT audio/video inside a media question",
       "excludes": [
         "bdi",
         "bdo",
@@ -5690,7 +5690,7 @@
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > is XSD-valid with all attributes set, and reads back the same (one batch)",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > every element tied to a coverage has the attribute in the XSD, of the same type as the representative"
       ],
-      "scope": "p, h2-h6, address, dt, dd (Properties › Accessibility › Alternatives); blockquote, ul, ol, dl, table, qti-feedback-block, qti-template-block, qti-rubric-block only as a container of the caret (Set attributes of; selected on their own the row is left to the Accessibility tab, which has no catalog section for them); object kept from the XML; plus span around words (glossary, alternatives, translate); pre, qti-feedback-inline, qti-template-inline and div have rows of their own (Shift+F10 › Alternatives); NOT the inline marks (a, abbr, acronym, b, big, bdi, bdo, cite, code, dfn, em, i, kbd, label, q, samp, small, strong, sub, sup, tt, var: Properties never gets a mark), NOT span except via the words entries named, NOT qti-hottext (its row has its own coverage), qti-label",
+      "scope": "p, h2-h6, address, dt, dd (Properties › Accessibility › Alternatives); blockquote, ul, ol, dl, table, qti-feedback-block, qti-template-block, qti-rubric-block only as a container of the caret (Set attributes of; selected on their own the row is left to the Accessibility tab, which has no catalog section for them); object kept from the XML; plus span around words (glossary, alternatives, translate); pre, qti-feedback-inline, qti-template-inline and div have rows of their own (Shift+F10 › Alternatives); NOT the inline marks (a, abbr, acronym, b, big, bdi, bdo, cite, code, dfn, em, i, kbd, label, q, samp, small, strong, sub, sup, tt, var: Properties never gets a mark), NOT span except via the words entries named, NOT qti-hottext, qti-label (their rows have their own coverage)",
       "excludes": [
         "a",
         "abbr",
@@ -5704,7 +5704,6 @@
         "i",
         "kbd",
         "q",
-        "qti-label",
         "samp",
         "small",
         "strong",
@@ -5999,10 +5998,9 @@
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > is XSD-valid with all attributes set, and reads back the same (one batch)",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > every element tied to a coverage has the attribute in the XSD, of the same type as the representative"
       ],
-      "scope": "img (long description), qti-text-entry-interaction, qti-end-attempt-interaction; hr has a row of its own (selected: Shift+F10 › Alternatives); NOT br, col, qti-gap; qti-hotspot-choice and qti-associable-hotspot have rows of their own",
+      "scope": "img (long description), qti-text-entry-interaction, qti-end-attempt-interaction; hr has a row of its own (selected: Shift+F10 › Alternatives); NOT br, col; qti-gap, qti-hotspot-choice and qti-associable-hotspot have rows of their own",
       "excludes": [
-        "br",
-        "qti-gap"
+        "br"
       ]
     },
     {

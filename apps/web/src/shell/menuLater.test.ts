@@ -19,9 +19,14 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-function boot(runtimeKind?: 'tauri', os?: 'windows' | 'macos' | 'linux') {
+/** A desktop build has the updater. */
+function boot(
+  runtimeKind?: 'tauri',
+  os?: 'windows' | 'macos' | 'linux',
+  updates = runtimeKind === 'tauri',
+) {
   const { runtime } = createTestRuntime(os ? { os } : {});
-  const env = runtimeKind ? { ...runtime.env, runtime: runtimeKind } : runtime.env;
+  const env = { ...runtime.env, updates, runtime: runtimeKind ?? runtime.env.runtime };
   cleanups.push(
     bindShellCommands(
       {
@@ -80,6 +85,25 @@ describe('every command has a handler (visie: nothing is shown as coming later)'
       .flatMap((source) => source.hits());
     expect(hits.length).toBeGreaterThan(0);
     expect(hits.filter((hit) => !runtime.services.commands.isBound(hit.id))).toEqual([]);
+  });
+
+  // The menu has the update check only with an updater (ADR 0004); Alt+Q offered it in the web
+  // version too, where it failed.
+  it('[asi-3.0.1:qti-assessment-item] the search offers the update check only with an updater', () => {
+    const offered = (updates: boolean) => {
+      const runtime = boot(undefined, undefined, updates);
+      return createSearchSources(
+        i18n.t.bind(i18n),
+        runtime.services,
+        runtime.store,
+        runtime.controller,
+      )
+        .filter((source) => source.id === 'commands')
+        .flatMap((source) => source.hits())
+        .some((hit) => hit.id === 'help.checkUpdates');
+    };
+    expect(offered(false)).toBe(false);
+    expect(offered(true)).toBe(true);
   });
 
   it('[asi-3.0.1:qti-assessment-item] a key combination has one meaning: Move and Draw again no longer share keys with other commands', () => {

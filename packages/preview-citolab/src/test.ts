@@ -259,7 +259,7 @@ export async function mountPreviewTest(
       nameInputs(item, names);
       syncSliders(item, names);
       stopChoiceRoles?.();
-      stopChoiceRoles = exposeChoices(item);
+      stopChoiceRoles = exposeChoices(item, options.accessWords);
       stopAccess?.();
       stopAccess = exposeInteractions(item, options.accessWords);
     }
