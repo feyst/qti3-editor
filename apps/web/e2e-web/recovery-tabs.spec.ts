@@ -55,14 +55,31 @@ const copies = (page: Page) =>
       }),
   );
 
-/** The tab goes without closing anything; waits until the browser has dropped its lock. */
-async function crash(page: Page, watcher: Page): Promise<void> {
-  const locks = () =>
-    watcher.evaluate(async () => (await navigator.locks.query()).held?.length ?? 0);
-  const before = await locks();
-  await page.close();
-  await expect.poll(locks).toBeLessThan(before);
+/** Lets the tab go with `end`; waits until the browser has dropped the lock that says it is alive. */
+async function gone(watcher: Page, end: () => Promise<void>): Promise<void> {
+  const owners = () =>
+    watcher.evaluate(
+      async () =>
+        ((await navigator.locks.query()).held ?? []).filter((l) =>
+          l.name?.startsWith('qti3-owner:'),
+        ).length,
+    );
+  const before = await owners();
+  await end();
+  await expect.poll(owners).toBeLessThan(before);
 }
+
+/** The tab goes without closing anything. */
+const crash = (page: Page, watcher: Page) => gone(watcher, () => page.close());
+
+/** The process of the tab dies: no event runs in it any more (Chromium only). */
+const crashRenderer = (page: Page, watcher: Page) =>
+  gone(watcher, async () => {
+    const session = await page.context().newCDPSession(page);
+    const crashed = page.waitForEvent('crash');
+    void session.send('Page.crash').catch(() => undefined);
+    await crashed;
+  });
 
 const hide = (page: Page) =>
   page.evaluate(() => {
@@ -265,21 +282,11 @@ for (const how of ['hidden', 'frozen'] as const) {
 
 test('[ADR 0013] after a renderer crash the copy is offered', async ({ context, browserName }) => {
   test.skip(browserName !== 'chromium', 'crashing a renderer needs Chromium');
-  const first = await context.newPage();
-  await openApp(first);
+  const watcher = await tab(context);
+  const first = await tab(context);
   await work(first, 'Alpha');
-  const session = await context.newCDPSession(first);
-  const gone = first.waitForEvent('crash');
-  void session.send('Page.crash').catch(() => undefined);
-  await gone;
-  const second = await tab(context);
-  await expect
-    .poll(async () => {
-      await second.reload();
-      await expect(second.locator('[data-start-tile]').first()).toBeVisible();
-      return recovered(second).count();
-    })
-    .toBe(1);
+  await crashRenderer(first, watcher);
+  await expect(recovered(await tab(context))).toHaveCount(1);
 });
 
 const reloaded = async (page: Page) => {
@@ -313,12 +320,13 @@ test('[ADR 0013] a copy is written while the author types on without a pause', a
   await expect.poll(() => copies(second)).toContain('word0');
 });
 
-test('[ADR 0013] after a crash while drawing the page, a reload offers the package again', async ({
+test('[ADR 0013] after a crash while drawing the package list, Reload offers the package again', async ({
   page,
 }) => {
   await openApp(page);
   await work(page, 'Alpha');
-  // Drawing the packing list sorts by title: it throws, React unmounts and the screen is white.
+  // Drawing the package list sorts by title: it throws, and the safety net (ReloadBoundary) shows a
+  // message in its place.
   await page.evaluate(() => {
     const boom = () => {
       throw new Error('boom');
@@ -329,9 +337,16 @@ test('[ADR 0013] after a crash while drawing the page, a reload offers the packa
   await page.keyboard.press('Alt+q');
   await page.keyboard.type('Packing list');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('tab')).toHaveCount(0);
-  await reloaded(page);
+  const notice = page.getByRole('navigation', { name: 'Package' }).getByRole('alert');
+  await expect(notice).toContainText('offered again after reloading');
+  // The open document still works.
+  await page.getByRole('tab', { name: /^Alpha/ }).click();
+  await expect(itemText(page)).toContainText('Alpha');
+  await notice.getByRole('button', { name: 'Reload' }).click();
+  await expect(page.locator('[data-start-tile]').first()).toBeVisible();
   await expect(recovered(page)).toHaveCount(1);
+  await open(page, 'Alpha').click();
+  await expect(itemText(page)).toContainText('Alpha');
 });
 
 test('[ADR 0013] a converted package that was never saved is offered after a crash', async ({
@@ -382,22 +397,16 @@ test('[ADR 0013] a hard crash one second after the first letter keeps that lette
   browserName,
 }) => {
   test.skip(browserName !== 'chromium', 'only Chromium can crash a renderer');
+  // Before the first letter: a tab that comes to the front later would make this one write its copy.
+  const watcher = await tab(context);
   const first = await tab(context);
   await newItem(first);
   await first.keyboard.type('Z');
   // schil.md §7: the first change after a saved or restored state is written within 500 ms.
   await first.waitForTimeout(1000);
-  const session = await context.newCDPSession(first);
-  const gone = first.waitForEvent('crash');
-  void session.send('Page.crash').catch(() => undefined);
-  await gone;
+  await crashRenderer(first, watcher);
   const second = await tab(context);
-  await expect
-    .poll(async () => {
-      await reloaded(second);
-      return recovered(second).count();
-    })
-    .toBe(1);
+  await expect(recovered(second)).toHaveCount(1);
   await recovered(second).click();
   await expect(itemText(second)).toContainText('Z');
 });
