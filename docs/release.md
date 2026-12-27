@@ -62,7 +62,7 @@ wachtwoordkluis en verwijder de map. Wil je het script later opnieuw draaien, ze
 | Updates | niets | |
 | Mac App Store | lid worden van het Apple Developer Program, twee API-sleutels maken, de app aanmaken in App Store Connect | Apple heeft hier geen API voor |
 | Mac App Store | winkelteksten, schermafbeeldingen en indienen voor beoordeling | niet gebouwd |
-| macOS-download | misschien één certificaat aanvragen; het script maakt de aanvraag en geeft de link | Apple geeft dit certificaat mogelijk alleen aan de accounthouder zelf |
+| macOS-download | één certificaat aanvragen; het script maakt de aanvraag en geeft de link | Apple geeft dit certificaat alleen aan de accounthouder zelf |
 | Microsoft Store | account maken, de naam reserveren, een Entra-app met de rol *Manager* toevoegen, de eerste versie indienen | Microsoft staat dit niet via de API toe |
 
 ### Mac App Store
@@ -113,6 +113,11 @@ De Store ondertekent de MSIX zelf; een eigen certificaat is niet nodig.
    de Store staat.
 
 Vanaf dan gaat elke tag vanzelf naar de certificering. Dit werkt alleen voor een gratis app.
+
+### Proberen zonder tag
+
+Start *Release* met de hand en vink **trial** aan. Dat bouwt, ondertekent en notariseert alles, en laat Apple het
+pakket voor de App Store controleren. De concept-release en de stores blijven zoals ze zijn.
 
 ### De eerste run op Windows en macOS
 

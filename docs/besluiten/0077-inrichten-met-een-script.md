@@ -33,8 +33,9 @@ gescript is, "dat ik dat niet allemaal handmatig hoef te klikken". Vult [0074](0
 
 ## Gevolgen
 
-- De tests draaien tegen een nagemaakte Apple, Microsoft en GitHub. Met echte accounts is het script nog
-  niet gedraaid. Op een Mac van GitHub controleert `store.yml` dat macOS de `.p12` leest.
+- De tests draaien tegen een nagemaakte Apple, Microsoft en GitHub. De opdrachtgever
+  heeft het op 2026-12-26 in WSL gedraaid voor de updates en Apple; dat werkte. Microsoft is nog niet
+  gedraaid. Op een Mac van GitHub controleert `store.yml` dat macOS de `.p12` leest.
 - Winkelteksten en schermafbeeldingen blijven handwerk.
 
 ## Bronnen

@@ -293,8 +293,13 @@ describe('setup:release for the Mac App Store (ADR 0077)', () => {
 
   it('asks for the Developer ID certificate when Apple does not give it to a script', async () => {
     const server = apple({ refuse: ['DEVELOPER_ID_APPLICATION'] });
-    const t = tools([...keys(), join(work, 'ca.cer'), join(work, 'id.cer')], {
+    // Two downloads: the certificate of Apple itself is not in the list, so the right one is number 1.
+    const t = tools([...keys(), join(work, 'ca.cer'), '1'], {
       fetch: server.fetch,
+      downloads: (name: RegExp) =>
+        name.test('x.cer')
+          ? ['ca.cer', 'id.cer'].map((file, time) => ({ path: join(work, file), time }))
+          : [],
     });
     const ask = t.ask;
     t.ask = (question) => {
@@ -342,7 +347,7 @@ describe('setup:release for the updates (ADR 0077)', () => {
 });
 
 describe('setup:release for the Microsoft Store (ADR 0077)', () => {
-  const answers = () => ['', '9ABC', 'Publisher', 'seller', '', 'tenant', 'client', 'secret'];
+  const answers = () => ['y', '', '9ABC', 'Publisher', 'seller', '', 'tenant', 'client', 'secret'];
   const fetch = (url: string) =>
     Promise.resolve(
       url.includes('login.microsoftonline.com')
@@ -372,5 +377,11 @@ describe('setup:release for the Microsoft Store (ADR 0077)', () => {
     });
     await expect(setUpMicrosoft!(wrong, { config })).rejects.toThrow('bad key');
     expect(wrong.secrets).toEqual({});
+  });
+
+  it('asks for nothing while Microsoft still checks the account', async () => {
+    const t = tools(['n']);
+    await setUpMicrosoft!(t, { config });
+    expect(t.variables).toEqual({});
   });
 });
