@@ -34,6 +34,18 @@ export function openDatabase(
   });
 }
 
+/**
+ * Commits without waiting for the results of the requests. Otherwise the browser commits only after the
+ * page has seen them, and a page that is reloaded right then loses the write (WebKit).
+ */
+function commit(tx: IDBTransaction): void {
+  try {
+    tx.commit();
+  } catch {
+    // Already finished: committed by the browser, or aborted, which `onabort` reports.
+  }
+}
+
 /** Runs `work` in one transaction and resolves when the transaction has committed. */
 export function transaction<T>(
   db: IDBDatabase,
@@ -60,6 +72,7 @@ export function transaction<T>(
     }).then(
       (value) => {
         result = value;
+        if (mode === 'readwrite') commit(tx);
       },
       (error: unknown) => {
         tx.abort();

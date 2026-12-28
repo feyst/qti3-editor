@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '../core/package-data';
 import { createFakePickers, FakeDirectory, FakeFile } from '../testing/fake-fs-access';
 import type { Platform } from '../types';
@@ -9,6 +9,10 @@ import type { HandleRow, HandleStore } from './handle-store';
 
 const enc = (s: string) => new TextEncoder().encode(s);
 const text = (b: Uint8Array | undefined) => new TextDecoder().decode(b);
+/* eslint-disable @typescript-eslint/unbound-method -- called with their own `this` in the spies */
+const originalPut = IDBObjectStore.prototype.put;
+const originalCommit = IDBTransaction.prototype.commit;
+/* eslint-enable @typescript-eslint/unbound-method */
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 const pkg = (item = '<a/>') =>
   createPackageData([textFile('imsmanifest.xml', '<m/>'), textFile('items/q1.xml', item)]);
@@ -484,6 +488,42 @@ describe('recovery in IndexedDB', () => {
     expect(draft).toMatchObject({ docKey: 'q1', title: 'Capital', text: '<half', base: '<b/>' });
     await second.platform.recovery.clearDraft('q1');
     expect(await second.platform.recovery.loadDrafts()).toHaveLength(0);
+  });
+
+  // WebKit drops a write that still waits for its results when the page is reloaded.
+  it('[ADR 0013] a copy written while the page goes away does not wait for the page to commit', async () => {
+    const { win, platform } = setup({ withFsAccess: false });
+    const doc = platform.storage.create('Exam');
+    let item = '<v1/>';
+    doc.setSnapshotSource(() => ({ data: pkg(item) }));
+    doc.recordChange();
+    await doc.flushRecovery();
+    item = '<v2/>';
+    doc.recordChange();
+
+    const order: string[] = [];
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      ...args
+    ) {
+      const request = originalPut.apply(this, args);
+      order.push('put');
+      request.addEventListener('success', () => order.push('result'));
+      return request;
+    });
+    const commit = vi.spyOn(IDBTransaction.prototype, 'commit').mockImplementation(function (
+      this: IDBTransaction,
+    ) {
+      order.push('commit');
+      originalCommit.call(this);
+    });
+    win.dispatch('beforeunload');
+    await doc.flushRecovery();
+    put.mockRestore();
+    commit.mockRestore();
+    expect(order.slice(0, 3)).toEqual(['put', 'put', 'commit']);
+    const loaded = await platform.recovery.load(doc.id);
+    expect(text(loaded?.data.files.find((f) => f.path === 'items/q1.xml')?.bytes)).toBe('<v2/>');
   });
 
   it('a second copy that cannot be stored leaves the first copy whole (one transaction for meta and data)', async () => {
